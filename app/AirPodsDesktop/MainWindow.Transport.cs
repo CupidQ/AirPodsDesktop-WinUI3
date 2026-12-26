@@ -84,6 +84,7 @@ public sealed partial class MainWindow
     private async void NowPlaying_Click(object sender, RoutedEventArgs e)
     {
         if (!Studio.Catalog.Enabled("mediaInfo")) { SelectPage("Components"); return; }
+        _panelMedia.Clear();
         _panelVersion++;
         MediaTitle.Text = App.Media.ShowByDefault ? "正在读取…" : "曲目信息已隐藏";
         _panelRevealed = false;
@@ -108,6 +109,7 @@ public sealed partial class MainWindow
     }
 
     private readonly DispatcherTimer _mediaClock = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly MediaPreview _panelMedia = new();
     private bool _readingMedia;
     private async Task RefreshMediaAsync()
     {
@@ -118,15 +120,13 @@ public sealed partial class MainWindow
         bool Valid() => _mediaClock.IsEnabled && request == _panelVersion && App.Media.CanShow(privacy, _panelRevealed);
         try
         {
-            var info = await App.Playback.DescribeAsync(_panelRevealed);
-            if (!Valid()) return;
-            var (position, duration) = await App.Playback.ProgressAsync();
-            if (!Valid()) return;
-            MediaTitle.Text = info.Title;
-            MediaArtist.Text = info.Artist;
-            PlaybackProgress.Visibility = duration > TimeSpan.Zero ? Visibility.Visible : Visibility.Collapsed;
-            PlaybackProgress.Value = duration > TimeSpan.Zero ? 100 * position.TotalSeconds / duration.TotalSeconds : 0;
-            TimeCode.Text = duration == TimeSpan.Zero ? "" : $"{MediaTime.Format(position)} / {MediaTime.Format(duration)}";
+            var frame = await App.Playback.PreviewAsync(_panelMedia, _panelRevealed);
+            if (!Valid() || frame == null) return;
+            MediaTitle.Text = frame.Caption.Title;
+            MediaArtist.Text = frame.Caption.Artist;
+            PlaybackProgress.Visibility = Show(frame.Time.Available);
+            PlaybackProgress.Value = frame.Progress;
+            TimeCode.Text = frame.Clock;
         }
         finally { _readingMedia = false; }
     }
@@ -135,6 +135,7 @@ public sealed partial class MainWindow
     {
         _panelVersion++;
         _mediaClock.Stop();
+        _panelMedia.Clear();
         _panelRevealed = false;
         MediaTitle.Text = MediaArtist.Text = TimeCode.Text = "";
         PlaybackProgress.Visibility = Visibility.Collapsed;
