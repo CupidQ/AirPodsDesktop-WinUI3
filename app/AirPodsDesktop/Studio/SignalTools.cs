@@ -55,5 +55,7 @@ internal static partial class Catalog
             var gaps = rows.Zip(rows.Skip(1), (a, b) => (b.At - a.At).TotalSeconds).Where(t => t > 3).ToArray();
             return $"间隔超过 3 秒 {gaps.Length} 次 · 最大 {gaps.DefaultIfEmpty().Max():0.0} 秒。不是蓝牙丢包率。";
         }));
+        yield return new(group, "佩戴对信号的影响", "分别比较佩戴和未佩戴时的样本", () => Measure(rows => string.Join("\n", rows.GroupBy(r => r.Device.IsAnyInEar).Select(g =>
+            $"{(g.Key ? "佩戴" : "未佩戴")}   {g.Average(r => r.Signal):0.0} dBm · {g.Count()} 点"))));
     }
 }
