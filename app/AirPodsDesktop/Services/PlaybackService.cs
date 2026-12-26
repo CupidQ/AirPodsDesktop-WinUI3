@@ -104,6 +104,12 @@ internal sealed class PlaybackService
         }
     }
 
+    public Task<MediaResult> SendSelectedAsync(object session, Func<Task<bool>> send)
+    {
+        InvalidateAutomatic();
+        return _commands.RunAsync(session, send);
+    }
+
     private void InvalidateAutomatic()
     {
         _revision++;

@@ -108,18 +108,16 @@ public sealed partial class PlayerPage : Page
         var revision = _revision;
         _busy = true;
         UpdateActions();
-        App.Playback.Reset();
         try
         {
-            var accepted = await send(session);
+            var result = await App.Playback.SendSelectedAsync(session, () => send(session));
             if (revision == _revision)
             {
-                Message.Text = accepted ? "播放器已接受操作" : "播放器没有接受此操作";
-                if (accepted) MotionFx.Fade(Message);
+                Message.Text = result == MediaResult.Accepted ? "播放器已接受操作" : MediaCommandGate.Describe(result);
+                if (result == MediaResult.Accepted) MotionFx.Fade(Message);
                 else MotionFx.Arrive(Message, y: 0, x: -7);
             }
         }
-        catch (Exception ex) { if (revision == _revision) Message.Text = ex.Message; }
         finally { _busy = false; if (IsLoaded) UpdateActions(); }
     }
 
