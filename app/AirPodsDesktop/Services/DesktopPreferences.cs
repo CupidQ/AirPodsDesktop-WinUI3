@@ -12,6 +12,7 @@ internal sealed record DesktopPreferences
     public bool QuietNight { get; init; }
     public bool BreakReminder { get; init; }
     public bool LostAlert { get; init; }
+    public string[] DisabledModules { get; init; } = [];
     public string[] PinnedTools { get; init; } = [];
     public int Material { get; init; } = 0;
     public int Navigation { get; init; } = 0;
@@ -45,7 +46,15 @@ internal sealed record DesktopPreferences
     {
         try
         {
-            if (File.Exists(FilePath)) return JsonSerializer.Deserialize<DesktopPreferences>(File.ReadAllText(FilePath)) ?? new();
+            if (File.Exists(FilePath))
+            {
+                var p = JsonSerializer.Deserialize<DesktopPreferences>(File.ReadAllText(FilePath)) ?? new();
+                return p with
+                {
+                    PinnedTools = (p.PinnedTools ?? []).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToArray(),
+                    DisabledModules = (p.DisabledModules ?? []).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToArray()
+                };
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
         return new();

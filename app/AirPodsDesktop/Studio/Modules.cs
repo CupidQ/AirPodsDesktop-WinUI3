@@ -1,0 +1,22 @@
+namespace AirPodsDesktop.Studio;
+
+internal sealed record Module(string Id, string Name, string Detail, Func<IEnumerable<Tool>>? Tools = null, bool Samples = false)
+{
+    public bool Enabled => Catalog.Enabled(Id);
+}
+
+internal static partial class Catalog
+{
+    public static readonly IReadOnlyList<Module> Modules = [
+        new("signal", "信号分析", "信号分布、稳定性和过滤模拟", SignalTools, true),
+        new("power", "续航分析", "电量偏差、行前检查与消耗趋势", PowerTools, true),
+        new("wear", "佩戴节奏", "佩戴时间线、换耳和暂停策略", WearTools, true),
+        new("charge", "充电检查", "供电、接触状态和补电时刻", ChargeTools, true),
+    ];
+
+    public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);
+    public static bool NeedsSamples => Modules.Any(m => m.Samples && m.Enabled);
+    private static IReadOnlyList<Tool>? _items;
+    public static IReadOnlyList<Tool> Items => _items ??= Build().ToArray();
+    public static void Invalidate() => _items = null;
+}

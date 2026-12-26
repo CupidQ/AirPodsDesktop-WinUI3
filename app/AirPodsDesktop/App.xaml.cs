@@ -16,6 +16,7 @@ public partial class App : Application
     {
         if (Options == options) return;
         options.Save();
+        if (!Options.DisabledModules.SequenceEqual(options.DisabledModules)) Studio.Catalog.Invalidate();
         Options = options;
         OptionsChanged?.Invoke();
     }

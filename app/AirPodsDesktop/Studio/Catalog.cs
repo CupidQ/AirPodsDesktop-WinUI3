@@ -4,7 +4,6 @@ namespace AirPodsDesktop.Studio;
 
 internal static partial class Catalog
 {
-    internal static readonly IReadOnlyList<Tool> Items = Build().ToArray();
     internal static int WindowSeconds { get; set; } = 300;
     internal static Reading[] Window()
     {
@@ -24,10 +23,9 @@ internal static partial class Catalog
 
     private static IEnumerable<Tool> Build()
     {
-        foreach (var item in SignalTools()) yield return item;
-        foreach (var item in PowerTools()) yield return item;
-        foreach (var item in WearTools()) yield return item;
-        foreach (var item in ChargeTools()) yield return item;
+        foreach (var module in Modules)
+            if (module.Enabled && module.Tools != null)
+                foreach (var tool in module.Tools()) yield return tool;
         const string group = "设备";
         yield return new(group, "连接检查", "核对蓝牙扫描、信号过滤与绑定状态", () =>
         {

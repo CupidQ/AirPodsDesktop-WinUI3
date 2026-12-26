@@ -193,6 +193,7 @@ public sealed partial class MainWindow : Window
                 "History" => typeof(HistoryPage),
                 "Studio" => typeof(StudioPage),
                 "Style" => typeof(StylePage),
+                "Components" => typeof(ComponentsPage),
                 "Logs" => typeof(LogsPage),
                 _ => typeof(DevicePage),
             };
@@ -352,6 +353,7 @@ public sealed partial class MainWindow : Window
     private readonly Dictionary<string, string> _destinations = new()
     {
         ["个性化 · 外观与布局"] = "Style",
+        ["组件 · 管理功能"] = "Components",
         ["记录 · 本次使用"] = "History",
         ["设备 · 电量与信号"] = "Device", ["扫描 · 广播地址"] = "Device",
         ["偏好 · 主题与自启动"] = "Battery", ["偏好 · 入耳检测"] = "Battery",
