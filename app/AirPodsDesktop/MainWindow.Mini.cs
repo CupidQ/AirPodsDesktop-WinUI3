@@ -60,8 +60,15 @@ public sealed partial class MainWindow
     {
         if (_restoreSize == null || _miniMode != 2) return;
         var timer = App.Timer;
+        MiniHold.Content = !timer.Active ? "前往专注" : timer.Paused ? "继续计时" : "暂停计时";
         MiniHeading.Text = timer.Active ? $"{(timer.Resting ? "休息" : "专注")}  {timer.Round} / {timer.Rounds}" : "专注聆听";
         MiniClock.Text = !timer.Active ? "暂无计时" : (timer.Paused ? "暂停  " : timer.Waiting ? "等待  " : "") + timer.Clock;
         MiniProgress.Value = timer.Duration == 0 ? 0 : (timer.Duration - timer.Left) * 100d / timer.Duration;
+    }
+
+    private void MiniHold_Click(object sender, RoutedEventArgs e)
+    {
+        if (App.Timer.Active) App.Timer.Pause(Environment.TickCount64);
+        else SelectPage("Focus");
     }
 }

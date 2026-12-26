@@ -134,6 +134,7 @@
             <StackPanel x:Name="MiniFocus" Grid.Row="1" VerticalAlignment="Center" Spacing="8" Visibility="Collapsed">
                 <TextBlock x:Name="MiniClock" HorizontalAlignment="Center" FontSize="28" FontWeight="SemiBold"/>
                 <ProgressBar x:Name="MiniProgress" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="当前专注进度"/>
+                <Button x:Name="MiniHold" Content="前往专注" Click="MiniHold_Click" HorizontalAlignment="Center"/>
                 <!-- miniFocus -->
             </StackPanel>
             <!-- miniPanel -->
