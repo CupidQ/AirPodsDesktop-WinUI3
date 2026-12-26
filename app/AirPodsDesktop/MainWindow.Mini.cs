@@ -106,4 +106,14 @@ public sealed partial class MainWindow
         }
         finally { _miniBusy = false; }
     }
+
+    private void Dock_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuFlyoutItem { Tag: string corner }) return;
+        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var gap = (int)(RootGrid.XamlRoot.RasterizationScale * 16);
+        var x = corner.StartsWith('R') ? area.X + area.Width - AppWindow.Size.Width - gap : area.X + gap;
+        var y = corner.EndsWith('B') ? area.Y + area.Height - AppWindow.Size.Height - gap : area.Y + gap;
+        AppWindow.Move(new PointInt32(Math.Max(area.X, x), Math.Max(area.Y, y)));
+    }
 }
