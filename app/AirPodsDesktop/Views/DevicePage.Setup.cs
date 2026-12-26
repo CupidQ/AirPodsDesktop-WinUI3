@@ -83,6 +83,11 @@ public sealed partial class DevicePage
             return headsets.Length == 0 ? "未找到名称匹配的已配对耳机，改名后请手动核对。" :
                 "已配对（按名称判断）\n" + string.Join("\n", headsets);
         }
+        if (step == 2)
+        {
+            if (!App.Core.IsScannerRunning) return "当前已暂停扫描，请先启动。";
+            return App.Core.GetState() is { } device ? $"已收到 {device.ModelName} 广播，信号 {device.Rssi} dBm。" : "等待广播，请开合充电盒并靠近电脑。";
+        }
         return "请根据提示手动核对本步骤。";
     }
 
