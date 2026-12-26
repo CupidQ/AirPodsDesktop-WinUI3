@@ -812,6 +812,22 @@ try
         Equal("已选中，等待依赖  ·  M", ModulePolicy.Describe("mixer", "M", ["mixer", "volume"], ["volume"])!);
         Equal(true, ModulePolicy.Describe("mixer", "M", ["volume"], ["volume"]) == null);
     });
+    Check("Component undo is bounded and redo is invalidated by a new choice", () =>
+    {
+        var history = new ModuleHistory();
+        for (int i = 0; i < 28; i++) history.Saved([i.ToString()], ModuleHistory.Operation.Change);
+        for (int i = 27; i >= 8; i--)
+        {
+            Equal(i.ToString(), history.Undo!.Single());
+            history.Saved([(i + 1).ToString()], ModuleHistory.Operation.Back);
+        }
+        Equal(true, history.Undo == null);
+        Equal("9", history.Redo!.Single());
+        history.Saved(["8"], ModuleHistory.Operation.Forward);
+        Equal("8", history.Undo!.Single());
+        history.Saved(["9"], ModuleHistory.Operation.Change);
+        Equal(true, history.Redo == null);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

@@ -7,11 +7,21 @@ internal sealed class ModuleHistory
     private readonly List<string[]> _past = [];
     public string[]? Undo => _past.LastOrDefault();
 
-    public void Saved(string[] previous, bool undo)
+    private readonly List<string[]> _future = [];
+    public string[]? Redo => _future.LastOrDefault();
+    public enum Operation { Change, Back, Forward }
+
+    public void Saved(string[] previous, Operation operation)
     {
-        if (undo) _past.RemoveAt(_past.Count - 1);
+        if (operation == Operation.Back)
+        {
+            _past.RemoveAt(_past.Count - 1);
+            _future.Add(previous);
+        }
         else
         {
+            if (operation == Operation.Forward) _future.RemoveAt(_future.Count - 1);
+            else _future.Clear();
             _past.Add(previous);
             if (_past.Count > Capacity) _past.RemoveAt(0);
         }

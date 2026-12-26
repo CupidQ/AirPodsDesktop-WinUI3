@@ -13,6 +13,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
             <Button Content="快速配置" HorizontalAlignment="Stretch">
                 <Button.Flyout>
@@ -27,6 +28,8 @@
             </Button>
             <Button Grid.Column="1" x:Name="Undo" Content="撤销" IsEnabled="False" Click="Undo_Click"
                     AutomationProperties.Name="撤销上次组件配置"/>
+            <Button Grid.Column="2" x:Name="Redo" Content="重做" IsEnabled="False" Click="Redo_Click"
+                    AutomationProperties.Name="重做上次组件配置"/>
             </Grid>
             <ComboBox x:Name="StateFilter" SelectedIndex="0" HorizontalAlignment="Stretch" SelectionChanged="Filter_Changed" AutomationProperties.Name="组件状态">
                 <ComboBoxItem Content="全部组件" /><ComboBoxItem Content="已启用" /><ComboBoxItem Content="已关闭" /><ComboBoxItem Content="使用采样" /><ComboBoxItem Content="因依赖项暂停" />

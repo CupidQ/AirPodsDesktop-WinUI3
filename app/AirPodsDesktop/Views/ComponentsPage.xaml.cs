@@ -72,7 +72,7 @@ public sealed partial class ComponentsPage : Page
 
     private void Undo_Click(object sender, RoutedEventArgs e)
     {
-        if (_history.Undo is { } choices) Apply(choices, undo: true);
+        if (_history.Undo is { } choices) Apply(choices, operation: ModuleHistory.Operation.Back);
     }
 
     private void CoreOnly_Click(object sender, RoutedEventArgs e) => SetModules(Catalog.Modules, false);
@@ -86,4 +86,9 @@ public sealed partial class ComponentsPage : Page
 
     private void PauseRecords_Click(object sender, RoutedEventArgs e) =>
         SetModules(Catalog.Modules.Where(m => m.Samples || m.Id is "shortsignal" or "duration" or "events" or "journal"), false);
+
+    private void Redo_Click(object sender, RoutedEventArgs e)
+    {
+        if (_history.Redo is { } choices) Apply(choices, operation: ModuleHistory.Operation.Forward);
+    }
 }

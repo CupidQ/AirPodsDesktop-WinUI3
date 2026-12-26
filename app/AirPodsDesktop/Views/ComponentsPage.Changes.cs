@@ -8,7 +8,7 @@ public sealed partial class ComponentsPage
 {
     private readonly ModuleHistory _history = new();
     private bool _applying;
-    private async void Apply(IEnumerable<string> disabled, bool batch = true, bool undo = false)
+    private async void Apply(IEnumerable<string> disabled, bool batch = true, ModuleHistory.Operation operation = ModuleHistory.Operation.Change)
     {
         if (_applying) return;
         _applying = true;
@@ -27,7 +27,8 @@ public sealed partial class ComponentsPage
             if ((batch || warnings.Count > 0) && !await Confirm(previous, next, warnings)) return;
             if (!IsLoaded || !previous.SequenceEqual(App.Options.DisabledModules)) return;
             App.SaveOptions(App.Options with { DisabledModules = next });
-            _history.Saved(previous, undo);
+            _history.Saved(previous, operation);
+            Redo.IsEnabled = _history.Redo != null;
             Undo.IsEnabled = _history.Undo != null;
             Feedback.IsOpen = false;
         }
