@@ -10,6 +10,16 @@ public partial class App : Application
     public static Window? MainWindow { get; private set; }
     public static CoreBridge Core => CoreBridge.Instance;
     internal static SessionHistory History { get; } = new();
+    internal static DesktopPreferences Options { get; private set; } = DesktopPreferences.Load();
+    internal static event Action? OptionsChanged;
+    internal static void SaveOptions(DesktopPreferences options)
+    {
+        if (Options == options) return;
+        options.Save();
+        Options = options;
+        OptionsChanged?.Invoke();
+    }
+
     internal static PlaybackService Playback { get; } = new();
     public static AirPodsControlService Controls { get; } = new();
 

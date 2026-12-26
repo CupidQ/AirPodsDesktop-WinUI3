@@ -38,6 +38,7 @@ public sealed partial class BatteryPage : Page
     {
         _loading = true;
         var s = App.Core.GetSettings();
+        SingleEar.IsOn = App.Options.SingleEar;
         EarDetectionSwitch.IsOn = s.AutomaticEarDetection;
         LowLatencySwitch.IsOn = false;
         AutoStartSwitch.IsOn = s.AutoStart;
@@ -143,6 +144,27 @@ public sealed partial class BatteryPage : Page
         if (ThemeCombo.SelectedItem is ComboBoxItem item && item.Tag is string tag)
         {
             App.Core.SetTheme(tag);
+        }
+    }
+
+    private void Playback_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        SaveDesktop(App.Options with { SingleEar = SingleEar.IsOn });
+    }
+
+    private void SaveDesktop(DesktopPreferences options)
+    {
+        try
+        {
+            App.SaveOptions(options);
+            App.Playback.Reset();
+            SettingsStatus.Text = "已保存";
+        }
+        catch (Exception error)
+        {
+            LoadSettings();
+            SettingsStatus.Text = $"设置未保存：{error.Message}";
         }
     }
 }

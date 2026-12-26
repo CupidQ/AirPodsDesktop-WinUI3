@@ -44,7 +44,7 @@ internal sealed class PlaybackService
     {
         if (!enabled || state == null) { Reset(); return; }
         if (_model != state.Model) { Reset(); _model = state.Model; }
-        bool worn = state.IsBothInEar;
+        bool worn = App.Options.SingleEar ? state.IsAnyInEar : state.IsBothInEar;
         if (_worn == worn) return;
         var previous = _worn;
         _worn = worn;
