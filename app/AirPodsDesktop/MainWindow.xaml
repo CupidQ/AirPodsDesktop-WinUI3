@@ -109,6 +109,8 @@
                             <MenuFlyoutSeparator/>
                             <MenuFlyoutItem Text="召回主窗口" Click="Compact_Click"/>
                             <MenuFlyoutItem Text="隐藏到托盘" Click="Hide_Click"/>
+                            <MenuFlyoutItem Text="上一首" Tag="Previous" Click="MiniTransport_Click"/>
+                            <MenuFlyoutItem Text="下一首" Tag="Next" Click="MiniTransport_Click"/>
                             <!-- miniModes -->
                         </MenuFlyout></Button.Flyout>
                     </Button>

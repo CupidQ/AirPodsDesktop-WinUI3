@@ -116,4 +116,10 @@ public sealed partial class MainWindow
         var y = corner.EndsWith('B') ? area.Y + area.Height - AppWindow.Size.Height - gap : area.Y + gap;
         AppWindow.Move(new PointInt32(Math.Max(area.X, x), Math.Max(area.Y, y)));
     }
+
+    private void MiniTransport_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuFlyoutItem item && Enum.TryParse<PlayerCommand>(item.Tag?.ToString(), out var command))
+            _ = App.Playback.SendAsync(command);
+    }
 }
