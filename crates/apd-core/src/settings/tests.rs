@@ -138,3 +138,25 @@ fn reload_preview_is_anonymous_and_requires_a_current_token() {
     assert!(s.decide(preview.token, true).is_err());
     assert_eq!(fs::read_to_string(t.file()).unwrap(), data);
 }
+
+#[test]
+fn repair_archives_the_exact_original_and_is_reversible_before_confirmation() {
+    let t = Temp::new("repair");
+    fs::write(t.file(), [0, 0xff, 3]).unwrap();
+    let mut s = t.open();
+    let first = s.preview().unwrap();
+    assert!(first.repair && !first.detection && !first.popup);
+    assert_eq!(s.decide(first.token, false), Ok(None));
+    assert_eq!(fs::read_dir(&t.0).unwrap().count(), 1);
+    let next = s.preview().unwrap();
+    s.decide(next.token, true).unwrap();
+    let backup = fs::read_dir(&t.0)
+        .unwrap()
+        .flatten()
+        .find(|f| f.path().extension().is_some_and(|e| e == "invalid"))
+        .unwrap();
+    assert_eq!(fs::read(backup.path()).unwrap(), [0, 0xff, 3]);
+    assert_eq!(s.issue, None);
+    assert_eq!(t.open().value, s.value);
+    assert!(!s.value.automatic_ear_detection);
+}
