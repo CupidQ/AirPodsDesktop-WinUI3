@@ -21,7 +21,7 @@ public sealed partial class MainWindow
         _miniMedia.Clear();
         _panelMedia.Clear();
         _miniVersion++;
-        MiniTitle.Text = MiniByline.Text = "";
+        MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = "";
         MiniPosition.Visibility = Visibility.Collapsed;
         if (ContentFrame.Content is Views.PlayerPage player) player.EnforcePrivacy();
         if (!media.ShowByDefault)
@@ -59,6 +59,8 @@ public sealed partial class MainWindow
         if (MiniExposed && App.Media.ShowByDefault)
         {
             MiniTitle.Text = "正在切换…";
+            MiniMediaTime.Text = "";
+            MiniSeekControls.Visibility = Visibility.Collapsed;
             MiniHeading.Text = "播放器";
             MiniByline.Text = "";
             MiniPosition.Visibility = Visibility.Collapsed;

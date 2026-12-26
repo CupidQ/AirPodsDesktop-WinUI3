@@ -23,8 +23,9 @@ public sealed partial class MainWindow
         MiniDiscovery.Visibility = Visibility.Collapsed;
         MiniFocus.Visibility = _miniMode == 2 ? Visibility.Visible : Visibility.Collapsed;
         MiniMediaFrame.Visibility = Show(_miniMode == 3);
-        MiniTitle.Text = MiniByline.Text = "";
+        MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = "";
         MiniPosition.Visibility = Visibility.Collapsed;
+        MiniSeekControls.Visibility = Visibility.Collapsed;
         _miniMedia.Clear();
         _miniVersion++;
         _miniExposed = MiniExposed;
@@ -204,6 +205,9 @@ public sealed partial class MainWindow
         {
             MiniPosition.Visibility = Visibility.Collapsed;
             MiniHeading.Text = "播放器";
+            MiniMediaTime.Text = "";
+            MiniByline.Visibility = Visibility.Visible;
+            MiniSeekControls.Visibility = Visibility.Visible;
             MiniTitle.Text = "媒体信息已隐藏";
             MiniByline.Text = "仍可在下方控制播放";
             return;
