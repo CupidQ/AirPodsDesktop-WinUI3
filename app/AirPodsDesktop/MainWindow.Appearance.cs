@@ -23,6 +23,11 @@ public sealed partial class MainWindow
             };
             RootGrid.Background = SystemBackdrop == null ? (Brush)Application.Current.Resources["PageBackgroundBrush"] : null;
         }
+        NavView.PaneDisplayMode = p.Navigation switch
+        {
+            1 => NavigationViewPaneDisplayMode.LeftCompact, 2 => NavigationViewPaneDisplayMode.Top,
+            3 => NavigationViewPaneDisplayMode.LeftMinimal, _ => NavigationViewPaneDisplayMode.Auto
+        };
         // Apply more
     }
 }
