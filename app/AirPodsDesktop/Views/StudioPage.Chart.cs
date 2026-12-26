@@ -70,7 +70,8 @@ public sealed partial class StudioPage
         if (_chartRows.Length == 0) return;
         var row = _chartRows[Math.Clamp((int)CursorPoint.Value, 0, _chartRows.Length - 1)];
         Crosshair.Margin = new Thickness(TrendRenderer.Padding + TrendRenderer.Extent(Graph.ActualWidth) * GraphRange.Fraction(row.At), 0, 0, 0);
-        PointLabel.Text = $"{row.At:HH:mm:ss}  ·  {row.Signal} dBm  ·  {row.Side}\n左 {row.Device.Left.Display}    右 {row.Device.Right.Display}    盒 {row.Device.Case.Display}";
+        PointLabel.Text = $"{row.At:HH:mm:ss}  ·  {row.Signal} dBm  ·  {row.Side}  ·  {row.ChargeLabel}\n左 {row.Device.Left.Display}    右 {row.Device.Right.Display}    盒 {row.Device.Case.Display}";
+        if (TrendSeries.Value(row, SelectedMetric) == null) PointLabel.Text += "  ·  该通道未报告";
     }
 
     private void Graph_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
