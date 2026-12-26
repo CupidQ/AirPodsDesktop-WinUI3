@@ -36,6 +36,7 @@ public sealed partial class StudioPage : Page
         foreach (var token in Keyword.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             tools = tools.Where(t => t.Key.Contains(token, StringComparison.OrdinalIgnoreCase) || t.Hint.Contains(token, StringComparison.OrdinalIgnoreCase));
         if (Section.SelectedIndex != 2) tools = tools.OrderByDescending(t => App.Options.PinnedTools.Contains(t.Key));
+        if (Alphabetical.IsChecked) tools = tools.OrderBy(t => t.Name, StringComparer.CurrentCulture);
         Library.ItemsSource = tools.ToArray();
         ListLabel.Text = $"共 {Library.Items.Count} 项  ·  选中后按 Enter 运行";
         Library.SelectedIndex = Library.Items.Count == 0 ? -1 : 0;
