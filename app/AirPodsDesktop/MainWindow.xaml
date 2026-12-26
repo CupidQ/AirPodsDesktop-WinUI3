@@ -222,9 +222,10 @@
                     <ToggleButton x:Name="MiniPin" Checked="MiniPinChanged" Unchecked="MiniPinChanged" Click="MiniPin_Click" ToolTipService.ToolTip="窗口置顶" AutomationProperties.Name="窗口置顶" CornerRadius="16" Padding="8"><FontIcon Glyph="&#xE718;" FontSize="13"/></ToggleButton>
                     <Button x:Name="MiniMenuButton" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="更多迷你操作" AutomationProperties.Name="更多迷你操作" Padding="0" Width="32" Height="32">
                         <FontIcon Glyph="&#xE712;" FontSize="14"/>
-                        <Button.Flyout><MenuFlyout>
+                        <Button.Flyout><MenuFlyout Opening="LayoutMenu_Opening">
                             <MenuFlyoutItem Text="仅播放栏" Tag="1" Click="MiniView_Click"/>
                             <MenuFlyoutItem Text="下一种视图    Ctrl+Shift+M" Click="CycleMini_Click"/>
+                            <MenuFlyoutItem x:Name="MiniNextScreen" Text="移到下一块屏幕" Visibility="Collapsed" Click="NextScreen_Click"/>
                             <MenuFlyoutSubItem Text="停靠屏幕">
                                 <MenuFlyoutItem Text="左上角" Tag="LT" Click="Dock_Click"/>
                                 <MenuFlyoutItem Text="右上角" Tag="RT" Click="Dock_Click"/>
@@ -409,7 +410,7 @@
                             ToolTipService.ToolTip="更多操作" AutomationProperties.Name="更多操作">
                         <FontIcon Glyph="&#xE712;" FontSize="18"/>
                         <Button.Flyout>
-                            <MenuFlyout>
+                            <MenuFlyout Opening="LayoutMenu_Opening">
                                 <MenuFlyoutItem x:Name="MorePlaying" Text="正在播放" Click="NowPlaying_Click"/>
                                 <MenuFlyoutItem x:Name="ExitStrip" Text="恢复主窗口    Esc" Visibility="Collapsed" Click="Compact_Click" />
                                 <MenuFlyoutItem x:Name="NextStripMode" Text="返回电量速览" Visibility="Collapsed" Tag="0" Click="MiniView_Click"/>
@@ -461,7 +462,7 @@
                                     <MenuFlyoutItem Text="右半屏" Tag="Right" Click="ArrangeWindow_Click"/>
                                     <MenuFlyoutItem Text="靠右窄栏" Tag="Sidebar" Click="ArrangeWindow_Click"/>
                                     <MenuFlyoutItem x:Name="UndoLayout" IsEnabled="False" Text="恢复上次窗口布局" Click="UndoArrange_Click"/>
-                                    <!-- arrange -->
+                                    <MenuFlyoutItem x:Name="NextScreen" Text="移到下一块屏幕" Visibility="Collapsed" Click="NextScreen_Click"/>
                                 </MenuFlyoutSubItem>
                                 <MenuFlyoutSubItem Text="外观">
                                     <MenuFlyoutItem Text="跟随系统" Tag="system" Click="Theme_Click" />

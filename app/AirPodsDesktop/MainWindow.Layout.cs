@@ -81,4 +81,28 @@ public sealed partial class MainWindow
         Place(CurrentBounds.Dock(WorkArea(CurrentScreen), _dockCorner, RootGrid.XamlRoot.RasterizationScale));
         _lastDocked = _dockCorner == null ? null : CurrentBounds;
     }
+
+    private DisplayArea? NextDisplay()
+    {
+        try
+        {
+            var screens = DisplayArea.FindAll().OrderBy(x => x.WorkArea.X).ThenBy(x => x.WorkArea.Y).ToArray();
+            if (screens.Length < 2) return null;
+            var current = CurrentScreen.DisplayId;
+            int index = Array.FindIndex(screens, x => x.DisplayId.Equals(current));
+            return screens[(index + 1) % screens.Length];
+        }
+        catch (System.Runtime.InteropServices.COMException) { return null; }
+    }
+
+    private void LayoutMenu_Opening(object sender, object args) =>
+        MiniNextScreen.Visibility = NextScreen.Visibility = Show(NextDisplay() != null);
+
+    private void NextScreen_Click(object sender, RoutedEventArgs e)
+    {
+        if (NextDisplay() is not { } display) return;
+        var area = WorkArea(display);
+        var next = CurrentBounds.Arrange(area, "Center", RootGrid.XamlRoot.RasterizationScale);
+        Place(next);
+    }
 }
