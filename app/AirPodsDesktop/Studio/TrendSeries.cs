@@ -5,7 +5,23 @@ internal enum MetricKind
     Left, Right, Case, Gap, LowerBattery, Signal, WearCount, ChargeCount, WearSide, ChargeSide
 }
 
-internal readonly record struct TrendBucket(DateTimeOffset At, int Segment, int Low, int High, double Mean, int Count);
+internal readonly record struct TrendBucket(DateTimeOffset At, int Segment, int Low, int High, double Mean, int Count,
+    DateTimeOffset FirstAt, DateTimeOffset LowAt, DateTimeOffset HighAt)
+{
+    public static TrendBucket Single(Reading row, int segment, int value) =>
+        new(row.At, segment, value, value, value, 1, row.At, row.At, row.At);
+
+    public TrendBucket Add(Reading row, int sample) => this with
+    {
+        At = row.At,
+        LowAt = sample < Low ? row.At : LowAt,
+        HighAt = sample > High ? row.At : HighAt,
+        Low = Math.Min(Low, sample),
+        High = Math.Max(High, sample),
+        Mean = Mean + (sample - Mean) / (Count + 1),
+        Count = Count + 1
+    };
+}
 
 internal static class TrendSeries
 {
@@ -48,11 +64,9 @@ internal static class TrendSeries
             int sample = value.Value;
             if (result.Count != 0 && lastColumn == column && result[^1].Segment == segment)
             {
-                var old = result[^1];
-                result[^1] = new(row.At, segment, Math.Min(old.Low, sample), Math.Max(old.High, sample),
-                    (old.Mean * old.Count + sample) / (old.Count + 1), old.Count + 1);
+                result[^1] = result[^1].Add(row, sample);
             }
-            else result.Add(new(row.At, segment, sample, sample, sample, 1));
+            else result.Add(TrendBucket.Single(row, segment, sample));
             lastColumn = column;
         }
         return result.ToArray();

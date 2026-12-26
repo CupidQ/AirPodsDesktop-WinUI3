@@ -47,7 +47,7 @@ public sealed partial class HistoryPage
         TrendPlot.Children.Clear();
         _points = TrendSeries.Build(_rows, (MetricKind)Math.Max(0, Metric.SelectedIndex), WindowSeconds, (int)(width / 3));
         TrendInfo.Text = _points.Length == 0 ? "等待可用采样" :
-            $"{_points[0].At:HH:mm:ss} — {_points[^1].At:HH:mm:ss}  ·  {_points.Sum(p => p.Count)} 个采样";
+            $"{_points[0].FirstAt:HH:mm:ss} — {_points[^1].At:HH:mm:ss}  ·  {_points.Sum(p => p.Count)} 个采样";
         TrendCursor.IsEnabled = _points.Length > 1;
         TrendCursor.Maximum = Math.Max(1, _points.Length - 1);
         TrendCursor.Value = Math.Max(0, _points.Length - 1);
@@ -111,7 +111,7 @@ public sealed partial class HistoryPage
         var x = 10 + Math.Max(1, TrendPlot.ActualWidth - 20) * (1 - (end - p.At).TotalSeconds / WindowSeconds);
         _needle.X1 = _needle.X2 = x;
         if (!TrendPlot.Children.Contains(_needle)) TrendPlot.Children.Add(_needle);
-        Readout.Text = $"{p.At:HH:mm:ss}   ·   平均 {p.Mean:0.#}{Domain.Unit}  ·  {p.Count} 点  ·  {p.Low} 至 {p.High}{Domain.Unit}";
+        Readout.Text = $"{p.At:HH:mm:ss}   ·   平均 {p.Mean:0.#}{Domain.Unit}  ·  {p.Count} 点  ·  最低 {p.Low}{Domain.Unit}（{p.LowAt:HH:mm:ss}）  ·  最高 {p.High}{Domain.Unit}（{p.HighAt:HH:mm:ss}）";
         if (_anchor is TrendBucket reference) Comparison.Text = p.Segment != reference.Segment ? "无法跨中断区间比较" :
             $"相对 {reference.At:HH:mm:ss} 的均值变化 {p.Mean - reference.Mean:+0.#;-0.#;0}{Domain.Unit}  ·  间隔 {Math.Abs((p.At-reference.At).TotalSeconds):0} 秒";
     }

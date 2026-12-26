@@ -498,6 +498,15 @@ try
         Equal(2, points.Sum(p => p.Count));
         Equal(At(2).At, points[0].At);
     });
+    Check("Downsampling retains the exact times of spikes and the last sample", () =>
+    {
+        var rows = Enumerable.Range(0, 7200).Select(i => At(i, signal: i == 134 ? -99 : i == 135 ? -10 : -70)).ToArray();
+        var points = TrendSeries.Build(rows, MetricKind.Signal, 7200, 4);
+        Equal(7200, points.Sum(b => b.Count));
+        Equal(At(134).At, points.First().LowAt);
+        Equal(At(135).At, points.First().HighAt);
+        Equal(rows[^1].At, points.Last().At);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
