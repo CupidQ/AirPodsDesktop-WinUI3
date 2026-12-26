@@ -57,7 +57,8 @@
                     <CheckBox x:Name="ContinuousOnly" Content="只看未手动暂停的轮次" Click="Continuous_Click"/>
             <!-- filters -->
                     <ListView x:Name="RoundList" MaxHeight="220" AutomationProperties.Name="已完成的专注"/>
-                    <!-- review -->
+                            <Expander Header="各任务投入" HorizontalAlignment="Stretch"><StackPanel x:Name="Distribution" Spacing="10"/></Expander>
+            <!-- review -->
                 </StackPanel>
             </Expander>
             <!-- sections -->

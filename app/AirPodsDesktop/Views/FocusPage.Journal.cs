@@ -36,6 +36,16 @@ public sealed partial class FocusPage
         RoundList.ItemsSource = _filtered = entries.ToArray();
         if (selected is Entry row && _filtered.Contains(row)) RoundList.SelectedItem = selected;
         var total = _filtered.Sum(r => r.Milliseconds) / 60_000d;
+        Distribution.Children.Clear();
+        foreach (var group in _filtered.GroupBy(r => r.Subject).OrderByDescending(g => g.Sum(r => r.Milliseconds)))
+        {
+            var minutes = group.Sum(r => r.Milliseconds) / 60_000d;
+            var label = $"{(group.Key.Length == 0 ? "未命名" : group.Key)} · {minutes:0.#} 分钟";
+            Distribution.Children.Add(new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap });
+            var bar = new ProgressBar { Maximum = total, Value = minutes };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(bar, label);
+            Distribution.Children.Add(bar);
+        }
         Summary.Text = _filtered.Length == 0 ? "没有符合条件的专注记录" : $"{_filtered.Length} 轮 · 合计 {total:0.#} 分钟 · 平均 {total / _filtered.Length:0.#} 分钟";
     }
     private void Query_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) RenderJournal(true); }
