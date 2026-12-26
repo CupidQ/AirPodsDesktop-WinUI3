@@ -1055,6 +1055,21 @@ try
         Equal(20, result.LowThreshold);
         Equal(StyleOption.All.Count(o => !o.Private), profile.Values.Count);
     });
+    Check("Old layouts keep newly introduced settings and discard untrusted actions even after resaving", () =>
+    {
+        var path = Path.Combine(directory, "legacy-layout.json");
+        File.WriteAllText(path, """
+            {"Profiles":[{"Name":"legacy","NoArt":true,"Motion":2,"CloseToTray":true,
+            "ConcealTracks":false,"MiniSize":88,"DisabledModules":["events"]}]}
+            """);
+        var store = new PreferenceStore(path);
+        var p = store.Load();
+        var existing = new DesktopPreferences { ConcealTracks = true, MiniSize = 1, MotionSpeed = 2, SystemTitle = true };
+        Equal(true, p.Profiles.Single().Apply(existing) == (existing with { NoArt = true, Motion = 2 }));
+        Equal(2, p.Profiles.Single().Values.Count);
+        store.Save(p);
+        Equal(true, store.Load().Profiles.Single().Apply(existing) == (existing with { NoArt = true, Motion = 2 }));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

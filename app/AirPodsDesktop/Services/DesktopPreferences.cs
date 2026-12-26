@@ -90,8 +90,8 @@ internal sealed record DesktopPreferences
     internal DesktopPreferences Validated() => ValidateChoices() with
     {
         Profiles = (Profiles ?? []).Where(x => x != null && ValidName(x.Name, 36))
-            .DistinctBy(x => x.Name.Trim(), StringComparer.OrdinalIgnoreCase).Take(24)
-            .Select(x => x.Validated()).Where(x => x.Values.Count > 0).ToArray(),
+            .Select(x => x.Validated()).Where(x => x.Values.Count > 0)
+            .DistinctBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Take(24).ToArray(),
         PinnedTools = CleanList(PinnedTools, 256, 2048),
         DisabledModules = CleanList(DisabledModules, 128, 4096)
     };
