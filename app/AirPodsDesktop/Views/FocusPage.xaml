@@ -29,6 +29,7 @@
                 <NumberBox x:Name="Minutes" Header="每轮专注（分钟）" Minimum="1" Maximum="180" Value="25" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed" />
                     <NumberBox x:Name="Cycles" Header="轮数" Minimum="1" Maximum="12" Value="1" SpinButtonPlacementMode="Inline"/>
                 <NumberBox x:Name="Rest" Header="轮间休息（分钟，0 为连续专注）" Minimum="0" Maximum="60" Value="5" SpinButtonPlacementMode="Inline"/>
+                <CheckBox x:Name="WearOnly" Content="仅在佩戴耳机时累计专注时间"/>
             <!-- plan -->
             </StackPanel>
             <!-- sections -->

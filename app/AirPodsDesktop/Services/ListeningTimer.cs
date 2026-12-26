@@ -3,6 +3,8 @@ namespace AirPodsDesktop.Services;
 internal sealed class ListeningTimer
 {
     private long _last;
+    public bool Waiting { get; private set; }
+    public bool WearOnly { get; set; }
     private int _work;
     private int _rest;
     public bool Resting { get; private set; }
@@ -20,6 +22,7 @@ internal sealed class ListeningTimer
         _last = now;
         Paused = false;
         _work = minutes;
+        Waiting = false;
         _rest = Math.Clamp(rest, 0, 60);
         Resting = false;
         Round = 1;
@@ -34,6 +37,9 @@ internal sealed class ListeningTimer
         var delta = Math.Max(0, now - _last);
         if (Paused) return;
         _last = now;
+        var waiting = WearOnly && !worn && !Resting;
+        if (waiting != Waiting) { Waiting = waiting; Changed?.Invoke(); }
+        if (waiting) return;
         Left = Math.Max(0, Left - delta);
         if (!Active) Finished?.Invoke();
         if (Left == 0 && Round < Rounds)

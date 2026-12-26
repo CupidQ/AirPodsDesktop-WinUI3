@@ -11,13 +11,16 @@ public sealed partial class FocusPage : Page
     public FocusPage()
     {
         InitializeComponent();
+        WearOnly.IsChecked = Timer.WearOnly;
         Loaded += (_, _) => { Timer.Changed += Update; Update(); };
         Unloaded += (_, _) => Timer.Changed -= Update;
     }
 
     private void Launch_Click(object sender, RoutedEventArgs e)
     {
-        if (Studio.Catalog.Enabled("focus")) Timer.Start(Work, Environment.TickCount64, Cycles.Value >= 1 ? (int)Cycles.Value : 1, Rest.Value >= 0 ? (int)Rest.Value : 5);
+        if (!Studio.Catalog.Enabled("focus")) return;
+        Timer.WearOnly = WearOnly.IsChecked == true;
+        Timer.Start(Work, Environment.TickCount64, Cycles.Value >= 1 ? (int)Cycles.Value : 1, Rest.Value >= 0 ? (int)Rest.Value : 5);
     }
 
     private void Update()
@@ -33,6 +36,7 @@ public sealed partial class FocusPage : Page
         Finish.IsEnabled = Hold.IsEnabled = Timer.Active;
         Hold.Content = Timer.Paused ? "继续" : "暂停";
         if (Timer.Active && Timer.Resting) Phase.Text = "休息中";
+        if (Timer.Active && Timer.Waiting) { Phase.Text = "等待戴上耳机"; Due.Text = ""; }
         if (Timer.Active && Timer.Paused) Phase.Text = "已暂停";
         if (Timer.Active) Phase.Text += $"   {Timer.Round} / {Timer.Rounds}";
     }
