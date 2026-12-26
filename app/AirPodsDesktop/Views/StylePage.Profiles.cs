@@ -40,11 +40,13 @@ public sealed partial class StylePage
         Store([.. App.Options.Profiles, value], value.Name, "已保存当前布局");
     }
 
+    private AppearanceProfile? _previous;
     private void ApplyProfile(AppearanceProfile profile)
     {
         var previous = App.Options;
         Save(profile.Apply(previous));
         if (Problem.IsOpen) return;
+        _previous = AppearanceProfile.Capture("上次布局", previous);
         Build();
         PresetStatus.Text = $"已应用 {profile.Name}，启动设置将在下次打开应用时生效。";
     }
@@ -53,5 +55,11 @@ public sealed partial class StylePage
     {
         if (SelectedProfile != null) ApplyProfile(SelectedProfile);
         else PresetStatus.Text = "请先选择布局";
+    }
+
+    private void UndoLayout_Click(object sender, RoutedEventArgs e)
+    {
+        if (_previous != null) ApplyProfile(_previous);
+        else PresetStatus.Text = "本页还没有切换布局";
     }
 }

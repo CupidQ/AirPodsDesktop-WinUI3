@@ -13,6 +13,7 @@
                     <ComboBox x:Name="PresetBox" Header="已保存的布局" HorizontalAlignment="Stretch" PlaceholderText="暂无方案"/>
                     <TextBlock x:Name="PresetStatus" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
                     <Button Content="应用所选布局" Click="ApplyLayout_Click" HorizontalAlignment="Stretch"/>
+                    <Button Content="撤销布局切换" Click="UndoLayout_Click" HorizontalAlignment="Stretch"/>
                     <!-- Presets -->
                 </StackPanel>
             </Expander>
