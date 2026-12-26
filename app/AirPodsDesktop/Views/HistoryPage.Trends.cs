@@ -43,6 +43,7 @@ public sealed partial class HistoryPage
             $"{_points[0].At:HH:mm:ss} — {_points[^1].At:HH:mm:ss}  ·  {_points.Sum(p => p.Count)} 个采样";
         if (_points.Length == 0) return;
         var (low, high, unit) = Domain;
+        TrendInfo.Text += $"  ·  最低 {_points.Min(p => p.Low)}{unit}  ·  最高 {_points.Max(p => p.High)}{unit}";
         var end = _rows[^1].At;
         var start = end.AddSeconds(-WindowSeconds);
         var brush = (Brush)Application.Current.Resources["BrandBrush"];
