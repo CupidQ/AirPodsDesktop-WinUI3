@@ -54,7 +54,11 @@ public sealed partial class StylePage
                 layout = await LayoutTransfer.ReadAsync(input);
             if (!IsLoaded) return;
             string name = LayoutTransfer.AvailableName(layout.Name, App.Options.Profiles);
-            if (!await ConfirmSettings($"加入布局“{name}”？", "加入后可手动应用，当前外观不变。") || !IsLoaded) return;
+            var next = layout.Apply(App.Options);
+            string delta = string.Join("\n", DescribeChanges(next));
+            string preview = delta.Length == 0 ? "与当前外观一致。" : "若完整应用将更改下列选项。\n" + delta;
+            if (!await ConfirmSettings($"加入布局“{name}”？", "加入后可手动应用，当前外观不变。\n" + preview)
+                || !IsLoaded) return;
             var copy = layout with { Name = name };
             TransferStatus.Text = Store([.. App.Options.Profiles, copy], name, "已导入") ?
                 $"已加入“{name}”，当前外观未更改。" : "无法保存布局，请检查设置。";

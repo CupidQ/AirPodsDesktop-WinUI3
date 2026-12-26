@@ -113,8 +113,7 @@ public sealed partial class StylePage
         ApplySelected.IsEnabled = false;
         if (SelectedProfile is not { } selected) { Differences.Text = ""; return; }
         var scoped = Scoped(selected);
-        var delta = StyleOption.All.Where(o => o.Read(scoped) != o.Read(App.Options))
-            .Select(o => $"{o.Title}   ·   {o.Label(App.Options)} → {o.Label(scoped)}").ToArray();
+        var delta = DescribeChanges(scoped);
         Differences.Text = delta.Length == 0 ? "与当前布局一致" : string.Join("\n", delta);
         PreviewChanges.Header = $"预览更改  ·  {delta.Length} 项";
         ApplySelected.IsEnabled = delta.Length > 0;
@@ -159,4 +158,8 @@ public sealed partial class StylePage
 
     private void OnlyMotion_Click(object sender, RoutedEventArgs e) => SetScope(false);
     private void AllScope_Click(object sender, RoutedEventArgs e) => SetScope(true);
+
+    private static string[] DescribeChanges(DesktopPreferences scoped) =>
+        StyleOption.All.Where(o => o.Read(scoped) != o.Read(App.Options))
+            .Select(o => $"{o.Title}   ·   {o.Label(App.Options)} → {o.Label(scoped)}").ToArray();
 }
