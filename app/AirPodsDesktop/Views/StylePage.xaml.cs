@@ -71,7 +71,7 @@ public sealed partial class StylePage : Page
 
     private void Save(DesktopPreferences options)
     {
-        try { App.SaveOptions(options); Problem.IsOpen = false; }
+        try { App.SaveOptions(options); Problem.IsOpen = false; PreviewLayout(); }
         catch (Exception ex) { Problem.Message = ex.Message; Problem.IsOpen = true; Build(); }
     }
 

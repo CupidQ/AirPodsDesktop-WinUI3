@@ -41,10 +41,10 @@ public sealed partial class StylePage
     }
 
     private AppearanceProfile? _previous;
-    private void ApplyProfile(AppearanceProfile profile)
+    private void ApplyProfile(AppearanceProfile profile, bool restore = false)
     {
         var previous = App.Options;
-        Save(profile.Apply(previous, useDevice: UseDevice.IsChecked == true, useBar: UseBar.IsChecked == true, useLaunch: UseLaunch.IsChecked == true, useWindow: UseWindow.IsChecked == true));
+        Save(restore ? profile.Apply(previous) : profile.Apply(previous, useDevice: UseDevice.IsChecked == true, useBar: UseBar.IsChecked == true, useLaunch: UseLaunch.IsChecked == true, useWindow: UseWindow.IsChecked == true));
         if (Problem.IsOpen) return;
         _previous = AppearanceProfile.Capture("上次布局", previous);
         Build();
@@ -59,7 +59,7 @@ public sealed partial class StylePage
 
     private void UndoLayout_Click(object sender, RoutedEventArgs e)
     {
-        if (_previous != null) ApplyProfile(_previous);
+        if (_previous != null) ApplyProfile(_previous, true);
         else PresetStatus.Text = "本页还没有切换布局";
     }
 
@@ -96,5 +96,15 @@ public sealed partial class StylePage
     {
         if (_removed == null) { PresetStatus.Text = "没有可恢复的方案"; return; }
         if (Store([.. App.Options.Profiles, _removed], _removed.Name, "已恢复方案")) _removed = null;
+    }
+
+    private void Layout_Changed(object sender, SelectionChangedEventArgs e) => PreviewLayout();
+
+    private void PreviewLayout()
+    {
+        if (Differences == null) return;
+        if (SelectedProfile is not { } selected) { Differences.Text = ""; return; }
+        var delta = selected.Differences(App.Options).ToArray();
+        Differences.Text = delta.Length == 0 ? "与当前布局一致" : $"{delta.Length} 处不同   ·   " + string.Join("、", delta);
     }
 }

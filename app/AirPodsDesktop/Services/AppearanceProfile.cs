@@ -48,4 +48,27 @@ internal sealed record AppearanceProfile(
         VerticalTiles = useDevice ? VerticalTiles : current.VerticalTiles,
         NoImbalance = useDevice ? NoImbalance : current.NoImbalance,
     };
+
+    public IEnumerable<string> Differences(DesktopPreferences p)
+    {
+        if (Material != p.Material) yield return "窗口背景";
+        if (Navigation != p.Navigation) yield return "导航位置";
+        if (PaneSize != p.PaneSize) yield return "侧栏宽度";
+        if (Motion != p.Motion) yield return "切页动画";
+        if (StartPage != p.StartPage) yield return "启动页";
+        if (WindowSize != p.WindowSize) yield return "窗口大小";
+        if (DefaultPin != p.DefaultPin) yield return "启动置顶";
+        if (BarDensity != p.BarDensity) yield return "播放栏间距";
+        if (HideTracks != p.HideTracks) yield return "隐藏切歌";
+        if (HideScan != p.HideScan) yield return "隐藏扫描";
+        if (StripDetail != p.StripDetail) yield return "底栏摘要";
+        if (MiniSize != p.MiniSize) yield return "迷你宽度";
+        if (DeviceDensity != p.DeviceDensity) yield return "设备页间距";
+        if (NoArt != p.NoArt) yield return "隐藏插图";
+        if (NoSignal != p.NoSignal) yield return "隐藏信号";
+        if (LargeNumbers != p.LargeNumbers) yield return "大号数字";
+        if (InvertEars != p.InvertEars) yield return "交换左右";
+        if (VerticalTiles != p.VerticalTiles) yield return "纵向排列";
+        if (NoImbalance != p.NoImbalance) yield return "隐藏差距";
+    }
 }
