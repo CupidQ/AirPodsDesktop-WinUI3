@@ -200,7 +200,7 @@ public sealed partial class DevicePage : Page
 
     private void UpdateArtwork()
     {
-        var wide = !App.Options.NoArt && DeviceHero.ActualWidth >= 490;
+        var wide = Studio.Catalog.Enabled("art") && !App.Options.NoArt && DeviceHero.ActualWidth >= 490;
         var max = _renderedState?.Model is 11 or 12;
         EarbudsArtwork.Visibility = wide && !max ? Visibility.Visible : Visibility.Collapsed;
         MaxArtwork.Visibility = wide && max ? Visibility.Visible : Visibility.Collapsed;

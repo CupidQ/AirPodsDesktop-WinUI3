@@ -16,6 +16,7 @@ internal static partial class Catalog
         new("shortsignal", "实时信号图", "保留最近两分钟的图形采样，不影响当前设备的信号显示。"),
         new("duration", "累计时长", "只累计佩戴和双耳使用时间，不记录播放内容。"),
         new("indicator", "播放器状态跟随", "根据 Windows 媒体事件更新底部图标。关闭后仍能手动控制。"),
+        new("art", "设备插图", "显示矢量耳机图和单耳佩戴高亮。"),
     ];
 
     public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);
