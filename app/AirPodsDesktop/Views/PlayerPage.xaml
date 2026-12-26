@@ -80,6 +80,7 @@
                                 <MenuFlyoutItem Text="合并同秒书签" Click="Combine_Click"/>
                                 <MenuFlyoutItem Text="取出选中书签的备注" Click="EditNote_Click"/>
                                 <MenuFlyoutItem Text="移到当前播放位置" Click="MoveMark_Click"/>
+                                <MenuFlyoutItem Text="移到滑块选择处" Click="MovePreview_Click"/>
                                 <!-- editMenu -->
                             </MenuFlyout>
                         </Button.Flyout>

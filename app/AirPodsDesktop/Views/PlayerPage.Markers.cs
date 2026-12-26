@@ -286,4 +286,10 @@ public sealed partial class PlayerPage
     {
         MoveTo(_moment);
     }
+
+    private void MovePreview_Click(object sender, RoutedEventArgs e)
+    {
+        if (_seeking) MoveTo(_length * (Position.Value / 100));
+        else NoteStatus.Text = "先拖动播放滑块，再移动书签";
+    }
 }
