@@ -254,6 +254,7 @@ public sealed partial class MainWindow : Window
     private DateTimeOffset _hideNotice;
     private void Notify(string title, string detail)
     {
+        if (!Studio.Catalog.Enabled("notices")) return;
         if (_mutedUntil > DateTimeOffset.Now) return;
         if (App.Options.QuietNight && DateTime.Now.Hour is >= 22 or < 8) return;
         if ((!AppWindow.IsVisible || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
@@ -266,6 +267,7 @@ public sealed partial class MainWindow : Window
 
     private void ExpireNotice()
     {
+        if (!Studio.Catalog.Enabled("notices")) { BatteryNotice.IsOpen = false; return; }
         if (_alerts.RestDue(App.Options.BreakReminder && App.Core.IsScannerRunning && _stripInfo?.IsAnyInEar == true, Environment.TickCount64))
             Notify("休息一下", "已连续佩戴约一小时，可以摘下耳机休息片刻。");
         if (_mutedUntil <= DateTimeOffset.Now)
