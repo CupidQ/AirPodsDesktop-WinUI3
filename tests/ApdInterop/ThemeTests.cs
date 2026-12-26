@@ -63,5 +63,14 @@ internal static class ThemeTests
                     Contrast(colors, "SurfaceBrush", role, 3);
             }
         });
+        check("High contrast preserves all relevant semantic brushes and uses Windows colors", () =>
+        {
+            var dict = Document().Descendants().Single(e => (string?)e.Attribute(X + "Key") == "HighContrast");
+            var set = dict.Elements().ToDictionary(e => e.Attribute(X + "Key")!.Value, e => e.Attribute("Color")!.Value);
+            foreach (var key in new[] { "PageBackgroundBrush", "SurfaceBrush", "BrandBrush", "PowerOkBrush", "PowerLowBrush", "DeviceStageBrush", "SoftStrokeBrush" })
+                Equal(true, set[key].StartsWith("{ThemeResource SystemColor", StringComparison.Ordinal));
+            Equal("{ThemeResource SystemColorHighlightTextColor}", set["OnBrandBrush"]);
+            Equal("{ThemeResource SystemColorHighlightColor}", set["ActionBackgroundBrush"]);
+        });
     }
 }
