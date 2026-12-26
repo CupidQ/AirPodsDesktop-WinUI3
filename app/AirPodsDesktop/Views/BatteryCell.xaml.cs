@@ -43,7 +43,8 @@ public sealed partial class BatteryCell : UserControl
         Label.Text = value.Name;
         Caption.Text = value.Level;
         StateText.Text = value.State;
-        Caption.FontSize = App.Options.LargeNumbers ? 26 : 20;
+        Caption.FontSize = App.Options.LargeNumbers ? 26 : _compact ? 22 : 20;
+        if (_compact) Gauge.Width = Gauge.Height = App.Options.LargeNumbers ? 80 : 72;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Surface, value.AccessibleLabel);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(Surface, "查看电量详情和提醒设置");
         ToolTipService.SetToolTip(Surface, value.AccessibleLabel + "\n" +
@@ -111,6 +112,22 @@ public sealed partial class BatteryCell : UserControl
         _tone = tone;
         Meter.Style = (Style)Application.Current.Resources[tone + "Ellipse"];
         NativeGauge.Style = (Style)Application.Current.Resources[tone + "Gauge"];
+    }
+
+    private bool _compact;
+
+    internal void UseCompactLayout()
+    {
+        _compact = true;
+        Body.RowSpacing = 3;
+        Surface.Padding = new Thickness(5, 7, 5, 7);
+        Surface.CornerRadius = new CornerRadius(13);
+        Surface.VerticalAlignment = VerticalAlignment.Stretch;
+        Surface.VerticalContentAlignment = VerticalAlignment.Center;
+        Label.FontSize = 13;
+        StateText.MaxLines = 1;
+        StateText.TextTrimming = TextTrimming.CharacterEllipsis;
+        Gauge.Width = Gauge.Height = App.Options.LargeNumbers ? 80 : 72;
     }
 
     internal void ArrangeRow(bool row)
