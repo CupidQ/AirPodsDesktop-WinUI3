@@ -148,7 +148,12 @@ public sealed partial class ControlPage : Page
         }
         catch (Exception ex)
         {
-            if (_loaded && version == _version) ActionText.Text = ex.Message;
+            if (_loaded && version == _version)
+            {
+                ActionText.Text = ex.Message;
+                MotionFx.Arrive(ActionText, x: -7, y: 0);
+                if (_snapshot is { } confirmed) Render(confirmed);
+            }
             try
             {
                 var state = await App.Controls.StateAsync();
