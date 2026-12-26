@@ -19,6 +19,7 @@ public sealed partial class DevicePage
         var settings = App.Core.GetSettings();
         _filters = (settings.RssiMin, settings.BoundDeviceAddress);
         Diagnosis.Visibility = Visibility.Visible;
+        MotionFx.Arrive(Diagnosis, y: 6);
         if (_sampleTimer == null)
         {
             _sampleTimer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -34,6 +35,7 @@ public sealed partial class DevicePage
         ShowDiagnosis(data);
         if (data.Finished)
         {
+            MotionFx.Fade(Finding);
             CheckBroadcasts.Content = "重新检查 30 秒";
             Native.apd_sample_broadcasts(0);
             _sampleTimer?.Stop();

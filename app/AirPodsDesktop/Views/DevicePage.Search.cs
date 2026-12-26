@@ -103,7 +103,7 @@ public sealed partial class DevicePage
         {
             _waitTimer.Stop();
             if (!IsLoaded || _renderedState != null || !App.Core.IsScannerRunning) return;
-            SearchWait.Text = "还没有收到广播。若耳机已经配对，请尝试合盖后重新打开，或暂时断开其他正在使用它的设备。";
+            SearchWait.Text = "还没有收到符合条件的耳机广播。可检查 30 秒，看看是否被扫描范围或地址锁定挡住了。";
             SearchWait.Visibility = Visibility.Visible;
             TroubleLink.Visibility = Visibility.Visible;
             MotionFx.Arrive(SearchWait, y: 5);
