@@ -73,4 +73,23 @@ public sealed partial class MainWindow
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PanelToggle, label);
         PanelSkip.Visibility = Show(frame == null || frame.Time.Seekable);
     }
+
+    private void RenderPreviewFrame(MediaFrame frame)
+    {
+        if (MediaTitle.Text != frame.Caption.Title)
+        {
+            MediaTitle.Text = frame.Caption.Title;
+            MotionFx.Arrive(MediaTitle, y: 4);
+        }
+        PanelState.Text = frame.State + frame.Rate;
+        SetPanelTransport(frame);
+        MediaArtist.Text = frame.Caption.Artist;
+        MediaArtist.Visibility = Show(frame.Caption.Artist.Length > 0);
+        PlaybackProgress.Visibility = Show(frame.Time.Available);
+        PlaybackProgress.Value = frame.Progress;
+        TimeCode.Text = frame.Clock;
+        TimeCode.Visibility = Show(frame.Time.Available);
+        ToolTipService.SetToolTip(PlaybackProgress, frame.Time.UntilEnd() is { } left ?
+            "按当前速度还需 " + MediaTime.Format(left) : null);
+    }
 }

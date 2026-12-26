@@ -129,19 +129,7 @@ public sealed partial class MainWindow
         {
             var frame = await App.Playback.PreviewAsync(_panelMedia, _panelRevealed);
             if (!Valid() || frame == null) return;
-            if (MediaTitle.Text != frame.Caption.Title)
-            {
-                MediaTitle.Text = frame.Caption.Title;
-                MotionFx.Arrive(MediaTitle, y: 4);
-            }
-            PanelState.Text = frame.State + frame.Rate;
-            SetPanelTransport(frame);
-            MediaArtist.Text = frame.Caption.Artist;
-            MediaArtist.Visibility = Show(frame.Caption.Artist.Length > 0);
-            PlaybackProgress.Visibility = Show(frame.Time.Available);
-            PlaybackProgress.Value = frame.Progress;
-            TimeCode.Text = frame.Clock;
-            TimeCode.Visibility = Show(frame.Time.Available);
+            RenderPreviewFrame(frame);
         }
         finally { _readingMedia = false; }
     }
@@ -154,6 +142,8 @@ public sealed partial class MainWindow
         _panelRevealed = false;
         MediaTitle.Text = MediaArtist.Text = TimeCode.Text = "";
         PlaybackProgress.Visibility = Visibility.Collapsed;
+        ToolTipService.SetToolTip(PlaybackProgress, null);
+        PanelState.Text = "";
         PlaybackProgress.Value = 0;
     }
 
