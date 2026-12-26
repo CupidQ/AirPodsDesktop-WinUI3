@@ -147,6 +147,15 @@ namespace AirPodsDesktop
                         await RenderPreview("player");
                         var settings = App.Options;
                         HideMedia();
+                        NowPlaying_Click(Transport, new RoutedEventArgs());
+                        await Task.Delay(280);
+                        if (!NowPlayingPanel.IsOpen || _mediaClock.IsEnabled || !MediaTitle.Text.Contains("隐藏") ||
+                            RevealPanel.Visibility == Visibility.Visible || PlaybackProgress.Visibility == Visibility.Visible)
+                            throw new InvalidOperationException("Protected popup attempted a media read");
+                        NowPlayingPanel.Hide();
+                        await Task.Delay(280);
+                        if (MediaTitle.Text.Length != 0 || MediaArtist.Text.Length != 0 || TimeCode.Text.Length != 0)
+                            throw new InvalidOperationException("Popup retained metadata");
                         player.CheckPlayerPrivacy();
                         HideMedia();
                         if (!App.Media.Shield || App.Options != settings || !ShieldMedia.IsChecked)
