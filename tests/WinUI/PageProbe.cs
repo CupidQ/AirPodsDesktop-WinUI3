@@ -146,6 +146,7 @@ namespace AirPodsDesktop
                         await player.CheckStage();
                         await RenderPreview("player");
                         await player.ProbeNotes();
+                        Note("APD_UI chapter_groups");
                         Note("APD_UI bookmarks");
                         await player.ProbeArt();
                         Note("APD_UI artwork_pixels");
@@ -746,6 +747,17 @@ namespace AirPodsDesktop.Views
             var second = _marks[1];
             if (MarkList.SelectedItem is not Mark selected || second.Id != selected.Id || !SaveNote.IsEnabled)
                 throw new InvalidOperationException("Duplicate selection lost");
+            await Task.Delay(200);
+            if (TrackTicks.Children.Count != 1 || TrackTicks.Children[0] is not Button tick ||
+                tick.Tag is not ChapterGroup { Items.Count: 2 }) throw new InvalidOperationException("Dense group overlap");
+            Tick_Click(tick, new RoutedEventArgs());
+            await Task.Delay(280);
+            if (_chapterMenu?.Content is not ListView { Items.Count: 2 })
+                throw new InvalidOperationException("Chapter chooser did not open");
+            CloseChapterMenu();
+            await Task.Delay(220);
+            if (_chapterMenu != null || MarkList.SelectedItem is not Mark stillSelected || second.Id != stillSelected.Id)
+                throw new InvalidOperationException("Picker changed selection without consent");
             Note.Text = "新备注";
             RenameMark_Click(this, new RoutedEventArgs());
             FilterMarks.Text = "重复";
