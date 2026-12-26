@@ -25,4 +25,12 @@ internal static class ModulePolicy
         "setup" or "commands" => "连接与快捷操作",
         _ => "界面与动效"
     };
+
+    public static string[] ChangeGroup(IEnumerable<string> disabled, IEnumerable<string> group, bool enable)
+    {
+        var updated = disabled.ToHashSet(StringComparer.Ordinal);
+        if (enable) updated.ExceptWith(group);
+        else updated.UnionWith(group);
+        return updated.Order(StringComparer.Ordinal).ToArray();
+    }
 }

@@ -24,6 +24,18 @@ public sealed partial class ComponentsPage
         void Show()
         {
             if (list.Children.Count > 0) return;
+            if (!Filtering && entries.Length > 1)
+            {
+                var groupActions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+                foreach (bool enable in new[] { true, false })
+                {
+                    var action = new Button { Content = enable ? "启用本组" : "关闭本组" };
+                    action.Click += (_, _) => Apply(ModulePolicy.ChangeGroup(App.Options.DisabledModules,
+                        entries.Select(m => m.Id), enable));
+                    groupActions.Children.Add(action);
+                }
+                list.Children.Add(groupActions);
+            }
             foreach (var item in entries) list.Children.Add(CreateRow(item));
         }
         section.Expanding += (_, _) =>

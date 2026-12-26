@@ -798,6 +798,13 @@ try
         Equal(false, ModulePolicy.Active("bookmarks", ["mediaInfo"]));
         Equal(true, ModulePolicy.Active("player", ["mediaInfo"]));
     });
+    Check("Group changes preserve user choices outside the targeted category", () =>
+    {
+        string[] before = ["mixer", "player", "other"];
+        var changed = ModulePolicy.ChangeGroup(before, ["mixer", "volume"], true);
+        Equal("other,player", string.Join(",", changed));
+        Equal("mixer,other,player,volume", string.Join(",", ModulePolicy.ChangeGroup(before, ["volume"], false)));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
