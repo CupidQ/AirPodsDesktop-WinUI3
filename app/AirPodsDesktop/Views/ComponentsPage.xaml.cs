@@ -25,7 +25,11 @@ public sealed partial class ComponentsPage : Page
 
     private void Render()
     {
-        Collection.Text = Catalog.NeedsSamples ? "分析组件共享一份采样，仅在本次使用记录开启时采集。" : "已暂停分析采样，保留已有记录。";
+        var recording = Catalog.Modules.Where(m => m.Enabled && m.Id is "events" or "shortsignal" or "duration" or "journal")
+            .Select(m => m.Name).ToList();
+        if (Catalog.NeedsSamples) recording.Add("共享采样");
+        Collection.Text = recording.Count > 0 ? "本次可记录 · " + string.Join("、", recording) :
+            "本次使用和专注记录均已暂停。设备实时显示不受影响。";
         int paused = Catalog.Modules.Count(m => m.Suspended);
         Scope.Text = paused == 0 ? "关闭组件会隐藏入口并停用相应任务。" :
             $"{paused} 个组件因依赖项暂停，启用所需组件后自动恢复。";
