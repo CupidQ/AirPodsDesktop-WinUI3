@@ -63,6 +63,7 @@ public sealed unsafe class CoreBridge : IDisposable
 
     public DeviceInfo? GetState()
     {
+        if (!IsScannerRunning) return null;
         unsafe
         {
             Native.ApdDeviceState st;
@@ -155,6 +156,8 @@ public sealed unsafe class CoreBridge : IDisposable
 
         void Raise()
         {
+            if (!IsScannerRunning && evt is Native.ApdEvent.StateUpdated or Native.ApdEvent.LidToggled
+                or Native.ApdEvent.BothInEar or Native.ApdEvent.LowBattery) return;
             switch (evt)
             {
                 case Native.ApdEvent.StateUpdated:

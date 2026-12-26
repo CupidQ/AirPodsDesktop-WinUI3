@@ -45,7 +45,6 @@ public sealed partial class DevicePage : Page
             }
             App.Core.StateUpdated += OnState;
             App.Core.Lost += OnLost;
-            App.Core.Disconnected += OnLost;
             App.Core.ScannerStatusChanged += OnScannerStatus;
             App.Core.SettingsChanged += OnSettings;
             UpdateActions();
@@ -63,7 +62,6 @@ public sealed partial class DevicePage : Page
             Array.Clear(_checks);
             App.Core.StateUpdated -= OnState;
             App.Core.Lost -= OnLost;
-            App.Core.Disconnected -= OnLost;
             App.Core.ScannerStatusChanged -= OnScannerStatus;
             App.Core.SettingsChanged -= OnSettings;
             ClearRenderedState();

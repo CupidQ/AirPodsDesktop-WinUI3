@@ -67,7 +67,6 @@ public sealed partial class MainWindow : Window
         _detect = App.Core.GetSettings().AutomaticEarDetection;
         App.Core.LowBattery += OnLowBattery;
         App.Core.Lost += (_, _) => OnStateUpdated(this, null);
-        App.Core.Disconnected += (_, _) => UpdateTrayTooltip(null);
         App.Core.ScannerFailed += (_, _) => ScanError.IsOpen = true;
         App.Playback.Notice += message =>
         {
@@ -337,7 +336,7 @@ public sealed partial class MainWindow : Window
             {
                 _ = DispatcherQueue.TryEnqueue(() =>
                 {
-                    if (App.Core.GetState() is { Case.IsLidOpened: true } info)
+                    if (!_exiting && App.Core.IsScannerRunning && App.Core.GetState() is { Case.IsLidOpened: true } info)
                         Notify(info.ModelName, $"左 {info.Left.Display}   右 {info.Right.Display}   盒 {info.Case.Display}");
                 });
             }
