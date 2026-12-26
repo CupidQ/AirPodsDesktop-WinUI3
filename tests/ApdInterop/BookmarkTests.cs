@@ -27,5 +27,17 @@ internal static class BookmarkTests
             Equal(c.Id, next.Id);
             Equal(true, b.Rename(c, "stale") == null);
         });
+        check("Deleted duplicates return to their original position and capacity is enforced", () =>
+        {
+            var b = new BookmarkBook();
+            var first = b.Add(default, "same")!;
+            for (int i = 1; i < BookmarkBook.Limit; i++) b.Add(default, "same");
+            Equal(false, b.Add(default, "too many") != null);
+            Equal(true, b.Remove(first));
+            Equal(first, b.RestoreRemoved()!);
+            Equal(first, b.Rows[0]);
+            Equal(80, b.Rows.Count);
+            Equal(true, b.RestoreRemoved() == null);
+        });
     }
 }

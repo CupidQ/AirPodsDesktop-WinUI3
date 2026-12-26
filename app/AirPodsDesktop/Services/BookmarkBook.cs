@@ -32,4 +32,22 @@ internal sealed class BookmarkBook
         Set(_rows.Select(r => r == selected ? replacement : r));
         return replacement;
     }
+
+    public Mark? Removed { get; private set; }
+
+    public bool Remove(Mark row)
+    {
+        if (!_rows.Contains(row)) return false;
+        Set(_rows.Where(x => x != row));
+        Removed = row;
+        return true;
+    }
+
+    public Mark? RestoreRemoved()
+    {
+        if (Removed is not { } row || _rows.Length >= Limit) return null;
+        Set(_rows.Append(row));
+        Removed = null;
+        return row;
+    }
 }
