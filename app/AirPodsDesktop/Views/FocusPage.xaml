@@ -53,6 +53,7 @@
                     <ComboBox x:Name="SortRounds" SelectedIndex="0" Header="排序" SelectionChanged="Review_Changed" HorizontalAlignment="Stretch">
                         <ComboBoxItem Content="最新优先"/><ComboBoxItem Content="时长优先"/><ComboBoxItem Content="按任务名"/>
                     </ComboBox>
+                    <TextBlock x:Name="Summary" FontWeight="SemiBold" TextWrapping="Wrap"/>
             <!-- filters -->
                     <ListView x:Name="RoundList" MaxHeight="220" AutomationProperties.Name="已完成的专注"/>
                     <!-- review -->

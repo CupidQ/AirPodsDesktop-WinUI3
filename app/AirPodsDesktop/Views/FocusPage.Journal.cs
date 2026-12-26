@@ -8,6 +8,7 @@ namespace AirPodsDesktop.Views;
 public sealed partial class FocusPage
 {
     private Entry? _newest;
+    private Entry[] _filtered = [];
     private long _minute;
     private void RenderJournal(bool force = false)
     {
@@ -30,7 +31,11 @@ public sealed partial class FocusPage
             2 => entries.OrderBy(r => r.Subject),
             _ => entries
         };
-        RoundList.ItemsSource = entries.ToArray();
+        var selected = RoundList.SelectedItem;
+        RoundList.ItemsSource = _filtered = entries.ToArray();
+        if (selected is Entry row && _filtered.Contains(row)) RoundList.SelectedItem = selected;
+        var total = _filtered.Sum(r => r.Milliseconds) / 60_000d;
+        Summary.Text = _filtered.Length == 0 ? "没有符合条件的专注记录" : $"{_filtered.Length} 轮 · 合计 {total:0.#} 分钟 · 平均 {total / _filtered.Length:0.#} 分钟";
     }
     private void Query_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) RenderJournal(true); }
     private void Review_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) RenderJournal(true); }
