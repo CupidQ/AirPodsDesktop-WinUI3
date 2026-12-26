@@ -9,6 +9,9 @@ internal sealed partial class PlaybackService
         int privacy = App.Media.Version, version = cache.Version;
         bool Open() => cache.Version == version && App.Media.CanShow(privacy, reveal);
         if (!Open()) return null;
+#if APD_PAGE_PROBE
+        return await Task.FromResult(PreviewFixture);
+#else
         try
         {
             var source = await CurrentAsync();
@@ -31,6 +34,7 @@ internal sealed partial class PlaybackService
             return new(caption, time, PlaybackLabel(info?.PlaybackStatus), playing, actions);
         }
         catch { return Open() ? MediaFrame.Failed : null; }
+#endif
     }
 
     public static string PlaybackLabel(Status? status) => status switch

@@ -207,6 +207,8 @@ namespace AirPodsDesktop
                 Note("APD_UI transport_overflow");
                 if (MiniPanel.ActualHeight < 80) throw new InvalidOperationException("Mini panel not visible");
                 await ProbeMiniCells(fake);
+                await ProbeMiniModes();
+                Note("APD_UI mini_modes");
                 Note("APD_UI compact_battery");
                 ToggleMini();
                 await Task.Delay(620);
@@ -214,6 +216,18 @@ namespace AirPodsDesktop
             }
             catch (Exception ex) { Note("APD_UI_FAILED " + ex); }
             finally { _exiting = true; Close(); }
+        }
+
+        private async Task ProbeMiniModes()
+        {
+            MiniView_Click(MiniFocusTab, new RoutedEventArgs());
+            await Task.Delay(290);
+            if (MiniFocus.Visibility != Visibility.Visible || MiniFocusTab.IsChecked != true ||
+                MiniCells.Visibility == Visibility.Visible || MiniClock.Text.Length == 0)
+                throw new InvalidOperationException("Mini focus view not ready");
+            await RenderPreview("mini-focus");
+            MiniView_Click(MiniPowerTab, new RoutedEventArgs());
+            await Task.Delay(240);
         }
 
         private async Task ProbeMiniCells(DeviceInfo fake)
@@ -942,5 +956,13 @@ namespace AirPodsDesktop.Views
             TimeMode_Click(this, new RoutedEventArgs());
             await Task.Delay(340);
         }
+    }
+}
+
+namespace AirPodsDesktop.Services
+{
+    internal sealed partial class PlaybackService
+    {
+        public MediaFrame? PreviewFixture { get; set; }
     }
 }
