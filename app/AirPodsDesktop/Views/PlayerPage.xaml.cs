@@ -26,9 +26,10 @@ public sealed partial class PlayerPage : Page
         InitializeComponent();
         Position.ValueChanged += (_, _) => { if (!_autoPosition) _seeking = true; };
         Rate.ItemsSource = new[] { "0.5×", "0.75×", "1×", "1.25×", "1.5×", "1.75×", "2×" };
+        Markers.Visibility = Studio.Catalog.Enabled("bookmarks") ? Visibility.Visible : Visibility.Collapsed;
         _clock.Tick += (_, _) => Tick();
         Loaded += async (_, _) => { _clock.Start(); await RefreshAsync(); };
-        Unloaded += (_, _) => { _clock.Stop(); _revision++; Subscribe(null); Cover.Source = null; if (_manager != null) _manager.SessionsChanged -= SessionsChanged; _manager = null; };
+        Unloaded += (_, _) => { _clock.Stop(); ResetMarks(); _revision++; Subscribe(null); Cover.Source = null; if (_manager != null) _manager.SessionsChanged -= SessionsChanged; _manager = null; };
     }
 
     private async Task RefreshAsync()
@@ -62,6 +63,7 @@ public sealed partial class PlayerPage : Page
         Remaining.Text = "";
         _seeking = false;
         Tick();
+        ResetMarks();
         Subscribe(Current);
         if (Current is { } s) _ = MetadataAsync(s, _revision);
         UpdateActions();
@@ -174,6 +176,7 @@ public sealed partial class PlayerPage : Page
         DispatcherQueue.TryEnqueue(() =>
         {
             if (!IsLoaded || !ReferenceEquals(Current, s)) return;
+            ResetMarks();
             TrackName.Text = s.SourceAppUserModelId;
             Artist.Text = "";
             Cover.Source = null;
@@ -199,6 +202,8 @@ public sealed partial class PlayerPage : Page
             if (info?.PlaybackStatus == Status.Playing && timeline.LastUpdatedTime != default)
                 elapsed += (DateTimeOffset.UtcNow - timeline.LastUpdatedTime) * (info.PlaybackRate ?? 1);
             elapsed = TimeSpan.FromTicks(Math.Clamp(elapsed.Ticks, 0, length.Ticks));
+            _moment = elapsed;
+            _length = length;
             Clock.Text = $"{Stamp(elapsed)}   /   {Stamp(length)}";
             Remaining.Text = $"按当前速度还需 {Stamp((length - elapsed) / Math.Max(0.1, info?.PlaybackRate ?? 1))}";
             if (_seeking) { Clock.Text = "目标 " + Stamp(length * (Position.Value / 100)); return; }

@@ -21,6 +21,7 @@ internal static partial class Catalog
         new("mediaInfo", "媒体信息面板", "允许手动打开正在播放面板读取标题和艺人。"),
         new("routes", "音频路由", "检查播放、通话、麦克风和蓝牙适配器，设备名称只在本机显示。", Routing),
         new("player", "播放器", "手动选择 Windows 媒体会话并控制播放，离开后停止读取。"),
+        new("bookmarks", "临时书签", "播放器页面的本次定位、时间笔记和播客跳转。切歌或离开页面即清除。"),
     ];
 
     public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);

@@ -30,6 +30,14 @@
                 </StackPanel>
             </Border>
             <TextBlock x:Name="Message" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite" />
+            <Expander x:Name="Markers" Header="临时书签" HorizontalAlignment="Stretch">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="本页临时保存，切歌或离开即清除。" Style="{StaticResource SecondaryTextStyle}" />
+                    <ListView x:Name="MarkList" MaxHeight="168" AutomationProperties.Name="临时书签" />
+                    <Button Content="标记当前位置" Click="Capture_Click" HorizontalAlignment="Stretch"/>
+                    <!-- actions -->
+                </StackPanel>
+            </Expander>
             <StackPanel x:Name="Extras" Spacing="12">
                 <Button Content="取消定位，回到当前进度" Click="ResetSeek_Click" />
                 <ComboBox x:Name="Rate" Header="播放速度" PlaceholderText="选择倍速" HorizontalAlignment="Stretch" SelectionChanged="Rate_Changed"/>
