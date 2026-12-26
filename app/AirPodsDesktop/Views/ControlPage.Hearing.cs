@@ -16,6 +16,12 @@ public sealed partial class ControlPage
     {
         var mode = state.Phase == "connected" ? state.ListeningMode : null;
         ModeTitle.Text = ModeName(mode);
+        if (old?.ListeningMode != mode)
+        {
+            MotionFx.Pop(ModeLogo, 1.09f);
+            MotionFx.Arrive(ModeTitle, y: 7);
+            MotionFx.Arrive(ModeHint, delay: 42, y: 5);
+        }
         ModeHint.Text = mode switch
         {
             1 => "不使用主动降噪或通透处理。",
