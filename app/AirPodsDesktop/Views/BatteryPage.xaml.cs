@@ -160,9 +160,17 @@ public sealed partial class BatteryPage : Page
 
     private void RssiMin_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args)
     {
-        if (_loading || !double.IsFinite(args.NewValue)) return;
+        if (_loading) return;
         var s = App.Core.GetSettings();
-        SaveSettings(s with { RssiMin = (short)Math.Clamp(args.NewValue, -100, 0) });
+        if (!double.IsFinite(args.NewValue))
+        {
+            RssiMinBox.Value = s.RssiMin;
+            SettingsStatus.Text = "信号强度不能为空，已恢复原值。";
+            return;
+        }
+        var minimum = (short)Math.Clamp(Math.Round(args.NewValue), -100, 0);
+        if (minimum != s.RssiMin) SaveSettings(s with { RssiMin = minimum });
+        if (RssiMinBox.Value != minimum && minimum == s.RssiMin) RssiMinBox.Value = minimum;
     }
 
     private void Theme_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -170,7 +178,12 @@ public sealed partial class BatteryPage : Page
         if (_loading) return;
         if (ThemeCombo.SelectedItem is ComboBoxItem item && item.Tag is string tag)
         {
-            App.Core.SetTheme(tag);
+            try { App.Core.SetTheme(tag); }
+            catch (Exception error)
+            {
+                LoadSettings();
+                SettingsStatus.Text = $"主题未保存，{error.Message}";
+            }
         }
     }
 
