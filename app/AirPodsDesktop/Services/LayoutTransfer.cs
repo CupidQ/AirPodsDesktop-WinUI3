@@ -27,6 +27,13 @@ internal static class LayoutTransfer
         if (data.StartsWith(System.Text.Encoding.UTF8.Preamble)) data = data[3..];
         try
         {
+            var reader = new Utf8JsonReader(data, new JsonReaderOptions { MaxDepth = 6 });
+            var seen = new HashSet<(int, string)>();
+            while (reader.Read())
+            {
+                if (reader.TokenType == JsonTokenType.PropertyName && !seen.Add((reader.CurrentDepth, reader.GetString()!)))
+                    throw new InvalidDataException("布局文件中存在重复字段。");
+            }
             var doc = JsonSerializer.Deserialize<Document>(data, Format);
             if (doc is not { Kind: Kind, Version: 1, Profile: { } profile })
                 throw new InvalidDataException("请选择受支持的 AirPods Desktop 布局文件。");

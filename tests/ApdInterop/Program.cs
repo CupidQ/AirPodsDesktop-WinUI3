@@ -1111,6 +1111,8 @@ try
         Reject(body.Replace("\"Version\": 1", "\"Version\": 2"));
         Reject(body.Replace("\"MiniView\": 2", "\"MiniView\": 40"));
         Reject(body.Replace("NoSignal", "NoCovers"));
+        Reject(body.Replace("\"MiniView\": 2", "\"MiniView\": 1, \"MiniView\": 2"));
+        Reject(body.Replace("\"Version\": 1", "\"Version\": 0, \"Version\": 1"));
         Reject(new string(' ', 32769));
     });
     Check("FFI layouts", () =>
