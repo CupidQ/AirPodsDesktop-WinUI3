@@ -65,6 +65,7 @@ public sealed partial class DevicePage : Page
         if (info is null)
         {
             ClearRenderedState();
+            UpdateArtwork();
             StatusBadgeText.Text = App.Core.IsScannerRunning ? "正在寻找" : "扫描已暂停";
             ModelText.Text = "你的 AirPods";
             DeviceHintText.Text = "打开充电盒，让耳机靠近电脑。";
@@ -81,6 +82,7 @@ public sealed partial class DevicePage : Page
 
         var previous = _renderedState;
         _renderedState = info;
+        if (previous?.Model != info.Model) UpdateArtwork();
         var running = App.Core.IsScannerRunning;
         if (previous is null || _renderedScannerRunning != running)
         {
@@ -153,7 +155,15 @@ public sealed partial class DevicePage : Page
     }
 
     private void DeviceHero_SizeChanged(object sender, SizeChangedEventArgs e)
-        => EarbudsArtwork.Visibility = e.NewSize.Width >= 490 ? Visibility.Visible : Visibility.Collapsed;
+        => UpdateArtwork();
+
+    private void UpdateArtwork()
+    {
+        var wide = DeviceHero.ActualWidth >= 490;
+        var max = _renderedState?.Model is 11 or 12;
+        EarbudsArtwork.Visibility = wide && !max ? Visibility.Visible : Visibility.Collapsed;
+        MaxArtwork.Visibility = wide && max ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private void BatteryTiles_SizeChanged(object sender, SizeChangedEventArgs e)
     {

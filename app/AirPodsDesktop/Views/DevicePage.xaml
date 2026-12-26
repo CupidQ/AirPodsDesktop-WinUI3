@@ -64,6 +64,17 @@
                             </Canvas>
                         </Canvas>
                     </Viewbox>
+                    <Viewbox x:Name="MaxArtwork" Grid.Column="1" Width="176" Height="150" Visibility="Collapsed"
+                             IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                        <Canvas Width="180" Height="160">
+                            <Path Data="M21,100 C0,-15 180,-15 159,100" Stroke="{StaticResource Steel}" StrokeThickness="8" />
+                            <Path Data="M24,54 C45,-3 135,-3 156,54" Stroke="{StaticResource Ceramic}" StrokeThickness="18" />
+                            <Rectangle Canvas.Left="4" Canvas.Top="68" Width="56" Height="82" RadiusX="24" RadiusY="24" Fill="{StaticResource Ceramic}" Stroke="#B2B3BC" />
+                            <Rectangle Canvas.Left="120" Canvas.Top="68" Width="56" Height="82" RadiusX="24" RadiusY="24" Fill="{StaticResource Ceramic}" Stroke="#B2B3BC" />
+                            <Rectangle Canvas.Left="46" Canvas.Top="72" Width="16" Height="74" RadiusX="8" RadiusY="8" Fill="{StaticResource Steel}" />
+                            <Rectangle Canvas.Left="118" Canvas.Top="72" Width="16" Height="74" RadiusX="8" RadiusY="8" Fill="{StaticResource Steel}" />
+                        </Canvas>
+                    </Viewbox>
                 </Grid>
             </Border>
             <Grid x:Name="BatteryTiles" ColumnSpacing="12" RowSpacing="12" SizeChanged="BatteryTiles_SizeChanged">
