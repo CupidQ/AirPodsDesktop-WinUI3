@@ -117,4 +117,16 @@ internal static partial class Readings
         yield return rows[index];
         while (++index < rows.Length && Adjacent(rows[index - 1], rows[index])) yield return rows[index];
     }
+
+    public static string Plateaus(Reading[] rows)
+    {
+        string Describe(Func<Reading, int> channel)
+        {
+            var span = Runs(rows, channel).Last();
+            var value = channel(span.Last);
+            return value < 0 ? "最后采样未报告" : $"{value}% · 连续 {span.Count} 点未变";
+        }
+
+        return $"左耳 {Describe(r => r.L)}\n右耳 {Describe(r => r.R)}\n充电盒 {Describe(r => r.C)}";
+    }
 }

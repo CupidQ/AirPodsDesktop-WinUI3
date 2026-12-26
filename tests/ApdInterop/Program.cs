@@ -381,6 +381,14 @@ try
     {
         Equal(true, Catalog.RunMetric("充电触点自检", At(0, docked: true), At(1, docked: true), At(2, docked: true), At(3, docked: true), At(9, docked: true)).Contains("再观察 5 秒"));
     });
+    Check("Battery plateaus cannot bridge unavailable readings", () =>
+    {
+        Equal(true, Catalog.RunMetric("电量平台期", At(0), At(1, left: -1), At(2)).Contains("左耳 80% · 连续 1 点"));
+    });
+    Check("Missing final point is not a live battery plateau", () =>
+    {
+        Equal(true, Catalog.RunMetric("电量平台期", At(0), At(1, left: -1)).Contains("左耳 最后采样未报告"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
