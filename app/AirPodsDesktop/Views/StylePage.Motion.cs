@@ -81,4 +81,7 @@ public sealed partial class StylePage
         ShowMotionStatus();
         ShowSummary();
     }
+
+    private void MotionOff_Click(object sender, RoutedEventArgs e) =>
+        PresetMotion(App.Options with { Motion = 2 });
 }

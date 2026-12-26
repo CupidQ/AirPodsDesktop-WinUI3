@@ -57,6 +57,7 @@
                     <TextBlock Text="预览使用示例数据，不发送耳机或播放指令。" Style="{StaticResource SecondaryTextStyle}"/>
                     <Button Content="套用舒适度预设">
                         <Button.Flyout><MenuFlyout>
+                            <MenuFlyoutItem Text="静态阅读" Click="MotionOff_Click"/>
                             <MenuFlyoutItem Text="低刺激" Click="MotionLow_Click"/>
                             <MenuFlyoutItem Text="快速响应" Click="MotionQuick_Click"/>
                             <MenuFlyoutItem Text="流畅舒展" Click="MotionDelicate_Click"/>

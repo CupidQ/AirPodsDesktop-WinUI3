@@ -15,7 +15,8 @@ internal static partial class MotionFx
     {
         get
         {
-            if (!Studio.Catalog.Enabled("motion") || App.Options.Motion == 2) return false;
+            if (!Studio.Catalog.Enabled("motion") || App.Options.Motion == 2 ||
+                (App.Options.Travel == 2 && App.Options.FadeLevel == 2)) return false;
             try
             {
                 return (_system ??= new UISettings()).AnimationsEnabled
