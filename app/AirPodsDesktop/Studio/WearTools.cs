@@ -22,5 +22,6 @@ internal static partial class Catalog
         yield return new(group, "自动恢复窗口", "比较两分钟内戴回与长时间摘下", () => Measure(rows => {var v=Readings.Runs(rows,r=>r.Wear==0?0:1).Skip(1).SkipLast(1).Where(s=>s.First.Wear==0).ToArray();return $"中途摘下 {v.Length} 次，约 {v.Count(s=>s.Seconds<120)} 次可能在恢复窗口内"; }));
         yield return new(group, "防误触策略推荐", "检查是否有孤立的单点状态", () => Measure(rows => {var n=Readings.Runs(rows,r=>r.Wear).Skip(1).SkipLast(1).Count(s=>s.Count==1); return n>=3?$"发现 {n} 次单点切换，建议试用 1.5 秒防误触。":"暂未观察到频繁单点切换，亚秒变化无法评估。"; }));
         yield return new(group, "佩戴与充电冲突", "检测同一侧同时报告佩戴和充电", () => Measure(rows => $"矛盾读数 {rows.Count(r=>r.Device.Left.IsCharging && r.Device.Left.IsInEar || r.Device.Right.IsCharging && r.Device.Right.IsInEar)} 点 · 解析器会优先处理充电状态"));
+        yield return new(group, "开盒后佩戴", "找出打开盒盖后首次佩戴的间隔", () => Measure(rows => {var open=Readings.Pairs(rows).LastOrDefault(p=>!p.A.Device.Case.IsLidOpened && p.B.Device.Case.IsLidOpened && p.B.Wear==0);if(open.B.Device==null)return "没有匹配的开盒事件";var wear=rows.FirstOrDefault(r=>r.At>=open.B.At && r.Wear!=0);return wear.Device==null?"开盒后尚未佩戴":$"最近一次开盒后约 {(wear.At-open.B.At).TotalSeconds:0} 秒开始佩戴"; }));
     }
 }
