@@ -38,6 +38,7 @@ public sealed partial class BatteryPage : Page
     {
         _loading = true;
         var s = App.Core.GetSettings();
+        PauseOnly.IsOn = App.Options.PauseOnly;
         SingleEar.IsOn = App.Options.SingleEar;
         EarDetectionSwitch.IsOn = s.AutomaticEarDetection;
         LowLatencySwitch.IsOn = false;
@@ -150,7 +151,7 @@ public sealed partial class BatteryPage : Page
     private void Playback_Toggled(object sender, RoutedEventArgs e)
     {
         if (_loading) return;
-        SaveDesktop(App.Options with { SingleEar = SingleEar.IsOn });
+        SaveDesktop(App.Options with { SingleEar = SingleEar.IsOn, PauseOnly = PauseOnly.IsOn });
     }
 
     private void SaveDesktop(DesktopPreferences options)

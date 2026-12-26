@@ -5,6 +5,7 @@ namespace AirPodsDesktop.Services;
 internal sealed record DesktopPreferences
 {
     public bool SingleEar { get; init; }
+    public bool PauseOnly { get; init; }
 
     private static string FilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AirPodsDesktop", "desktop.json");

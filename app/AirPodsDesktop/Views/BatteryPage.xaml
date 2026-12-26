@@ -74,6 +74,7 @@
                 <StackPanel Spacing="12">
                     <TextBlock Text="智能播放" FontSize="18" FontWeight="SemiBold"/>
                     <ToggleSwitch x:Name="SingleEar" Header="单耳模式" OnContent="摘下最后一只时暂停" OffContent="摘下任意一只时暂停" Toggled="Playback_Toggled" />
+                    <ToggleSwitch x:Name="PauseOnly" Header="仅自动暂停" OnContent="戴回后手动播放" OffContent="允许自动恢复" Toggled="Playback_Toggled" />
                 </StackPanel>
             </Border>
             <Expander Header="实验性功能" HorizontalAlignment="Stretch">

@@ -59,6 +59,7 @@ internal sealed class PlaybackService
         try
         {
             if (revision != _revision) return;
+            if (worn && App.Options.PauseOnly) { _ears.Reset(); return; }
             var session = await CurrentAsync();
             if (revision == _revision) await _ears.ApplyAsync(worn, session == null ? null : new Player(session));
         }
