@@ -123,6 +123,7 @@ public sealed partial class ControlPage : Page
             if (!_loaded || version != _version) return;
             DeviceSelector.Items.Clear();
             foreach (var device in devices.Devices) DeviceSelector.Items.Add(device);
+            DriverPanel.IsExpanded = devices.Devices.Length == 0;
             DeviceSelector.Header = devices.Devices.Length == 0 ? "没有可用的控制接口" : $"选择要控制的耳机（{devices.Devices.Length}）";
             DeviceSelector.SelectedItem = devices.Devices.FirstOrDefault(d => d.Path == selected) ?? devices.Devices.FirstOrDefault();
             DriverText.Text = devices.Error ?? (devices.Devices.Length == 0
@@ -221,7 +222,13 @@ public sealed partial class ControlPage : Page
         => await PerformAsync(async () => Require(await App.Controls.SetDuckAsync(DuckCheck.IsChecked == true)), showSuccess: false);
 
     private async void DriverHelp_Click(object sender, RoutedEventArgs e)
-        => await Windows.System.Launcher.LaunchUriAsync(new Uri("https://help.magicpods.app/fun-magicaap/"));
+    {
+        const string address = "https://help.magicpods.app/fun-magicaap/";
+        try { if (await Windows.System.Launcher.LaunchUriAsync(new Uri(address))) return; }
+        catch { /* Fall back to selectable text. */ }
+        DriverText.Text = "请在浏览器中打开 " + address;
+        DriverText.IsTextSelectionEnabled = true;
+    }
 
     private async void RestoreMode_Click(object sender, RoutedEventArgs e)
     {
