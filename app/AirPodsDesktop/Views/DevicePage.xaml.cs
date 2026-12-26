@@ -105,13 +105,12 @@ public sealed partial class DevicePage : Page
             _ = DispatcherQueue.TryEnqueue(() => Render(info));
             return;
         }
-        SetupLink.Visibility = info == null && Studio.Catalog.Enabled("setup") ? Visibility.Visible : Visibility.Collapsed;
+        if (info == null || _renderedState == null) ShowReadings(info != null);
         if (info is null)
         {
             if (_renderedState != null)
             {
                 MotionFx.Fade(ModelText);
-                MotionFx.Fade(BatteryTiles);
                 MotionFx.Arrive(StatusBadgeText, y: -4);
             }
             _wasSearching = true;
