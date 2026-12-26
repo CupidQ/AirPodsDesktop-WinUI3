@@ -12,6 +12,18 @@ public sealed partial class StylePage
 
     private void CreateThemeChoices()
     {
+        ThemeRow.SizeChanged += (_, e) =>
+        {
+            bool narrow = e.NewSize.Width < 318;
+            for (int i = 0; i < _themes.Count; ++i)
+            {
+                var option = _themes[i].Button;
+                Grid.SetColumn(option, narrow ? 0 : i);
+                Grid.SetColumnSpan(option, narrow ? 3 : 1);
+                Grid.SetRow(option, narrow ? i : 0);
+                ((StackPanel)option.Content).Orientation = narrow ? Orientation.Horizontal : Orientation.Vertical;
+            }
+        };
         foreach (var (value, title, icon) in new[]
         {
             ("system", "跟随系统", "\uE770"), ("light", "浅色", "\uE706"), ("dark", "深色", "\uE708")
@@ -96,6 +108,11 @@ public sealed partial class StylePage
             App.ApplyTheme(current);
             Problem.Message = error.Message;
             Problem.IsOpen = true;
+        }
+        if (IsLoaded && (KeepTheme.FocusState == FocusState.Keyboard || ThemeActions.Visibility == Visibility.Visible))
+        {
+            var choice = _themes.FirstOrDefault(option => (string)option.Button.Tag == App.Core.GetTheme());
+            choice.Button?.Focus(FocusState.Programmatic);
         }
         if (IsLoaded) UpdateThemeChoices();
     }
