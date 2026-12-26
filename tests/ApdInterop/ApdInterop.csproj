@@ -13,5 +13,6 @@
     <Compile Include="../../app/AirPodsDesktop/Services/EarPlayback.cs" Link="EarPlayback.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/BatteryAlerts.cs" Link="BatteryAlerts.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/DesktopPreferences.cs" Link="DesktopPreferences.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/LogExplorer.cs" Link="LogExplorer.cs" />
   </ItemGroup>
 </Project>

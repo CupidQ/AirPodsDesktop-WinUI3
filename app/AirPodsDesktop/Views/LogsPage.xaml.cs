@@ -63,7 +63,11 @@ public sealed partial class LogsPage : Page
         _ = DispatcherQueue.TryEnqueue(() =>
         {
             // Old reads cannot overwrite a newer refresh or an unloaded page.
-            if (_isLoaded && version == _refreshVersion) LogText.Text = text;
+            if (_isLoaded && version == _refreshVersion)
+            {
+                _entries = LogExplorer.Parse(text);
+                Render();
+            }
         });
     }
 
@@ -93,5 +97,15 @@ public sealed partial class LogsPage : Page
         Directory.CreateDirectory(LogDir);
         await Windows.System.Launcher.LaunchFolderAsync(
             await Windows.Storage.StorageFolder.GetFolderFromPathAsync(LogDir));
+    }
+
+    private string[] _entries = [];
+    private void Query_Changed(object sender, TextChangedEventArgs e) => Render();
+
+    private void Render()
+    {
+        if (!_isLoaded) return;
+        var rows = LogExplorer.Filter(_entries, Query.Text).ToArray();
+        LogText.Text = rows.Length == 0 ? "没有匹配的记录" : string.Join(Environment.NewLine, rows);
     }
 }
