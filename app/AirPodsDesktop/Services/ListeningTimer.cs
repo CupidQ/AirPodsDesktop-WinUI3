@@ -37,10 +37,16 @@ internal sealed class ListeningTimer
     public void Pause(long now)
     {
         if (!Active) return;
+        if (now < _last) return;
+        if (!Paused)
+        {
+            Advance(now);
+            if (!Active || Paused) return;
+        }
         _last = now;
         Paused = !Paused;
         InterruptedBySleep = false;
-        if (Paused && !Resting) Interruptions++;
+        if (Paused && !Resting && !Waiting) Interruptions++;
         Changed?.Invoke();
     }
     public bool Active => Left > 0;

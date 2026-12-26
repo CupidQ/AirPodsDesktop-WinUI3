@@ -66,5 +66,16 @@ internal static class FocusTests
             t.Tick(3000, true);
             Equal(58_800L, t.Left);
         });
+        check("A pause between ticks credits work up to the press but never the paused interval", () =>
+        {
+            var t = new ListeningTimer();
+            t.Start(1, 0);
+            t.Pause(720);
+            Equal(59280L, t.Left);
+            t.Pause(32150);
+            t.Tick(33000, true);
+            Equal(58430L, t.Left);
+            Equal(1, t.Interruptions);
+        });
     }
 }
