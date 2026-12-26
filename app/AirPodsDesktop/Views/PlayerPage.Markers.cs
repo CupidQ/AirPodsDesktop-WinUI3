@@ -27,10 +27,9 @@ public sealed partial class PlayerPage
         RedoEdit.IsEnabled = _book.CanRedo;
         UndoStatus.Text = "";
         RefreshChapter();
-        var selected = MarkList.SelectedItem;
-        DrawTicks();
-        MarkList.ItemsSource = _marks.Where(x=>x.Note.Contains(FilterMarks.Text.Trim(), StringComparison.OrdinalIgnoreCase)).OrderBy(m => m.At).ToArray();
-        if (selected is Mark row && MarkList.Items.Contains(row)) MarkList.SelectedItem = row;
+        long? selected = (MarkList.SelectedItem as Mark)?.Id;
+        MarkList.ItemsSource = _marks.Where(x=>x.Note.Contains(FilterMarks.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (selected.HasValue) MarkList.SelectedItem = MarkList.Items.OfType<Mark>().FirstOrDefault(m => m.Id == selected);
         MarksCount.Text = $"当前列表 {MarkList.Items.Count} 条  ·  已使用 {_marks.Count} / 80";
         DrawTicks();
     }
@@ -209,6 +208,7 @@ public sealed partial class PlayerPage
         var show = !_private && MarkList.Items.Count > 0 && _length > TimeSpan.Zero && Markers.Visibility == Visibility.Visible;
         TrackTicks.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         if (!show || TrackTicks.ActualWidth <= 0) return;
+        var newest = _marks.Max(m => m.Id);
         foreach (var point in MarkList.Items.OfType<Mark>())
         {
             var selected = ReferenceEquals(MarkList.SelectedItem, point);
@@ -218,7 +218,7 @@ public sealed partial class PlayerPage
                 Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
                 Width = 20, Height = 18, Padding = new Thickness(0), MinWidth = 0, MinHeight = 0
             };
-            if (point.Id == _marks.Max(m => m.Id)) tick.Loaded += (_, _) => MotionFx.Pop(tick, 1.23f);
+            if (point.Id == newest) tick.Loaded += (_, _) => MotionFx.Pop(tick, 1.23f);
             TrackTicks.Children.Add(tick);
             Canvas.SetLeft(tick, Math.Max(0, TrackTicks.ActualWidth - 20) * Math.Clamp(point.At / _length, 0, 1));
             ToolTipService.SetToolTip(tick, point.ToString());
