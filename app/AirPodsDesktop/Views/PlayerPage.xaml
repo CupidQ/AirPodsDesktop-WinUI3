@@ -3,11 +3,18 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer HorizontalContentAlignment="Stretch" Padding="24,18,24,32">
         <StackPanel MaxWidth="770" Spacing="16">
-            <TextBlock Text="播放器" Style="{StaticResource PageHeadingStyle}" />
-            <Grid ColumnSpacing="8">
+            <Grid x:Name="PlayerHeader" ColumnSpacing="10" RowSpacing="10" SizeChanged="PlayerHeader_SizeChanged">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <ComboBox x:Name="Sources" HorizontalAlignment="Stretch" PlaceholderText="选择播放器" AutomationProperties.Name="选择播放器" SelectionChanged="Source_Changed" />
-                <Button Grid.Column="1" Content="刷新" Click="Refresh_Click" />
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <TextBlock x:Name="PlayerHeading" Text="播放器" Style="{StaticResource PageHeadingStyle}" VerticalAlignment="Center" />
+                <Grid x:Name="SourceBar" Grid.Row="1" Grid.ColumnSpan="2" ColumnSpacing="6">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <ComboBox x:Name="Sources" HorizontalAlignment="Stretch" PlaceholderText="暂无播放器" AutomationProperties.Name="选择播放器" SelectionChanged="Source_Changed" />
+                    <Button x:Name="RefreshSource" Grid.Column="1" Width="38" Height="36" Padding="0" CornerRadius="8"
+                            Click="Refresh_Click" ToolTipService.ToolTip="刷新播放器" AutomationProperties.Name="刷新播放器">
+                        <FontIcon Glyph="&#xE72C;" FontSize="15"/>
+                    </Button>
+                </Grid>
             </Grid>
             <Border Background="{ThemeResource HeroBrush}" Padding="22" CornerRadius="22">
                 <Grid x:Name="Stage" RowSpacing="18" ColumnSpacing="28" SizeChanged="Stage_SizeChanged">

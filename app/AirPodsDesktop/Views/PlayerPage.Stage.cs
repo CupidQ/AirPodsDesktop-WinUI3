@@ -17,4 +17,12 @@ public sealed partial class PlayerPage
         Jacket.Height = Jacket.Width = layout.CoverSize;
     }
 
+    private void PlayerHeader_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        bool narrow = e.NewSize.Width < 430;
+        Grid.SetColumn(SourceBar, narrow ? 0 : 1);
+        Grid.SetColumnSpan(SourceBar, narrow ? 2 : 1);
+        Grid.SetRow(SourceBar, narrow ? 1 : 0);
+        SourceBar.Width = narrow ? double.NaN : Math.Min(326, e.NewSize.Width * .55);
+    }
 }
