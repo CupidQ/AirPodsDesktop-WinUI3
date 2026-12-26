@@ -40,13 +40,19 @@ internal sealed class PlaybackService
     private readonly MediaCommandGate _commands = new();
     private readonly EarPlayback _ears = new();
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
+    private Task<GlobalSystemMediaTransportControlsSessionManager>? _pendingManager;
     private bool? _worn;
     private uint? _model;
     private int _revision;
 
     private async Task<Session?> CurrentAsync()
     {
-        _manager ??= await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+        if (_manager == null)
+        {
+            var pending = _pendingManager ??= GlobalSystemMediaTransportControlsSessionManager.RequestAsync().AsTask();
+            try { _manager = await pending.WaitAsync(TimeSpan.FromSeconds(6)); }
+            finally { if (ReferenceEquals(_pendingManager, pending)) _pendingManager = null; }
+        }
         return _manager.GetCurrentSession();
     }
 
