@@ -135,4 +135,14 @@ public sealed partial class StylePage
         profile.Apply(App.Options, useDevice: UseDevice.IsChecked == true, useBar: UseBar.IsChecked == true,
             useLaunch: UseLaunch.IsChecked == true, useWindow: UseWindow.IsChecked == true,
             useMotion: UseMotion.IsChecked == true, useMini: UseMini.IsChecked == true);
+
+    private void SetScope(bool all)
+    {
+        UseWindow.IsChecked = UseLaunch.IsChecked = UseDevice.IsChecked = UseBar.IsChecked = UseMini.IsChecked = all;
+        UseMotion.IsChecked = true;
+        PreviewLayout();
+    }
+
+    private void OnlyMotion_Click(object sender, RoutedEventArgs e) => SetScope(false);
+    private void AllScope_Click(object sender, RoutedEventArgs e) => SetScope(true);
 }
