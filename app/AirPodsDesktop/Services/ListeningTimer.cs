@@ -61,11 +61,19 @@ internal sealed class ListeningTimer
         Changed?.Invoke();
     }
 
+    private bool _worn;
+
+    // A periodic tick describes the elapsed interval. A wear event closes that interval first.
     public void Tick(long now, bool worn)
     {
-        if (!Active) return;
-        var delta = Math.Max(0, now - _last);
-        if (Paused) return;
+        _worn = worn;
+        if (!Active || Paused || now < _last) return;
+        Advance(now);
+    }
+
+    private void Advance(long now)
+    {
+        long delta = now - _last;
         _last = now;
         if (delta > 10_000)
         {
@@ -73,9 +81,17 @@ internal sealed class ListeningTimer
             Changed?.Invoke();
             return;
         }
-        var waiting = WearOnly && !worn && !Resting;
-        if (waiting != Waiting) { Waiting = waiting; Changed?.Invoke(); }
-        if (waiting) return;
+        bool waiting = WearOnly && !_worn && !Resting;
+        if (waiting)
+        {
+            if (!Waiting)
+            {
+                Waiting = true;
+                Changed?.Invoke();
+            }
+            return;
+        }
+        Waiting = false;
         Left = Math.Max(0, Left - delta);
         if (!Active && !Resting) { CompletedRounds++; CompletedMs += Duration; }
         if (!Active && !Resting && Journal)
@@ -84,10 +100,7 @@ internal sealed class ListeningTimer
             _log.Add(new Entry(DateTimeOffset.Now, Duration, Subject, Interruptions));
         }
         if (!Active) Finished?.Invoke();
-        if (Left == 0 && Round < Rounds)
-        {
-            Next();
-        }
+        if (Left == 0 && Round < Rounds) Next();
         Changed?.Invoke();
     }
 

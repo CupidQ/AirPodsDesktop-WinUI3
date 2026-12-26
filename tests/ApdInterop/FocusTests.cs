@@ -38,5 +38,21 @@ internal static class FocusTests
             t.Stop();
             Equal(false, t.Paused || t.Waiting || t.Resting || t.InterruptedBySleep);
         });
+        check("An idle wait emits one state change and backward timestamps do not repeat elapsed time", () =>
+        {
+            var t = new ListeningTimer { WearOnly = true };
+            int changes = 0;
+            t.Changed += () => changes++;
+            t.Start(1, 0);
+            t.Tick(1000, false);
+            int initial = changes;
+            t.Tick(2000, false);
+            t.Tick(3000, false);
+            Equal(initial, changes);
+            t.Tick(4000, true);
+            t.Tick(3500, true);
+            t.Tick(5000, true);
+            Equal(58_000L, t.Left);
+        });
     }
 }
