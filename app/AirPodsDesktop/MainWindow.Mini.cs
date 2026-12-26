@@ -282,9 +282,19 @@ public sealed partial class MainWindow
     private void MessageStack_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (!_restoreBounds.HasValue || Math.Abs(e.NewSize.Height - e.PreviousSize.Height) < 1) return;
-        DispatcherQueue.TryEnqueue(() =>
+        ScheduleMiniResize();
+    }
+
+    private bool _resizePending;
+    private void ScheduleMiniResize()
+    {
+        if (_resizePending) return;
+        _resizePending = DispatcherQueue.TryEnqueue(() =>
         {
-            if (!_exiting && _restoreBounds.HasValue) ResizeMini();
+            _resizePending = false;
+            if (!_exiting && _restoreBounds.HasValue &&
+                AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored })
+                ResizeMini();
         });
     }
 

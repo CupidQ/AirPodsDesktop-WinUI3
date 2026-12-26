@@ -23,7 +23,17 @@ public sealed partial class MainWindow : Window
         MotionFx.AvailabilityChanged += AccessibilityChanged;
         SyncChrome();
         RootGrid.ActualThemeChanged += (_, _) => UpdateTitleColors();
-        RootGrid.Loaded += (_, _) => RootGrid.XamlRoot.Changed += (_, _) => UpdateCaptionInsets();
+        RootGrid.Loaded += (_, _) =>
+        {
+            var scale = RootGrid.XamlRoot.RasterizationScale;
+            RootGrid.XamlRoot.Changed += (root, _) =>
+            {
+                UpdateCaptionInsets();
+                if (root.RasterizationScale == scale) return;
+                scale = root.RasterizationScale;
+                if (_restoreBounds.HasValue) ScheduleMiniResize();
+            };
+        };
         Activated += (_, args) =>
         {
             WindowLabel.Opacity = args.WindowActivationState == WindowActivationState.Deactivated ? .65 : 1;
