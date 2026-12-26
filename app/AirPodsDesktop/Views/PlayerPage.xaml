@@ -58,7 +58,7 @@
             <TextBlock Text="这里的按钮只控制所选播放器。底栏与入耳联动跟随系统当前会话。" Style="{StaticResource SecondaryTextStyle}" />
             <ProgressBar x:Name="Working" IsIndeterminate="False" Visibility="Collapsed" AutomationProperties.Name="等待播放器确认" />
             <TextBlock x:Name="Message" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite" />
-            <Expander x:Name="Markers" Header="临时书签" HorizontalAlignment="Stretch">
+            <Expander x:Name="Markers" HorizontalContentAlignment="Stretch" Header="临时书签" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="10">
                     <TextBlock Text="本页临时保存，切歌或离开即清除。" Style="{StaticResource SecondaryTextStyle}" />
                     <TextBlock x:Name="MarksCount" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
@@ -67,13 +67,23 @@
                     <ListView x:Name="MarkList" SelectionChanged="Mark_Changed" MaxHeight="168" AutomationProperties.Name="临时书签" />
                     <Button Content="标记当前位置" Click="Capture_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="跳到选中书签" Click="Recall_Click" HorizontalAlignment="Stretch"/>
-                    <Button Content="把进度预览存为书签" Click="FromSlider_Click" HorizontalAlignment="Stretch"/>
-                    <Button Content="用备注更新选中项" Click="RenameMark_Click" HorizontalAlignment="Stretch"/>
-                    <Button Content="移除选中书签" Click="RemoveMark_Click" HorizontalAlignment="Stretch"/>
-                    <Button Content="恢复最近删除" Click="UndoRemove_Click" HorizontalAlignment="Stretch"/>
+                    <Button Content="书签操作" HorizontalAlignment="Stretch">
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="把进度预览存为书签" Click="FromSlider_Click"/>
+                                <MenuFlyoutItem Text="用备注更新选中项" Click="RenameMark_Click"/>
+                                <MenuFlyoutItem Text="移除选中书签" Click="RemoveMark_Click"/>
+                                <MenuFlyoutItem Text="恢复最近删除" Click="UndoRemove_Click"/>
+                                <MenuFlyoutItem Text="复制已筛选的时间笔记" Click="CopyNotes_Click"/>
+                                <MenuFlyoutItem Text="书签间距" Click="Range_Click"/>
+                                <MenuFlyoutItem Text="查看章节目录" Click="Timeline_Click"/>
+                                <MenuFlyoutItem Text="合并同秒书签" Click="Combine_Click"/>
+                                <!-- editMenu -->
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
                     <Button Content="跳到上个标记" Click="Earlier_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="跳到下个标记" Click="Later_Click" HorizontalAlignment="Stretch"/>
-                    <Button Content="复制已筛选的时间笔记" Click="CopyNotes_Click" HorizontalAlignment="Stretch"/>
                     <TextBox x:Name="TimeInput" Header="精确跳转" PlaceholderText="分:秒，例如 12:34" MaxLength="12" />
                     <Button Content="跳至输入时间" Click="TimeInputGo_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="返回跳转前的位置" Click="Origin_Click" HorizontalAlignment="Stretch"/>
@@ -82,9 +92,6 @@
                     <Button Content="回听指定秒数" Click="ReplayBy_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="跳至最后一分钟" Click="Tail_Click" HorizontalAlignment="Stretch"/>
                     <TextBlock x:Name="NoteStatus" TextWrapping="Wrap" />
-                    <Button Content="书签间距" Click="Range_Click" HorizontalAlignment="Stretch"/>
-                    <Button Content="查看章节目录" Click="Timeline_Click" HorizontalAlignment="Stretch"/>
-                    <Button Content="合并同秒书签" Click="Combine_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="清空临时笔记">
                         <Button.Flyout>
                             <Flyout x:Name="ClearNotes">
