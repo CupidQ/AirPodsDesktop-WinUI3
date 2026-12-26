@@ -252,8 +252,10 @@ public sealed unsafe partial class CoreBridge : IDisposable
         _started = false;
         SelectSource(false);
         App.Controls.Shutdown();
-        StopScanner();
+        // Unregister first. Native waits for in-flight callbacks before returning.
         Native.apd_set_event_callback(null, IntPtr.Zero);
+        if (_scan.RequestStop()) Native.apd_stop_scanner();
+        _scan.Complete(_scan.Serial);
         _callback = null;
         _dispatcher = null;
         GC.SuppressFinalize(this);
