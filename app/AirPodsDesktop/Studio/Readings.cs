@@ -20,7 +20,7 @@ internal readonly record struct Reading(DateTimeOffset At, DeviceInfo Device, in
     public string ChargeLabel => Charge switch { 1 => "只充左耳", 2 => "只充右耳", 3 => "双耳充电", _ => "未报告耳机充电" };
 }
 
-internal static partial class Readings
+internal static class Readings
 {
     public static bool Continuous(DateTimeOffset before, DateTimeOffset after) =>
         (after - before).TotalSeconds is > 0 and <= 3;

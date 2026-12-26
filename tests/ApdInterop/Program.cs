@@ -135,7 +135,7 @@ try
         Equal(2, AirPodsDesktop.Studio.Readings.Longest(samples, r => r.Signal > -60));
         Equal(0, AirPodsDesktop.Studio.Readings.Longest(samples, r => r.Signal < -80));
     });
-    Check("Run analytical tools on synthetic sessions", AirPodsDesktop.Studio.Catalog.Exercise);
+    Check("Run analytical tools on synthetic sessions", MetricChecks.Exercise);
     Check("Optional collectors stop independently", () =>
     {
         var h = new SessionHistory { CaptureDuration = false, CaptureEvents = false, CaptureSignal = false };
@@ -334,70 +334,70 @@ try
     });
     Check("Steady RSSI cannot span two devices", () =>
     {
-        Equal(true, Catalog.RunMetric("平稳时段", At(0), At(1, segment: 2)).Contains("连续 1 个点"));
+        Equal(true, MetricChecks.RunMetric("平稳时段", At(0), At(1, segment: 2)).Contains("连续 1 个点"));
     });
     Check("Signal recovery after suspension is unknown", () =>
     {
-        Equal(true, Catalog.RunMetric("实测恢复速度", At(0, signal: -90), At(8)).Contains("完整恢复 0 次"));
+        Equal(true, MetricChecks.RunMetric("实测恢复速度", At(0, signal: -90), At(8)).Contains("完整恢复 0 次"));
     });
     Check("Complete signal recovery remains measurable", () =>
     {
-        Equal(true, Catalog.RunMetric("实测恢复速度", At(0, signal: -90), At(1)).Contains("完整恢复 1 次"));
+        Equal(true, MetricChecks.RunMetric("实测恢复速度", At(0, signal: -90), At(1)).Contains("完整恢复 1 次"));
     });
     Check("Smoothing restarts after a gap", () =>
     {
-        Equal(true, Catalog.RunMetric("平滑信号", At(0, signal: -95), At(5)).Contains("平滑值 -50"));
+        Equal(true, MetricChecks.RunMetric("平滑信号", At(0, signal: -95), At(5)).Contains("平滑值 -50"));
     });
     Check("Do not infer a short removal at a gap", () =>
     {
-        Equal(true, Catalog.RunMetric("短摘戴排查", At(0, 3), At(7, 0), At(8, 3)).Contains("没有匹配时段"));
+        Equal(true, MetricChecks.RunMetric("短摘戴排查", At(0, 3), At(7, 0), At(8, 3)).Contains("没有匹配时段"));
     });
     Check("A missing interval cannot imply a resume", () =>
     {
-        Equal(true, Catalog.RunMetric("自动恢复窗口", At(0, 3), At(1), At(9, 3)).Contains("中途摘下 0 次"));
+        Equal(true, MetricChecks.RunMetric("自动恢复窗口", At(0, 3), At(1), At(9, 3)).Contains("中途摘下 0 次"));
     });
     Check("Short removal between adjacent samples is measurable", () =>
     {
-        Equal(true, Catalog.RunMetric("自动恢复窗口", At(0, 3), At(1), At(2, 3)).Contains("中途摘下 1 次"));
+        Equal(true, MetricChecks.RunMetric("自动恢复窗口", At(0, 3), At(1), At(2, 3)).Contains("中途摘下 1 次"));
     });
     Check("Dual wear transition must be observed on one device", () =>
     {
-        Equal(true, Catalog.RunMetric("双耳就绪用时", At(0, 1), At(1, 3, segment: 2)).Contains("未观察到单耳转双耳"));
+        Equal(true, MetricChecks.RunMetric("双耳就绪用时", At(0, 1), At(1, 3, segment: 2)).Contains("未观察到单耳转双耳"));
     });
     Check("Open-to-wear latency needs continuous samples", () =>
     {
-        Equal(true, Catalog.RunMetric("开盒后佩戴", At(0), At(1, open: true), At(8, 3)).Contains("未观察到佩戴"));
+        Equal(true, MetricChecks.RunMetric("开盒后佩戴", At(0), At(1, open: true), At(8, 3)).Contains("未观察到佩戴"));
     });
     Check("Dock event after an outage must not count", () =>
     {
-        Equal(true, Catalog.RunMetric("摘下后归盒", At(0, 3), At(1), At(9, docked: true)).Contains("未收到双耳在盒标志"));
+        Equal(true, MetricChecks.RunMetric("摘下后归盒", At(0, 3), At(1), At(9, docked: true)).Contains("未收到双耳在盒标志"));
     });
     Check("Charging after an outage is not a measured delay", () =>
     {
-        Equal(true, Catalog.RunMetric("归盒启动延迟", At(0), At(1, docked: true), At(10, docked: true, charging: true)).Contains("归盒后未报告充电"));
+        Equal(true, MetricChecks.RunMetric("归盒启动延迟", At(0), At(1, docked: true), At(10, docked: true, charging: true)).Contains("归盒后未报告充电"));
     });
     Check("Charging after one measured second is retained", () =>
     {
-        Equal(true, Catalog.RunMetric("归盒启动延迟", At(0), At(1, docked: true), At(2, docked: true, charging: true)).Contains("约 1 秒开始补电"));
+        Equal(true, MetricChecks.RunMetric("归盒启动延迟", At(0), At(1, docked: true), At(2, docked: true, charging: true)).Contains("约 1 秒开始补电"));
     });
     Check("Contact guidance requires five consecutive valid readings", () =>
     {
-        Equal(true, Catalog.RunMetric("充电触点自检", At(0, docked: true), At(1, docked: true), At(2, docked: true), At(3, docked: true), At(9, docked: true)).Contains("再观察 5 秒"));
+        Equal(true, MetricChecks.RunMetric("充电触点自检", At(0, docked: true), At(1, docked: true), At(2, docked: true), At(3, docked: true), At(9, docked: true)).Contains("再观察 5 秒"));
     });
     Check("Battery plateaus cannot bridge unavailable readings", () =>
     {
-        Equal(true, Catalog.RunMetric("电量平台期", At(0), At(1, left: -1), At(2)).Contains("左耳 80% · 连续 1 点"));
+        Equal(true, MetricChecks.RunMetric("电量平台期", At(0), At(1, left: -1), At(2)).Contains("左耳 80% · 连续 1 点"));
     });
     Check("Missing final point is not a live battery plateau", () =>
     {
-        Equal(true, Catalog.RunMetric("电量平台期", At(0), At(1, left: -1)).Contains("左耳 最后采样未报告"));
+        Equal(true, MetricChecks.RunMetric("电量平台期", At(0), At(1, left: -1)).Contains("左耳 最后采样未报告"));
     });
     Check("Valid 20-minute discharge interval after a gap is independently usable", () =>
     {
         var samples = Enumerable.Range(0, 1201).Select(i => At(i, 3, left: 70 - (i / 600) * 10))
             .Prepend(At(-80, 3)).ToArray();
-        Equal(true, Catalog.RunMetric("放电速率", samples).Contains("每小时下降约 60 个百分点"));
-        Equal(true, Catalog.RunMetric("放电速率", samples[..^1]).Contains("至少 20 分钟"));
+        Equal(true, MetricChecks.RunMetric("放电速率", samples).Contains("每小时下降约 60 个百分点"));
+        Equal(true, MetricChecks.RunMetric("放电速率", samples[..^1]).Contains("至少 20 分钟"));
     });
     Check("Windows radio failures yield specific recovery guidance", () =>
     {
@@ -553,6 +553,12 @@ try
         Equal(version, history.SignalRevision);
         history.Clear();
         Equal(true, history.SignalRevision != version);
+    });
+    Check("Metrics distinguish no readings from incomplete current and past traces", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("平稳时段").Contains("尚无采样"));
+        Equal(true, MetricChecks.RunMetric("平稳时段", At(0)).Contains("首个采样"));
+        Equal(true, AnalysisWindow.Describe([At(0)], false, _ => "").Contains("历史只有一个"));
     });
     Check("FFI layouts", () =>
     {

@@ -1,106 +1,172 @@
 using AirPodsDesktop.Services;
 
 namespace AirPodsDesktop.Studio;
-
-internal static partial class Catalog
+internal static class PowerTools
 {
-    private static IEnumerable<Tool> PowerTools()
+    public const string Group = "续航分析";
+    public static IEnumerable<AnalysisMetric> Create()
     {
-        const string group = "续航分析";
-        yield return new(group, "双耳续航曲线", "按较低电量画图并标注三路初末读数", () => Measure(rows => Readings.Channels(rows, v => $"{v[0]}% → {v[^1]}%  ({v[^1]-v[0]:+0;-0;0} 个百分点)")));
-        yield return new(group, "电量区间", "识别使用期间各部件上下限", () => Measure(rows => Readings.Channels(rows, v => $"最低 {v.Min()}%   最高 {v.Max()}%   振幅 {v.Max()-v.Min()} 个百分点")));
-        yield return new(group, "读数可信度", "统计缺失比例，防止把无数据当成耗尽", () => Measure(rows => Readings.Channels(rows, v => $"有效 {v.Length / (double)rows.Length:P1} · 缺失 {rows.Length-v.Length} 点")));
-        yield return new(group, "放电分账", "排除充电和跳时，分别累计左右耳下降的百分点", () => Measure(rows => {
-            var p = Readings.Pairs(rows).Where(p => p.A.Known && p.B.Known && !p.A.Charging && !p.B.Charging).ToArray();
-            return $"可比 {p.Length} 对 · 累计下降（百分点）\n左耳 {p.Sum(p => Math.Max(0, p.A.L-p.B.L))}   右耳 {p.Sum(p => Math.Max(0, p.A.R-p.B.R))}";
-        }));
-        yield return new(group, "不平衡持续度", "量化左右耳差距达到 20 个百分点的持续性", () => Measure(rows => {
-            var known = rows.Where(r => r.Known).ToArray();
-            if (known.Length == 0) return "暂无双耳读数";
-            return $"不平衡占比 {known.Count(r => r.Gap >= 20)/(double)known.Length:P1} · 最长连续 {Readings.Longest(rows,r => r.Known && r.Gap >= 20)} 点";
-        }));
-        yield return new(group, "耗电偏侧", "按双耳佩戴且没有充电时的电量比较较低的一侧", () => Measure(rows => {
-            var dual = rows.Where(r => r.Known && !r.Charging && r.Device.IsBothInEar).ToArray();
-            if (dual.Length == 0) return "没有双耳使用样本";
-            return $"左耳更低 {dual.Count(r=>r.L<r.R)} 点 · 右耳更低 {dual.Count(r=>r.R<r.L)} 点 · 一致 {dual.Count(r=>r.R==r.L)} 点";
-        }));
-        yield return new(group, "差距峰值定位", "定位最大不平衡和当时佩戴状态", () => Measure(rows => {
-            var max = rows.Where(r=>r.Known).OrderByDescending(r=>r.Gap).FirstOrDefault();
-            return max.Device == null ? "暂无双耳读数" : $"{max.At:HH:mm:ss}  左 {max.L}%  右 {max.R}% · {(max.Device.IsBothInEar ? "双耳佩戴" : "未同时佩戴")}";
-        }));
-        yield return new(group, "电量跳变排查", "捕捉突然变化至少 30 个百分点的异常读数", () => Measure(rows => {
-            var outliers = Readings.Pairs(rows).Where(p=> p.A.Known && p.B.Known &&
-                Math.Max(Math.Abs(p.A.L-p.B.L),Math.Abs(p.A.R-p.B.R)) >= 30).ToArray();
-            return $"跳变 {outliers.Length} 次。若附近有多个设备，可核对地址。\n"+
-                string.Join("\n", outliers.TakeLast(4).Select(p=>$"{p.B.At:HH:mm:ss}  左 {p.A.L}→{p.B.L}% · 右 {p.A.R}→{p.B.R}%"));
-        }));
-        yield return new(group, "未充电回弹", "定位未显示充电却出现电量上涨的时刻", () => Measure(rows => {
-            var changes = Readings.Pairs(rows).Where(p => p.A.Known && p.B.Known && !p.A.Charging && !p.B.Charging &&
-                (p.B.L > p.A.L || p.B.R > p.A.R)).ToArray();
-            return changes.Length == 0 ? "没有检测到回弹" : $"共 {changes.Length} 次，最近 {changes[^1].B.At:HH:mm:ss} · 可能存在读数波动";
-        }));
-        yield return new(group, "低电量暴露", "统计未充电且电量低于或等于 20% 的使用样本", () => Measure(rows => {
-            var use = rows.Where(r=>r.Known && r.Device.IsAnyInEar && !r.Charging).ToArray();
-            if (use.Length == 0) return "暂无有效佩戴样本";
-            return $"低电量使用 {use.Count(r=>r.Weak<=20)/(double)use.Length:P1} · 其中 ≤10% 有 {use.Count(r=>r.Weak<=10)} 点";
-        }));
-        yield return new(group, "提醒阈值回放", "比较三档阈值下可能触发的双耳合计次数", () => Measure(rows => string.Join("\n", new[] {10,20,30}.Select(t =>
+        yield return new("双耳续航曲线", "按较低电量画图并标注三路初末读数", Change);
+        yield return new("电量区间", "识别使用期间各部件上下限", Range);
+        yield return new("读数可信度", "统计缺失比例，防止把无数据当成耗尽", Coverage);
+        yield return new("放电分账", "排除充电和跳时，分别累计左右耳下降的百分点", Drain);
+        yield return new("不平衡持续度", "量化左右耳差距达到 20 个百分点的持续性", Imbalance);
+        yield return new("耗电偏侧", "按双耳佩戴且没有充电时的电量比较较低的一侧", WeakSide);
+        yield return new("差距峰值定位", "定位最大不平衡和当时佩戴状态", WidestGap);
+        yield return new("电量跳变排查", "捕捉突然变化至少 30 个百分点的异常读数", Jumps);
+        yield return new("未充电回弹", "定位未显示充电却出现电量上涨的时刻", Rebounds);
+        yield return new("低电量暴露", "统计未充电且电量低于或等于 20% 的使用样本", LowExposure);
+        yield return new("提醒阈值回放", "比较三档阈值下可能触发的双耳合计次数", AlertReplay);
+        yield return new("低电量首达时间", "标出首次到达 30%、20%、10% 的本地时刻", FirstLow);
+        yield return new("电量平台期", "查看三路最近一次稳定读数持续的采样数", Plateau);
+        yield return new("耗电档位分布", "比较双耳较低电量所在区间的频率", Distribution);
+        yield return new("充电盒读数断档", "计算最长连续未知区间并给出恢复建议", MissingCase);
+        yield return new("左右耳落差变化", "对比首末两组完整读数判断是否趋于均衡", GapChange);
+        yield return new("放电速率", "仅计算连续双耳使用至少 20 分钟且下降两档的区间", DischargeRate);
+        yield return new("补电优先级", "综合三路余量、充电状态与左右差距排序", Priority);
+        yield return new("单耳接力建议", "按剩余电量和当前充电状态推荐可用一侧", Relay);
+        yield return new("行前检查", "按三路读数生成是否需要补电和核对的清单", Departure);
+    }
+
+    private static string Change(Reading[] rows) => Readings.Channels(rows, v => $"{v[0]}% → {v[^1]}%  ({v[^1] - v[0]:+0;-0;0} 个百分点)");
+
+    private static string Range(Reading[] rows) => Readings.Channels(rows, v => $"最低 {v.Min()}%   最高 {v.Max()}%   振幅 {v.Max() - v.Min()} 个百分点");
+
+    private static string Coverage(Reading[] rows) => Readings.Channels(rows, v => $"有效 {v.Length / (double)rows.Length:P1} · 缺失 {rows.Length - v.Length} 点");
+
+    private static string Drain(Reading[] rows)
+    {
+        var p = Readings.Pairs(rows).Where(p => p.A.Known && p.B.Known && !p.A.Charging && !p.B.Charging).ToArray();
+        return $"可比 {p.Length} 对 · 累计下降（百分点）\n左耳 {p.Sum(p => Math.Max(0, p.A.L - p.B.L))}   右耳 {p.Sum(p => Math.Max(0, p.A.R - p.B.R))}";
+    }
+
+    private static string Imbalance(Reading[] rows)
+    {
+        var known = rows.Where(r => r.Known).ToArray();
+        if (known.Length == 0)
+            return "暂无双耳读数";
+        return $"不平衡占比 {known.Count(r => r.Gap >= 20) / (double)known.Length:P1} · 最长连续 {Readings.Longest(rows, r => r.Known && r.Gap >= 20)} 点";
+    }
+
+    private static string WeakSide(Reading[] rows)
+    {
+        var dual = rows.Where(r => r.Known && !r.Charging && r.Device.IsBothInEar).ToArray();
+        if (dual.Length == 0)
+            return "没有双耳使用样本";
+        return $"左耳更低 {dual.Count(r => r.L < r.R)} 点 · 右耳更低 {dual.Count(r => r.R < r.L)} 点 · 一致 {dual.Count(r => r.R == r.L)} 点";
+    }
+
+    private static string WidestGap(Reading[] rows)
+    {
+        var max = rows.Where(r => r.Known).OrderByDescending(r => r.Gap).FirstOrDefault();
+        return max.Device == null ? "暂无双耳读数" : $"{max.At:HH:mm:ss}  左 {max.L}%  右 {max.R}% · {(max.Device.IsBothInEar ? "双耳佩戴" : "未同时佩戴")}";
+    }
+
+    private static string Jumps(Reading[] rows)
+    {
+        var outliers = Readings.Pairs(rows).Where(p => p.A.Known && p.B.Known && Math.Max(Math.Abs(p.A.L - p.B.L), Math.Abs(p.A.R - p.B.R)) >= 30).ToArray();
+        return $"跳变 {outliers.Length} 次。若附近有多个设备，可核对地址。\n" + string.Join("\n", outliers.TakeLast(4).Select(p => $"{p.B.At:HH:mm:ss}  左 {p.A.L}→{p.B.L}% · 右 {p.A.R}→{p.B.R}%"));
+    }
+
+    private static string Rebounds(Reading[] rows)
+    {
+        var changes = Readings.Pairs(rows).Where(p => p.A.Known && p.B.Known && !p.A.Charging && !p.B.Charging && (p.B.L > p.A.L || p.B.R > p.A.R)).ToArray();
+        return changes.Length == 0 ? "没有检测到回弹" : $"共 {changes.Length} 次，最近 {changes[^1].B.At:HH:mm:ss} · 可能存在读数波动";
+    }
+
+    private static string LowExposure(Reading[] rows)
+    {
+        var use = rows.Where(r => r.Known && r.Device.IsAnyInEar && !r.Charging).ToArray();
+        if (use.Length == 0)
+            return "暂无有效佩戴样本";
+        return $"低电量使用 {use.Count(r => r.Weak <= 20) / (double)use.Length:P1} · 其中 ≤10% 有 {use.Count(r => r.Weak <= 10)} 点";
+    }
+
+    private static string AlertReplay(Reading[] rows) => string.Join("\n", new[] { 10, 20, 30 }.Select(t =>
+    {
+        var alert = new BatteryAlerts();
+        var options = new DesktopPreferences
         {
-            var alert = new BatteryAlerts();
-            var options = new DesktopPreferences { LowThreshold = t, CaseAlert = false };
-            return $"{t}% · {rows.Count(r => alert.Check(r.Device, options) != null)} 次";
-        }))));
-        yield return new(group, "低电量首达时间", "标出首次到达 30%、20%、10% 的本地时刻", () => Measure(rows => string.Join("\n", new[] { 30, 20, 10 }.Select(t =>
+            LowThreshold = t,
+            CaseAlert = false
+        };
+        return $"{t}% · {rows.Count(r => alert.Check(r.Device, options) != null)} 次";
+    }));
+
+    private static string FirstLow(Reading[] rows) => string.Join("\n", new[] { 30, 20, 10 }.Select(t =>
+    {
+        var first = rows.FirstOrDefault(r => r.Known && !r.Charging && r.Weak <= t);
+        return first.Device == null ? $"≤ {t}%  未出现" : $"≤ {t}%  {first.At:HH:mm:ss}";
+    }));
+
+    private static string Plateau(Reading[] rows) => Readings.Plateaus(rows);
+
+    private static string Distribution(Reading[] rows) => !rows.Any(r => r.Known) ? "暂无读数" : string.Join("\n", rows.Where(r => r.Known).GroupBy(r => r.Weak).OrderByDescending(g => g.Key).Select(g => $"{g.Key}%   {g.Count()} 点"));
+
+    private static string MissingCase(Reading[] rows)
+    {
+        var missing = Readings.Longest(rows, r => r.C < 0);
+        return missing == 0 ? "盒电量读数连续" : $"最长 {missing} 个点无读数，请开盖并放入一只耳机复测。";
+    }
+
+    private static string GapChange(Reading[] rows)
+    {
+        var v = rows.Where(r => r.Known).ToArray();
+        if (v.Length < 2)
+            return "需要两个完整读数";
+        int delta = v[^1].Gap - v[0].Gap;
+        return $"差距 {v[0].Gap} → {v[^1].Gap} 个百分点 · {(delta == 0 ? "持平" : delta > 0 ? "扩大" : "缩小")}";
+    }
+
+    private static string DischargeRate(Reading[] rows)
+    {
+        var n = Readings.LatestRun(rows).Reverse().TakeWhile(r => r.Known && r.Device.IsBothInEar && !r.Charging).Reverse().ToArray();
+        if (n.Length < 2)
+            return "需要连续双耳使用样本";
+        var hours = (n[^1].At - n[0].At).TotalHours;
+        var drop = n[0].Weak - n[^1].Weak;
+        if (hours < 1d / 3 || drop < 20 || Readings.Pairs(n).Any(p => p.A.Weak < p.B.Weak || p.A.Weak - p.B.Weak > 10))
+            return "选择更长区间，需至少 20 分钟、下降两档且没有回弹或突降。";
+        return $"较低一侧电量每小时下降约 {drop / hours:0} 个百分点。粗粒度估算，不代表电池健康度。";
+    }
+
+    private static string Priority(Reading[] rows)
+    {
+        var r = rows[^1];
+        var list = new[]
         {
-            var first = rows.FirstOrDefault(r => r.Known && !r.Charging && r.Weak <= t);
-            return first.Device == null ? $"≤ {t}%  未出现" : $"≤ {t}%  {first.At:HH:mm:ss}";
-        }))));
-        yield return new(group, "电量平台期", "查看三路最近一次稳定读数持续的采样数", () => Measure(rows => Readings.Plateaus(rows)));
-        yield return new(group, "耗电档位分布", "比较双耳较低电量所在区间的频率", () => Measure(rows => !rows.Any(r=>r.Known) ? "暂无读数" : string.Join("\n", rows.Where(r => r.Known)
-            .GroupBy(r=>r.Weak).OrderByDescending(g=>g.Key).Select(g=>$"{g.Key}%   {g.Count()} 点"))));
-        yield return new(group, "充电盒读数断档", "计算最长连续未知区间并给出恢复建议", () => Measure(rows => {
-            var missing = Readings.Longest(rows, r => r.C < 0);
-            return missing == 0 ? "盒电量读数连续" : $"最长 {missing} 个点无读数，请开盖并放入一只耳机复测。";
-        }));
-        yield return new(group, "左右耳落差变化", "对比首末两组完整读数判断是否趋于均衡", () => Measure(rows => {
-            var v = rows.Where(r=>r.Known).ToArray();
-            if (v.Length < 2) return "需要两个完整读数";
-            int delta = v[^1].Gap - v[0].Gap;
-            return $"差距 {v[0].Gap} → {v[^1].Gap} 个百分点 · {(delta == 0 ? "持平" : delta > 0 ? "扩大" : "缩小")}";
-        }));
-        yield return new(group, "放电速率", "仅计算连续双耳使用至少 20 分钟且下降两档的区间", () => Measure(rows => {
-            var n = Readings.LatestRun(rows).Reverse()
-                .TakeWhile(r => r.Known && r.Device.IsBothInEar && !r.Charging)
-                .Reverse().ToArray();
-            if (n.Length < 2) return "需要连续双耳使用样本";
-            var hours = (n[^1].At-n[0].At).TotalHours;
-            var drop = n[0].Weak-n[^1].Weak;
-            if (hours < 1d/3 || drop < 20 || Readings.Pairs(n).Any(p=>p.A.Weak < p.B.Weak || p.A.Weak-p.B.Weak > 10))
-                return "选择更长区间，需至少 20 分钟、下降两档且没有回弹或突降。";
-            return $"较低一侧电量每小时下降约 {drop/hours:0} 个百分点。粗粒度估算，不代表电池健康度。";
-        }));
-        yield return new(group, "补电优先级", "综合三路余量、充电状态与左右差距排序", () => Measure(rows => {
-            var r = rows[^1];
-            var list = new[] { ("左耳",r.L,r.Device.Left.IsCharging), ("右耳",r.R,r.Device.Right.IsCharging),
-                ("充电盒",r.C,r.Device.Case.IsCharging) }.Where(x=>x.Item2 is >= 0 and < 100 && !x.Item3).OrderBy(x=>x.Item2);
-            return list.Any() ? string.Join(" → ", list.Select(x=>$"{x.Item1} {x.Item2}%")) : "没有可排序的待充设备";
-        }));
-        yield return new(group, "单耳接力建议", "按剩余电量和当前充电状态推荐可用一侧", () => Measure(rows => {
-            var r=rows[^1];
-            if (!r.Known) return "等待双耳电量";
-            if (r.Device.Left.IsCharging && r.Device.Right.IsCharging) return "双耳均在充电";
-            if (r.Gap == 0 && !r.Charging) return "双耳均衡，可以任选一侧";
-            bool left = !r.Device.Left.IsCharging && (r.Device.Right.IsCharging || r.L > r.R);
-            return (left ? r.L : r.R) == 0 ? "请先补电" : left ? $"可使用左耳 {r.L}%" : $"可使用右耳 {r.R}%";
-        }));
-        yield return new(group, "行前检查", "按三路读数生成是否需要补电和核对的清单", () => Measure(rows => {
-            var r=rows[^1];
-            var result = new List<string>();
-            if (!r.Known || r.C < 0) result.Add("读数不完整，请开盖核实。");
-            if (r.Weak is >= 0 and <= 30) result.Add("至少一只耳机余量不足或等于 30%，建议补电。");
-            if (r.C is >= 0 and <= 20) result.Add("充电盒电量低，建议携带充电线。");
-            if (r.Known && r.Gap >= 20) result.Add("左右电量差异较大，请确认较低一侧接触充电触点。");
-            return result.Count == 0 ? "三项读数都在检查线以上。实际可用时长取决于音量和模式。" : string.Join("\n", result);
-        }));
+            ("左耳", r.L, r.Device.Left.IsCharging),
+            ("右耳", r.R, r.Device.Right.IsCharging),
+            ("充电盒", r.C, r.Device.Case.IsCharging)
+        }.Where(x => x.Item2 is >= 0 and < 100 && !x.Item3).OrderBy(x => x.Item2);
+        return list.Any() ? string.Join(" → ", list.Select(x => $"{x.Item1} {x.Item2}%")) : "没有可排序的待充设备";
+    }
+
+    private static string Relay(Reading[] rows)
+    {
+        var r = rows[^1];
+        if (!r.Known)
+            return "等待双耳电量";
+        if (r.Device.Left.IsCharging && r.Device.Right.IsCharging)
+            return "双耳均在充电";
+        if (r.Gap == 0 && !r.Charging)
+            return "双耳均衡，可以任选一侧";
+        bool left = !r.Device.Left.IsCharging && (r.Device.Right.IsCharging || r.L > r.R);
+        return (left ? r.L : r.R) == 0 ? "请先补电" : left ? $"可使用左耳 {r.L}%" : $"可使用右耳 {r.R}%";
+    }
+
+    private static string Departure(Reading[] rows)
+    {
+        var r = rows[^1];
+        var result = new List<string>();
+        if (!r.Known || r.C < 0)
+            result.Add("读数不完整，请开盖核实。");
+        if (r.Weak is >= 0 and <= 30)
+            result.Add("至少一只耳机余量不足或等于 30%，建议补电。");
+        if (r.C is >= 0 and <= 20)
+            result.Add("充电盒电量低，建议携带充电线。");
+        if (r.Known && r.Gap >= 20)
+            result.Add("左右电量差异较大，请确认较低一侧接触充电触点。");
+        return result.Count == 0 ? "三项读数都在检查线以上。实际可用时长取决于音量和模式。" : string.Join("\n", result);
     }
 }

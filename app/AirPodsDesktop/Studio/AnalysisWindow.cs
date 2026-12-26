@@ -2,6 +2,8 @@ using AirPodsDesktop.Services;
 
 namespace AirPodsDesktop.Studio;
 
+internal sealed record AnalysisMetric(string Name, string Hint, Func<Reading[], string> Evaluate);
+
 internal static class AnalysisWindow
 {
     public static Reading[] Recent(IEnumerable<Reading> source, int seconds)
@@ -14,7 +16,9 @@ internal static class AnalysisWindow
 
     public static string Describe(Reading[] rows, bool live, Func<Reading[], string> metric)
     {
-        if (rows.Length < 2) return "打开充电盒并等待至少两个采样点。";
+        if (rows.Length == 0) return "尚无采样。请确认已开始扫描，打开充电盒让耳机靠近电脑。";
+        if (rows.Length == 1) return live ? "已收到首个采样，等待下一个读数。" :
+            "这段历史只有一个采样点，无法判断变化。";
         var last = rows[^1];
         var label = live ? "当前记录" : "历史快照";
         var observed = Readings.Pairs(rows).Sum(p => (p.B.At - p.A.At).TotalSeconds);

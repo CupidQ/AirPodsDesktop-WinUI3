@@ -3,37 +3,23 @@ using AirPodsDesktop.Services;
 namespace AirPodsDesktop.Studio;
 
 // Compile the same read-only tools against synthetic traces without WinUI or hardware.
-internal static partial class Catalog
+internal static class MetricChecks
 {
-    private static Reading[] _samples = [];
-    private static Task<string> Measure(Func<Reading[], string> metric) => Task.FromResult(AnalysisWindow.Describe(_samples, true, metric));
-    private static class App
-    {
-        public static class Core
-        {
-            public static AppSettings GetSettings() => new(-80, 0, true, false, false, true);
-        }
-    }
+    private static readonly AnalysisMetric[] Tools = SignalTools.Create(() => -80).Concat(PowerTools.Create())
+        .Concat(WearTools.Create()).Concat(ChargeTools.Create()).ToArray();
 
-    internal static string RunMetric(string name, params Reading[] samples)
-    {
-        _samples = samples;
-        return SignalTools().Concat(WearTools()).Concat(PowerTools()).Concat(ChargeTools())
-            .Single(tool => tool.Name == name).Run().GetAwaiter().GetResult();
-    }
+    internal static string RunMetric(string name, params Reading[] samples) =>
+        AnalysisWindow.Describe(samples, true, Tools.Single(t => t.Name == name).Evaluate);
 
     public static void Exercise()
     {
-        var tools = new List<Tool>();
-        tools.AddRange(SignalTools());
-        tools.AddRange(PowerTools());
-        tools.AddRange(WearTools());
-        tools.AddRange(ChargeTools());
-        foreach (var tool in tools)
+        if (Tools.Select(t => t.Name).Distinct().Count() != Tools.Length)
+            throw new InvalidOperationException("Ambiguous diagnostic name");
+        foreach (var tool in Tools)
         {
             foreach (var kind in new[] { "missing", "charging", "wear", "changes" })
             {
-                _samples = Enumerable.Range(0, kind == "missing" ? 2 : 160).Select(i =>
+                var samples = Enumerable.Range(0, kind == "missing" ? 2 : 160).Select(i =>
                 {
                     var battery = kind == "missing" ? -1 : kind == "changes" ? (i % 11) * 10 : 70;
                     var left = new BatteryInfo(battery, kind == "charging", kind == "wear");
@@ -42,11 +28,11 @@ internal static partial class Catalog
                     return new Reading(DateTimeOffset.UnixEpoch.AddSeconds(i), new DeviceInfo(1, "Test",
                         left, right, box, (short)(-55 - i % 31)), 1);
                 }).ToArray();
-                var result = tool.Run().GetAwaiter().GetResult();
+                var result = AnalysisWindow.Describe(samples, true, tool.Evaluate);
                 if (string.IsNullOrWhiteSpace(result) || result.Contains("NaN") || result.Contains("∞"))
-                    throw new InvalidOperationException($"Invalid {kind} output from {tool.Key}");
+                    throw new InvalidOperationException($"Invalid {kind} output from {tool.Name}");
             }
         }
-        Console.WriteLine($"Checked {tools.Count} tools with four traces each.");
+        Console.WriteLine($"Checked {Tools.Length} tools with four traces each.");
     }
 }

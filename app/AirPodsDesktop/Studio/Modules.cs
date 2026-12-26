@@ -8,10 +8,14 @@ internal sealed record Module(string Id, string Name, string Detail, Func<IEnume
 internal static partial class Catalog
 {
     public static readonly IReadOnlyList<Module> Modules = [
-        new("signal", "信号分析", "信号分布、稳定性和过滤模拟", SignalTools, true),
-        new("power", "续航分析", "电量偏差、行前检查与消耗趋势", PowerTools, true),
-        new("wear", "佩戴节奏", "佩戴时间线、换耳和暂停策略", WearTools, true),
-        new("charge", "充电检查", "供电、接触状态和补电时刻", ChargeTools, true),
+        new("signal", "信号分析", "信号分布、稳定性和过滤模拟",
+            () => Measurements(SignalTools.Group, SignalTools.Create(() => App.Core.GetSettings().RssiMin)), true),
+        new("power", "续航分析", "电量偏差、行前检查与消耗趋势",
+            () => Measurements(PowerTools.Group, PowerTools.Create()), true),
+        new("wear", "佩戴节奏", "佩戴时间线、换耳和暂停策略",
+            () => Measurements(WearTools.Group, WearTools.Create()), true),
+        new("charge", "充电检查", "供电、接触状态和补电时刻",
+            () => Measurements(ChargeTools.Group, ChargeTools.Create()), true),
         new("events", "事件时间线", "保存本次运行的佩戴、电量与盒盖事件，关闭后不再记录新事件。"),
         new("shortsignal", "实时信号图", "保留最近两分钟的图形采样，不影响当前设备的信号显示。"),
         new("duration", "累计时长", "只累计佩戴和双耳使用时间，不记录播放内容。"),
