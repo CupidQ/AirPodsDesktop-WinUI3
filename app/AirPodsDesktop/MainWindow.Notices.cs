@@ -81,6 +81,8 @@ public sealed partial class MainWindow
             _ => "\uE823"
         };
         BatteryNotice.Visibility = Visibility.Visible;
+        MotionFx.Arrive(BatteryNotice, y: -6, alpha: .55f);
+        MotionFx.Pop(NoticeBadge, 1.06f);
         UpdatePending();
         _hideNotice = App.Options.NoticeSeconds == 0 ? long.MaxValue :
             Environment.TickCount64 + App.Options.NoticeSeconds * 1000L;
@@ -101,7 +103,9 @@ public sealed partial class MainWindow
         }
         if ((_notices.Current != null || _notices.Count > 0) && QuietReason() == QuietHours.Reason.Focusing)
         {
+            int waiting = _notices.Count;
             _notices.OnlyTimer();
+            if (waiting != _notices.Count) UpdatePending();
             if (_notices.Current == null) HideNotice();
         }
         if (BatteryNotice.Visibility == Visibility.Visible && !_noticeHover && !_noticeFocused && _menuItem == null &&
