@@ -11,6 +11,7 @@ public sealed partial class MainWindow
     private int? _material;
     private void ApplyAppearance()
     {
+        if (!App.Options.RetryScanning) CancelRetry();
         UpdateSettingsIssue();
         var p = App.Options;
         var limits = (!Studio.Catalog.Enabled("motion") || p.Motion == 2, p.Travel == 2, p.FadeLevel == 2, p.NoPulse);

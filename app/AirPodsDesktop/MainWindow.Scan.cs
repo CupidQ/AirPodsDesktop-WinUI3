@@ -47,8 +47,11 @@ public sealed partial class MainWindow
         };
     }
 
-    private void DismissScanner_Click(object sender, RoutedEventArgs e) =>
+    private void DismissScanner_Click(object sender, RoutedEventArgs e)
+    {
+        CancelRetry();
         ScanProblem.Visibility = Visibility.Collapsed;
+    }
 
     private async void Bluetooth_Click(object sender, RoutedEventArgs e)
     {
@@ -99,6 +102,7 @@ public sealed partial class MainWindow
     {
         if (sender is not MenuFlyoutItem { Tag: string value } ||
             !int.TryParse(value, out int minutes) || minutes is < 1 or > 60) return;
+        CancelRetry();
         _scanPause.Schedule(Environment.TickCount64, minutes);
         UpdateScanButton();
         if (!App.Core.IsScannerRunning && ContentFrame.Content is Views.DevicePage home) home.RefreshPrompt();
