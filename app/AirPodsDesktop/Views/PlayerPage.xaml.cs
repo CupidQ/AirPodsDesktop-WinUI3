@@ -87,6 +87,8 @@ public sealed partial class PlayerPage : Page
         _playing = null;
         if (TrackName.MaxLines == 0) Details_Click(this, new RoutedEventArgs());
         PresentSource(Current != null);
+        if (Current != null && !App.Options.StaticCover) MotionFx.Arrive(Jacket, y: 8);
+        if (Current != null) MotionFx.Arrive(ActiveSource, 40, y: 6);
         TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
         LastCover.Source = Cover.Source = null;
         Artist.Text = "";

@@ -76,11 +76,11 @@
                         <Button Content="取消" Click="ResetSeek_Click"/>
                     </StackPanel>
                     <StackPanel x:Name="TransportRow" VerticalAlignment="Center" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-                        <Button Style="{StaticResource SubtleButtonStyle}" Width="44" Height="44" Padding="0" CornerRadius="22" x:Name="Prev" AutomationProperties.Name="上一首" Click="Prev_Click"><FontIcon Glyph="&#xE892;"/></Button>
+                        <Button Style="{StaticResource SubtleButtonStyle}" Width="44" Height="44" Padding="0" CornerRadius="22" x:Name="Prev" ToolTipService.ToolTip="上一首" AutomationProperties.Name="上一首" Click="Prev_Click"><FontIcon Glyph="&#xE892;"/></Button>
                         <Button x:Name="PlayButton" Click="Play_Click" Style="{StaticResource PrimaryButtonStyle}" CornerRadius="26" Width="50" Height="50" Padding="0" AutomationProperties.Name="播放或暂停" IsEnabled="False">
                             <FontIcon x:Name="PlayGlyph" Glyph="&#xE768;" FontSize="20"/>
                         </Button>
-                        <Button Style="{StaticResource SubtleButtonStyle}" Width="44" Height="44" Padding="0" CornerRadius="22" x:Name="Next" AutomationProperties.Name="下一首" Click="Next_Click"><FontIcon Glyph="&#xE893;"/></Button>
+                        <Button Style="{StaticResource SubtleButtonStyle}" Width="44" Height="44" Padding="0" CornerRadius="22" x:Name="Next" ToolTipService.ToolTip="下一首" AutomationProperties.Name="下一首" Click="Next_Click"><FontIcon Glyph="&#xE893;"/></Button>
                     </StackPanel>
                         </StackPanel>
                     </StackPanel>
