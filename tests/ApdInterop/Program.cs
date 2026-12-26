@@ -11,9 +11,9 @@ var directory = Path.Combine(Path.GetTempPath(), "apd-interop-" + Guid.NewGuid()
 Directory.CreateDirectory(directory);
 var passed = 0;
 static Reading At(double second, int wear = 0, int signal = -50, int left = 80,
-    bool docked = false, bool charging = false, bool open = false, int segment = 1)
+    bool docked = false, bool charging = false, bool open = false, int segment = 1, int right = 70)
 {
-    var d = new DeviceInfo(1, "X", new(left, charging, (wear & 1) != 0), new(70, charging, (wear & 2) != 0),
+    var d = new DeviceInfo(1, "X", new(left, charging, (wear & 1) != 0), new(right, charging, (wear & 2) != 0),
         new(70, false, docked, open), (short)signal);
     return new Reading(DateTimeOffset.UnixEpoch.AddSeconds(second), d, segment);
 }
@@ -583,6 +583,10 @@ try
     Check("Four isolated jumps in a long stable session are not frequent", () =>
     {
         Equal(true, MetricChecks.RunMetric("波动根因建议", Enumerable.Range(0, 7200).Select(i => At(i, signal: i is 2 or 10 ? -75 : -55)).ToArray()).Contains("未见频繁跳变"));
+    });
+    Check("Compare left discharge when right is missing", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("放电分账", At(0, right: -1), At(1, left: 70, right: -1)).Contains("左耳 累计下降 10 个百分点"));
     });
     Check("FFI layouts", () =>
     {

@@ -36,8 +36,16 @@ internal static class PowerTools
 
     private static string Drain(Reading[] rows)
     {
-        var p = Readings.Pairs(rows).Where(p => p.A.Known && p.B.Known && !p.A.Charging && !p.B.Charging).ToArray();
-        return $"可比 {p.Length} 对 · 累计下降（百分点）\n左耳 {p.Sum(p => Math.Max(0, p.A.L - p.B.L))}   右耳 {p.Sum(p => Math.Max(0, p.A.R - p.B.R))}";
+        static string Side(Reading[] source, Func<DeviceInfo, BatteryInfo> get)
+        {
+            var changes = Readings.Pairs(source)
+                .Select(p => (Before: get(p.A.Device), After: get(p.B.Device)))
+                .Where(p => Readings.CanCompare(p.Before, p.After)).ToArray();
+            if (changes.Length == 0) return "暂无连续读数";
+            var drop = changes.Sum(p => Math.Max(0, p.Before.Percent - p.After.Percent));
+            return $"累计下降 {drop} 个百分点 · {changes.Length} 对";
+        }
+        return $"左耳 {Side(rows, d => d.Left)}\n右耳 {Side(rows, d => d.Right)}";
     }
 
     private static string Imbalance(Reading[] rows)

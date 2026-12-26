@@ -129,4 +129,10 @@ internal static class Readings
 
         return $"左耳 {Describe(r => r.L)}\n右耳 {Describe(r => r.R)}\n充电盒 {Describe(r => r.C)}";
     }
+
+    public static bool CanCompare(BatteryInfo before, BatteryInfo after) =>
+        before.IsAvailable && after.IsAvailable && !before.IsCharging && !after.IsCharging;
+
+    public static int? LowerValid(int a, int b) =>
+        a < 0 ? b < 0 ? null : b : b < 0 ? a : Math.Min(a, b);
 }
