@@ -12,17 +12,24 @@ internal sealed class PlaybackService
         public object Identity => session;
         public bool Playing => session.GetPlaybackInfo()?.PlaybackStatus == Status.Playing;
         public bool Paused => session.GetPlaybackInfo()?.PlaybackStatus == Status.Paused;
+        public (TimeSpan Position, TimeSpan Duration) Progress()
+        {
+            var line = session.GetTimelineProperties();
+            if (line == null || line.EndTime <= line.StartTime) return default;
+            var elapsed = DateTimeOffset.UtcNow - line.LastUpdatedTime;
+            var position = line.Position - line.StartTime;
+            if (Playing && line.LastUpdatedTime != default && elapsed > TimeSpan.Zero)
+                position += elapsed * (session.GetPlaybackInfo().PlaybackRate ?? 1);
+            var length = line.EndTime - line.StartTime;
+            return (TimeSpan.FromTicks(Math.Clamp(position.Ticks, 0, length.Ticks)), length);
+        }
+
         private async Task<bool> SeekAsync(int seconds)
         {
             var line = session.GetTimelineProperties();
             if (line == null || line.MaxSeekTime <= line.MinSeekTime ||
                 !session.GetPlaybackInfo().Controls.IsPlaybackPositionEnabled) return false;
-            var position = line.Position;
-            if (Playing && line.LastUpdatedTime != default)
-            {
-                var elapsed = DateTimeOffset.UtcNow - line.LastUpdatedTime;
-                if (elapsed > TimeSpan.Zero) position += elapsed * (session.GetPlaybackInfo().PlaybackRate ?? 1);
-            }
+            var position = line.StartTime + Progress().Position;
             var target = Math.Clamp((position + TimeSpan.FromSeconds(seconds)).Ticks, line.MinSeekTime.Ticks, line.MaxSeekTime.Ticks);
             return await session.TryChangePlaybackPositionAsync(target);
         }
@@ -115,5 +122,11 @@ internal sealed class PlaybackService
             return (string.IsNullOrWhiteSpace(info?.Title) ? "未提供标题" : info.Title, info?.Artist ?? "");
         }
         catch { return ("无法获取媒体信息", "请检查播放器"); }
+    }
+
+    public async Task<(TimeSpan Position, TimeSpan Duration)> ProgressAsync()
+    {
+        try { return await CurrentAsync() is { } session ? new Player(session).Progress() : default; }
+        catch { return default; }
     }
 }

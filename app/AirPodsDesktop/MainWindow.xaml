@@ -90,10 +90,12 @@
                     <Button x:Name="Transport" Style="{StaticResource PrimaryButtonStyle}" Padding="10" CornerRadius="20"
                             ToolTipService.ToolTip="播放或暂停    Ctrl+P" AutomationProperties.Name="播放或暂停" Tag="Toggle" Click="Transport_Click">
         <FlyoutBase.AttachedFlyout>
-            <Flyout x:Name="NowPlayingPanel">
+            <Flyout x:Name="NowPlayingPanel" Closed="NowPlaying_Closed">
                 <StackPanel Spacing="12" Width="260">
                     <TextBlock x:Name="MediaTitle" TextWrapping="Wrap" MaxLines="3" FontSize="20" FontWeight="SemiBold" />
                     <TextBlock x:Name="MediaArtist" Style="{StaticResource SecondaryTextStyle}" />
+                    <ProgressBar x:Name="PlaybackProgress" AutomationProperties.Name="播放进度" Foreground="{ThemeResource BrandBrush}" />
+                    <TextBlock x:Name="TimeCode" Style="{StaticResource SecondaryTextStyle}" />
                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
                         <Button Tag="Previous" Content="上一首" Click="Transport_Click" />
                         <Button Tag="Toggle" Content="播放/暂停" Click="Transport_Click" />

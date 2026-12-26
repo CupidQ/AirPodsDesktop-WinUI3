@@ -24,6 +24,7 @@ public sealed partial class MainWindow : Window
 
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
         RootGrid.Loaded += RootGrid_Loaded;
+        _mediaClock.Tick += async (_, _) => await RefreshMediaAsync();
         RootGrid.SizeChanged += (_, e) =>
         {
             PreviousTrack.Visibility = NextTrack.Visibility = e.NewSize.Width < 500 ? Visibility.Collapsed : Visibility.Visible;
@@ -402,6 +403,33 @@ public sealed partial class MainWindow : Window
         MediaTitle.Text = "正在读取…";
         MediaArtist.Text = "";
         NowPlayingPanel.ShowAt(Transport);
-        (MediaTitle.Text, MediaArtist.Text) = await App.Playback.DescribeAsync();
+        _mediaClock.Start();
+        await RefreshMediaAsync();
+    }
+
+    private readonly DispatcherTimer _mediaClock = new() { Interval = TimeSpan.FromSeconds(1) };
+    private bool _readingMedia;
+    private async Task RefreshMediaAsync()
+    {
+        if (_readingMedia) return;
+        _readingMedia = true;
+        try
+        {
+            var info = await App.Playback.DescribeAsync();
+            var (position, duration) = await App.Playback.ProgressAsync();
+            if (!_mediaClock.IsEnabled) return;
+            MediaTitle.Text = info.Title;
+            MediaArtist.Text = info.Artist;
+            PlaybackProgress.Visibility = duration > TimeSpan.Zero ? Visibility.Visible : Visibility.Collapsed;
+            PlaybackProgress.Value = duration > TimeSpan.Zero ? 100 * position.TotalSeconds / duration.TotalSeconds : 0;
+            TimeCode.Text = duration == TimeSpan.Zero ? "" : $"{(int)position.TotalMinutes}:{position.Seconds:D2} / {(int)duration.TotalMinutes}:{duration.Seconds:D2}";
+        }
+        finally { _readingMedia = false; }
+    }
+
+    private void NowPlaying_Closed(object sender, object args)
+    {
+        _mediaClock.Stop();
+        MediaTitle.Text = MediaArtist.Text = TimeCode.Text = "";
     }
 }
