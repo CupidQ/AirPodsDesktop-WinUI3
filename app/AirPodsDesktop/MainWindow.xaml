@@ -292,7 +292,7 @@
                             AutomationProperties.Name="上一首" Tag="Previous" Click="Transport_Click" Padding="6">
                         <FontIcon Glyph="&#xE892;" FontSize="15" />
                     </Button>
-                    <Button x:Name="Transport" Style="{StaticResource PrimaryButtonStyle}" Padding="0" CornerRadius="20"
+                    <Button x:Name="Transport" RightTapped="Transport_RightTapped" Style="{StaticResource PrimaryButtonStyle}" Padding="0" CornerRadius="20"
                             ToolTipService.ToolTip="播放或暂停    Ctrl+P" AutomationProperties.Name="播放或暂停" Tag="Toggle" Click="Transport_Click">
         <FlyoutBase.AttachedFlyout>
             <Flyout x:Name="NowPlayingPanel" Closed="NowPlaying_Closed">

@@ -23,6 +23,8 @@ public sealed partial class MainWindow
         MoreCommands.Visibility = Show(Studio.Catalog.Enabled("commands"));
         MoreMiniFocus.Visibility = Show(Studio.Catalog.Enabled("focus"));
         MiniPickFocus.Visibility = MoreMiniFocus.Visibility;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(Transport,
+            Studio.Catalog.Enabled("mediaInfo") ? "Ctrl+P 播放或暂停，右键或 Ctrl+I 查看正在播放" : "Ctrl+P 播放或暂停");
         if (_bar == plan) return;
         _bar = plan;
         TransportGrid.ColumnDefinitions[2].Width = plan.Center ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
@@ -52,5 +54,12 @@ public sealed partial class MainWindow
         SleepStatus.Text = _sleepAt is { } at ? $"{at:HH:mm} 暂停" : "";
         CancelSleep.IsEnabled = _sleepAt.HasValue;
         UpdateTracks(RootGrid.ActualWidth);
+    }
+
+    private void Transport_RightTapped(object sender, Microsoft.UI.Xaml.Input.RightTappedRoutedEventArgs e)
+    {
+        if (!Studio.Catalog.Enabled("mediaInfo")) return;
+        e.Handled = true;
+        NowPlaying_Click(sender, new RoutedEventArgs());
     }
 }
