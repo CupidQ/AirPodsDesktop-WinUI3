@@ -201,6 +201,11 @@ impl Manager {
         }
     }
 
+    /// Count Apple advertisements for other services without decoding or retaining them.
+    pub fn note_other_service(&self) {
+        self.inner.lock().note(Record::Other);
+    }
+
     /// Feed a parsed advertisement. Returns an update if the merged state changed.
     pub fn on_advertisement(
         &self,

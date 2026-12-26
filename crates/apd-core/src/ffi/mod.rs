@@ -302,6 +302,8 @@ pub extern "C" fn apd_start_scanner() -> i32 {
                             ctx.sessions.receive(id, || {
                                 manager.on_advertisement(packet, adv.address, adv.rssi);
                             });
+                        } else {
+                            ctx.sessions.receive(id, || manager.note_other_service());
                         }
                     }));
                     watcher.set_on_status(Arc::new(move |state, aux| match state {
