@@ -87,7 +87,7 @@
                 </Grid>
             </Border>
             <ProgressBar x:Name="Working" IsIndeterminate="False" Visibility="Collapsed" AutomationProperties.Name="等待播放器确认" />
-            <TextBlock x:Name="Message" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock x:Name="Message" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite" />
             <StackPanel x:Name="SourceTools" Visibility="Collapsed" Spacing="12">
             <StackPanel Orientation="Horizontal" Spacing="6">
                 <Button x:Name="QuickMark" Content="加书签" Click="Capture_Click"/>

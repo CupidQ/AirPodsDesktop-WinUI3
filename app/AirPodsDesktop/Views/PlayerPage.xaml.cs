@@ -27,6 +27,8 @@ public sealed partial class PlayerPage : Page
     {
         InitializeComponent();
         PresentSource(false);
+        Message.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) =>
+            Message.Visibility = string.IsNullOrWhiteSpace(Message.Text) ? Visibility.Collapsed : Visibility.Visible);
         _private = App.Options.ConcealTracks;
         Privacy.Content = _private ? "显示曲目信息" : "隐藏曲目信息";
         Privacy.IsEnabled = Studio.Catalog.Enabled("mediaInfo");
@@ -55,6 +57,7 @@ public sealed partial class PlayerPage : Page
     private async Task RefreshAsync()
     {
         if (!Studio.Catalog.Enabled("player")) { Message.Text = "播放器组件已停用"; return; }
+        Message.Text = "";
         int revision = ++_revision;
         try
         {
@@ -69,7 +72,10 @@ public sealed partial class PlayerPage : Page
             Sources.SelectedItem = choices.FirstOrDefault(c => ReferenceEquals(c.Source, old)) ?? choices.FirstOrDefault();
             if (choices.Length == 0) PresentSource(false);
         }
-        catch (Exception ex) { if (revision == _revision) Message.Text = ex.Message; }
+        catch
+        {
+            if (revision == _revision) Message.Text = "暂时无法获取系统播放器。请检查应用是否仍在运行，再刷新。";
+        }
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
