@@ -29,6 +29,7 @@ public sealed partial class DevicePage : Page
         {
             ApplyDeviceLayout();
             AutoRetry.IsOn = App.Options.RetryScanning;
+            App.OptionsChanged += UpdateRetryToggle;
             Shortcuts.Children.Clear();
             foreach (var key in App.Options.PinnedTools.Where(Studio.Catalog.Available).Take(3))
             {
@@ -65,6 +66,7 @@ public sealed partial class DevicePage : Page
         };
         Unloaded += (_, _) =>
         {
+            App.OptionsChanged -= UpdateRetryToggle;
             _guideEpoch++;
             EndSearch();
             ClearDiagnosis();

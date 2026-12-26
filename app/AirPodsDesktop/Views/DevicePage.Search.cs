@@ -134,6 +134,8 @@ public sealed partial class DevicePage
     private void CustomRange_Click(object sender, RoutedEventArgs e) =>
         (App.MainWindow as MainWindow)?.ShowPreferences(3);
 
+    private void UpdateRetryToggle() => AutoRetry.IsOn = App.Options.RetryScanning;
+
     private void AutoRetry_Toggled(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded || AutoRetry.IsOn == App.Options.RetryScanning) return;

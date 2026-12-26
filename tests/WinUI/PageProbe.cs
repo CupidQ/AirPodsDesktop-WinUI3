@@ -21,6 +21,12 @@ namespace AirPodsDesktop
                 if (!_retry.Waiting || !_tray.WaitingToRetry || RetrySchedule.Visibility != Visibility.Visible ||
                     !RetrySchedule.Text.Contains("1 / 3"))
                     throw new InvalidOperationException("Missing retry feedback");
+                App.ApplyPreferences(original with { RetryScanning = false });
+                if (_retry.Waiting || RetrySchedule.Visibility == Visibility.Visible)
+                    throw new InvalidOperationException("Disabling recovery must discard the pending plan");
+                App.ApplyPreferences(original with { RetryScanning = true });
+                App.Core.SimulateScan(true);
+                App.Core.SimulateScan(false, 3);
                 DismissScanner_Click(this, new RoutedEventArgs());
                 if (_retry.Waiting || _tray.WaitingToRetry || RetrySchedule.Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("Retry not cancelled");
