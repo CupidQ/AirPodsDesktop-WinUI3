@@ -349,6 +349,14 @@ try
     {
         Equal(true, Catalog.RunMetric("短摘戴排查", At(0, 3), At(7, 0), At(8, 3)).Contains("没有匹配时段"));
     });
+    Check("A missing interval cannot imply a resume", () =>
+    {
+        Equal(true, Catalog.RunMetric("自动恢复窗口", At(0, 3), At(1), At(9, 3)).Contains("中途摘下 0 次"));
+    });
+    Check("Short removal between adjacent samples is measurable", () =>
+    {
+        Equal(true, Catalog.RunMetric("自动恢复窗口", At(0, 3), At(1), At(2, 3)).Contains("中途摘下 1 次"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
