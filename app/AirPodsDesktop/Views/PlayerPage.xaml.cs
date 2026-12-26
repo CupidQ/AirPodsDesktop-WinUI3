@@ -84,6 +84,7 @@ public sealed partial class PlayerPage : Page
         _revision++;
         Message.Text = "";
         _playing = null;
+        if (TrackName.MaxLines == 0) Details_Click(this, new RoutedEventArgs());
         PresentSource(Current != null);
         TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
         LastCover.Source = Cover.Source = null;
@@ -390,7 +391,11 @@ public sealed partial class PlayerPage : Page
 
     private void Details_Click(object sender, RoutedEventArgs e)
     {
-        TrackName.MaxLines = TrackName.MaxLines == 0 ? 2 : 0;
+        bool expand = TrackName.MaxLines != 0;
+        TrackName.MaxLines = Artist.MaxLines = expand ? 0 : 2;
+        ToolTipService.SetToolTip(TitleButton, expand ? "收起曲目信息" : "展开曲目信息");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(TitleButton,
+            expand ? "按下收起标题和艺人" : "按下展开标题和艺人");
         MotionFx.Fade(TrackName, .65f);
     }
 }
