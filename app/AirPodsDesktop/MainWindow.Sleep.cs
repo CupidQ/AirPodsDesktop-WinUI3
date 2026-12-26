@@ -73,4 +73,27 @@ public sealed partial class MainWindow
         _sleep = _sleep.Adjust(n, Environment.TickCount64);
         UpdateSleepControls();
     }
+
+    private void CustomSleep_Click(object sender, RoutedEventArgs e) =>
+        DispatcherQueue.TryEnqueue(OpenSleepEditor);
+
+    private void OpenSleepEditor()
+    {
+        if (_exiting || !RootGrid.IsLoaded) return;
+        var editor = new Views.SleepEditor();
+        var panel = new Flyout
+        {
+            Content = new ScrollViewer
+            {
+                Content = editor,
+                MaxHeight = Math.Max(90, RootGrid.ActualHeight - 72)
+            }
+        };
+        editor.Selected += (minutes, follow) =>
+        {
+            panel.Hide();
+            _ = SetSleepAsync(minutes, follow);
+        };
+        panel.ShowAt(MoreButton);
+    }
 }

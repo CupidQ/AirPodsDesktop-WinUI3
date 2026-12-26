@@ -429,6 +429,7 @@
                                     <MenuFlyoutItem Text="15 分钟后" Tag="15" Click="Sleep_Click"/>
                                     <MenuFlyoutItem Text="30 分钟后" Tag="30" Click="Sleep_Click"/>
                                     <MenuFlyoutItem Text="60 分钟后" Tag="60" Click="Sleep_Click"/>
+                                    <MenuFlyoutItem Text="自定义定时…" Click="CustomSleep_Click"/>
                                     <MenuFlyoutItem x:Name="SleepExtend" Text="延长 5 分钟" Visibility="Collapsed" Tag="5" Click="AdjustSleep_Click"/>
                                     <MenuFlyoutItem x:Name="SleepShorten" Text="缩短 5 分钟" Visibility="Collapsed" Tag="-5" Click="AdjustSleep_Click"/>
                                     <MenuFlyoutItem x:Name="CancelSleep" Text="取消定时" IsEnabled="False" Tag="0" Click="Sleep_Click"/>
