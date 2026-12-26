@@ -7,6 +7,21 @@ namespace AirPodsDesktop.Views;
 
 public sealed partial class PlayerPage
 {
+    private void HighlightTicks()
+    {
+        if (TrackTicks.Visibility != Visibility.Visible) return;
+        var chosen = MarkList.SelectedItem as Mark;
+        foreach (var tick in TrackTicks.Children.OfType<Button>())
+        {
+            if (tick.Tag is not ChapterGroup group) continue;
+            bool selected = chosen != null && group.Items.Contains(chosen);
+            bool active = _chapter != null && group.Items.Contains(_chapter);
+            tick.Style = (Style)Application.Current.Resources[selected ? "PrimaryButtonStyle" :
+                active ? "ActiveChapterStyle" : "SubtleButtonStyle"];
+            AutomationProperties.SetItemStatus(tick, selected ? "已选中" : active ? "当前章节" : "");
+        }
+    }
+
     private void Ticks_SizeChanged(object sender, SizeChangedEventArgs args) => DrawTicks();
 
     private void DrawTicks()
@@ -44,6 +59,7 @@ public sealed partial class PlayerPage
                 "可定位时直接跳转，否则选中笔记");
             Canvas.SetLeft(button, group.Left);
         }
+        HighlightTicks();
     }
 
     private async void Tick_Click(object sender, RoutedEventArgs args)
@@ -113,6 +129,7 @@ public sealed partial class PlayerPage
         if (now != _chapter)
         {
             _chapter = now;
+            HighlightTicks();
             Chapter.Text = now == null ? "" : now.Note.Length == 0 ? $"章节  ·  {Stamp(now.At)}" : now.ToString();
             AutomationProperties.SetName(ChapterButton, now == null ? "" : "查看当前章节 " + Chapter.Text);
             if (now != null) MotionFx.Arrive(Chapter, y: 4);

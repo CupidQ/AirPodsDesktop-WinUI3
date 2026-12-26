@@ -210,7 +210,7 @@ public sealed partial class PlayerPage
     private void Mark_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!IsLoaded) return;
-        DrawTicks();
+        HighlightTicks();
         SaveNote.IsEnabled = MarkList.SelectedItem is Mark;
         JumpToMark.IsEnabled = SaveNote.IsEnabled && Position.IsEnabled;
         if (MarkList.SelectedItem is Mark m) NoteStatus.Text = "已选中 " + m;

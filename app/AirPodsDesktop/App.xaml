@@ -171,6 +171,11 @@
                 <Setter Property="CornerRadius" Value="10" />
                 <Setter Property="Padding" Value="16,10" />
             </Style>
+            <Style x:Key="ActiveChapterStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource BrandBrush}"/>
+                <Setter Property="Background" Value="{ThemeResource HeroBrush}"/>
+                <Setter Property="BorderBrush" Value="{ThemeResource BrandBrush}"/>
+            </Style>
             <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
                 <Setter Property="Background" Value="{ThemeResource ActionBackgroundBrush}"/>
                 <Setter Property="Foreground" Value="{ThemeResource OnBrandBrush}"/>
