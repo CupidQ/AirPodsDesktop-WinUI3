@@ -18,6 +18,8 @@ public sealed partial class StudioPage : Page
     private void Populate()
     {
         var tools = Catalog.Items.AsEnumerable();
+        foreach (var token in Keyword.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            tools = tools.Where(t => t.Key.Contains(token, StringComparison.OrdinalIgnoreCase) || t.Hint.Contains(token, StringComparison.OrdinalIgnoreCase));
         Library.ItemsSource = tools.ToArray();
         Library.SelectedIndex = Library.Items.Count == 0 ? -1 : 0;
         Describe();
@@ -50,5 +52,10 @@ public sealed partial class StudioPage : Page
             if (revision == _revision) Result.Text = $"操作未完成：{ex.Message}";
         }
         finally { if (revision == _revision) Run.IsEnabled = true; }
+    }
+
+    private void Keyword_Changed(object sender, TextChangedEventArgs e)
+    {
+        if (IsLoaded) Populate();
     }
 }
