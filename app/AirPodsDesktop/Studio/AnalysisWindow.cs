@@ -17,7 +17,10 @@ internal static class AnalysisWindow
         if (rows.Length < 2) return "打开充电盒并等待至少两个采样点。";
         var last = rows[^1];
         var label = live ? "当前记录" : "历史快照";
-        return $"{label} · {last.Device.ModelName} · {rows[0].At:HH:mm:ss} – {last.At:HH:mm:ss} · {rows.Length} 点\n" +
+        var observed = Readings.Pairs(rows).Sum(p => (p.B.At - p.A.At).TotalSeconds);
+        var breaks = rows.Length - 1 - Readings.Pairs(rows).Count();
+        var coverage = $"有效观察 {observed:0.#} 秒" + (breaks == 0 ? "" : $" · 中断 {breaks} 次");
+        return $"{label} · {last.Device.ModelName} · {rows[0].At:HH:mm:ss} – {last.At:HH:mm:ss} · {rows.Length} 点\n{coverage}\n" +
             metric(rows);
     }
 }

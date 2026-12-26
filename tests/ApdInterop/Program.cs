@@ -314,6 +314,13 @@ try
         Equal(false, h.HasLiveSample);
         Equal(true, AnalysisWindow.Describe(h.Samples.ToArray(), h.HasLiveSample, _ => "ok").Contains("历史快照"));
     });
+    Check("Coverage excludes the missing time between samples", () =>
+    {
+        var r = new Reading(DateTimeOffset.UnixEpoch, new(1, "X", default, default, default, -55), 1);
+        var summary = AnalysisWindow.Describe([r, r with { At = r.At.AddSeconds(1) },
+            r with { At = r.At.AddSeconds(50) }], true, _ => "test");
+        Equal(true, summary.Contains("有效观察 1 秒 · 中断 1 次"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
