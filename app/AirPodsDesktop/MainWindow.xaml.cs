@@ -75,6 +75,7 @@ public sealed partial class MainWindow : Window
         UpdateScanButton();
         Shortcut(Windows.System.VirtualKey.B, ToggleScanning);
         Shortcut(Windows.System.VirtualKey.M, ToggleMini);
+        Shortcut(Windows.System.VirtualKey.F1, ShowHelp, Windows.System.VirtualKeyModifiers.None);
         NavView.SelectedItem = NavView.MenuItems[0];
         ContentFrame.Navigated += (_, _) => NavView.IsBackEnabled = ContentFrame.CanGoBack;
 
@@ -328,5 +329,25 @@ public sealed partial class MainWindow : Window
         NavView.Visibility = Visibility.Collapsed;
         var scale = RootGrid.XamlRoot.RasterizationScale;
         AppWindow.ResizeClient(new SizeInt32((int)(390 * scale), (int)(82 * scale)));
+    }
+
+    private void Help_Click(object sender, RoutedEventArgs e) => ShowHelp();
+
+    private async void ShowHelp()
+    {
+        if (Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(RootGrid.XamlRoot)
+            .Any(p => p.Child is ContentDialog)) return;
+        try
+        {
+            await new ContentDialog
+            {
+                XamlRoot = RootGrid.XamlRoot,
+                RequestedTheme = RootGrid.ActualTheme,
+                Title = "键盘快捷键",
+                Content = "Ctrl+K    搜索功能\nCtrl+1    我的设备\nCtrl+2    电量与偏好\nCtrl+3    耳机控制\nCtrl+4    诊断日志\nAlt+←    返回上一页\nCtrl+B    切换扫描\nCtrl+M    迷你窗口\nF1           显示此帮助",
+                CloseButtonText = "关闭"
+            }.ShowAsync();
+        }
+        catch (Exception ex) { Log.Warning(ex, "Shortcut dialog unavailable"); }
     }
 }

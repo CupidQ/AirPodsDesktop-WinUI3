@@ -90,6 +90,7 @@
                                 <MenuFlyoutItem Text="暂停扫描 10 分钟" Click="SnoozeScan_Click" />
                                 <ToggleMenuFlyoutItem x:Name="PinWindow" Text="窗口置顶" Click="Pin_Click" />
                                 <MenuFlyoutItem Text="切换迷你窗口    Ctrl+M" Click="Compact_Click" />
+                                <MenuFlyoutItem Text="键盘快捷键    F1" Click="Help_Click" />
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
