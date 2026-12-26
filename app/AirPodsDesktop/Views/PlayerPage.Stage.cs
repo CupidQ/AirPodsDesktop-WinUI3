@@ -15,6 +15,11 @@ public sealed partial class PlayerPage
         Grid.SetColumnSpan(TrackPanel, wide ? 1 : 2);
         Grid.SetRow(TrackPanel, wide ? 0 : 1);
         Jacket.Height = Jacket.Width = layout.CoverSize;
+        var text = wide ? TextAlignment.Left : TextAlignment.Center;
+        TitleButton.HorizontalContentAlignment = wide ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        TrackName.TextAlignment = Artist.TextAlignment = PlaybackState.TextAlignment = text;
+        TrackName.FontSize = layout.Compact ? 22 : 26;
+        TransportRow.Spacing = layout.Compact ? 4 : 14;
     }
 
     private void PlayerHeader_SizeChanged(object sender, SizeChangedEventArgs e)

@@ -61,11 +61,11 @@
                             <HyperlinkButton Content="重新查找播放器" Click="Refresh_Click" Padding="0,4"/>
                         </StackPanel>
                         <StackPanel x:Name="ActiveSource" Visibility="Collapsed" Spacing="8">
-                    <Button Click="Details_Click" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTipService.ToolTip="展开曲目信息">
-                    <TextBlock x:Name="TrackName" TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap" FontSize="24" FontWeight="SemiBold" TextAlignment="Center" Text="等待播放器" />
+                    <TextBlock x:Name="PlaybackState" FontSize="13" FontWeight="SemiBold" TextAlignment="Center" Foreground="{ThemeResource BrandBrush}" AutomationProperties.LiveSetting="Polite"/>
+                    <Button x:Name="TitleButton" Click="Details_Click" Padding="0,2" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTipService.ToolTip="展开曲目信息">
+                    <TextBlock x:Name="TrackName" TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap" FontSize="26" FontWeight="SemiBold" TextAlignment="Center" Text="等待播放器" />
                     </Button>
-                    <TextBlock x:Name="Artist" TextAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
-                    <TextBlock x:Name="PlaybackState" FontSize="12" FontWeight="SemiBold" TextAlignment="Center" Foreground="{ThemeResource BrandBrush}" AutomationProperties.LiveSetting="Polite"/>
+                    <TextBlock x:Name="Artist" TextAlignment="Center" FontSize="14" TextTrimming="CharacterEllipsis" MaxLines="2" Style="{StaticResource SecondaryTextStyle}" />
                     <TextBlock x:Name="Clock" HorizontalAlignment="Center" />
                     <Slider x:Name="Position" Minimum="0" Maximum="100" IsEnabled="False" AutomationProperties.Name="播放位置" />
                     <TextBlock x:Name="Chapter" TextTrimming="CharacterEllipsis" MaxLines="1" FontWeight="SemiBold" TextAlignment="Center" Visibility="Collapsed"/>
