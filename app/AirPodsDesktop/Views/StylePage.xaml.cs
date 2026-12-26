@@ -41,6 +41,8 @@ public sealed partial class StylePage : Page
         Switch("按面对耳机的视角交换卡片顺序", p.InvertEars, value => App.Options with { InvertEars = value });
         Switch("电量卡片始终纵向排列", p.VerticalTiles, value => App.Options with { VerticalTiles = value });
         Switch("隐藏左右差距建议", p.NoImbalance, value => App.Options with { NoImbalance = value });
+        Group("动态反馈");
+        Choice("反馈节奏", ["自然", "轻快", "舒展"], p.MotionSpeed, value => App.Options with { MotionSpeed = value });
         // More controls
     }
 

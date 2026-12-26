@@ -39,6 +39,7 @@ internal sealed record DesktopPreferences
     public int FocusCycles { get; init; } = 1;
     public int FocusRest { get; init; } = 5;
     public AppearanceProfile[] Profiles { get; init; } = [];
+    public int MotionSpeed { get; init; } = 0;
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;
