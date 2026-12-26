@@ -13,6 +13,7 @@ internal sealed class ScanCycle
     public bool Pending => _phase is Phase.Starting or Phase.Stopping;
     public bool Starting => _phase == Phase.Starting;
     public bool Stopping => _phase == Phase.Stopping;
+    public bool Queued => _restart;
     public string Action => _phase switch
     {
         Phase.Starting => "取消启动",

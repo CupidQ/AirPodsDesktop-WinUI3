@@ -15,11 +15,13 @@ public sealed unsafe partial class CoreBridge
 
     public void StartScanner()
     {
-        if (!_started) return;
+        if (!_started || _scan.Active || _scan.Starting) return;
         var issue = SettingsIssue;
         if (issue != 0)
         {
+            _scan.RequestStop();
             ScanStatus = new(issue);
+            ScanTransition?.Invoke();
             SettingsAvailabilityChanged?.Invoke();
             return;
         }
@@ -68,6 +70,7 @@ public sealed unsafe partial class CoreBridge
     {
         if (!_scan.Complete(serial)) return;
         SelectSource(false);
+        if (_scan.Queued && error == 0) ScanTransition?.Invoke();
         ScanStatus = new(error);
         ScannerStatusChanged?.Invoke(this, false);
         if (error != 0) ScannerFailed?.Invoke(this, EventArgs.Empty);
