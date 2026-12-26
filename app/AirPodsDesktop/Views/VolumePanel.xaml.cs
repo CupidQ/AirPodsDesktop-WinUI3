@@ -57,6 +57,8 @@ public sealed partial class VolumePanel : UserControl
             UndoLevel.Visibility = _undo == null ? Visibility.Collapsed : Visibility.Visible;
             if (_undo != null) UndoLevel.Content = $"预览调整前的音量（{_undo.Previous}%）";
             Render(_device);
+            if (edit?.Mute is { } wanted && _device.Stamp.Muted != wanted)
+                Status.Text = "设备未接受静音变更，请刷新后核对。";
             if (edit?.Level is { } level)
                 Status.Text = level == _device.Stamp.Level ? "Windows 已确认音量。" :
                     $"已按设备支持的档位调整为 {_device.Stamp.Level}%。";

@@ -69,6 +69,9 @@ fn stamp(id: String, volume: &IAudioEndpointVolume) -> Result<Stamp, String> {
             .GetMasterVolumeLevelScalar()
             .map_err(|_| "无法读取当前音量")?;
         let muted = volume.GetMute().map_err(|_| "无法读取静音状态")?.as_bool();
+        if !(0.0..=1.0).contains(&scalar) {
+            return Err("设备未报告有效的音量。".into());
+        }
         Ok(Stamp { id, scalar, muted })
     }
 }
@@ -89,7 +92,8 @@ pub(super) fn output(command: Request) -> Result<Snapshot, String> {
     let (mut index, mut count) = (0, 0);
     let steps = unsafe { volume.GetVolumeStepInfo(&mut index, &mut count) }
         .ok()
-        .and_then(|_| (count > 0).then_some(count));
+        .filter(|_| count > 0)
+        .map(|_| count);
     let before = stamp(id.clone(), &volume)?;
     let operation = command.check(&before)?;
     unsafe {
@@ -106,6 +110,11 @@ pub(super) fn output(command: Request) -> Result<Snapshot, String> {
             Edit::Mute(muted) => volume.SetMute(muted, std::ptr::null()),
         }
         .map_err(|_| "Windows 未能调整音量，请检查输出设备。")?;
+    }
+    // Hold the exact interface during the write. If Windows changed the
+    // default at the same time, never paint an old snapshot as the new device.
+    if endpoint_id(&default_endpoint(command.role)?)? != id {
+        return Err("调整期间输出发生变化，请刷新并核对两个设备的音量。".into());
     }
     let stamp = stamp(id, &volume)?;
     Ok(Snapshot {
