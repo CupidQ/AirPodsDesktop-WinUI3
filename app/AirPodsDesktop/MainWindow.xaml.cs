@@ -448,7 +448,7 @@ public sealed partial class MainWindow : Window
         _restoreSize = AppWindow.Size;
         NavView.Visibility = Visibility.Collapsed;
         var scale = RootGrid.XamlRoot.RasterizationScale;
-        AppWindow.ResizeClient(new SizeInt32((int)(390 * scale), (int)(82 * scale)));
+        AppWindow.ResizeClient(new SizeInt32((int)((App.Options.MiniSize switch { 1 => 332, 2 => 540, _ => 390 }) * scale), (int)(96 * scale)));
     }
 
     private void Help_Click(object sender, RoutedEventArgs e) => ShowHelp();
