@@ -16,5 +16,12 @@ internal static class BatteryReadingTests
             Equal("充电中 · 已开盖", BatteryReading.Case(d).State);
             Equal(false, BatteryReading.Case(d).Known);
         });
+        check("Accessible names include the position, battery availability and state without repeating charging", () =>
+        {
+            var d = new DeviceInfo(1, "test", new(0, false, true), new(70, true, false), new(-1, false, false, true), -55);
+            Equal("左耳，电量 0%，正在佩戴", BatteryReading.Left(d).AccessibleLabel);
+            Equal("右耳，电量 70%，充电中", BatteryReading.Right(d).AccessibleLabel);
+            Equal("充电盒，尚未报告电量，已开盖", BatteryReading.Case(d).AccessibleLabel);
+        });
     }
 }

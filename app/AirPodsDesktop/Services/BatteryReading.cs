@@ -19,4 +19,14 @@ internal readonly record struct BatteryReading(
 
     public static BatteryReading Case(DeviceInfo item) =>
         new(MetricKind.Case, "充电盒", item.Case.Percent, item.Case.IsCharging, false, item.Case.IsLidOpened);
+
+    public string AccessibleLabel
+    {
+        get
+        {
+            var power = Known ? $"电量 {Level}" : "尚未报告电量";
+            string charging = Charging && !State.Contains("充电") ? "，充电中" : "";
+            return $"{Name}，{power}，{State}{charging}";
+        }
+    }
 }

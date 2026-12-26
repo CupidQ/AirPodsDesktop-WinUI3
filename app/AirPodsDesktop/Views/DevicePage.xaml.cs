@@ -203,18 +203,21 @@ public sealed partial class DevicePage : Page
         {
             LeftBatteryBar.Value = info.Left.IsAvailable ? info.Left.Percent : 0;
             DrawMeter(LeftMeter, LeftBatteryBar, info.Left.Percent, "左耳", info.Left.IsCharging);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(LeftTile, BatteryReading.Left(info).AccessibleLabel);
             ToolTipService.SetToolTip(LeftTile, info.Left.IsAvailable ? $"左耳剩余 {info.Left.Display}" : "耳机没有报告此项电量");
         }
         if (previous?.Right.Percent != info.Right.Percent || previous?.Right.IsCharging != info.Right.IsCharging)
         {
             RightBatteryBar.Value = info.Right.IsAvailable ? info.Right.Percent : 0;
             DrawMeter(RightMeter, RightBatteryBar, info.Right.Percent, "右耳", info.Right.IsCharging);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(RightTile, BatteryReading.Right(info).AccessibleLabel);
             ToolTipService.SetToolTip(RightTile, info.Right.IsAvailable ? $"右耳剩余 {info.Right.Display}" : "耳机没有报告此项电量");
         }
         if (previous?.Case.Percent != info.Case.Percent || previous?.Case.IsCharging != info.Case.IsCharging)
         {
             CaseBatteryBar.Value = info.Case.IsAvailable ? info.Case.Percent : 0;
             DrawMeter(CaseMeter, CaseBatteryBar, info.Case.Percent, "充电盒", info.Case.IsCharging);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(CaseTile, BatteryReading.Case(info).AccessibleLabel);
             ToolTipService.SetToolTip(CaseTile, info.Case.IsAvailable ? $"充电盒剩余 {info.Case.Display}" : "耳机没有报告此项电量");
         }
 
