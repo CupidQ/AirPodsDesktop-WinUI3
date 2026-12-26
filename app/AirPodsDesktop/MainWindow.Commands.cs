@@ -16,7 +16,20 @@ public sealed partial class MainWindow
         {
             if (item.Tag is not string id || item.Visibility == Visibility.Collapsed) continue;
             var name = id == "Focus" ? "专注聆听" : item.Content?.ToString() ?? id;
-            yield return new("页面", name, id, () => SelectPage(id));
+            var aliases = id switch
+            {
+                "Player" => "播放器与临时书签 · media music podcast shuqian",
+                "Device" => "我的设备与电量 · battery bluetooth dianliang",
+                "Control" => "耳机控制 · ANC adaptive transparency 降噪 通透 自适应 jiangzao",
+                "History" => "时间线和图表 · history trend jilu",
+                "Battery" => "播放联动和提醒 · settings 入耳 开盖 自动暂停",
+                "Logs" => "日志与诊断 · logs debug rizhi",
+                "Focus" => "专注计时 · focus timer zhuanzhu",
+                "Style" => "外观和动画 · theme motion donghua",
+                "Components" => "组件管理 · modules zujian",
+                _ => "查找工具 · tools studio"
+            };
+            yield return new("页面", name, aliases, () => SelectPage(id));
         }
         foreach (var tool in Studio.Catalog.Items)
         {
