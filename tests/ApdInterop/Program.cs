@@ -956,6 +956,22 @@ try
         Equal(false, store.Load().NoCovers);
         Equal(true, store.Status == PreferenceStore.State.Ready);
     });
+    Check("Manual recovery is independent of current settings and can be deleted", () =>
+    {
+        var path = Path.Combine(directory, "recovery.json");
+        var store = new PreferenceStore(path);
+        var original = store.Load() with { LowThreshold = 30, ConcealTracks = true };
+        store.Save(original);
+        Equal(true, store.RecoveryDate == null);
+        store.CreateRecovery(original);
+        store.Save(original with { LowThreshold = 10 });
+        Equal(30, store.ReadRecovery().LowThreshold);
+        Equal(true, store.ReadRecovery().ConcealTracks);
+        Equal(10, store.Load().LowThreshold);
+        store.RemoveRecovery();
+        Equal(true, store.RecoveryDate == null);
+        Equal(10, store.Load().LowThreshold);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

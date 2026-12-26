@@ -93,6 +93,20 @@ internal sealed class PreferenceStore(string path)
         return defaults;
     }
 
+    private string RecoveryPath => path + ".restore";
+    public DateTime? RecoveryDate => File.Exists(RecoveryPath) ? File.GetLastWriteTime(RecoveryPath) : null;
+
+    public void CreateRecovery(DesktopPreferences value)
+    {
+        if (Status != State.Ready) throw new IOException(Message);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        using var guard = LockCurrent();
+        WriteBytes(RecoveryPath, JsonSerializer.SerializeToUtf8Bytes(value));
+    }
+
+    public DesktopPreferences ReadRecovery() => Decode(ReadBytes(RecoveryPath));
+    public void RemoveRecovery() => File.Delete(RecoveryPath);
+
     private FileStream LockCurrent()
     {
         var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite,
