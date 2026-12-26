@@ -267,6 +267,7 @@ public sealed partial class DevicePage : Page
         PageBody.Spacing = p.DeviceDensity switch { 1 => 8, 2 => 24, _ => 16 };
         UpdateArtwork();
         Signal.Visibility = RssiText.Visibility = p.NoSignal ? Visibility.Collapsed : Visibility.Visible;
+        LeftBatteryText.FontSize = RightBatteryText.FontSize = CaseBatteryText.FontSize = p.LargeNumbers ? 26 : 20;
         // Apply more
     }
 }
