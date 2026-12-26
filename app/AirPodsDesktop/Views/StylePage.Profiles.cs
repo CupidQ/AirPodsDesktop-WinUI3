@@ -91,4 +91,10 @@ public sealed partial class StylePage
         if (SelectedProfile is not { } selected) { PresetStatus.Text = "请先选择布局"; return; }
         if (Store(App.Options.Profiles.Where(p => p != selected).ToArray(), null, "已移除 " + selected.Name)) _removed = selected;
     }
+
+    private void RecoverLayout_Click(object sender, RoutedEventArgs e)
+    {
+        if (_removed == null) { PresetStatus.Text = "没有可恢复的方案"; return; }
+        if (Store([.. App.Options.Profiles, _removed], _removed.Name, "已恢复方案")) _removed = null;
+    }
 }
