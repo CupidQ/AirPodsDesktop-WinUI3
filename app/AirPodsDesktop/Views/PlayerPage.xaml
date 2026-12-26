@@ -167,7 +167,7 @@
                             </Button>
                         </Grid>
                         <TextBox x:Name="Note" Header="备注" PlaceholderText="这一段讲了什么？" MaxLength="1024"/>
-                        <TextBox x:Name="FilterMarks" PlaceholderText="查找备注" AutomationProperties.Name="查找备注" TextChanged="FilterMarks_Changed"/>
+                        <TextBox x:Name="FilterMarks" PlaceholderText="搜索备注或时间，如 2:10" AutomationProperties.Name="搜索备注或时间" TextChanged="FilterMarks_Changed"/>
                         <ListView x:Name="MarkList" SelectionChanged="Mark_Changed" MaxHeight="168" AutomationProperties.Name="临时书签"/>
                         <Button Content="标记当前位置" Click="Capture_Click" HorizontalAlignment="Stretch"/>
                         <Button Content="跳到选中书签" Click="Recall_Click" HorizontalAlignment="Stretch"/>

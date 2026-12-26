@@ -128,4 +128,13 @@ internal sealed class BookmarkBook
         _move = null;
         Removed = null;
     }
+
+    public IReadOnlyList<Mark> Filter(string query)
+    {
+        var terms = query.Trim().Replace('：', ':').Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (terms.Length == 0) return Rows;
+        return _rows.Where(row => terms.All(term =>
+            row.Note.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+            MediaTime.Format(row.At).Contains(term, StringComparison.Ordinal))).ToArray();
+    }
 }

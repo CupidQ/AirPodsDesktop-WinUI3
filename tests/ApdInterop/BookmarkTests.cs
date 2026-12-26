@@ -99,5 +99,14 @@ internal static class BookmarkTests
             Equal(0, b.Rows.Count);
             Equal(true, b.RestoreRemoved() == null);
         });
+        check("Search combines note and timestamp without exposing other rows", () =>
+        {
+            var b = new BookmarkBook();
+            var found = b.Add(TimeSpan.FromSeconds(130), "Intro guitar")!;
+            b.Add(TimeSpan.FromSeconds(240), "Intro violin");
+            Equal(found, b.Filter("  GUITAR 2：10 ").Single());
+            Equal(2, b.Filter("  ").Count);
+            Equal(0, b.Filter("violin guitar").Count);
+        });
     }
 }

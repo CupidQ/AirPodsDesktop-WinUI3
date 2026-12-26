@@ -28,7 +28,7 @@ public sealed partial class PlayerPage
         UndoStatus.Text = "";
         RefreshChapter();
         long? selected = (MarkList.SelectedItem as Mark)?.Id;
-        MarkList.ItemsSource = _marks.Where(x=>x.Note.Contains(FilterMarks.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+        MarkList.ItemsSource = _book.Filter(FilterMarks.Text);
         if (selected.HasValue) MarkList.SelectedItem = MarkList.Items.OfType<Mark>().FirstOrDefault(m => m.Id == selected);
         MarksCount.Text = $"当前列表 {MarkList.Items.Count} 条  ·  已使用 {_marks.Count} / 80";
         DrawTicks();
