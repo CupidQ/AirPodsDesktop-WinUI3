@@ -39,4 +39,17 @@ internal sealed class BatteryAlerts
         else if (info.IsAnyInEar) _charging = false;
         return notify;
     }
+
+    private long? _wornSince;
+    private long _lastSample;
+    public bool RestDue(bool wearing, long now)
+    {
+        if (!wearing || now - _lastSample > 5000) _wornSince = null;
+        _lastSample = now;
+        if (!wearing) return false;
+        _wornSince ??= now;
+        if (now - _wornSince.Value < 3_600_000) return false;
+        _wornSince = now;
+        return true;
+    }
 }

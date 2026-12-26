@@ -95,6 +95,7 @@
                     <ToggleSwitch x:Name="CaseAlert" Header="充电盒低电量" OnContent="跟随耳机提醒线" OffContent="仅提醒耳机" Toggled="Alerts_Toggled" />
                     <ToggleSwitch x:Name="FullAlert" Header="耳机充满通知" OnContent="从充电到双耳满电时提醒" OffContent="不通知" Toggled="Alerts_Toggled" />
                     <ToggleSwitch x:Name="QuietNight" Header="夜间免打扰" OnContent="22:00 至次日 08:00 静音" OffContent="全天允许通知" Toggled="Alerts_Toggled" />
+                    <ToggleSwitch x:Name="BreakReminder" Header="连续佩戴一小时提醒" OnContent="提醒摘下耳机休息" OffContent="不提醒" Toggled="Alerts_Toggled" />
                     <ComboBox x:Name="LowLevel" Header="低电量通知" HorizontalAlignment="Stretch" SelectionChanged="Level_Changed">
                         <ComboBoxItem Content="关闭" Tag="0"/><ComboBoxItem Content="10%" Tag="10"/>
                         <ComboBoxItem Content="20%" Tag="20"/><ComboBoxItem Content="30%" Tag="30"/>
