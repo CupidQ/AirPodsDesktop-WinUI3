@@ -146,4 +146,12 @@ public sealed partial class DevicePage
         if (!App.Core.IsScannerRunning) App.Core.StartScanner();
         SetupDetail.Text = "已请求开始扫描，请等待蓝牙状态更新。";
     }
+
+    private void StepJump_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        var at = StepJump.SelectedIndex;
+        if (!IsLoaded || at < 0) return;
+        StepJump.SelectedIndex = -1;
+        GuideAt(at);
+    }
 }

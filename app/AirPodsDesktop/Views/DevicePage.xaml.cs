@@ -17,6 +17,7 @@ public sealed partial class DevicePage : Page
     public DevicePage()
     {
         InitializeComponent();
+        StepJump.ItemsSource = GuideSteps.Select(x => x.Title).ToArray();
         Guide.Visibility = Studio.Catalog.Enabled("setup") ? Visibility.Visible : Visibility.Collapsed;
         Guide.Expanding += (_, _) => GuideAt(_guideStep);
         Guide.Collapsed += (_, _) => { _guideEpoch++; SetupDetail.Text = ""; };
