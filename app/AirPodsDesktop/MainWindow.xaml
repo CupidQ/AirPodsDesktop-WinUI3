@@ -339,7 +339,11 @@
                         <FontIcon Glyph="&#xE712;" FontSize="18"/>
                         <Button.Flyout>
                             <MenuFlyout>
-                                <MenuFlyoutItem Text="正在播放" Click="NowPlaying_Click" />
+                                <MenuFlyoutItem x:Name="MorePlaying" Text="正在播放" Click="NowPlaying_Click"/>
+                                <MenuFlyoutItem x:Name="MorePrevious" Icon="Previous" Text="上一首" Tag="Previous" Click="Transport_Click"/>
+                                <MenuFlyoutItem x:Name="MoreNext" Icon="Next" Text="下一首" Tag="Next" Click="Transport_Click"/>
+                                <MenuFlyoutItem x:Name="MoreVolume" Icon="Volume" Text="系统音量" Click="MiniVolume_Click"/>
+                                <MenuFlyoutItem x:Name="MoreScan" Text="开始扫描" Click="ToggleScan_Click"/>
                                 <MenuFlyoutItem Text="隐藏到托盘    Ctrl+H" Click="Hide_Click" />
                                 <MenuFlyoutItem Text="实时电量面板" Click="Battery_Click" />
                                 <MenuFlyoutItem Text="查看设备" Click="Home_Click" />

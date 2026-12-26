@@ -25,6 +25,10 @@ public sealed partial class MainWindow
         StripDevice.Visibility = Show(plan.Name);
         StripIcon.Visibility = Show(plan.DeviceIcon);
         QuickPlaying.Visibility = Show(plan.NowPlaying);
+        MorePrevious.Visibility = MoreNext.Visibility = Show(!plan.Tracks && !p.HideTracks);
+        MoreVolume.Visibility = Show(volume && !plan.Volume);
+        MorePlaying.Visibility = Show(Studio.Catalog.Enabled("mediaInfo") && !plan.NowPlaying);
+        MoreScan.Visibility = Show(!plan.Scan && !p.HideScan);
     }
 
     private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
