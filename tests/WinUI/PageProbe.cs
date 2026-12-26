@@ -75,6 +75,7 @@ namespace AirPodsDesktop
                 RootGrid.RequestedTheme = ElementTheme.Dark;
                 await Task.Delay(460);
                 await RenderPreview("night");
+                home.CheckBatteryTheme();
                 RootGrid.RequestedTheme = originalTheme;
                 if (App.Core.ScanStatus.Code != 0 || _retry.Waiting || _tray.WaitingToRetry)
                     throw new InvalidOperationException("Stale radio error or retry after theme change");
@@ -180,6 +181,15 @@ namespace AirPodsDesktop.Views
     public sealed partial class DevicePage
     {
         internal void RenderSample(DeviceInfo item) => Render(item);
+
+        internal void CheckBatteryTheme()
+        {
+            if (StatusBadgeText.Foreground is not Microsoft.UI.Xaml.Media.SolidColorBrush badge)
+                throw new InvalidOperationException("Missing brand color");
+            LeftTile.CheckColor(badge.Color);
+            RightTile.CheckColor(badge.Color);
+            CaseTile.CheckColor(badge.Color);
+        }
 
         internal async Task ProbeBatteryCells(DeviceInfo sample)
         {
@@ -565,6 +575,13 @@ namespace AirPodsDesktop.Views
 {
     public sealed partial class BatteryCell
     {
+        internal void CheckColor(Windows.UI.Color expected)
+        {
+            if (Meter.Stroke is not Microsoft.UI.Xaml.Media.SolidColorBrush brush || brush.Color != expected ||
+                NativeGauge.Foreground is not Microsoft.UI.Xaml.Media.SolidColorBrush system || system.Color != expected)
+                throw new InvalidOperationException($"Battery ring does not match {ActualTheme} theme");
+        }
+
         internal async Task ProbeDetails()
         {
             Open_Click(this, new RoutedEventArgs());
