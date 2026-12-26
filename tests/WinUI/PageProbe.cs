@@ -53,6 +53,7 @@ namespace AirPodsDesktop
                 flyout.Hide();
                 if (writes != 0) throw new InvalidOperationException("Preview submitted a volume change");
                 Note("APD_UI volume_preview");
+                await ProbeNoticeQueue();
                 App.Core.SimulateScan(false);
                 foreach (var item in NavView.MenuItems.Concat(NavView.FooterMenuItems).OfType<NavigationViewItem>())
                 {
@@ -82,6 +83,22 @@ namespace AirPodsDesktop
             }
             catch (Exception ex) { Note("APD_UI_FAILED " + ex); }
             finally { _exiting = true; Close(); }
+        }
+
+        private async Task ProbeNoticeQueue()
+        {
+            Notify(NoticeKind.Lid, "示例", "打开充电盒");
+            Notify(NoticeKind.LowBattery, "电量偏低", "左耳 10%");
+            await Task.Delay(250);
+            if (BatteryNotice.Visibility != Visibility.Visible || NoticeTitle.Text != "示例" || PendingNotices.Text != "+1")
+                throw new InvalidOperationException("Notice was overwritten");
+            CloseNotice_Click(this, new RoutedEventArgs());
+            if (NoticeDetail.Text != "左耳 10%" || _notices.Count != 0) throw new InvalidOperationException("Missing next notice");
+            MuteFor(15);
+            Notify(NoticeKind.Break, "休息", "示例");
+            if (BatteryNotice.Visibility != Visibility.Collapsed || _notices.Current != null)
+                throw new InvalidOperationException("Muted notice escaped");
+            MuteFor(0);
         }
 
         private async Task RenderPreview(string name)
