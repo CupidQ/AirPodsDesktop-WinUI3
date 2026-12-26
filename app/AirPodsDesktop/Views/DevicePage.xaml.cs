@@ -203,6 +203,7 @@ public sealed partial class DevicePage : Page
         if (previous?.Case != info.Case || previous?.HasLowBattery != info.HasLowBattery)
         {
             var lowCase = info.Case.Percent is >= 0 and <= 20 && !info.Case.IsCharging;
+            if (!ChargeTip.IsOpen && (info.HasLowBattery || lowCase)) BringNotice(ChargeTip);
             ChargeTip.IsOpen = info.HasLowBattery || lowCase;
             ChargeTip.Title = lowCase ? (info.HasLowBattery ? "耳机和充电盒电量偏低" : "记得为充电盒充电") : "耳机电量偏低";
         }
@@ -341,5 +342,13 @@ public sealed partial class DevicePage : Page
     {
         bolt.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         if (on) MotionFx.Arrive(bolt, y: 7, alpha: 0);
+    }
+
+    private void BringNotice(InfoBar notice)
+    {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (notice.IsOpen && IsLoaded) MotionFx.Arrive(notice, y: -8);
+        });
     }
 }
