@@ -10,6 +10,7 @@ namespace AirPodsDesktop.Views;
 public sealed partial class DevicePage
 {
 
+    private readonly string?[] _checks = new string?[GuideSteps.Length];
     private int _guideStep;
     private int _guideEpoch;
     private static readonly (string Title, string Icon, string Hint)[] GuideSteps =
@@ -32,7 +33,7 @@ public sealed partial class DevicePage
         GuideIcon.Glyph = step.Icon;
         GuideTip.Text = step.Hint;
         SetupProgress.Value = _guideStep + 1;
-        SetupDetail.Text = "";
+        SetupDetail.Text = _checks[_guideStep] is string last ? "上次检查  ·  " + last : "";
         CheckGuide.IsEnabled = true;
         Family.Visibility = _guideStep == 1 ? Visibility.Visible : Visibility.Collapsed;
         if (_guideStep == 1) PairHint();
@@ -60,6 +61,7 @@ public sealed partial class DevicePage
             string text = await CheckStepAsync(_guideStep);
             if (!IsLoaded || current != _guideEpoch) return;
             SetupDetail.Text = text;
+            _checks[_guideStep] = text;
             MotionFx.Fade(SetupDetail);
         }
         catch (Exception ex)

@@ -56,6 +56,8 @@ public sealed partial class DevicePage : Page
         };
         Unloaded += (_, _) =>
         {
+            _guideEpoch++;
+            Array.Clear(_checks);
             App.Core.StateUpdated -= OnState;
             App.Core.Lost -= OnLost;
             App.Core.Disconnected -= OnLost;
