@@ -30,4 +30,16 @@ public sealed partial class SleepEditor : UserControl
     private void Follow_Click(object sender, RoutedEventArgs e) =>
         Scope.Text = Follow.IsChecked == true ? "到时暂停 Windows 选中的播放器，即使它是另一个应用。" :
             "只暂停设置时的播放器。切换播放源后，其他应用不会受到影响。";
+
+    internal void LoadPlan(SleepPlan? plan)
+    {
+        if (plan == null) return;
+        Follow.IsChecked = plan.Target == null;
+        Follow_Click(this, new RoutedEventArgs());
+        Minutes.Value = Math.Clamp(Math.Ceiling(plan.Remaining(Environment.TickCount64).TotalMinutes), 1, SleepPlan.MaxMinutes);
+        Clear.Visibility = Visibility.Visible;
+        Schedule.Content = "从现在重新计时";
+    }
+
+    private void Clear_Click(object sender, RoutedEventArgs e) => Selected?.Invoke(0, false);
 }

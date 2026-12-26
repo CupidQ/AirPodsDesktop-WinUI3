@@ -82,6 +82,7 @@ public sealed partial class MainWindow
         if (_exiting || !RootGrid.IsLoaded) return;
         if (_restoreBounds.HasValue && RootGrid.ActualHeight < 200) ToggleMini();
         var editor = new Views.SleepEditor();
+        editor.LoadPlan(_sleep);
         var panel = new Flyout
         {
             Content = new ScrollViewer

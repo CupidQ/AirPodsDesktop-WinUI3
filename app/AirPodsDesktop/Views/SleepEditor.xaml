@@ -10,6 +10,8 @@
         <CheckBox x:Name="Follow" Content="跟随系统播放源" IsChecked="False" Click="Follow_Click"/>
         <TextBlock x:Name="Scope" Text="只暂停设置时的播放器。切换播放源后，其他应用不会受到影响。"
                    TextWrapping="Wrap" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+        <Button x:Name="Clear" HorizontalAlignment="Stretch" Content="取消当前定时" Click="Clear_Click"
+                Visibility="Collapsed"/>
         <Button x:Name="Schedule" HorizontalAlignment="Stretch" Content="开始定时"
                 Style="{StaticResource AccentButtonStyle}" Click="Schedule_Click"/>
     </StackPanel>
