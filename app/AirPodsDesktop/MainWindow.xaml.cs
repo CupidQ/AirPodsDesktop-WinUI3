@@ -23,6 +23,11 @@ public sealed partial class MainWindow : Window
 
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
         RootGrid.Loaded += RootGrid_Loaded;
+        Shortcut(Windows.System.VirtualKey.Number1, () => SelectPage("Device"));
+        Shortcut(Windows.System.VirtualKey.Number2, () => SelectPage("Battery"));
+        Shortcut(Windows.System.VirtualKey.Number3, () => SelectPage("Control"));
+        Shortcut(Windows.System.VirtualKey.Number4, () => SelectPage("Logs"));
+        Shortcut(Windows.System.VirtualKey.Left, GoBack, Windows.System.VirtualKeyModifiers.Menu);
         NavView.DisplayModeChanged += (_, _) => UpdatePageInsets();
 
         App.Core.StateUpdated += OnStateUpdated;
@@ -201,5 +206,13 @@ public sealed partial class MainWindow : Window
             .OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag as string == tag);
         if (item != null) NavView.SelectedItem = item;
         if (NavView.DisplayMode != NavigationViewDisplayMode.Expanded) NavView.IsPaneOpen = false;
+    }
+
+    private void Shortcut(Windows.System.VirtualKey key, Action run,
+        Windows.System.VirtualKeyModifiers modifiers = Windows.System.VirtualKeyModifiers.Control)
+    {
+        var shortcut = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = key, Modifiers = modifiers };
+        shortcut.Invoked += (_, args) => { args.Handled = true; run(); };
+        RootGrid.KeyboardAccelerators.Add(shortcut);
     }
 }

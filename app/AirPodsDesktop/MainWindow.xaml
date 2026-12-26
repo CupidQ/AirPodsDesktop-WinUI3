@@ -27,24 +27,24 @@
                 </StackPanel>
             </NavigationView.PaneHeader>
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="我的设备" Tag="Device">
+                <NavigationViewItem Content="我的设备" Tag="Device" ToolTipService.ToolTip="Ctrl+1">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE7F6;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="电量与偏好" Tag="Battery">
+                <NavigationViewItem Content="电量与偏好" Tag="Battery" ToolTipService.ToolTip="Ctrl+2">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE83F;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="耳机控制" Tag="Control">
+                <NavigationViewItem Content="耳机控制" Tag="Control" ToolTipService.ToolTip="Ctrl+3">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE713;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
-                <NavigationViewItem Content="诊断日志" Tag="Logs" Icon="Document" />
+                <NavigationViewItem Content="诊断日志" Tag="Logs" ToolTipService.ToolTip="Ctrl+4" Icon="Document" />
             </NavigationView.FooterMenuItems>
             <Border Background="{ThemeResource PageBackgroundBrush}" CornerRadius="12,0,0,0"
                     BorderBrush="{ThemeResource SoftStrokeBrush}" BorderThickness="1,1,0,0">
