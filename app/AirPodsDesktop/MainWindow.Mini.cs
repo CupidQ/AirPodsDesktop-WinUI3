@@ -36,8 +36,14 @@ public sealed partial class MainWindow
         MiniReadings();
         if (!App.Options.StaticMini)
         {
-            MotionFx.Arrive(MiniPanel, y: -8);
-            MotionFx.Fade(BottomBar, .7f);
+            var surface = _miniMode switch
+            {
+                2 => (FrameworkElement)MiniFocus,
+                3 => MiniMedia,
+                _ => _stripInfo == null ? MiniDiscovery : MiniCells
+            };
+            if (_miniMode != 1) MotionFx.Arrive(surface, y: 6);
+            else MotionFx.Fade(BottomBar, .7f);
         }
     }
 
@@ -239,6 +245,11 @@ public sealed partial class MainWindow
         if (_restoreSize == null) return;
         _miniMode = MiniLayout.Cycle(_miniMode, Studio.Catalog.Enabled("focus"));
         OpenMini();
+        var target = _miniMode switch
+        {
+            2 => (Control)MiniFocusTab, 3 => MiniMediaTab, 1 => Transport, _ => MiniPowerTab
+        };
+        DispatcherQueue.TryEnqueue(() => { if (_restoreSize.HasValue) target.Focus(FocusState.Keyboard); });
     }
 
     private void HideMiniTrack_Click(object sender, RoutedEventArgs e)
