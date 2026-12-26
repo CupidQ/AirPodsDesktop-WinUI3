@@ -45,15 +45,29 @@ public sealed partial class PlayerPage
         else ShowGroup(button, group.Items);
     }
 
+    private Flyout? _chapterMenu;
+
     private void ShowGroup(Button button, IReadOnlyList<Mark> items)
     {
-        var menu = new MenuFlyout();
-        foreach (var mark in items)
+        _chapterMenu?.Hide();
+        var choices = new ListView
         {
-            var choice = new MenuFlyoutItem { Text = mark.ToString() };
-            choice.Click += async (_, _) => await ActivateMarkAsync(mark);
-            menu.Items.Add(choice);
-        }
+            ItemsSource = items, SelectionMode = ListViewSelectionMode.None, IsItemClickEnabled = true,
+            MaxHeight = 252, Width = Math.Clamp(ActualWidth - 104, 192, 330)
+        };
+        AutomationProperties.SetName(choices, "选择要前往的书签");
+        var menu = _chapterMenu = new Flyout { Content = choices };
+        choices.ItemClick += async (_, args) =>
+        {
+            if (!ReferenceEquals(_chapterMenu, menu) || args.ClickedItem is not Mark mark) return;
+            menu.Hide();
+            await ActivateMarkAsync(mark);
+        };
+        menu.Closed += (_, _) =>
+        {
+            choices.ItemsSource = null;
+            if (ReferenceEquals(_chapterMenu, menu)) _chapterMenu = null;
+        };
         menu.ShowAt(button);
     }
 
