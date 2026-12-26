@@ -230,6 +230,7 @@ namespace AirPodsDesktop
             _miniCells[0].CheckReading("80%", false);
             _miniCells[1].CheckReading("70%", false);
             _miniCells[2].CheckReading("60%", false);
+            foreach (var tile in _miniCells) tile.CheckCompactGeometry();
             await RenderPreview("mini");
             var original = App.Options;
             try
@@ -239,6 +240,7 @@ namespace AirPodsDesktop
                 await Task.Delay(180);
                 _miniCells[0].CheckReading("20%", true);
                 _miniCells[1].CheckReading("—", false);
+                foreach (var tile in _miniCells) tile.CheckCompactGeometry();
                 if (Grid.GetColumn(_miniCells[0]) != 1 || Grid.GetColumn(_miniCells[1]) != 0)
                     throw new InvalidOperationException("Mini view ignored left/right order");
             }
@@ -746,6 +748,13 @@ namespace AirPodsDesktop.Views
 {
     public sealed partial class BatteryCell
     {
+        internal void CheckCompactGeometry()
+        {
+            if (!_compact || Gauge.ActualWidth < 41 || Surface.ActualWidth < Gauge.ActualWidth ||
+                Surface.ActualHeight + 2 < Gauge.ActualHeight + Label.ActualHeight ||
+                Caption.ActualWidth < 10) throw new InvalidOperationException("Compact battery ring clipped");
+        }
+
         internal void CheckLargeGauge()
         {
             if (Meter.Visibility == Visibility.Visible || NativeGauge.Visibility != Visibility.Visible ||
