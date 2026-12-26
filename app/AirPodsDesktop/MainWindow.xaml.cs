@@ -100,7 +100,7 @@ public sealed partial class MainWindow : Window
         ContentFrame.Navigated += (_, _) => NavView.IsBackEnabled = ContentFrame.CanGoBack;
 
         _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _tickTimer.Tick += (_, _) => { App.Core.Tick(); App.History.Sample(DateTimeOffset.Now); CheckResume(); };
+        _tickTimer.Tick += (_, _) => { App.Core.Tick(); App.History.Sample(DateTimeOffset.Now); CheckResume(); CheckSleep(); };
         _tickTimer.Start();
 
         UpdateTrayTooltip(App.Core.GetState());
@@ -431,5 +431,22 @@ public sealed partial class MainWindow : Window
     {
         _mediaClock.Stop();
         MediaTitle.Text = MediaArtist.Text = TimeCode.Text = "";
+    }
+
+    private DateTimeOffset? _sleepAt;
+    private void Sleep_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuFlyoutItem item || !int.TryParse(item.Tag?.ToString(), out var minutes)) return;
+        _sleepAt = minutes == 0 ? null : DateTimeOffset.Now.AddMinutes(minutes);
+        SleepStatus.Text = _sleepAt is { } time ? $"{time:HH:mm} 暂停" : "";
+        SleepStatus.Visibility = _sleepAt.HasValue ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void CheckSleep()
+    {
+        if (_sleepAt is not { } at || DateTimeOffset.Now < at) return;
+        _sleepAt = null;
+        SleepStatus.Visibility = Visibility.Collapsed;
+        if (DateTimeOffset.Now - at < TimeSpan.FromMinutes(1)) App.Core.MediaPause();
     }
 }
