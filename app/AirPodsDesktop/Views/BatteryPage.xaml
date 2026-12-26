@@ -8,6 +8,28 @@
         </Grid.RowDefinitions>
         <StackPanel Spacing="10">
             <TextBlock Text="电量与偏好" Style="{StaticResource PageHeadingStyle}"/>
+            <Border x:Name="BatterySummary" CornerRadius="14" Background="{ThemeResource HeroBrush}" Padding="16,12">
+                <Grid>
+                    <TextBlock x:Name="BatteryEmptyText" Text="等待耳机电量" Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center"/>
+                    <Grid x:Name="Levels" Visibility="Collapsed" ColumnSpacing="20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="6">
+                            <TextBlock x:Name="LeftCaption" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                            <ProgressBar x:Name="LeftMeter" Maximum="100" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="左耳电量"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock x:Name="RightCaption" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                            <ProgressBar x:Name="RightMeter" Maximum="100" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="右耳电量"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="6">
+                            <TextBlock x:Name="BoxCaption" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                            <ProgressBar x:Name="BoxMeter" Maximum="100" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="充电盒电量"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
             <SelectorBar x:Name="AreaTabs" AutomationProperties.Name="偏好类别">
                 <SelectorBarItem Text="摘戴与播放"/>
                 <SelectorBarItem Text="电量提醒"/>
@@ -46,30 +68,6 @@
                                 <ComboBoxItem Content="均衡 · 650 毫秒" Tag="650"/>
                                 <ComboBoxItem Content="防误触 · 1.5 秒" Tag="1500"/>
                             </ComboBox>
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource SurfaceStyle}">
-                        <StackPanel Spacing="14">
-                            <TextBlock x:Name="BatteryEmptyText" Text="还没有收到电量，打开充电盒后再看看。" Style="{StaticResource SecondaryTextStyle}"/>
-                            <ItemsControl x:Name="BatteryList">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="0,0,0,16" ColumnSpacing="20" RowSpacing="8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <TextBlock Text="{Binding Title}" Style="{StaticResource SecondaryTextStyle}"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding Display}" FontWeight="SemiBold"/>
-                                            <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Value="{Binding Percent}" Minimum="0" Maximum="100" Height="5" Foreground="{ThemeResource BrandBrush}"/>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
                         </StackPanel>
                     </Border>
                 </StackPanel>

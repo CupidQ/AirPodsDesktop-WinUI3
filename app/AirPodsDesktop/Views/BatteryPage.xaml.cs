@@ -98,26 +98,27 @@ public sealed partial class BatteryPage : Page
     {
         ShowSignal(info);
         ShowGoal(info);
-        BatteryEmptyText.Visibility = info is null ? Visibility.Visible : Visibility.Collapsed;
-        if (info is null)
+        BatteryEmptyText.Visibility = info == null ? Visibility.Visible : Visibility.Collapsed;
+        Levels.Visibility = info != null ? Visibility.Visible : Visibility.Collapsed;
+        if (info == null)
         {
             _renderedBattery = null;
-            BatteryList.ItemsSource = null;
+            BatteryEmptyText.Text = App.Core.IsScannerRunning ? "等待耳机电量，试试打开充电盒。" : "扫描已暂停，仍可调整偏好。";
             return;
         }
-
-        var battery = (info.Left.Percent, info.Left.IsCharging,
-            info.Right.Percent, info.Right.IsCharging,
+        var battery = (info.Left.Percent, info.Left.IsCharging, info.Right.Percent, info.Right.IsCharging,
             info.Case.Percent, info.Case.IsCharging);
         if (_renderedBattery == battery) return;
         _renderedBattery = battery;
+        Meter(LeftCaption, LeftMeter, "左耳", info.Left.Percent, info.Left.IsCharging);
+        Meter(RightCaption, RightMeter, "右耳", info.Right.Percent, info.Right.IsCharging);
+        Meter(BoxCaption, BoxMeter, "充电盒", info.Case.Percent, info.Case.IsCharging);
+    }
 
-        BatteryList.ItemsSource = new[]
-        {
-            new { Title = "左耳", Display = info.Left.Display, Percent = Math.Max(0.0, info.Left.Percent) },
-            new { Title = "右耳", Display = info.Right.Display, Percent = Math.Max(0.0, info.Right.Percent) },
-            new { Title = "充电盒", Display = info.Case.Display, Percent = Math.Max(0.0, info.Case.Percent) },
-        };
+    private static void Meter(TextBlock text, ProgressBar bar, string name, int percent, bool charging)
+    {
+        text.Text = name + (percent >= 0 ? $"  {percent}%" + (charging ? " ⚡" : "") : "  --");
+        bar.Value = Math.Clamp(percent, 0, 100);
     }
 
     private void PreferencesContent_SizeChanged(object sender, SizeChangedEventArgs e)
