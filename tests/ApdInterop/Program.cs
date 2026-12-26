@@ -568,6 +568,10 @@ try
         Equal(-55d, SignalTools.Quantile(samples, .75));
         Equal(-90d, SignalTools.Quantile([-90], .75));
     });
+    Check("Lid baseline uses the actual middle of the distribution", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("开盖信号对照", At(0, signal: -80), At(1, signal: -50)).Contains("中位 -65 dBm"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

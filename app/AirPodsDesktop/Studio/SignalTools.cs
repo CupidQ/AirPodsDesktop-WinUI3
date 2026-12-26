@@ -98,7 +98,15 @@ internal static class SignalTools
 
     private static string ByWear(Reading[] rows) => string.Join("\n", rows.GroupBy(r => r.Device.IsAnyInEar).Select(g => $"{(g.Key ? "佩戴" : "未佩戴")}   {g.Average(r => r.Signal):0.0} dBm · {g.Count()} 点"));
 
-    private static string ByLid(Reading[] rows) => string.Join("\n", rows.GroupBy(r => r.Device.Case.IsLidOpened).Select(g => $"{(g.Key ? "开盖" : "合盖")}   {g.Min(r => r.Signal)} 至 {g.Max(r => r.Signal)} dBm · 中位 {g.Select(r => r.Signal).Order().ElementAt(g.Count() / 2)} dBm"));
+    private static string ByLid(Reading[] rows)
+    {
+        return string.Join("\n", rows.GroupBy(r => r.Device.Case.IsLidOpened).Select(group =>
+        {
+            var data = group.Select(r => r.Signal).Order().ToArray();
+            return $"{(group.Key ? "开盖" : "合盖")} · {data.Length} 点 · " +
+                $"{data[0]} 至 {data[^1]} dBm · 中位 {Quantile(data, .5):0.#} dBm";
+        }));
+    }
 
     private static string Recovery(Reading[] rows)
     {
