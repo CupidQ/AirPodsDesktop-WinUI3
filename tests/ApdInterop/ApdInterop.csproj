@@ -23,6 +23,7 @@
     <Compile Include="../../app/AirPodsDesktop/Services/MediaPreview.cs" Link="MediaPreview.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/MiniLayout.cs" Link="MiniLayout.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/WindowLayout.cs" Link="WindowLayout.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/SleepPlan.cs" Link="SleepPlan.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../app/AirPodsDesktop/Services/Native.cs" Link="Native.cs" />
