@@ -11,8 +11,9 @@ public sealed partial class PlayerPage
 
     private void CancelArt()
     {
-        _loadingArt?.Cancel();
+        var old = _loadingArt;
         _loadingArt = null;
+        old?.Cancel();
     }
 
     private async Task MetadataAsync(Session session, int revision)
@@ -25,6 +26,7 @@ public sealed partial class PlayerPage
         {
             var details = await session.TryGetMediaPropertiesAsync().AsTask(load.Token);
             if (_private || !App.Media.CanReveal || revision != _revision || details == null) return;
+            load.Token.ThrowIfCancellationRequested();
             SetCopyable(details.Title, details.Artist);
             hasDetails = true;
             if (!string.IsNullOrWhiteSpace(details.Title)) TrackName.Text = details.Title;
@@ -35,6 +37,7 @@ public sealed partial class PlayerPage
             if (App.Options.NoCovers || details.Thumbnail == null) { LastCover.Source = Cover.Source = null; return; }
             using var stream = await details.Thumbnail.OpenReadAsync().AsTask(load.Token);
             if (revision != _revision || _private || !App.Media.CanReveal || App.Options.NoCovers) return;
+            load.Token.ThrowIfCancellationRequested();
             var pixels = Math.Max(194, Jacket.ActualWidth) * (XamlRoot?.RasterizationScale ?? 1);
             var art = await MediaArt.ReadAsync(stream, pixels, !App.Options.StaticCover && MotionFx.Enabled,
                 load.Token);
@@ -52,7 +55,7 @@ public sealed partial class PlayerPage
         finally
         {
             if (ReferenceEquals(load, _loadingArt)) _loadingArt = null;
-            if (revision == _revision)
+            if (revision == _revision && _loadingArt == null)
             {
                 LastCover.Source = null;
                 if (Cover.Source == null) { SetTint(SleeveTint.Sunset); UpdateArtEffects(); }
