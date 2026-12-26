@@ -231,6 +231,7 @@
                                 <MenuFlyoutItem Text="右上角" Tag="RT" Click="Dock_Click"/>
                                 <MenuFlyoutItem Text="左下角" Tag="LB" Click="Dock_Click"/>
                                 <MenuFlyoutItem Text="右下角" Tag="RB" Click="Dock_Click"/>
+                                <MenuFlyoutItem Text="居中并解除停靠" Tag="Center" Click="Dock_Click"/>
                             </MenuFlyoutSubItem>
                             <MenuFlyoutSeparator/>
                             <MenuFlyoutItem Text="召回主窗口" Click="Compact_Click"/>

@@ -72,7 +72,9 @@ public sealed partial class MainWindow
     private void Dock_Click(object sender, RoutedEventArgs e)
     {
         if (!_restoreBounds.HasValue || sender is not MenuFlyoutItem { Tag: string corner }) return;
-        _dockCorner = corner;
+        _dockCorner = corner == "Center" ? null : corner;
+        if (_dockCorner == null)
+            Place(CurrentBounds.Arrange(WorkArea(CurrentScreen), "Center", RootGrid.XamlRoot.RasterizationScale));
         PositionMini();
     }
 
