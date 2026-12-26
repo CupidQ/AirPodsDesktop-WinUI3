@@ -13,6 +13,20 @@ internal sealed class SessionHistory
     public int Revision { get; private set; }
     public DeviceInfo? Current { get; private set; }
 
+    public TimeSpan Worn { get; private set; }
+    private DateTimeOffset? _since;
+
+    public void Advance(DateTimeOffset now)
+    {
+        if (_since is { } previous && Current?.IsAnyInEar == true)
+        {
+            var elapsed = now - previous;
+            // Do not count suspension, clock adjustments, or long gaps as listening.
+            if (elapsed > TimeSpan.Zero && elapsed <= TimeSpan.FromSeconds(5)) Worn += elapsed;
+        }
+        _since = now;
+    }
+
     private void Add(DateTimeOffset now, string category, string text)
     {
         if (_events.Count >= 120) _events.Dequeue();
@@ -22,6 +36,7 @@ internal sealed class SessionHistory
 
     public void Observe(DeviceInfo? next, DateTimeOffset now)
     {
+        Advance(now);
         var old = Current;
         Current = next;
         if (next == null)

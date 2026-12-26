@@ -20,6 +20,8 @@ public sealed partial class HistoryPage : Page
     private void UpdateView()
     {
         var history = App.History;
+        var worn = history.Worn;
+        WornTime.Text = $"{(int)worn.TotalHours} 小时 {worn.Minutes:D2} 分 {worn.Seconds:D2} 秒";
         if (_revision == history.Revision) return;
         _revision = history.Revision;
         var text = string.Join(Environment.NewLine, history.Events);
