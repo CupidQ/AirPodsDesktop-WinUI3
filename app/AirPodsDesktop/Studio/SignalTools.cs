@@ -62,8 +62,11 @@ internal static partial class Catalog
         yield return new(group, "实测恢复速度", "统计从低于 −75 到回升至 −65 dBm 的采样跨度", () => Measure(rows => {
             DateTimeOffset? since = null;
             var times = new List<double>();
+            Reading? previous = null;
             foreach (var row in rows)
             {
+                if (previous is { } last && !Readings.Adjacent(last, row)) since = null;
+                previous = row;
                 if (row.Signal < -75) since ??= row.At;
                 if (row.Signal >= -65 && since is { } low)
                 {

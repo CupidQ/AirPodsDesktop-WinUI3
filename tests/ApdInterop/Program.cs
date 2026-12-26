@@ -333,6 +333,14 @@ try
     {
         Equal(true, Catalog.RunMetric("平稳时段", At(0), At(1, segment: 2)).Contains("连续 1 个点"));
     });
+    Check("Signal recovery after suspension is unknown", () =>
+    {
+        Equal(true, Catalog.RunMetric("实测恢复速度", At(0, signal: -90), At(8)).Contains("完整恢复 0 次"));
+    });
+    Check("Complete signal recovery remains measurable", () =>
+    {
+        Equal(true, Catalog.RunMetric("实测恢复速度", At(0, signal: -90), At(1)).Contains("完整恢复 1 次"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
