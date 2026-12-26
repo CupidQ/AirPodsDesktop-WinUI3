@@ -20,5 +20,14 @@ internal static class WindowLayoutTests
             Equal(new WindowRect(-961, -120, 961, 1040), area.Arrange(area, "Right", 1));
             Equal(new WindowRect(-560, -120, 560, 1040), area.Arrange(area, "Sidebar", 1.25));
         });
+        check("Four corners use equal margins at 150 percent and shrink safely in a tight space", () =>
+        {
+            var area = new WindowRect(-1000, -640, 1000, 640);
+            var small = new WindowRect(20, 20, 400, 200);
+            Equal(new WindowRect(-424, -224, 400, 200), small.Dock(area, "RB", 1.5));
+            Equal(new WindowRect(-976, -616, 400, 200), small.Dock(area, "LT", 1.5));
+            Equal(new WindowRect(1, 0, 400, 200), small.Dock(new(0, 0, 402, 200), "RT", 1.5));
+            Equal(area, new WindowRect(0, 0, 2000, 1300).Dock(area, "LB", 2));
+        });
     }
 }

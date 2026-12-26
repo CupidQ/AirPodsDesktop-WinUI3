@@ -36,4 +36,19 @@ internal readonly record struct WindowRect(int X, int Y, int Width, int Height)
 
     private static int Pixels(int dips, double scale, int limit) =>
         (int)Math.Clamp(Math.Round(dips * (double.IsFinite(scale) && scale >= .5 ? scale : 1)), 1, limit);
+
+    public WindowRect Dock(WindowRect area, string? corner, double scale)
+    {
+        var safe = Inside(area);
+        if (corner is not ("LT" or "RT" or "LB" or "RB") || area.Width <= 0 || area.Height <= 0)
+            return safe;
+        int gap = Pixels(16, scale, int.MaxValue);
+        int dx = area.Width - safe.Width, dy = area.Height - safe.Height;
+        int marginX = Math.Min(gap, dx / 2), marginY = Math.Min(gap, dy / 2);
+        return safe with
+        {
+            X = Add(area.X, corner[0] == 'R' ? dx - marginX : marginX),
+            Y = Add(area.Y, corner[1] == 'B' ? dy - marginY : marginY)
+        };
+    }
 }
