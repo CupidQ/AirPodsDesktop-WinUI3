@@ -59,6 +59,7 @@ public sealed partial class PlayerPage
 
     private void Capture_Click(object sender, RoutedEventArgs e)
     {
+        if (Current != null) Tick();
         AddMark(_moment);
     }
 

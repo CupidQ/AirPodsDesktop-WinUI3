@@ -140,7 +140,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <Button x:Name="QuickMark" AutomationProperties.Name="标记当前播放位置" Click="Capture_Click" HorizontalAlignment="Stretch" ToolTipService.ToolTip="标记当前播放位置">
+                    <Button x:Name="QuickMark" AutomationProperties.Name="标记当前播放位置" Click="Capture_Click" HorizontalAlignment="Stretch" ToolTipService.ToolTip="标记当前播放位置    Ctrl+D">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <PathIcon Width="12" Height="15" Foreground="{ThemeResource BrandBrush}" Data="M1,0 L13,0 Q14,0 14,1 L14,18 7,13 0,18 0,1 Q0,0 1,0 Z"/>
                             <TextBlock Text="加书签"/>

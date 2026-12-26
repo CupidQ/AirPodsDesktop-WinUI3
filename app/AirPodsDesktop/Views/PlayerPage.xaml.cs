@@ -43,6 +43,19 @@ public sealed partial class PlayerPage : Page
         };
         Rate.ItemsSource = new[] { "0.5×", "0.75×", "1×", "1.25×", "1.5×", "1.75×", "2×" };
         ApplyBookmarkPrivacy();
+        var addBookmark = new Microsoft.UI.Xaml.Input.KeyboardAccelerator
+        {
+            Key = Windows.System.VirtualKey.D,
+            Modifiers = Windows.System.VirtualKeyModifiers.Control
+        };
+        addBookmark.Invoked += (_, args) =>
+        {
+            if (!_surfaceVisible || !IsLoaded || Current == null || _private || !QuickMark.IsEnabled ||
+                QuickMark.Visibility != Visibility.Visible || SourceTools.Visibility != Visibility.Visible) return;
+            args.Handled = true;
+            Capture_Click(QuickMark, new RoutedEventArgs());
+        };
+        KeyboardAccelerators.Add(addBookmark);
         _clock.Tick += (_, _) => Tick();
         Loaded += Player_Loaded;
         Unloaded += Player_Unloaded;
