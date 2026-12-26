@@ -55,7 +55,7 @@
                     </Grid.RowDefinitions>
                     <Grid x:Name="Jacket" Width="194" Height="194" HorizontalAlignment="Center">
                         <Grid x:Name="Sleeve" CornerRadius="16" Background="{ThemeResource SurfaceBrush}">
-                            <FontIcon Glyph="&#xE8D6;" FontSize="54" AutomationProperties.AccessibilityView="Raw" Foreground="{ThemeResource BrandBrush}"/>
+                            <FontIcon x:Name="MonoArt" Visibility="Collapsed" Glyph="&#xE8D6;" FontSize="54" AutomationProperties.AccessibilityView="Raw" Foreground="{ThemeResource BrandBrush}"/>
                             <Viewbox x:Name="SleeveArt" Stretch="Uniform" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
                                 <Canvas Width="240" Height="240">
                                     <Canvas.Background>

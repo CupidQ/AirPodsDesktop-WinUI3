@@ -41,10 +41,7 @@ public sealed partial class PlayerPage
             if (art == null) return;
             if (!load.IsCancellationRequested && revision == _revision && !_private && App.Media.CanReveal && !App.Options.NoCovers)
             {
-                Cover.Source = art.Image;
-                SetTint(art.Tint);
-                await MotionFx.CrossFadeAsync(Cover, StageTint, load.Token);
-                if (revision == _revision) LastCover.Source = null;
+                await DisplayArtAsync(art, load.Token);
             }
         }
         catch (OperationCanceledException) { }
@@ -58,15 +55,28 @@ public sealed partial class PlayerPage
             if (revision == _revision)
             {
                 LastCover.Source = null;
-                if (Cover.Source == null) SetTint(SleeveTint.Sunset);
+                if (Cover.Source == null) { SetTint(SleeveTint.Sunset); UpdateArtEffects(); }
             }
         }
     }
 
 
+    private async Task DisplayArtAsync(MediaArt art, CancellationToken token)
+    {
+        Cover.Source = art.Image;
+        SetTint(art.Tint);
+        UpdateArtEffects();
+        await MotionFx.CrossFadeAsync(Cover, StageTint, token);
+        if (ReferenceEquals(Cover.Source, art.Image)) LastCover.Source = null;
+    }
+
     private void UpdateArtEffects()
     {
-        StageTint.Visibility = SleeveArt.Visibility = MotionFx.HighContrast ? Visibility.Collapsed : Visibility.Visible;
+        bool contrast = MotionFx.HighContrast;
+        bool empty = Cover.Source == null && LastCover.Source == null;
+        StageTint.Visibility = contrast ? Visibility.Collapsed : Visibility.Visible;
+        SleeveArt.Visibility = !contrast && empty ? Visibility.Visible : Visibility.Collapsed;
+        MonoArt.Visibility = contrast && empty ? Visibility.Visible : Visibility.Collapsed;
         if (Cover.Source is not Microsoft.UI.Xaml.Media.Imaging.BitmapImage bitmap || !bitmap.IsAnimatedBitmap) return;
         if (!MotionFx.Enabled || App.Options.StaticCover) bitmap.Stop();
         else bitmap.Play();
@@ -89,5 +99,6 @@ public sealed partial class PlayerPage
         CancelArt();
         LastCover.Source = Cover.Source = null;
         SetTint(SleeveTint.Sunset);
+        UpdateArtEffects();
     }
 }
