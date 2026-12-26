@@ -14,6 +14,11 @@ public sealed partial class MainWindow
         bool volume = Studio.Catalog.Enabled("volume");
         var available = width - BottomBar.Padding.Left - BottomBar.Padding.Right;
         var plan = BarLayout.Fit(available, p, volume, Studio.Catalog.Enabled("mediaInfo"), _sleepAt.HasValue);
+        // Identical rows can have different overflow contents when a module is disabled.
+        MorePrevious.Visibility = MoreNext.Visibility = Show(!plan.Tracks && !p.HideTracks);
+        MoreVolume.Visibility = Show(volume && !plan.Volume);
+        MorePlaying.Visibility = Show(Studio.Catalog.Enabled("mediaInfo") && !plan.NowPlaying);
+        MoreScan.Visibility = Show(!plan.Scan && !p.HideScan);
         if (_bar == plan) return;
         _bar = plan;
         TransportGrid.ColumnDefinitions[2].Width = plan.Center ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
@@ -25,10 +30,6 @@ public sealed partial class MainWindow
         StripDevice.Visibility = Show(plan.Name);
         StripIcon.Visibility = Show(plan.DeviceIcon);
         QuickPlaying.Visibility = Show(plan.NowPlaying);
-        MorePrevious.Visibility = MoreNext.Visibility = Show(!plan.Tracks && !p.HideTracks);
-        MoreVolume.Visibility = Show(volume && !plan.Volume);
-        MorePlaying.Visibility = Show(Studio.Catalog.Enabled("mediaInfo") && !plan.NowPlaying);
-        MoreScan.Visibility = Show(!plan.Scan && !p.HideScan);
     }
 
     private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;

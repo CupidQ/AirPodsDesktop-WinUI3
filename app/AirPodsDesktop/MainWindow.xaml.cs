@@ -645,7 +645,9 @@ public sealed partial class MainWindow : Window
     {
         if (!Studio.Catalog.Enabled("volume")) return;
         var panel = new Flyout { Content = new VolumePanel(mixer) };
-        panel.ShowAt(_restoreSize.HasValue ? MiniPin : VolumeButton);
+        FrameworkElement anchor = VolumeButton.Visibility == Visibility.Visible ? VolumeButton : MoreButton;
+        if (_restoreSize.HasValue && MiniPanel.Visibility == Visibility.Visible && _miniMode != 1) anchor = MiniPin;
+        panel.ShowAt(anchor);
     }
 
     private void ShowSettingsError(string message)
