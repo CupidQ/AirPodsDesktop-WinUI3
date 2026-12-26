@@ -243,7 +243,9 @@ public sealed partial class ControlPage : Page
             _snapshot?.Device is not { } device) return;
         await PerformAsync(async () =>
         {
+            ActionText.Text = $"正在应用{(mode == 2 ? "专注" : "交流")}场景的{ModeName((int)mode)}…";
             Require(await App.Controls.SetAsync(0, mode));
+            if (_loaded) ActionText.Text = "模式已确认，正在应用对话感知…";
             var current = await App.Controls.StateAsync();
             if (!_loaded || current.Device?.Path != device.Path || current.ListeningMode != mode)
                 throw new InvalidOperationException("设备或模式已变化，已停止应用场景。");
