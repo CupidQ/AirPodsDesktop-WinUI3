@@ -22,6 +22,9 @@ public sealed partial class HistoryPage : Page
         var history = App.History;
         var worn = history.Worn;
         WornTime.Text = $"{(int)worn.TotalHours} 小时 {worn.Minutes:D2} 分 {worn.Seconds:D2} 秒";
+        var share = worn.Ticks == 0 ? 0 : 100.0 * history.Dual.Ticks / worn.Ticks;
+        DualShare.Value = share;
+        WearSplit.Text = $"双耳 {history.Dual.TotalMinutes:0.#} 分钟  ·  单耳 {(worn - history.Dual).TotalMinutes:0.#} 分钟";
         if (_revision == history.Revision) return;
         _revision = history.Revision;
         var text = string.Join(Environment.NewLine, history.Events);

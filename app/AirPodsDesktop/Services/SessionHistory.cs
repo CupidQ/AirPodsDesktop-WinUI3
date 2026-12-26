@@ -14,6 +14,7 @@ internal sealed class SessionHistory
     public DeviceInfo? Current { get; private set; }
 
     public TimeSpan Worn { get; private set; }
+    public TimeSpan Dual { get; private set; }
     private DateTimeOffset? _since;
 
     public void Advance(DateTimeOffset now)
@@ -22,7 +23,11 @@ internal sealed class SessionHistory
         {
             var elapsed = now - previous;
             // Do not count suspension, clock adjustments, or long gaps as listening.
-            if (elapsed > TimeSpan.Zero && elapsed <= TimeSpan.FromSeconds(5)) Worn += elapsed;
+            if (elapsed > TimeSpan.Zero && elapsed <= TimeSpan.FromSeconds(5))
+            {
+                Worn += elapsed;
+                if (Current.IsBothInEar) Dual += elapsed;
+            }
         }
         _since = now;
     }
