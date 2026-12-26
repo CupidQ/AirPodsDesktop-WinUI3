@@ -137,16 +137,11 @@ public sealed partial class PlayerPage
 
     private void CopyNotes_Click(object sender, RoutedEventArgs e)
     {
+        if (_private || !App.Media.CanReveal) return;
         var notes = MarkList.Items.OfType<Mark>().ToArray();
-        if (notes.Length == 0) return;
-        try
-        {
-            var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
-            package.SetText(string.Join(Environment.NewLine, notes.Select(m=>m.ToString())));
-            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
-            Message.Text = $"已复制 {notes.Length} 条时间笔记";
-        }
-        catch { Message.Text = "无法访问剪贴板"; }
+        if (notes.Length == 0) { NoteStatus.Text = "当前筛选下没有可复制的笔记"; return; }
+        NoteStatus.Text = PrivateClipboard.Copy(string.Join(Environment.NewLine, notes.Select(m => m.ToString())))
+            ? $"已复制 {notes.Length} 条笔记，不加入剪贴板历史" : "无法安全复制到剪贴板";
     }
 
     private async void TimeInputGo_Click(object sender, RoutedEventArgs e)
