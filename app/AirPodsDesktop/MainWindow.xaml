@@ -395,10 +395,13 @@
                 </StackPanel>
                 <StackPanel x:Name="AudioGroup" Grid.Column="2" HorizontalAlignment="Right"
                             Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
-                    <StackPanel x:Name="SleepBadge" Orientation="Horizontal" Visibility="Collapsed" MaxWidth="92" Spacing="5" VerticalAlignment="Center">
-                        <FontIcon Glyph="&#xE823;" FontSize="13" Foreground="{ThemeResource BrandBrush}" />
-                        <TextBlock x:Name="SleepStatus" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{ThemeResource BrandBrush}"/>
-                    </StackPanel>
+                    <Button x:Name="SleepBadge" Visibility="Collapsed" Click="CustomSleep_Click" MaxWidth="92" Padding="6,4"
+                            Style="{StaticResource SubtleButtonStyle}" AutomationProperties.Name="调整睡眠定时">
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE823;" FontSize="13" Foreground="{ThemeResource BrandBrush}" />
+                            <TextBlock x:Name="SleepStatus" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{ThemeResource BrandBrush}"/>
+                        </StackPanel>
+                    </Button>
                     <Button x:Name="QuickPlaying" Width="38" Height="38" Padding="0" Click="NowPlaying_Click" Style="{StaticResource SubtleButtonStyle}"
                             ToolTipService.ToolTip="正在播放    Ctrl+I" AutomationProperties.Name="打开正在播放" Visibility="Collapsed">
                         <FontIcon x:Name="QuickMediaGlyph" Glyph="&#xE8D6;" FontSize="16"/>

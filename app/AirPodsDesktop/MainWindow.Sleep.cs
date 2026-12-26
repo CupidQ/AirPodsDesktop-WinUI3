@@ -80,6 +80,7 @@ public sealed partial class MainWindow
     private void OpenSleepEditor()
     {
         if (_exiting || !RootGrid.IsLoaded) return;
+        if (_restoreBounds.HasValue && RootGrid.ActualHeight < 200) ToggleMini();
         var editor = new Views.SleepEditor();
         var panel = new Flyout
         {
@@ -94,6 +95,6 @@ public sealed partial class MainWindow
             panel.Hide();
             _ = SetSleepAsync(minutes, follow);
         };
-        panel.ShowAt(MoreButton);
+        panel.ShowAt(SleepBadge.Visibility == Visibility.Visible ? SleepBadge : MoreButton);
     }
 }

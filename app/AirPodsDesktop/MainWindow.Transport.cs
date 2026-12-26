@@ -44,6 +44,7 @@ public sealed partial class MainWindow
         PreviousTrack.Visibility = NextTrack.Visibility = Show(plan.Tracks);
         VolumeButton.Visibility = Show(plan.Volume);
         ScanToggle.Visibility = Show(plan.Scan);
+        if (!plan.Sleep && SleepBadge.FocusState == FocusState.Keyboard) restoreFocus = true;
         SleepBadge.Visibility = Show(plan.Sleep);
         StripDevice.Visibility = Show(plan.Name);
         StripIcon.Visibility = Show(plan.DeviceIcon);
