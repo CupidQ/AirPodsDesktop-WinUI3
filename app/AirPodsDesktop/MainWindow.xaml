@@ -53,7 +53,7 @@
             IsSettingsVisible="False"
             PaneDisplayMode="Auto"
             CompactModeThresholdWidth="640"
-            ExpandedModeThresholdWidth="900"
+            ExpandedModeThresholdWidth="856"
             OpenPaneLength="208"
             ItemInvoked="NavView_ItemInvoked"
             SelectionChanged="NavView_SelectionChanged">

@@ -190,7 +190,7 @@ public sealed partial class MainWindow : Window
         {
             1 => (760, 560), 2 => (1180, 800),
             3 when App.Options.Width >= 400 && App.Options.Height >= 320 => (App.Options.Width, App.Options.Height),
-            _ => (960, 640)
+            _ => (1032, 732)
         };
         AppWindow.Resize(new SizeInt32(
             Math.Min((int)Math.Round(width * scale), workArea.Width),
