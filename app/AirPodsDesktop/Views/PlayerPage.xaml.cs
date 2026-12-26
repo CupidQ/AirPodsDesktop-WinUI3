@@ -28,7 +28,7 @@ public sealed partial class PlayerPage : Page
         Rate.ItemsSource = new[] { "0.5×", "0.75×", "1×", "1.25×", "1.5×", "1.75×", "2×" };
         _clock.Tick += (_, _) => Tick();
         Loaded += async (_, _) => { _clock.Start(); await RefreshAsync(); };
-        Unloaded += (_, _) => { _clock.Stop(); _revision++; Subscribe(null); Cover.Source = null; _manager = null; };
+        Unloaded += (_, _) => { _clock.Stop(); _revision++; Subscribe(null); Cover.Source = null; if (_manager != null) _manager.SessionsChanged -= SessionsChanged; _manager = null; };
     }
 
     private async Task RefreshAsync()
@@ -39,6 +39,8 @@ public sealed partial class PlayerPage : Page
         {
             var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
             if (!IsLoaded || revision != _revision) return;
+            if (_manager != null) _manager.SessionsChanged -= SessionsChanged;
+            manager.SessionsChanged += SessionsChanged;
             _manager = manager;
             var old = Current ?? manager.GetCurrentSession();
             var choices = manager.GetSessions().Select(s => new Choice(s, s.SourceAppUserModelId)).ToArray();
@@ -236,4 +238,7 @@ public sealed partial class PlayerPage : Page
 
     private async void StopButton_Click(object sender, RoutedEventArgs e) =>
         await Command(async s => await s.TryStopAsync());
+
+    private void SessionsChanged(GlobalSystemMediaTransportControlsSessionManager sender, SessionsChangedEventArgs args)
+        => DispatcherQueue.TryEnqueue(async () => { if (IsLoaded) await RefreshAsync(); });
 }
