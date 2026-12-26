@@ -18,6 +18,7 @@ public sealed partial class MainWindow
         UpdateCaptionInsets();
         HeaderMessages.MaxHeight = _miniMode == 1 ? 48 : 102;
         _miniMode = MiniLayout.Resolve(_miniMode, Studio.Catalog.Enabled("focus"));
+        SyncMiniTabs();
         if (_miniMode != 0) ClearMiniCells();
         MiniDiscovery.Visibility = Visibility.Collapsed;
         MiniFocus.Visibility = _miniMode == 2 ? Visibility.Visible : Visibility.Collapsed;
@@ -154,7 +155,7 @@ public sealed partial class MainWindow
 
     private void MiniView_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not MenuFlyoutItem { Tag: string id } || !int.TryParse(id, out var mode)) return;
+        if (sender is not FrameworkElement { Tag: string id } || !int.TryParse(id, out var mode)) return;
         _miniMode = mode;
         if (_restoreSize == null) { _nextMiniMode = mode; ToggleMini(); }
         else OpenMini();
@@ -284,5 +285,13 @@ public sealed partial class MainWindow
         ToolTipService.SetToolTip(MiniPin, text);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(MiniPin, text);
         if (_restoreSize.HasValue && !App.Options.StaticMini) MotionFx.Pop(MiniPin, 1.06f);
+    }
+
+    private void SyncMiniTabs()
+    {
+        MiniFocusTab.Visibility = Show(Studio.Catalog.Enabled("focus"));
+        MiniPowerTab.IsChecked = _miniMode == 0;
+        MiniFocusTab.IsChecked = _miniMode == 2;
+        MiniMediaTab.IsChecked = _miniMode == 3;
     }
 }
