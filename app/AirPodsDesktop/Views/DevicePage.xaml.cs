@@ -19,6 +19,7 @@ public sealed partial class DevicePage : Page
         InitializeComponent();
         InitializeSearch();
         Troubleshooting.Collapsed += (_, _) => ClearDiagnosis();
+        AddressDetails.Collapsed += (_, _) => EndSearch();
         StepJump.ItemsSource = GuideSteps.Select(x => x.Title).ToArray();
         Guide.Visibility = Studio.Catalog.Enabled("setup") ? Visibility.Visible : Visibility.Collapsed;
         Guide.Expanding += (_, _) => GuideAt(_guideStep);
@@ -63,6 +64,7 @@ public sealed partial class DevicePage : Page
         Unloaded += (_, _) =>
         {
             _guideEpoch++;
+            EndSearch();
             ClearDiagnosis();
             Array.Clear(_checks);
             _waitTimer.Stop();
@@ -100,6 +102,7 @@ public sealed partial class DevicePage : Page
 
     private void OnSettings(object? sender, AppSettings settings)
     {
+        if (App.Core.Picking && Native.ReadNearby() == null) EndSearch();
         if (_filters != (settings.RssiMin, settings.BoundDeviceAddress)) ClearDiagnosis();
         UpdateActions();
         if (_renderedState == null) ShowReadings(false);
@@ -278,6 +281,7 @@ public sealed partial class DevicePage : Page
         StartScanButton.Content = App.Core.ScanStatus.Code == 0 ? "开始扫描" : "重试扫描";
         ScanPanel.Header = App.Core.IsScannerRunning ? "正在扫描附近的耳机" :
             App.Core.ScanStatus.Code == 0 ? "扫描已暂停" : "扫描中断";
+        if (!App.Core.IsScannerRunning && _sourceTimer?.IsEnabled == true) EndSearch();
         if (!App.Core.IsScannerRunning) ClearDiagnosis();
         Discover.IsEnabled = App.Core.IsScannerRunning;
         CheckBroadcasts.IsEnabled = App.Core.IsScannerRunning;
