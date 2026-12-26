@@ -208,6 +208,10 @@ public sealed partial class MainWindow : Window
         if (args.SelectedItem is NavigationViewItem item)
         {
             var tag = item.Tag as string;
+            var label = item.Content?.ToString() ?? "";
+            WindowLabel.Text = "AirPods Desktop   /   " + label;
+            Title = label + " · AirPods Desktop";
+            MotionFx.Fade(WindowLabel, .65f);
             var page = tag switch
             {
                 "Device" => typeof(DevicePage),
