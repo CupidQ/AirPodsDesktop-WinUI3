@@ -19,5 +19,10 @@ internal static partial class Catalog
             if (known.Length == 0) return "暂无双耳读数";
             return $"不平衡占比 {known.Count(r => r.Gap >= 20)/(double)known.Length:P1} · 最长连续 {Readings.Longest(rows,r => r.Known && r.Gap >= 20)} 点";
         }));
+        yield return new(group, "耗电偏侧", "按双耳佩戴且没有充电时的电量比较较低的一侧", () => Measure(rows => {
+            var dual = rows.Where(r => r.Known && !r.Charging && r.Device.IsBothInEar).ToArray();
+            if (dual.Length == 0) return "没有双耳使用样本";
+            return $"左耳更低 {dual.Count(r=>r.L<r.R)} 点 · 右耳更低 {dual.Count(r=>r.R<r.L)} 点 · 一致 {dual.Count(r=>r.R==r.L)} 点";
+        }));
     }
 }
