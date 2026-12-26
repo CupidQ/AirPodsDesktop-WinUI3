@@ -83,6 +83,7 @@ public sealed partial class MainWindow : Window
         _tray.Initialize();
         _tray.OpenRequested += (_, _) => RestoreWindow();
         _tray.ScanRequested += (_, _) => ToggleScanning();
+        _tray.RetryCancelled += (_, _) => CancelRetry();
         _tray.PreviousRequested += (_, _) => _ = App.Playback.SendAsync(PlayerCommand.Previous);
         _tray.NextRequested += (_, _) => _ = App.Playback.SendAsync(PlayerCommand.Next);
         _tray.MiniRequested += (_, _) => { RestoreWindow(); ToggleMini(); };
