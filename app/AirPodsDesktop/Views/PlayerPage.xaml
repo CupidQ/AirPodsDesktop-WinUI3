@@ -29,7 +29,9 @@
                 </StackPanel>
             </Border>
             <TextBlock x:Name="Message" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite" />
-            <StackPanel x:Name="Extras" Spacing="12" />
+            <StackPanel x:Name="Extras" Spacing="12">
+                <Button Content="取消定位，回到当前进度" Click="ResetSeek_Click" />
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </Page>

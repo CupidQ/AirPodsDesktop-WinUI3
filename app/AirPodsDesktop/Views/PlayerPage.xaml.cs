@@ -188,4 +188,6 @@ public sealed partial class PlayerPage : Page
         });
         _seeking = false;
     }
+
+    private void ResetSeek_Click(object sender, RoutedEventArgs e) { _seeking = false; Tick(); }
 }
