@@ -17,5 +17,19 @@ internal static class TimelineTests
             Equal(false, MediaTimeline.Read(TimeSpan.MinValue, TimeSpan.MaxValue, default, default, default, true, 2, default, default).Available);
             Equal(false, MediaTimeline.Read(start, start, default, default, default, false, 1, default, default).Available);
         });
+        check("Paused, stale, fast, reversed and future timestamps are projected safely", () =>
+        {
+            var now = DateTimeOffset.UnixEpoch.AddDays(3);
+            MediaTimeline Read(double? rate, double age, bool playing = true) => MediaTimeline.Read(default, TimeSpan.FromMinutes(1),
+                TimeSpan.FromSeconds(6), default, default, playing, rate, now.AddSeconds(-age), now);
+            Equal(9.0, Read(1.5, 2).Position.TotalSeconds);
+            Equal(6.0, Read(2, -40).Position.TotalSeconds);
+            Equal(6.0, Read(2, 200, false).Position.TotalSeconds);
+            Equal(6.0, Read(0, 55).Position.TotalSeconds);
+            Equal(60.0, Read(double.MaxValue, 10).Position.TotalSeconds);
+            Equal(0.0, Read(-2, 7).Position.TotalSeconds);
+            Equal(8.0, Read(double.NaN, 2).Position.TotalSeconds);
+            Equal(9.0, Read(null, 3).Position.TotalSeconds);
+        });
     }
 }

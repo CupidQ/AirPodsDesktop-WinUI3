@@ -14,6 +14,14 @@ internal readonly record struct MediaTimeline(TimeSpan Start, TimeSpan Duration,
         if (end <= start || (Int128)end.Ticks - start.Ticks > long.MaxValue) return default;
         var duration = end - start;
         var elapsed = TimeSpan.FromTicks(Math.Clamp(position.Ticks, start.Ticks, end.Ticks)) - start;
-        return new(start, duration, elapsed, default, default, playbackRate ?? 1);
+        var rate = playbackRate is { } value && double.IsFinite(value) ? value : 1;
+        if (playing && updated != default && now > updated && rate != 0)
+        {
+            double drift = (now - updated).Ticks * rate;
+            if (drift >= (duration - elapsed).Ticks) elapsed = duration;
+            else if (drift <= -elapsed.Ticks) elapsed = TimeSpan.Zero;
+            else elapsed += TimeSpan.FromTicks((long)drift);
+        }
+        return new(start, duration, elapsed, default, default, rate);
     }
 }
