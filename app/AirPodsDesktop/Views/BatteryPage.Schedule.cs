@@ -19,10 +19,11 @@ public sealed partial class BatteryPage
         ScheduleEditor.Visibility = App.Options.QuietNight ? Visibility.Visible : Visibility.Collapsed;
         CustomDays.Visibility = QuietPattern.SelectedIndex == 3 ? Visibility.Visible : Visibility.Collapsed;
         QuietDescription.Text = QuietHours.Description(App.Options);
-        RefreshQuietStatus();
+        _lastQuiet = null;
+        RefreshQuietStatus();        RefreshQuietStatus();
     }
 
-    private (QuietHours.Reason Reason, int Minutes, bool Enabled)? _lastQuiet;
+    private (QuietHours.Reason Reason, int Minutes, bool Enabled, int Hour)? _lastQuiet;
 
     internal void RefreshQuietStatus()
     {
@@ -30,8 +31,13 @@ public sealed partial class BatteryPage
         int minutes = (int)Math.Ceiling(App.Quiet.Remaining(Environment.TickCount64).TotalMinutes);
         var reason = window.QuietReason();
         bool enabled = Studio.Catalog.Enabled("notices");
-        if (_lastQuiet == (reason, minutes, enabled)) return;
-        _lastQuiet = (reason, minutes, enabled);
+        if (_lastQuiet == (reason, minutes, enabled, DateTime.Now.Hour)) return;
+        _lastQuiet = (reason, minutes, enabled, DateTime.Now.Hour);
+        var now = DateTime.Now;
+        NextChange.Visibility = App.Options.QuietNight && enabled ? Visibility.Visible : Visibility.Collapsed;
+        var next = QuietHours.NextChange(App.Options, now);
+        string action = QuietHours.Scheduled(App.Options, now) ? "结束" : "开始";
+        NextChange.Text = next.HasValue ? $"计划{action}  ·  {next.Value:MM/dd HH:mm}" : "排程覆盖整周，通知将持续静音";
         StopMute.Visibility = minutes > 0 ? Visibility.Visible : Visibility.Collapsed;
         QuietState.Text = !enabled ? "通知组件已关闭" : reason switch
         {

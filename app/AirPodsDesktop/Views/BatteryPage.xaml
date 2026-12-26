@@ -121,6 +121,7 @@
                     <HyperlinkButton x:Name="StopMute" Content="取消临时免打扰" Visibility="Collapsed" Click="StopMute_Click"/>
                     <ToggleSwitch x:Name="DuringFocus" Header="专注时暂停常规提醒" OnContent="保留计时结束提示" OffContent="按原规则提醒" Toggled="Alerts_Toggled"/>
                     <ToggleSwitch x:Name="QuietNight" Header="定时免打扰" OffContent="未启用排程" Toggled="Alerts_Toggled" />
+                    <TextBlock x:Name="NextChange" Style="{StaticResource SecondaryTextStyle}"/>
                     <Expander x:Name="ScheduleEditor" Header="设置免打扰时段" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="12">
                             <TextBlock x:Name="QuietDescription" TextWrapping="Wrap"/>
