@@ -264,12 +264,23 @@
             <Grid Grid.Row="1" x:Name="MiniCells" ColumnSpacing="6">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             </Grid>
-            <StackPanel x:Name="MiniFocus" Grid.Row="1" VerticalAlignment="Center" Spacing="8" Visibility="Collapsed">
-                <TextBlock x:Name="MiniClock" HorizontalAlignment="Center" FontSize="28" FontWeight="SemiBold"/>
+            <Border x:Name="MiniFocus" Visibility="Collapsed" Grid.Row="1" CornerRadius="14" Background="{ThemeResource SurfaceBrush}"
+                    BorderThickness="1" BorderBrush="{ThemeResource SoftStrokeBrush}" Padding="14,10">
+                <Grid ColumnSpacing="14" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="7" VerticalAlignment="Center">
+                        <TextBlock x:Name="MiniPhase" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource BrandBrush}" TextTrimming="CharacterEllipsis"/>
+
+                        <TextBlock x:Name="MiniClock" Typography.NumeralAlignment="Tabular" FontSize="26" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                 <ProgressBar x:Name="MiniProgress" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="当前专注进度"/>
-                <Button x:Name="MiniHold" Content="前往专注" Click="MiniHold_Click" HorizontalAlignment="Center"/>
-                <!-- miniFocus -->
-            </StackPanel>
+                    </StackPanel>
+                    <Button x:Name="MiniHold" Grid.Column="1" Content="前往专注" Click="MiniHold_Click"
+                            Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" Padding="12,9"/>
+                </Grid>
+            </Border>
             <StackPanel Grid.Row="1" x:Name="MiniMedia" Visibility="Collapsed" VerticalAlignment="Center" Spacing="7">
                 <TextBlock x:Name="MiniTitle" FontWeight="SemiBold" FontSize="18" TextTrimming="CharacterEllipsis"/>
                 <TextBlock x:Name="MiniByline" Style="{StaticResource SecondaryTextStyle}" MaxLines="1" TextTrimming="CharacterEllipsis"/>
