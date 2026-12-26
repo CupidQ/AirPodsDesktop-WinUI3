@@ -369,6 +369,14 @@ try
     {
         Equal(true, Catalog.RunMetric("摘下后归盒", At(0, 3), At(1), At(9, docked: true)).Contains("未收到双耳在盒标志"));
     });
+    Check("Charging after an outage is not a measured delay", () =>
+    {
+        Equal(true, Catalog.RunMetric("归盒启动延迟", At(0), At(1, docked: true), At(10, docked: true, charging: true)).Contains("归盒后未报告充电"));
+    });
+    Check("Charging after one measured second is retained", () =>
+    {
+        Equal(true, Catalog.RunMetric("归盒启动延迟", At(0), At(1, docked: true), At(2, docked: true, charging: true)).Contains("约 1 秒开始补电"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
