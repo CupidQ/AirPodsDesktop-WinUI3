@@ -28,5 +28,7 @@
     <Compile Include="../../app/AirPodsDesktop/Services/ScanStatus.cs" Link="ScanStatus.cs" />
     <Compile Include="../../app/AirPodsDesktop/Studio/ToolIndex.cs" Link="ToolIndex.cs" />
     <Compile Include="../../app/AirPodsDesktop/Studio/ToolComparison.cs" Link="ToolComparison.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/OutputVolume.cs" Link="OutputVolume.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/NativeAudio.cs" Link="NativeAudio.cs" />
   </ItemGroup>
 </Project>

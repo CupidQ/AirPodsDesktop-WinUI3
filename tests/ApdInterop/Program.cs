@@ -661,6 +661,12 @@ try
     {
         Equal(true, MetricChecks.RunMetric("使用节奏摘要", At(0, 3), At(3, 3), At(5, 1), At(6, 2)).Contains("最长双耳连续 5 秒"));
     });
+    Check("Native output rejects invalid requests before accessing default render device", () =>
+    {
+        Equal(true, Native.Output(new OutputRequest(7)).Error != null);
+        Equal(true, Native.Output(new OutputRequest(0, Level: 60)).Error != null);
+        Equal(true, Native.Output(new OutputRequest(1, new("fake", .25f, false), Level: 130)).Error != null);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
