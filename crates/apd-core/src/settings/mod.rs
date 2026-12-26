@@ -3,8 +3,10 @@
 //! Stored as JSON in `%APPDATA%\AirPodsDesktop\settings.json`, matching the
 //! spirit of the original `Core::Settings` module.
 
+mod storage;
 use std::fs;
 use std::path::PathBuf;
+pub use storage::Issue;
 
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
@@ -59,13 +61,10 @@ impl Settings {
 
     /// Load settings from disk, or defaults when missing/corrupt.
     pub fn load() -> Settings {
-        match Self::config_path() {
-            Some(path) if path.exists() => fs::read_to_string(&path)
-                .ok()
-                .and_then(|s| serde_json::from_str(&s).ok())
-                .unwrap_or_default(),
-            _ => Settings::default(),
-        }
+        Self::config_path()
+            .and_then(|path| storage::read(&path).ok().flatten())
+            .and_then(|bytes| storage::decode(&bytes).ok())
+            .unwrap_or_default()
     }
 
     /// Save settings to disk. Creates the config directory when needed.
