@@ -49,6 +49,8 @@ public sealed partial class FocusPage : Page
         Launch.IsEnabled = !Timer.Active && ReadPlan(out _);
         Reapply.IsEnabled = !Timer.Active;
         foreach (var field in Plan.Children.OfType<Control>()) field.IsEnabled = !Timer.Active;
+        WearOnly.IsEnabled = true;
+        if (Timer.Active) WearOnly.IsChecked = Timer.WearOnly;
         Total.Text = $"本次运行已完成 {Timer.CompletedRounds} 轮，累计专注 {TimeSpan.FromMilliseconds(Timer.CompletedMs).TotalMinutes:0.#} 分钟。";
         if (ReadPlan(out var plan))
         {
@@ -103,4 +105,8 @@ public sealed partial class FocusPage : Page
         };
         box.SelectedIndex = -1;
     }
+
+    private void WearOnly_Click(object sender, RoutedEventArgs e) =>
+        Timer.SetWearRequirement(WearOnly.IsChecked == true, Environment.TickCount64,
+            App.Core.IsScannerRunning && App.Core.GetState()?.IsAnyInEar == true);
 }

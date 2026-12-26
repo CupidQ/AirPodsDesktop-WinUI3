@@ -137,5 +137,18 @@ internal static class FocusTests
             Equal(true, FocusPlan.TryRead(180, 12, 60, out var plan));
             Equal(2820, plan.Minutes);
         });
+        check("Disabling the wear requirement resumes from now without crediting a lost connection", () =>
+        {
+            var t = new ListeningTimer { WearOnly = true };
+            t.Start(1, 0, worn: false);
+            t.SetWearRequirement(false, 4500, false);
+            t.Tick(6000, false);
+            Equal(58500L, t.Left);
+            t.SetWearRequirement(true, 6500, false);
+            Equal(true, t.Waiting);
+            t.Tick(9000, false);
+            Equal(58000L, t.Left);
+            Equal(0, t.Interruptions);
+        });
     }
 }

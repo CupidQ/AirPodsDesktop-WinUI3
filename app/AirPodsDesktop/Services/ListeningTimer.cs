@@ -181,4 +181,16 @@ internal sealed class ListeningTimer
     public long RestLeft => !Active ? 0 : (Resting ? Left : 0) +
         Math.Max(0, Rounds - Round - (Resting ? 1 : 0)) * RestMinutes * 60_000L;
     public long Remaining => WorkLeft + RestLeft;
+
+    public void SetWearRequirement(bool enabled, long now, bool worn)
+    {
+        if (!Active || now < _last || WearOnly == enabled) return;
+        if (!Paused) Advance(now);
+        if (!Active) return;
+        WearOnly = enabled;
+        _worn = worn;
+        Waiting = WearOnly && !_worn && !Resting;
+        _last = now;
+        Changed?.Invoke();
+    }
 }
