@@ -309,7 +309,8 @@ public sealed partial class DevicePage : Page
         // A radio can abort within milliseconds of starting. Do not expand and
         // collapse the native Expander during its first layout or steal focus.
         StartScanButton.IsEnabled = !App.Core.IsScannerRunning;
-        ScanPanel.Header = App.Core.IsScannerRunning ? "正在扫描附近的耳机" : "扫描已暂停";
+        ScanPanel.Header = App.Core.IsScannerRunning ? "正在扫描附近的耳机" :
+            App.Core.ScanStatus.Code == 0 ? "扫描已暂停" : "扫描中断";
         StopScanButton.IsEnabled = App.Core.IsScannerRunning;
         var settings = App.Core.GetSettings();
         Advice.Text = !App.Core.IsScannerRunning
@@ -317,6 +318,8 @@ public sealed partial class DevicePage : Page
             settings.BoundDeviceAddress != 0 ? "耳机地址可能已更换。解除锁定后重新打开充电盒。" :
             settings.RssiMin > -80 ? "当前只接收较强信号，可以调低门槛或靠近电脑。" :
             "请在 Windows 蓝牙设置中完成配对，再打开充电盒。附近有其他耳机时请先移开。";
+        string address = settings.BoundDeviceAddress != 0 ? "仅锁定设备" : "所有匹配设备";
+        ScanDetails.Text = $"{address}   ·   ≥ {settings.RssiMin} dBm";
         FilterStatus.Text = settings.BoundDeviceAddress == 0 ? "当前接收所有匹配的广播" : "只接收已锁定的广播";
         UnbindDeviceButton.IsEnabled = settings.BoundDeviceAddress != 0;
         BindDeviceButton.IsEnabled = !UnbindDeviceButton.IsEnabled && App.Core.IsScannerRunning && _renderedState != null;

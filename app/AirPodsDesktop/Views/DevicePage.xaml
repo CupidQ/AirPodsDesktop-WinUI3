@@ -178,6 +178,7 @@
             <InfoBar x:Name="BalanceTip" Visibility="Collapsed" IsClosable="False" Severity="Informational" />
             <Expander x:Name="ScanPanel" Header="扫描状态" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="12">
+                    <TextBlock x:Name="ScanDetails" TextWrapping="Wrap" FontWeight="SemiBold"/>
                     <TextBlock x:Name="StatusText" Text="打开充电盒后，电量会自动更新。" Style="{StaticResource SecondaryTextStyle}" />
                     <Grid x:Name="ScanActions" RowSpacing="8" ColumnSpacing="8" SizeChanged="ScanActions_SizeChanged">
                         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
