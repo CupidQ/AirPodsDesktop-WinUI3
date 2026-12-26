@@ -50,7 +50,7 @@ public sealed partial class StudioPage : Page
         Heading.Text = item?.Name ?? "未找到工具";
         Hint.Text = item?.Hint ?? "请尝试其他关键词。";
         Run.IsEnabled = item != null;
-        Running.Visibility = Visibility.Collapsed;
+        Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
         Pin.IsEnabled = item != null;
         ResultTime.Visibility = Visibility.Collapsed;
         _last = null;
@@ -69,12 +69,13 @@ public sealed partial class StudioPage : Page
         Heading.Text = item.Name;
         int revision = ++_revision;
         Run.IsEnabled = false;
-        Running.Visibility = Visibility.Visible;
+        Cancel.Visibility = Running.Visibility = Visibility.Visible;
         Result.Text = "";
         try
         {
             var start = System.Diagnostics.Stopwatch.StartNew();
             var result = await item.Run();
+            if (revision != _revision) return;
             Recent.Remove(item.Key);
             Recent.Insert(0, item.Key);
             if (Recent.Count > 12) Recent.RemoveAt(12);
@@ -101,7 +102,7 @@ public sealed partial class StudioPage : Page
             if (revision == _revision)
             {
                 Run.IsEnabled = true;
-                Running.Visibility = Visibility.Collapsed;
+                Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
             }
         }
     }
@@ -175,7 +176,7 @@ public sealed partial class StudioPage : Page
         var items = Library.Items.OfType<Tool>().Where(t => t.ReadOnly).Take(8).ToArray();
         Batch.IsEnabled = false;
         var revision = ++_revision;
-        Running.Visibility = Visibility.Visible;
+        Cancel.Visibility = Running.Visibility = Visibility.Visible;
         try
         {
             var report = new List<string>();
@@ -193,7 +194,7 @@ public sealed partial class StudioPage : Page
         finally
         {
             Batch.IsEnabled = true;
-            if (revision == _revision) Running.Visibility = Visibility.Collapsed;
+            if (revision == _revision) Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
         }
     }
 
@@ -201,5 +202,14 @@ public sealed partial class StudioPage : Page
     {
         Recent.Clear();
         Populate();
+    }
+
+    private void Cancel_Click(object sender, RoutedEventArgs e)
+    {
+        _revision++;
+        Live.IsOn = false;
+        Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
+        Run.IsEnabled = Library.SelectedItem != null;
+        Result.Text = "已停止等待。已发送的操作可能仍在完成。";
     }
 }
