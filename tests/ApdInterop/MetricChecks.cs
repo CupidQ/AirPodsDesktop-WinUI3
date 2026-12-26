@@ -6,7 +6,7 @@ namespace AirPodsDesktop.Studio;
 internal static partial class Catalog
 {
     private static Reading[] _samples = [];
-    private static Task<string> Measure(Func<Reading[], string> metric) => Task.FromResult(metric(_samples));
+    private static Task<string> Measure(Func<Reading[], string> metric) => Task.FromResult(AnalysisWindow.Describe(_samples, true, metric));
     private static class App
     {
         public static class Core

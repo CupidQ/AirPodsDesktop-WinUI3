@@ -38,6 +38,7 @@ internal sealed class SessionHistory
     private int _segment;
     private DateTimeOffset? _lastSample;
     private bool _sampling;
+    public bool HasLiveSample => Recording && Current != null && _sampling;
     public IEnumerable<Reading> Samples => _samples;
 
     private readonly Queue<short> _signal = new();

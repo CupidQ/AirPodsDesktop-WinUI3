@@ -302,6 +302,18 @@ try
         Equal(2, AnalysisWindow.Recent(trace, 300).Length);
         Equal(0, AnalysisWindow.Recent([], 300).Length);
     });
+    Check("Historical traces are never presented as live measurements", () =>
+    {
+        var h = new SessionHistory();
+        var t = DateTimeOffset.UnixEpoch;
+        h.Observe(new(1, "X", default, default, default, -55), t);
+        h.Sample(t);
+        h.Sample(t.AddSeconds(1));
+        Equal(true, h.HasLiveSample);
+        h.Observe(null, t.AddSeconds(1));
+        Equal(false, h.HasLiveSample);
+        Equal(true, AnalysisWindow.Describe(h.Samples.ToArray(), h.HasLiveSample, _ => "ok").Contains("历史快照"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
