@@ -12,6 +12,18 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <StackPanel>
+            <Grid x:Name="TitleBand" Height="34" ColumnSpacing="4" Visibility="Collapsed">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel x:Name="TitleNavigation" Orientation="Horizontal" Spacing="2"/>
+                <Grid x:Name="DragRegion" Grid.Column="1" Background="Transparent" Padding="10,0" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Image Width="18" Height="18" Source="ms-appx:///Assets/Square44x44Logo.png"/>
+                    <TextBlock x:Name="WindowLabel" Grid.Column="1" Text="AirPods Desktop" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </Grid>
+                <StackPanel x:Name="TitleActions" Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal" Spacing="2">
+                    <!-- titleButtons -->
+                </StackPanel>
+            </Grid>
         <InfoBar x:Name="ScanError" Severity="Warning" Title="蓝牙扫描中断"
                  Message="请确认蓝牙已开启，再重新扫描。">
             <InfoBar.ActionButton><Button Content="重试" Click="Retry_Click" /></InfoBar.ActionButton>
