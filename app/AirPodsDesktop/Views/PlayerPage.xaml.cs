@@ -142,6 +142,8 @@ public sealed partial class PlayerPage : Page
             if (_private) return;
             if (revision != _revision || details == null) return;
             if (!string.IsNullOrWhiteSpace(details.Title)) TrackName.Text = details.Title;
+            MotionFx.Arrive(TrackName, y: 6);
+            MotionFx.Arrive(Artist, 48, y: 5);
             Artist.Text = string.Join("  ·  ", new[] { details.Artist, details.AlbumTitle }.Where(x=>!string.IsNullOrWhiteSpace(x)));
             if (details.Thumbnail == null) { LastCover.Source = Cover.Source = null; return; }
             using var stream = await details.Thumbnail.OpenReadAsync();
