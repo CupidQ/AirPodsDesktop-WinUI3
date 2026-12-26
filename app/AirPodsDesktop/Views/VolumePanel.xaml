@@ -13,6 +13,10 @@
             <ProgressBar x:Name="Reading" IsIndeterminate="True" AutomationProperties.Name="正在读取输出"/>
             <TextBlock x:Name="Level" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource BrandBrush}"/>
             <StackPanel x:Name="Controls" Spacing="8" Visibility="Collapsed">
+                <Slider x:Name="Preview" Minimum="0" Maximum="100" StepFrequency="1"
+                        ValueChanged="Preview_Changed" AutomationProperties.Name="待应用的音量百分比"/>
+                <Button x:Name="Apply" Content="应用音量" Style="{StaticResource PrimaryButtonStyle}"
+                        HorizontalAlignment="Stretch" Click="Apply_Click" IsEnabled="False"/>
                 <Button x:Name="Mute" Content="静音" Click="Mute_Click" HorizontalAlignment="Stretch"/>
             </StackPanel>
             <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>

@@ -63,6 +63,8 @@ public sealed partial class VolumePanel : UserControl
         Refresh.IsEnabled = !busy;
         Role.IsEnabled = !busy;
         Mute.IsEnabled = !busy;
+        Preview.IsEnabled = !busy;
+        Apply.IsEnabled = !busy && _device != null && (int)Preview.Value != _device.Stamp.Level;
         Reading.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -70,6 +72,7 @@ public sealed partial class VolumePanel : UserControl
     {
         Destination.Text = string.IsNullOrWhiteSpace(device.Name) ? "Windows 默认输出" : device.Name;
         ToolTipService.SetToolTip(Destination, Destination.Text);
+        Preview.Value = device.Stamp.Level;
         Level.Text = $"{device.Stamp.Level}%";
         Mute.Content = device.Stamp.Muted ? "取消静音" : "静音";
         Status.Text = device.Stamp.Muted ? "已静音" : "当前 Windows 输出音量";
@@ -89,5 +92,20 @@ public sealed partial class VolumePanel : UserControl
     {
         if (_device is not { Stamp: var stamp }) return;
         await UpdateAsync(new(_role, stamp, Mute: !stamp.Muted));
+    }
+
+    private void Preview_Changed(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+    {
+        if (_busy || _device is not { Stamp: var stamp }) return;
+        var next = (int)e.NewValue;
+        Apply.IsEnabled = next != stamp.Level;
+        Level.Text = next != stamp.Level ? $"{stamp.Level}% → {next}%" : $"{next}%";
+        Status.Text = next != stamp.Level ? "预览中，应用后才会调整 Windows 音量。" : "音量未变";
+    }
+
+    private async void Apply_Click(object sender, RoutedEventArgs e)
+    {
+        if (_device is not { Stamp: var stamp } || !Apply.IsEnabled) return;
+        await UpdateAsync(new(_role, stamp, Level: (int)Preview.Value));
     }
 }
