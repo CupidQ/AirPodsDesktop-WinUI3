@@ -20,6 +20,7 @@ public sealed partial class PlayerPage : Page
     private int _revision;
     private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _busy;
+    private bool? _playing;
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
 
     public PlayerPage()
@@ -60,6 +61,7 @@ public sealed partial class PlayerPage : Page
     {
         _revision++;
         Message.Text = "";
+        _playing = null;
         TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
         LastCover.Source = Cover.Source = null;
         Artist.Text = "";
@@ -79,6 +81,11 @@ public sealed partial class PlayerPage : Page
         catch { Message.Text = "会话已关闭，请刷新。"; }
         var controls = _busy ? null : info?.Controls;
         var playing = info?.PlaybackStatus == Status.Playing;
+        if (_playing != playing && info != null)
+        {
+            if (_playing.HasValue) MotionFx.Pop(Jacket, playing ? 1.038f : .965f);
+            _playing = playing;
+        }
         PlayButton.Content = playing ? "暂停" : "播放";
         PlayButton.IsEnabled = playing ? controls?.IsPauseEnabled == true : controls?.IsPlayEnabled == true;
         Prev.IsEnabled = controls?.IsPreviousEnabled == true;
