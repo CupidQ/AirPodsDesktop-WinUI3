@@ -157,4 +157,14 @@ public sealed partial class VolumePanel : UserControl
         if (!_busy && _device != null && _undo?.ValidFor(_role, _device.Stamp) == true)
             Preview.Value = _undo.Previous;
     }
+
+    private async void SoundSettings_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:sound"))) return;
+        }
+        catch (System.Runtime.InteropServices.COMException) { }
+        if (IsLoaded) Status.Text = "请手动打开 Windows 设置中的「系统」和「声音」。";
+    }
 }
