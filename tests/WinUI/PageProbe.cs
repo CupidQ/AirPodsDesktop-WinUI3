@@ -65,6 +65,7 @@ namespace AirPodsDesktop
                     if (page is Views.HistoryPage history) await history.ProbeTrend(fake);
                     if (page is Views.StudioPage tools) tools.ProbeLibrary();
                     if (page is Views.ComponentsPage modules) await modules.ProbeComponents();
+                    if (page is Views.StylePage style) await style.ProbeRecovery();
                     Note($"APD_UI {tag} {page.ActualWidth}x{page.ActualHeight}");
                 }
                 SelectPage("Device");
@@ -238,6 +239,22 @@ namespace AirPodsDesktop.Views
             await Task.Delay(100);
             if (Cards.Children.Count != count || Cards.Children[0] is not Expander { IsExpanded: true })
                 throw new InvalidOperationException("Previous component group not restored");
+        }
+    }
+}
+
+namespace AirPodsDesktop.Views
+{
+    public sealed partial class StylePage
+    {
+        internal async Task ProbeRecovery()
+        {
+            Recovery.IsExpanded = true;
+            await Task.Delay(200);
+            if (!SaveRestore.IsEnabled || RepairSettings.Visibility == Visibility.Visible ||
+                SettingsStatus.Text.Length == 0 || UseRestore.IsEnabled != App.Preferences.RecoveryDate.HasValue)
+                throw new InvalidOperationException("Recovery state inconsistent with configuration");
+            Recovery.IsExpanded = false;
         }
     }
 }
