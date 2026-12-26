@@ -72,6 +72,7 @@
                     <Button Content="清空回顾"><Button.Flyout>
                         <Flyout x:Name="ConfirmReview"><Button Content="确认清空所有专注回顾" Click="DeleteReview_Click"/></Flyout>
                     </Button.Flyout></Button>
+                    <Button Content="重置计时统计" Click="ResetStats_Click"/>
             <!-- review -->
                 </StackPanel>
             </Expander>

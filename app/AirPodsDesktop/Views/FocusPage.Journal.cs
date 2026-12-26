@@ -96,4 +96,5 @@ public sealed partial class FocusPage
         ReviewMessage.Text = "已清空回顾";
         ConfirmReview.Hide();
     }
+    private void ResetStats_Click(object sender, RoutedEventArgs e) => Timer.ResetTotals();
 }

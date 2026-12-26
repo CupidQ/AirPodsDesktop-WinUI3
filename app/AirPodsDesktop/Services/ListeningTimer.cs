@@ -114,4 +114,11 @@ internal sealed class ListeningTimer
     }
 
     public void Remove(Entry entry) => _log.Remove(entry);
+
+    public void ResetTotals()
+    {
+        CompletedRounds = 0;
+        CompletedMs = 0;
+        Changed?.Invoke();
+    }
 }
