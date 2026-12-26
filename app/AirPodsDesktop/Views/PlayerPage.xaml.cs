@@ -88,6 +88,7 @@ public sealed partial class PlayerPage : Page
             Windows.Media.MediaPlaybackAutoRepeatMode.None => "循环 · 关闭",
             _ => "循环 · 未提供"
         };
+        Restart.IsEnabled = controls?.IsPlaybackPositionEnabled == true;
         // Capabilities
     }
 
@@ -226,4 +227,7 @@ public sealed partial class PlayerPage : Page
         Loop.SelectedIndex = -1;
         await Command(async s => await s.TryChangeAutoRepeatModeAsync(mode));
     }
+
+    private async void Restart_Click(object sender, RoutedEventArgs e) =>
+        await Command(async s => await s.TryChangePlaybackPositionAsync(s.GetTimelineProperties().MinSeekTime.Ticks));
 }
