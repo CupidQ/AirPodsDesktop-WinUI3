@@ -78,8 +78,12 @@ internal static class PowerTools
 
     private static string Rebounds(Reading[] rows)
     {
-        var changes = Readings.Pairs(rows).Where(p => p.A.Known && p.B.Known && !p.A.Charging && !p.B.Charging && (p.B.L > p.A.L || p.B.R > p.A.R)).ToArray();
-        return changes.Length == 0 ? "没有检测到回弹" : $"共 {changes.Length} 次，最近 {changes[^1].B.At:HH:mm:ss} · 可能存在读数波动";
+        static bool Rose(BatteryInfo a, BatteryInfo b) => Readings.CanCompare(a, b) && b.Percent > a.Percent;
+        var pairs = Readings.Pairs(rows).ToArray();
+        int left = pairs.Count(p => Rose(p.A.Device.Left, p.B.Device.Left));
+        int right = pairs.Count(p => Rose(p.A.Device.Right, p.B.Device.Right));
+        return left + right == 0 ? "没有检测到回弹" :
+            $"左耳回弹 {left} 次 · 右耳回弹 {right} 次，读数波动也可能造成短时回弹。";
     }
 
     private static string LowExposure(Reading[] rows)

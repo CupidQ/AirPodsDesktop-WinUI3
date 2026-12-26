@@ -604,6 +604,10 @@ try
     {
         Equal(true, MetricChecks.RunMetric("行前检查", At(0), At(1, left: -1, right: 20)).Contains("建议补电"));
     });
+    Check("Rebounds exclude unavailable and charging sides independently", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("未充电回弹", At(0, left: -1, right: 20), At(1, left: 80, right: 30)).Contains("左耳回弹 0 次 · 右耳回弹 1 次"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
