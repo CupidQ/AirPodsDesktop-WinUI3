@@ -100,6 +100,7 @@ public sealed partial class MainWindow : Window
             App.OptionsChanged -= ApplyAppearance;
             _tickTimer?.Stop();
             App.Timer.Finished -= TimerFinished;
+            App.Timer.Changed -= TimerChanged;
             _mediaClock.Stop();
             App.Playback.StopListening();
             App.Playback.Reset();
@@ -137,6 +138,7 @@ public sealed partial class MainWindow : Window
         _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _tickTimer.Tick += (_, _) => { App.Core.Tick(); App.History.Sample(DateTimeOffset.Now, Studio.Catalog.NeedsSamples); CheckResume(); CheckSleep(); App.Timer.Tick(Environment.TickCount64, _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning); ExpireNotice(); };
         App.Timer.Finished += TimerFinished;
+        App.Timer.Changed += TimerChanged;
         _tickTimer.Start();
 
         UpdateTrayTooltip(App.Core.GetState());
@@ -595,5 +597,12 @@ public sealed partial class MainWindow : Window
         if (App.Timer.PauseMedia) _ = App.Playback.SendAsync(PlayerCommand.Pause);
         if (App.Timer.Quiet) return;
         Notify("专注结束", "让耳朵休息一会儿。");
+    }
+
+    private void TimerChanged()
+    {
+        var t = App.Timer;
+        FocusNav.Content = !t.Active ? "专注聆听" :
+            (t.Paused ? "暂停  " : t.Waiting ? "等待  " : t.Resting ? "休息  " : "专注  ") + t.Clock;
     }
 }
