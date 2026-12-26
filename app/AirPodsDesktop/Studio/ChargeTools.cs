@@ -21,5 +21,6 @@ internal static partial class Catalog
         yield return new(group, "外部供电中断", "标记充电盒未满时停止充电的瞬间", () => Measure(rows => Readings.ChargeEvents(rows,(a,b)=>a.Power && !b.Power && b.C is >=0 and <100)));
         yield return new(group, "在盒无电量", "筛出已归盒但耳机或盒读数缺失的情况", () => Measure(rows => {var v=rows.Where(r=>r.Docked).ToArray();return v.Length==0?"没有双耳在盒标记":$"在盒 {v.Length} 点 · 耳机读数不全 {v.Count(x=>!x.Known)} 点 · 盒未报告 {v.Count(x=>x.C<0)} 点";}));
         yield return new(group, "电量收敛", "分析同时充电后左右差距是否缩小", () => Measure(rows => {var x=Readings.Runs(rows,r=>r.Charge==3 && r.Known?1:0).LastOrDefault(s=>s.First.Charge==3 && s.First.Known && s.Count>=2);return x==null?"缺少连续双耳充电记录":$"最近双耳补电期间差距从 {x.First.Gap} 变为 {x.Last.Gap} 个百分点";}));
+        yield return new(group, "长时间停滞", "识别双耳持续充电却连续二十分钟读数不动的阶段", () => Measure(rows => {var v=Readings.Runs(rows,r=>r.Charge==3 && r.Known && r.Weak<100?r.L*101+r.R:-1).Where(s=>s.First.Charge==3 && s.First.Known && s.First.Weak<100).ToArray();return v.Length==0?"暂无双耳充电区间":$"最长不变 {v.Max(s=>s.Seconds)/60:0.0} 分钟 · 达到 20 分钟的有 {v.Count(s=>s.Seconds>=1200)} 段。电量以 10% 档上报。";}));
     }
 }
