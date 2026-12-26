@@ -10,6 +10,16 @@ internal sealed class PreferenceStore(string path)
     public enum State { Ready, Invalid, Newer, Unavailable, Oversized, Changed }
     public State Status { get; private set; }
 
+    public string Message => Status switch
+    {
+        State.Invalid => "桌面设置已损坏。已切换为临时设置，原文件保留。",
+        State.Newer => "这些设置来自更高版本。请升级应用，原文件保留。",
+        State.Oversized => "桌面设置超过 1 MB。请检查文件大小后重试。",
+        State.Unavailable => "无法读取桌面设置。请检查文件访问权限后重试。",
+        State.Changed => "其他窗口已更改设置。请重新载入后再操作。",
+        _ => "桌面设置可用。"
+    };
+
     private byte[]? _loaded;
     private bool _initialized;
 
@@ -59,7 +69,7 @@ internal sealed class PreferenceStore(string path)
 
     public void Save(DesktopPreferences options)
     {
-        if (Status != State.Ready) throw new IOException("桌面设置暂时只读，请在个性化中检查。");
+        if (Status != State.Ready) throw new IOException(Message + " 请在个性化中检查。");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var bytes = JsonSerializer.SerializeToUtf8Bytes(options);
         using var guard = LockCurrent();
