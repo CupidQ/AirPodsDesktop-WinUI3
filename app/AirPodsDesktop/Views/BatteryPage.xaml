@@ -227,6 +227,7 @@
                             </Grid>
                             <HyperlinkButton Content="查看设备与连接状态" Click="InspectLink_Click"/>
                             <TextBlock x:Name="SignalAdvice" Style="{StaticResource SecondaryTextStyle}"/>
+                            <HyperlinkButton x:Name="RelaxSignal" Content="将扫描过滤线调至 −80 dBm" Click="RelaxSignal_Click"/>
                             <HyperlinkButton x:Name="IncludeDetected" Content="放宽到当前信号以下 10 dBm" Click="IncludeDetected_Click"/>
                             <HyperlinkButton Content="更多外观和动画设置" Click="Customize_Click"/>
                             <Grid x:Name="PreferenceRow3" ColumnSpacing="24" RowSpacing="12">

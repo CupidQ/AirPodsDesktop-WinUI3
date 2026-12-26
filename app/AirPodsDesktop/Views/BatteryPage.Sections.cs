@@ -75,7 +75,9 @@ public sealed partial class BatteryPage
         bool measured = info?.Rssi is >= -100 and < 0;
         string advice = !measured ? "等待耳机信号，减少门槛有助于发现较远的设备。" :
             $"当前 {info!.Rssi} dBm  ·  距过滤线 {info.Rssi - minimum} dBm";
+        if (minimum > -20) advice = "当前过滤线可能排除几乎所有蓝牙广播。";
         if (SignalAdvice.Text != advice) SignalAdvice.Text = advice;
+        RelaxSignal.Visibility = minimum > -80 ? Visibility.Visible : Visibility.Collapsed;
         IncludeDetected.Visibility = measured && minimum > Math.Max(-100, info!.Rssi - 10)
             ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -92,4 +94,6 @@ public sealed partial class BatteryPage
 
     private void Customize_Click(object sender, RoutedEventArgs e) =>
         (App.MainWindow as MainWindow)?.SelectPage("Style");
+
+    private void RelaxSignal_Click(object sender, RoutedEventArgs e) => RssiMinBox.Value = -80;
 }
