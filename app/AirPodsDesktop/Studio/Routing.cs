@@ -1,0 +1,53 @@
+using AirPodsDesktop.Services;
+
+using Windows.Devices.Enumeration;
+using Windows.Devices.Bluetooth;
+using Windows.Media.Devices;
+
+namespace AirPodsDesktop.Studio;
+
+internal static partial class Catalog
+{
+    private static IEnumerable<Tool> Routing()
+    {
+        const string group = "音频路由";
+        yield return new(group, "当前声音去向", "确认系统默认播放设备，不改变路由", () => Route(true,false));
+    }
+
+    private static async Task<DeviceInformation[]> AudioDevices(bool output) =>
+        (await DeviceInformation.FindAllAsync(output ? DeviceClass.AudioRender : DeviceClass.AudioCapture)).ToArray();
+
+    private static string Endpoint(bool output, bool call) => output
+        ? MediaDevice.GetDefaultAudioRenderId(call ? AudioDeviceRole.Communications : AudioDeviceRole.Default)
+        : MediaDevice.GetDefaultAudioCaptureId(call ? AudioDeviceRole.Communications : AudioDeviceRole.Default);
+
+    private static async Task<string> Route(bool output, bool call)
+    {
+        string id = Endpoint(output, call);
+        return (await AudioDevices(output)).FirstOrDefault(item => item.Id == id)?.Name ?? "未发现默认端点";
+    }
+
+    private static async Task<string> AudioList(bool output)
+    {
+        var devices = await AudioDevices(output);
+        return devices.Length == 0 ? "没有可枚举的设备" : string.Join("\n", devices.Select(d =>
+            $"{d.Name}  ·  {(d.IsEnabled ? "可用" : "已禁用")}" +
+            (Endpoint(output, false) == d.Id ? "  默认" : "") + (Endpoint(output, true) == d.Id ? "  通话" : "")));
+    }
+
+    private static async Task<string> Adapter(Func<BluetoothAdapter, string> inspect)
+    {
+        var adapter = await BluetoothAdapter.GetDefaultAsync();
+        return adapter == null ? "未发现蓝牙适配器，或系统未授权访问。" : inspect(adapter);
+    }
+
+    private static async Task<string> LaunchSettings(string name) =>
+        await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:" + name))
+            ? "已请求打开 Windows 设置。" : "系统无法打开此设置，请从开始菜单进入。";
+
+    private static string[]? _routes;
+    private static bool IsHeadsetName(string name) =>
+        name.Contains("AirPods", StringComparison.OrdinalIgnoreCase) || name.Contains("Beats", StringComparison.OrdinalIgnoreCase);
+    private static bool IsHandsFree(string name) =>
+        name.Contains("Hands-Free", StringComparison.OrdinalIgnoreCase) || name.Contains("免提");
+}

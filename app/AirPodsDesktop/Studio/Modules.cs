@@ -19,6 +19,7 @@ internal static partial class Catalog
         new("art", "设备插图", "显示矢量耳机图和单耳佩戴高亮。"),
         new("notices", "电量及休息通知", "控制前台与后台提醒，不会重置各项阈值。"),
         new("mediaInfo", "媒体信息面板", "允许手动打开正在播放面板读取标题和艺人。"),
+        new("routes", "音频路由", "检查播放、通话、麦克风和蓝牙适配器，设备名称只在本机显示。", Routing),
     ];
 
     public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);
