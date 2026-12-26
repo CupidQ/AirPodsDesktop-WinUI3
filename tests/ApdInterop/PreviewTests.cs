@@ -24,5 +24,20 @@ internal static class PreviewTests
             Equal("", MediaFrame.Missing.Clock);
             Equal(0d, MediaFrame.Failed.Progress);
         });
+        check("Unchanged previews reuse titles; changed songs or sessions never share data", () =>
+        {
+            var preview = new MediaPreview();
+            var a = new object();
+            var caption = MediaCaption.From("one", "artist");
+            preview.Remember(a, 1, 20, caption);
+            Equal(caption, preview.Cached(a, 1, true, 30019)!);
+            Equal(true, preview.Cached(a, 1, true, 30020) == null);
+            Equal(true, preview.Cached(new object(), 1, true, 30) == null);
+            Equal(true, preview.Cached(a, 2, true, 30) == null);
+            Equal(true, preview.Cached(a, 1, false, 3020) == null);
+            Equal(true, preview.Cached(a, 1, false, 19) == null);
+            preview.Clear();
+            Equal(true, preview.Cached(a, 1, true, 31) == null);
+        });
     }
 }

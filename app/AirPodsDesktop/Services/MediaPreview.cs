@@ -23,3 +23,34 @@ internal sealed record MediaFrame(MediaCaption Caption, MediaTimeline Time, stri
     public string Clock => Time.Available ? $"{MediaTime.Format(Time.Position)} / {MediaTime.Format(Time.Duration)}" : "";
     public string Rate => Time.Rate > 0 && Math.Abs(Time.Rate - 1) > .001 ? $"  ·  {Time.Rate:0.##}×" : "";
 }
+
+/// <summary>In-memory, scoped to one visible preview. A progress tick does not need a metadata query.</summary>
+internal sealed class MediaPreview
+{
+    private object? _source;
+    private int _trackId;
+    private long _readAt;
+    private MediaCaption? _caption;
+    public int Version { get; private set; }
+
+    public MediaCaption? Cached(object source, int trackId, bool observed, long now)
+    {
+        if (!ReferenceEquals(_source, source) || _trackId != trackId) return null;
+        long age = now - _readAt;
+        return age >= 0 && age < (observed ? 30_000 : 3_000) ? _caption : null;
+    }
+
+    public void Remember(object source, int trackId, long now, MediaCaption caption)
+    {
+        _source = source;
+        _trackId = trackId;
+        _readAt = now;
+        _caption = caption;
+    }
+
+    public void Clear()
+    {
+        Version++;
+        _source = _caption = null;
+    }
+}
