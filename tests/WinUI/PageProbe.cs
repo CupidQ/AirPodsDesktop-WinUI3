@@ -70,6 +70,8 @@ namespace AirPodsDesktop
                 home.CheckSearch(true, false);
                 UpdateTrayTooltip(fake);
                 await Task.Delay(850);
+                CheckBarBounds(true);
+                await RenderPreview("bar");
                 await RenderPreview("device");
                 var originalTheme = RootGrid.RequestedTheme;
                 RootGrid.RequestedTheme = ElementTheme.Light;
@@ -144,6 +146,7 @@ namespace AirPodsDesktop
                 await Task.Delay(480);
                 ToggleMini();
                 await Task.Delay(620);
+                CheckBarBounds(false);
                 if (MiniPanel.ActualHeight < 80) throw new InvalidOperationException("Mini panel not visible");
                 ToggleMini();
                 await Task.Delay(620);
@@ -167,6 +170,19 @@ namespace AirPodsDesktop
             if (BatteryNotice.Visibility != Visibility.Collapsed || _notices.Current != null)
                 throw new InvalidOperationException("Muted notice escaped");
             MuteFor(0);
+        }
+
+        private void CheckBarBounds(bool centered)
+        {
+            static double X(FrameworkElement element, UIElement parent) =>
+                element.TransformToVisual(parent).TransformPoint(default).X;
+            var left = X(Transport, TransportGrid);
+            var right = X(MoreButton, TransportGrid) + MoreButton.ActualWidth;
+            if (left < -1 || right > TransportGrid.ActualWidth + 1 || Transport.ActualWidth < 34)
+                throw new InvalidOperationException("Transport clipped");
+            if (centered && _bar?.Center == true &&
+                Math.Abs(left + Transport.ActualWidth / 2 - TransportGrid.ActualWidth / 2) > 2)
+                throw new InvalidOperationException("Transport is not centered");
         }
 
         private async Task RenderPreview(string name)
