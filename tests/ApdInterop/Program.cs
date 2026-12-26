@@ -1115,6 +1115,16 @@ try
         Reject(body.Replace("\"Version\": 1", "\"Version\": 0, \"Version\": 1"));
         Reject(new string(' ', 32769));
     });
+    Check("Import chooses a new nonconflicting name without splitting UTF16 surrogate pairs", () =>
+    {
+        var p = new AppearanceProfile("Work");
+        Equal("work (3)", LayoutTransfer.AvailableName("work", [p, new("Work (2)")]));
+        var full = new string('名', 31) + "🎧123";
+        var candidate = LayoutTransfer.AvailableName(full, [new(full)]);
+        Equal(true, candidate.Length <= 36);
+        Equal(false, candidate.Any(char.IsSurrogate));
+        Equal("Solo", LayoutTransfer.AvailableName("Solo", [p]));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

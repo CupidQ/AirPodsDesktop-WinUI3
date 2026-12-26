@@ -46,4 +46,18 @@ internal static class LayoutTransfer
         }
         catch (JsonException) { throw new InvalidDataException("布局文件格式错误。"); }
     }
+
+    public static string AvailableName(string requested, IEnumerable<AppearanceProfile> existing)
+    {
+        var names = existing.Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!names.Contains(requested)) return requested;
+        for (int i = 2; ; ++i)
+        {
+            string suffix = $" ({i})";
+            int len = Math.Min(requested.Length, 36 - suffix.Length);
+            if (len > 0 && char.IsHighSurrogate(requested[len - 1])) len--;
+            string candidate = requested[..len].TrimEnd() + suffix;
+            if (!names.Contains(candidate)) return candidate;
+        }
+    }
 }
