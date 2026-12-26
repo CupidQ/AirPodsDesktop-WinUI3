@@ -1,9 +1,10 @@
 namespace AirPodsDesktop.Services;
 
-internal sealed record OutputStamp(string Id, float Scalar, bool Muted)
+internal sealed record OutputStamp(string Id, float Scalar, bool Muted, string? Session = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public int Level => Math.Clamp((int)Math.Round(Scalar * 100), 0, 100);
+    public override string ToString() => $"{Level}% · {(Muted ? "静音" : "有声")}";
 }
 
 internal sealed record OutputDevice(OutputStamp Stamp, string Name, uint? Channels = null, uint? Steps = null)
@@ -15,7 +16,10 @@ internal sealed record OutputDevice(OutputStamp Stamp, string Name, uint? Channe
     }.Where(text => text != null));
 }
 internal sealed record OutputReply(OutputDevice? Device, string? Error);
-internal sealed record OutputRequest(int Role, OutputStamp? Expected = null, int? Level = null, bool? Mute = null);
+internal sealed record OutputRequest(int Role, OutputStamp? Expected = null, int? Level = null, bool? Mute = null)
+{
+    public bool Application => Expected?.Session != null;
+}
 
 internal sealed class OutputVolume(Func<OutputRequest, OutputReply> send)
 {

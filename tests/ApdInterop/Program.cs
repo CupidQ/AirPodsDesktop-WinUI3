@@ -725,6 +725,17 @@ try
         catch (OperationCanceledException) { }
         Equal(1, calls);
     });
+    Check("Session targeting is explicit and a missing session never becomes an endpoint edit", () =>
+    {
+        var stamp = new OutputStamp("endpoint", .3f, false, "private-app-instance");
+        var change = new OutputRequest(1, stamp, Mute: true);
+        Equal(true, change.Application);
+        Equal(false, new OutputRequest(1).Application);
+        Equal(false, stamp.ToString().Contains("private-app-instance"));
+        Equal(true, Native.OutputPayload(change).Contains("\"application\":true"));
+        Equal(true, Native.Sessions(12).Error != null);
+        Equal(true, Native.Output(new(0, stamp with { Session = "" }, Mute: true)).Error != null);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
