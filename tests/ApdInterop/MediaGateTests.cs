@@ -35,5 +35,19 @@ internal static class MediaGateTests
             foreach (var state in Enum.GetValues<MediaResult>())
                 Equal(state == MediaResult.Accepted, string.IsNullOrWhiteSpace(MediaCommandGate.Describe(state)));
         });
+        check("Resume belongs to one accepted pause for up to two minutes", () =>
+        {
+            foreach (long age in new[] { -10L, 0L, 119999L, 120000L, 120001L })
+            {
+                long ms = 10;
+                var policy = new EarPlayback(() => ms);
+                var p = new FakePlayer { Playing = true };
+                policy.ApplyAsync(false, p).Wait();
+                ms += age;
+                policy.ApplyAsync(true, p).Wait();
+                policy.ApplyAsync(true, p).Wait();
+                Equal(age >= 0 && age <= 120000 ? 2 : 1, p.Commands.Count);
+            }
+        });
     }
 }

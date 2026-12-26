@@ -13,6 +13,9 @@ internal interface IPlayer
 // Only the session we successfully paused may resume. Never start playback on discovery.
 internal sealed class EarPlayback
 {
+    private readonly Func<long> _milliseconds;
+    public EarPlayback(Func<long>? milliseconds = null) =>
+        _milliseconds = milliseconds ?? (() => Environment.TickCount64);
     private object? _paused;
     private int _generation;
 
@@ -32,13 +35,13 @@ internal sealed class EarPlayback
         if (player == null) return;
         if (worn)
         {
-            if (ReferenceEquals(paused, player.Identity) && Environment.TickCount64 - _pausedAt <= 120_000 && player.Paused)
+            if (ReferenceEquals(paused, player.Identity) && _milliseconds() - _pausedAt is >= 0 and <= 120_000 && player.Paused)
                 await player.SendAsync(PlayerCommand.Play);
         }
         else if (player.Playing && await player.SendAsync(PlayerCommand.Pause) && generation == _generation)
         {
             _paused = player.Identity;
-            _pausedAt = Environment.TickCount64;
+            _pausedAt = _milliseconds();
         }
     }
 }
