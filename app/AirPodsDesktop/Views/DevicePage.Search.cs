@@ -133,4 +133,20 @@ public sealed partial class DevicePage
 
     private void CustomRange_Click(object sender, RoutedEventArgs e) =>
         (App.MainWindow as MainWindow)?.ShowPreferences(3);
+
+    private void AutoRetry_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded || AutoRetry.IsOn == App.Options.RetryScanning) return;
+        try
+        {
+            App.SaveOptions(App.Options with { RetryScanning = AutoRetry.IsOn });
+            RetrySaveIssue.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception error)
+        {
+            AutoRetry.IsOn = App.Options.RetryScanning;
+            RetrySaveIssue.Text = error.Message;
+            RetrySaveIssue.Visibility = Visibility.Visible;
+        }
+    }
 }

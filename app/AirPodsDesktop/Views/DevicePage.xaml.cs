@@ -28,6 +28,7 @@ public sealed partial class DevicePage : Page
         Loaded += (_, _) =>
         {
             ApplyDeviceLayout();
+            AutoRetry.IsOn = App.Options.RetryScanning;
             Shortcuts.Children.Clear();
             foreach (var key in App.Options.PinnedTools.Where(Studio.Catalog.Available).Take(3))
             {
