@@ -40,5 +40,9 @@ internal static partial class Catalog
         Modules.Any(module => module.Samples && module.Tools != null && module.Name == tool.Group);
 
     public static bool Available(string key) => Items.Any(t => t.Key == key);
-    public static void Invalidate() => _items = null;
+    public static void Invalidate()
+    {
+        _items = null;
+        ClearSnapshots();
+    }
 }

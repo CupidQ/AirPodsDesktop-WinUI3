@@ -327,7 +327,13 @@ public sealed partial class StudioPage : Page
     private void Forget_Click(object sender, RoutedEventArgs e)
     {
         Recent.Clear();
+        _lastKey = null;
+        Catalog.ClearSnapshots();
+        _refresh.Stop();
+        Live.IsOn = false;
         Populate();
+        Describe(reset: true);
+        Hint.Text = "已清除本次工具结果、路由快照和最近运行。收藏保持不变。";
     }
 
     private void Cancel_Click(object sender, RoutedEventArgs e)

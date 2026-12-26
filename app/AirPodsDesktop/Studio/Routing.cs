@@ -30,7 +30,8 @@ internal static partial class Catalog
         yield return new(group, "设备管理入口", "打开已连接设备设置检查重复配对", () => LaunchSettings("connecteddevices"), ReadOnly: false);
         yield return new(group, "会议前检查", "集中核对通话输入、播放端点与佩戴状态", async () => {var state=App.Core.GetState();return $"输出 {await Route(true,true)}\n输入 {await Route(false,true)}\n"+(state==null?"未收到耳机广播":state.IsAnyInEar?"当前已佩戴":"尚未佩戴");});
         yield return new(group, "媒体静音排查", "比对是否发现耳机、默认播放端点及其启用状态", async () => {var output=(await AudioDevices(true)).FirstOrDefault(d=>d.Id==Endpoint(true,false));return output==null?"没有默认播放端点，请检查连接。":!output.IsEnabled?"默认输出被禁用。":App.Core.GetState()!=null&&!IsHeadsetName(output.Name)?$"收到耳机广播，系统仍默认输出到 {output.Name}。名称匹配仅供参考。":$"输出 {output.Name} 可用，请继续检查播放器音量及单独路由。";});
-        yield return new(group, "路由快照对比", "保存上一次系统四种路由并仅展示变化，退出清空", async () => {var current=new[]{await Route(true,false),await Route(true,true),await Route(false,false),await Route(false,true)};var old=_routes;_routes=current;if(old==null)return "已记录本次路由，再次运行可比较变化。";string[] roles=["播放","通话输出","录音","通话输入"];var diffs=Enumerable.Range(0,4).Where(i=>current[i]!=old[i]).Select(i=>$"{roles[i]}  {old[i]} → {current[i]}").ToArray();return diffs.Length==0?"路由未变化":string.Join("\n",diffs);}, ReadOnly: false, Manual: true);
+        yield return new(group, "路由快照对比", "在本次使用中对比系统四种音频路由的变化",
+            CompareEndpoints, Manual: true);
     }
 
     private static async Task<DeviceInformation[]> AudioDevices(bool output) =>
@@ -64,9 +65,34 @@ internal static partial class Catalog
         await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:" + name))
             ? "已请求打开 Windows 设置。" : "系统无法打开此设置，请从开始菜单进入。";
 
+    public static void ClearSnapshots()
+    {
+        _routes = null;
+        _routeGeneration++;
+    }
+
+    private static int _routeGeneration;
     private static string[]? _routes;
     private static bool IsHeadsetName(string name) =>
         name.Contains("AirPods", StringComparison.OrdinalIgnoreCase) || name.Contains("Beats", StringComparison.OrdinalIgnoreCase);
     private static bool IsHandsFree(string name) =>
         name.Contains("Hands-Free", StringComparison.OrdinalIgnoreCase) || name.Contains("免提");
+
+    private static async Task<string> CompareEndpoints()
+    {
+        int version = _routeGeneration;
+        var values = new[]
+        {
+            await Route(true, false), await Route(true, true),
+            await Route(false, false), await Route(false, true)
+        };
+        if (version != _routeGeneration || !Enabled("routes")) return "快照已清除";
+        var last = _routes;
+        _routes = values;
+        if (last == null) return "已保存第一份快照，再次运行可比较变化。";
+        string[] labels = ["媒体输出", "通话输出", "媒体输入", "通话输入"];
+        var changed = Enumerable.Range(0, labels.Length).Where(i => values[i] != last[i])
+            .Select(i => $"{labels[i]}   {last[i]} → {values[i]}").ToArray();
+        return changed.Length == 0 ? "四种音频路由均未变化" : string.Join("\n", changed);
+    }
 }
