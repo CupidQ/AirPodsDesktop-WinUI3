@@ -895,6 +895,18 @@ try
         store.Load();
         Equal(true, store.Status == PreferenceStore.State.Invalid);
     });
+    Check("Unreadable choices do not silently resume tracking or media metadata", () =>
+    {
+        var path = Path.Combine(directory, "truncated.json");
+        var store = new PreferenceStore(path);
+        Equal(false, store.Load().ConcealTracks);
+        File.WriteAllText(path, "{");
+        var fallback = store.Load();
+        Equal(true, fallback.NoCovers && fallback.ConcealTracks && fallback.PauseOnly);
+        Equal(false, ModulePolicy.Active("journal", fallback.DisabledModules));
+        Equal(false, ModulePolicy.Active("mediaInfo", fallback.DisabledModules));
+        Equal(false, ModulePolicy.Active("events", fallback.DisabledModules));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

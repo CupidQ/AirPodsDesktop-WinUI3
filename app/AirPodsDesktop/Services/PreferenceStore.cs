@@ -23,7 +23,13 @@ internal sealed class PreferenceStore(string path)
         catch (JsonException) { Status = State.Invalid; }
         catch (NotSupportedException) { Status = State.Newer; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Status = State.Unavailable; }
-        return new();
+        // Never silently resume recording or exposing media when we cannot read consent.
+        return new()
+        {
+            ConcealTracks = true, NoCovers = true, PauseOnly = true,
+            DisabledModules = ["events", "shortsignal", "duration", "trend", "signal", "power", "wear", "charge",
+                "indicator", "mediaInfo", "player", "journal", "notices"]
+        };
     }
 
     private const int ByteLimit = 1024 * 1024;
