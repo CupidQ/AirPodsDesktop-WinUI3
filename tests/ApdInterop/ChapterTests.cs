@@ -30,5 +30,22 @@ internal static class ChapterTests
             Equal(false, ChapterLayout.Current(b.Rows, default, TimeSpan.FromMinutes(1)).HasValue);
             Equal(TimeSpan.FromSeconds(13), ChapterLayout.Current(b.Rows, at, TimeSpan.FromSeconds(13))!.Value.End);
         });
+        check("Every mark remains reachable as the viewport changes from tiny to desktop", () =>
+        {
+            var notes = new BookmarkBook();
+            for (int i = 0; i < 80; i++) notes.Add(TimeSpan.FromSeconds(i * i), "a");
+            foreach (int width in new[] { 32, 45, 60, 110, 280, 470, 1320 })
+            {
+                var g = ChapterLayout.Arrange(notes.Rows, TimeSpan.FromSeconds(6000), width);
+                Equal(true, g.SelectMany(x => x.Items).SequenceEqual(notes.Rows));
+                for (int i = 0; i < g.Count; i++)
+                {
+                    Equal(true, g[i].Left >= 0 && g[i].Left + ChapterLayout.Target <= width);
+                    if (i != 0) Equal(true, g[i].Left - g[i-1].Left >= ChapterLayout.Target);
+                }
+            }
+            Equal(0, ChapterLayout.Arrange(notes.Rows, default, 600).Count);
+            Equal(0, ChapterLayout.Arrange(notes.Rows, TimeSpan.FromHours(1), double.NaN).Count);
+        });
     }
 }
