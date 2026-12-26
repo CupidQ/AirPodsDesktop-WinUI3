@@ -1135,6 +1135,14 @@ try
         catch (InvalidDataException) { }
         Equal(0L, oversize.Position);
     });
+    Check("Separate alert thresholds support inherited, disabled and customized channels", () =>
+    {
+        var p = new DesktopPreferences { LeftThreshold = 0, RightThreshold = 30, BoxThreshold = 40 };
+        Equal((0, 30, 40), BatteryAlerts.Limits(p));
+        Equal((0, 30, 0), BatteryAlerts.Limits(p with { CaseAlert = false }));
+        Equal((20, 20, 20), BatteryAlerts.Limits(new()));
+        Equal((20, 30, 40), BatteryAlerts.Limits((p with { LeftThreshold = 119 }).Validated()));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

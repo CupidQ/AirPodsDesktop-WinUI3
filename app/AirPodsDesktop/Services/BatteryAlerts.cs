@@ -6,6 +6,12 @@ internal sealed class BatteryAlerts
     private bool _charging;
     private uint? _model;
 
+    internal static (int Left, int Right, int Case) Limits(DesktopPreferences p)
+    {
+        int Limit(int custom) => custom >= 0 ? custom : p.LowThreshold;
+        return (Limit(p.LeftThreshold), Limit(p.RightThreshold), p.CaseAlert ? Limit(p.BoxThreshold) : 0);
+    }
+
     public string? Check(DeviceInfo device, DesktopPreferences options)
     {
         if (_model != device.Model)
@@ -14,9 +20,10 @@ internal sealed class BatteryAlerts
             _charging = false;
             _model = device.Model;
         }
-        var left = Low(0, device.Left.Percent, device.Left.IsCharging, options.LowThreshold);
-        var right = Low(1, device.Right.Percent, device.Right.IsCharging, options.LowThreshold);
-        var box = Low(2, device.Case.Percent, device.Case.IsCharging, options.CaseAlert ? options.LowThreshold : 0);
+        var limits = Limits(options);
+        var left = Low(0, device.Left.Percent, device.Left.IsCharging, limits.Left);
+        var right = Low(1, device.Right.Percent, device.Right.IsCharging, limits.Right);
+        var box = Low(2, device.Case.Percent, device.Case.IsCharging, limits.Case);
         if (!left && !right && !box) return null;
         return $"左耳 {device.Left.Display}   右耳 {device.Right.Display}   盒 {device.Case.Display}";
     }

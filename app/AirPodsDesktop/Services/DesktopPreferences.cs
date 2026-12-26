@@ -55,11 +55,16 @@ internal sealed record DesktopPreferences
     public bool SystemTitle { get; init; }
     public bool PlainTitle { get; init; }
     public bool NativeMeter { get; init; }
+    public int LeftThreshold { get; init; } = -1;
+    public int RightThreshold { get; init; } = -1;
+    public int BoxThreshold { get; init; } = -1;
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;
 
     private static int Index(int value, int max) => value >= 0 && value <= max ? value : 0;
+
+    private static int Threshold(int value) => value is 0 or 10 or 20 or 30 or 40 or 50 ? value : -1;
 
     private DesktopPreferences ValidateChoices() => this with
     {
@@ -80,6 +85,9 @@ internal sealed record DesktopPreferences
         Travel = Index(Travel, 2),
         FadeLevel = Index(FadeLevel, 2),
         Easing = Index(Easing, 2),
+        LeftThreshold = Threshold(LeftThreshold),
+        RightThreshold = Threshold(RightThreshold),
+        BoxThreshold = Threshold(BoxThreshold),
         LowThreshold = LowThreshold is 0 or 10 or 20 or 30 ? LowThreshold : 20,
         DelayMs = DelayMs is 250 or 650 or 1500 ? DelayMs : 650,
         FocusWork = FocusWork is >= 1 and <= 180 ? FocusWork : 25,
