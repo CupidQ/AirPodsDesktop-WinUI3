@@ -65,6 +65,9 @@
                 <NavigationViewItem Content="工具库" Tag="Studio" ToolTipService.ToolTip="Ctrl+6">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem Content="播放器" x:Name="PlayerNav" Tag="Player">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE768;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem Content="组件" Tag="Components">

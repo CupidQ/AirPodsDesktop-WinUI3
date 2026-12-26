@@ -42,6 +42,7 @@ public sealed partial class MainWindow
         App.History.CaptureDuration = Studio.Catalog.Enabled("duration");
         if (RootGrid.IsLoaded) UpdatePlaybackObserver();
         if (!Studio.Catalog.Enabled("mediaInfo") && _mediaClock.IsEnabled) NowPlayingPanel.Hide();
+        PlayerNav.Visibility = Studio.Catalog.Enabled("player") ? Visibility.Visible : Visibility.Collapsed;
         // Apply more
     }
 

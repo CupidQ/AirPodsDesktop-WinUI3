@@ -1,0 +1,86 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Windows.Media.Control;
+using Session = Windows.Media.Control.GlobalSystemMediaTransportControlsSession;
+using Capabilities = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionPlaybackControls;
+using Status = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionPlaybackStatus;
+
+namespace AirPodsDesktop.Views;
+
+public sealed partial class PlayerPage : Page
+{
+    private sealed record Choice(Session Source, string Name)
+    {
+        public override string ToString() => Name;
+    }
+
+    private Session? Current => (Sources.SelectedItem as Choice)?.Source;
+    private int _revision;
+    private bool _busy;
+    private GlobalSystemMediaTransportControlsSessionManager? _manager;
+
+    public PlayerPage()
+    {
+        InitializeComponent();
+        Loaded += async (_, _) => await RefreshAsync();
+        Unloaded += (_, _) => { _revision++; _manager = null; };
+    }
+
+    private async Task RefreshAsync()
+    {
+        if (!Studio.Catalog.Enabled("player")) { Message.Text = "播放器组件已停用"; return; }
+        int revision = ++_revision;
+        try
+        {
+            var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+            if (!IsLoaded || revision != _revision) return;
+            _manager = manager;
+            var old = Current ?? manager.GetCurrentSession();
+            var choices = manager.GetSessions().Select(s => new Choice(s, s.SourceAppUserModelId)).ToArray();
+            Sources.ItemsSource = choices;
+            Sources.SelectedItem = choices.FirstOrDefault(c => ReferenceEquals(c.Source, old)) ?? choices.FirstOrDefault();
+            if (choices.Length == 0) Message.Text = "请先在播放器开始播放，然后刷新。";
+        }
+        catch (Exception ex) { if (revision == _revision) Message.Text = ex.Message; }
+    }
+
+    private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
+    private void Source_Changed(object sender, SelectionChangedEventArgs args)
+    {
+        _revision++;
+        Message.Text = "";
+        TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
+        UpdateActions();
+    }
+
+    private void UpdateActions()
+    {
+        GlobalSystemMediaTransportControlsSessionPlaybackInfo? info = null;
+        try { info = Current?.GetPlaybackInfo(); }
+        catch { Message.Text = "会话已关闭，请刷新。"; }
+        var controls = _busy ? null : info?.Controls;
+        var playing = info?.PlaybackStatus == Status.Playing;
+        PlayButton.Content = playing ? "暂停" : "播放";
+        PlayButton.IsEnabled = playing ? controls?.IsPauseEnabled == true : controls?.IsPlayEnabled == true;
+        // Capabilities
+    }
+
+    private async Task Command(Func<Session,Task<bool>> send)
+    {
+        if (_busy || Current is not { } session) return;
+        var revision = _revision;
+        _busy = true;
+        UpdateActions();
+        App.Playback.Reset();
+        try
+        {
+            var accepted = await send(session);
+            if (revision == _revision) Message.Text = accepted ? "播放器已接受操作" : "播放器没有接受此操作";
+        }
+        catch (Exception ex) { if (revision == _revision) Message.Text = ex.Message; }
+        finally { _busy = false; if (IsLoaded) UpdateActions(); }
+    }
+
+    private async void Play_Click(object sender, RoutedEventArgs e) =>
+        await Command(async s => s.GetPlaybackInfo().PlaybackStatus == Status.Playing ? await s.TryPauseAsync() : await s.TryPlayAsync());
+}
