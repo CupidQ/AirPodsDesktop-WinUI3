@@ -32,7 +32,7 @@ public sealed partial class PlayerPage : Page
         Markers.Visibility = Studio.Catalog.Enabled("bookmarks") ? Visibility.Visible : Visibility.Collapsed;
         _clock.Tick += (_, _) => Tick();
         Loaded += async (_, _) => { _clock.Start(); await RefreshAsync(); };
-        Unloaded += (_, _) => { _clock.Stop(); ResetMarks(); _revision++; Subscribe(null); Cover.Source = null; if (_manager != null) _manager.SessionsChanged -= SessionsChanged; _manager = null; };
+        Unloaded += (_, _) => { _clock.Stop(); ResetMarks(); _revision++; Subscribe(null); LastCover.Source = Cover.Source = null; if (_manager != null) _manager.SessionsChanged -= SessionsChanged; _manager = null; };
     }
 
     private async Task RefreshAsync()
@@ -61,7 +61,7 @@ public sealed partial class PlayerPage : Page
         _revision++;
         Message.Text = "";
         TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
-        Cover.Source = null;
+        LastCover.Source = Cover.Source = null;
         Artist.Text = "";
         Remaining.Text = "";
         _seeking = false;
@@ -143,15 +143,21 @@ public sealed partial class PlayerPage : Page
             if (revision != _revision || details == null) return;
             if (!string.IsNullOrWhiteSpace(details.Title)) TrackName.Text = details.Title;
             Artist.Text = string.Join("  ·  ", new[] { details.Artist, details.AlbumTitle }.Where(x=>!string.IsNullOrWhiteSpace(x)));
-            Cover.Source = null;
-            if (details.Thumbnail == null) return;
+            if (details.Thumbnail == null) { LastCover.Source = Cover.Source = null; return; }
             using var stream = await details.Thumbnail.OpenReadAsync();
             if (revision != _revision || stream.Size > 12 * 1024 * 1024) return;
             var cover = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage { DecodePixelWidth = 388 };
             await cover.SetSourceAsync(stream);
-            if (revision == _revision) Cover.Source = cover;
+            if (revision == _revision && !_private)
+            {
+                Cover.Source = cover;
+                MotionFx.Fade(Cover, 0);
+                await Task.Delay(330);
+                if (revision == _revision) LastCover.Source = null;
+            }
         }
         catch { if (revision == _revision) Message.Text = "当前播放器未提供媒体信息"; }
+        finally { if (revision == _revision) LastCover.Source = null; }
     }
 
     private void Subscribe(Session? target)
@@ -182,6 +188,7 @@ public sealed partial class PlayerPage : Page
             ResetMarks();
             TrackName.Text = s.SourceAppUserModelId;
             Artist.Text = "";
+            LastCover.Source = MotionFx.Enabled && !_private ? Cover.Source : null;
             Cover.Source = null;
             _ = MetadataAsync(s, ++_revision);
         });
@@ -295,7 +302,7 @@ public sealed partial class PlayerPage : Page
         _private = !_private;
         _revision++;
         Privacy.Content = _private ? "显示曲目信息" : "隐藏曲目信息";
-        Cover.Source = null;
+        LastCover.Source = Cover.Source = null;
         Artist.Text = "";
         TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
         if (!_private && Current is { } s) _ = MetadataAsync(s, _revision);

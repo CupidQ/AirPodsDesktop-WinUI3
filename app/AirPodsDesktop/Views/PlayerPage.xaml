@@ -21,6 +21,7 @@
                         <Ellipse Margin="32" Stroke="{ThemeResource SoftStrokeBrush}"/>
                         <Ellipse Margin="40" Stroke="{ThemeResource SoftStrokeBrush}"/>
                         <FontIcon Glyph="&#xE8D6;" FontSize="64" Foreground="{ThemeResource BrandBrush}"/>
+                        <Image x:Name="LastCover" Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw"/>
                         <Image x:Name="Cover" Stretch="UniformToFill" AutomationProperties.Name="播放器提供的封面" />
                         </Grid>
                     </Grid>
