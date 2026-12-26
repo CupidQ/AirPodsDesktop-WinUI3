@@ -36,4 +36,18 @@ internal static class SessionMixer
         value = value.Trim();
         return value.Length <= 80 ? value : value[..80] + "…";
     }
+
+    internal static string? ProcessName(uint id)
+    {
+        if (id is 0 or > int.MaxValue) return null;
+        try
+        {
+            using var process = System.Diagnostics.Process.GetProcessById((int)id);
+            return process.ProcessName;
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
+    }
 }

@@ -749,6 +749,20 @@ try
         Equal("fallback", choices[2].Name);
         Equal("系统声音", choices[3].Name);
     });
+    Check("Session listing is optional, lazy and independent of master volume", () =>
+    {
+        var reads = 0;
+        var volume = new OutputVolume(_ => throw new InvalidOperationException(), role =>
+        {
+            reads++;
+            return new([], null);
+        });
+        Equal(0, reads);
+        var result = volume.ListAsync(0, CancellationToken.None).GetAwaiter().GetResult();
+        Equal(1, reads);
+        Equal(0, result.Items.Length);
+        Equal(null, result.Error);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

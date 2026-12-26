@@ -21,9 +21,28 @@ internal sealed record OutputRequest(int Role, OutputStamp? Expected = null, int
     public bool Application => Expected?.Session != null;
 }
 
-internal sealed class OutputVolume(Func<OutputRequest, OutputReply> send)
+internal sealed class OutputVolume(Func<OutputRequest, OutputReply> send, Func<byte, MixerReply>? list = null)
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
+
+    public async Task<(MixerChoice[] Items, string? Error)> ListAsync(int role, CancellationToken token)
+    {
+        if (list == null || role is not (0 or 1)) return ([], "无法打开应用混音器。");
+        await _gate.WaitAsync(token);
+        try
+        {
+            return await Task.Run(() =>
+            {
+                var reply = list((byte)role);
+                return (SessionMixer.Choices(reply.Sessions, SessionMixer.ProcessName), reply.Error);
+            }, token);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return ([], "无法获取音频会话，请检查 Windows 声音设置。");
+        }
+        finally { _gate.Release(); }
+    }
 
     public async Task<OutputReply> ExecuteAsync(OutputRequest request, CancellationToken cancellation = default)
     {
