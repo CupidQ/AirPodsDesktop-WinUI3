@@ -49,6 +49,8 @@ public sealed partial class HistoryPage
         TrendInfo.Text = _points.Length == 0 ? "等待可用采样" :
             $"{_points[0].FirstAt:HH:mm:ss} — {_points[^1].At:HH:mm:ss}  ·  {_points.Sum(p => p.Count)} 个采样";
         TrendCursor.IsEnabled = _points.Length > 1;
+        if (_points.Length > 0 && _points[^1].Segment > 1)
+            TrendInfo.Text += $"  ·  {_points[^1].Segment - 1} 处中断";
         TrendCursor.Maximum = Math.Max(1, _points.Length - 1);
         TrendCursor.Value = Math.Max(0, _points.Length - 1);
         if (_points.Length == 0) { Inspect(); return; }

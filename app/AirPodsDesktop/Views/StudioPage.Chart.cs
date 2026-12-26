@@ -43,6 +43,9 @@ public sealed partial class StudioPage
             MetricKind.Case => $"充电盒电量 {low}–{high}%",
             _ => $"信号 {low} 至 {high} dBm"
         };
+        var available = points.Sum(p => p.Count);
+        var gaps = points[^1].Segment - 1;
+        Legend.Text += $"  ·  {available}/{rows.Length} 点有效" + (gaps > 0 ? $"  ·  {gaps} 处中断" : "");
     }
 
     private PlotRange GraphRange => new(_chartRows[0].At, _chartRows[^1].At);
