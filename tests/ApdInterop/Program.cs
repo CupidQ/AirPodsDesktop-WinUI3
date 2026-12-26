@@ -1080,6 +1080,18 @@ try
         Equal(0, result.Material);
         Equal(false, result.HideScan);
     });
+    Check("Layout export omits the original name by default and rejects all personal non-appearance fields", () =>
+    {
+        var profile = AppearanceProfile.Capture("private-name", new()
+        {
+            PinnedTools = ["sensitive"], DisabledModules = ["events"], NoCovers = true, LowThreshold = 30
+        });
+        profile.Values["Device"] = System.Text.Json.JsonSerializer.SerializeToElement("sensitive");
+        var data = Encoding.UTF8.GetString(LayoutTransfer.Export(profile));
+        foreach (var name in new[] { "sensitive", "Device\"", "private-name", "LowThreshold", "NoCovers", "PinnedTools", "DisabledModules" })
+            Equal(false, data.Contains(name));
+        Equal(true, Encoding.UTF8.GetString(LayoutTransfer.Export(profile, true)).Contains("private-name"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
