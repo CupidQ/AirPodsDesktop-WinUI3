@@ -390,4 +390,16 @@ public sealed partial class StudioPage : Page
     {
         if (IsLoaded && _chartRows.Length > 1) DrawChart(_chartRows);
     }
+
+    private void CopyPoint_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
+            data.SetText(PointLabel.Text);
+            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
+            Hint.Text = "已复制当前采样";
+        }
+        catch { Hint.Text = "无法访问剪贴板"; }
+    }
 }
