@@ -72,6 +72,24 @@
                     <SolidColorBrush x:Key="PowerLowBrush" Color="{ThemeResource SystemColorHotlightColor}" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
+            <Style x:Key="StandardEllipse" TargetType="Ellipse">
+                <Setter Property="Stroke" Value="{ThemeResource BrandBrush}"/>
+            </Style>
+            <Style x:Key="StandardGauge" TargetType="ProgressRing">
+                <Setter Property="Foreground" Value="{ThemeResource BrandBrush}"/>
+            </Style>
+            <Style x:Key="ChargingEllipse" TargetType="Ellipse">
+                <Setter Property="Stroke" Value="{ThemeResource PowerOkBrush}"/>
+            </Style>
+            <Style x:Key="ChargingGauge" TargetType="ProgressRing">
+                <Setter Property="Foreground" Value="{ThemeResource PowerOkBrush}"/>
+            </Style>
+            <Style x:Key="LowEllipse" TargetType="Ellipse">
+                <Setter Property="Stroke" Value="{ThemeResource PowerLowBrush}"/>
+            </Style>
+            <Style x:Key="LowGauge" TargetType="ProgressRing">
+                <Setter Property="Foreground" Value="{ThemeResource PowerLowBrush}"/>
+            </Style>
             <Style x:Key="PageHeadingStyle" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="30" />
                 <Setter Property="FontWeight" Value="SemiBold" />

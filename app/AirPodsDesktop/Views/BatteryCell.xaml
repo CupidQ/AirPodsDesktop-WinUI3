@@ -19,13 +19,13 @@
             <Viewbox x:Name="Gauge" Grid.Row="1" Width="100" Height="100" HorizontalAlignment="Center">
               <Grid Width="100" Height="100">
                 <Ellipse x:Name="Track" Stroke="{ThemeResource SoftStrokeBrush}" StrokeThickness="6" Margin="4"/>
-                <Ellipse x:Name="Meter" Margin="4" Stroke="{ThemeResource BrandBrush}" StrokeThickness="6"
+                <Ellipse x:Name="Meter" Margin="4" StrokeThickness="6"
                          StrokeDashCap="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                          Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
                     <Ellipse.RenderTransform><RotateTransform Angle="-90"/></Ellipse.RenderTransform>
                 </Ellipse>
                 <ProgressRing x:Name="NativeGauge" Width="100" Height="100" Minimum="0" Maximum="100"
-                              IsIndeterminate="False" IsActive="False" Visibility="Collapsed" Foreground="{ThemeResource BrandBrush}"/>
+                              IsIndeterminate="False" IsActive="False" Visibility="Collapsed"/>
                 <Border x:Name="Bolt" Background="{ThemeResource SurfaceBrush}" CornerRadius="12" Width="24" Height="24"
                         HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed">
                     <FontIcon Glyph="&#xE945;" FontSize="14" Foreground="{ThemeResource BrandBrush}"/>

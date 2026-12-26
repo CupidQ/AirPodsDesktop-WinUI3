@@ -12,10 +12,6 @@ public sealed partial class BatteryCell : UserControl
     {
         InitializeComponent();
         Unloaded += (_, _) => _details?.Hide();
-        ActualThemeChanged += (_, _) =>
-        {
-            if (_reading is { } current) UpdateColors(current);
-        };
     }
 
     private BatteryReading? _reading;
@@ -102,11 +98,14 @@ public sealed partial class BatteryCell : UserControl
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(meter, $"{label}电量 {value}%");
     }
 
+    private string? _tone;
     private void UpdateColors(BatteryReading value)
     {
-        var key = value.Charging || value.Percent == 100 ? "PowerOkBrush" :
-            value.Low(App.Options) ? "PowerLowBrush" : "BrandBrush";
-        Meter.Stroke = NativeGauge.Foreground = (Brush)Application.Current.Resources[key];
+        var tone = value.Charging || value.Percent == 100 ? "Charging" : value.Low(App.Options) ? "Low" : "Standard";
+        if (tone == _tone) return;
+        _tone = tone;
+        Meter.Style = (Style)Application.Current.Resources[tone + "Ellipse"];
+        NativeGauge.Style = (Style)Application.Current.Resources[tone + "Gauge"];
     }
 
     internal void ArrangeRow(bool row)
