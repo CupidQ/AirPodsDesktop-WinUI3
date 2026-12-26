@@ -89,7 +89,7 @@
                                 <TextBlock x:Name="TrackName" AutomationProperties.HeadingLevel="Level2" TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap" FontSize="26" FontWeight="SemiBold" TextAlignment="Center" Text="等待播放器"/>
                             </Button>
                             <TextBlock x:Name="Artist" TextAlignment="Center" FontSize="14" TextTrimming="CharacterEllipsis" MaxLines="2" Style="{StaticResource SecondaryTextStyle}"/>
-                            <Slider x:Name="Position" IsThumbToolTipEnabled="False" AutomationProperties.HelpText="拖动预览位置，选择跳到此处后生效" Minimum="0" Maximum="100" IsEnabled="False" AutomationProperties.Name="播放位置"/>
+                            <Slider x:Name="Position" KeyDown="Position_KeyDown" IsThumbToolTipEnabled="False" AutomationProperties.HelpText="方向键预览，Enter 确认，Esc 取消" Minimum="0" Maximum="100" IsEnabled="False" AutomationProperties.Name="播放位置"/>
                             <Grid Margin="0,-10,0,2" ColumnSpacing="6">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>

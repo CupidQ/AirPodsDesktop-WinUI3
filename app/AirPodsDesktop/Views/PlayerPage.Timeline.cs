@@ -95,4 +95,19 @@ public sealed partial class PlayerPage
         Remaining.Text = "";
         Position.Value = 0;
     }
+
+    private async void Position_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs args)
+    {
+        if (!_seeking || !Position.IsEnabled) return;
+        if (args.Key == Windows.System.VirtualKey.Enter)
+        {
+            args.Handled = true;
+            await GoToAsync(_timeline.AtPercent(Position.Value));
+        }
+        else if (args.Key == Windows.System.VirtualKey.Escape)
+        {
+            args.Handled = true;
+            ResetSeek_Click(this, new RoutedEventArgs());
+        }
+    }
 }
