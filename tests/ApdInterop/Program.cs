@@ -560,6 +560,14 @@ try
         Equal(true, MetricChecks.RunMetric("平稳时段", At(0)).Contains("首个采样"));
         Equal(true, AnalysisWindow.Describe([At(0)], false, _ => "").Contains("历史只有一个"));
     });
+    Check("Median and quartiles interpolate even traces", () =>
+    {
+        int[] samples = [-90, -70, -60, -40];
+        Equal(-65d, SignalTools.Quantile(samples, .5));
+        Equal(-75d, SignalTools.Quantile(samples, .25));
+        Equal(-55d, SignalTools.Quantile(samples, .75));
+        Equal(-90d, SignalTools.Quantile([-90], .75));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

@@ -35,8 +35,9 @@ internal static class SignalTools
 
     private static string Baseline(Reading[] rows)
     {
-        var v = rows.Select(r => r.Signal).Order().ToArray();
-        return $"中位 {v[v.Length / 2]} dBm · 中间一半位于 {v[v.Length / 4]} 至 {v[3 * v.Length / 4]} dBm";
+        var sorted = rows.Select(r => r.Signal).Order().ToArray();
+        return $"中位 {Quantile(sorted, .5):0.#} dBm · 中间一半位于 " +
+            $"{Quantile(sorted, .25):0.#} 至 {Quantile(sorted, .75):0.#} dBm";
     }
 
     private static string WeakShare(Reading[] rows) => $"弱信号 {rows.Count(r => r.Signal < -75) / (double)rows.Length:P1} · 最长连续 {Readings.Longest(rows, r => r.Signal < -75)} 点";
@@ -130,4 +131,12 @@ internal static class SignalTools
     }
 
     private static string Guidance(Reading[] rows) => rows.Length < 20 ? "采样不足 20 点，暂不判断。" : rows.Count(r => r.Signal < -75) > rows.Length / 3 ? "弱信号占比较高，先靠近电脑再复测。" : Readings.Pairs(rows).Count(p => Math.Abs(p.B.Signal - p.A.Signal) >= 10) > 3 ? "多次出现突变，请移开附近其他耳机并比较锁定地址前后的读数。" : "未检测到持续弱信号或频繁突变，请检查配对和播放器设置。";
+
+    internal static double Quantile(int[] sorted, double proportion)
+    {
+        if (sorted.Length == 0) throw new ArgumentException("Need at least one sample.", nameof(sorted));
+        double position = Math.Clamp(proportion, 0, 1) * (sorted.Length - 1);
+        int below = (int)position;
+        return sorted[below] + (sorted[(int)Math.Ceiling(position)] - sorted[below]) * (position - below);
+    }
 }
