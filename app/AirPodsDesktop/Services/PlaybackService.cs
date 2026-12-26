@@ -87,4 +87,16 @@ internal sealed class PlaybackService
         catch (Exception error) { Log.Warning(error, "Playback failed"); Notice?.Invoke("无法控制播放器，请检查播放状态。"); }
         finally { _gate.Release(); }
     }
+
+    public async Task<(string Title, string Artist)> DescribeAsync()
+    {
+        try
+        {
+            var session = await CurrentAsync();
+            if (session == null) return ("暂无播放内容", "请先打开播放器");
+            var info = await session.TryGetMediaPropertiesAsync();
+            return (string.IsNullOrWhiteSpace(info?.Title) ? "未提供标题" : info.Title, info?.Artist ?? "");
+        }
+        catch { return ("无法获取媒体信息", "请检查播放器"); }
+    }
 }

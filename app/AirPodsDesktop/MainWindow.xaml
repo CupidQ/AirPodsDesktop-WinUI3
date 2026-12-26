@@ -89,6 +89,19 @@
                     </Button>
                     <Button x:Name="Transport" Style="{StaticResource PrimaryButtonStyle}" Padding="10" CornerRadius="20"
                             ToolTipService.ToolTip="播放或暂停    Ctrl+P" AutomationProperties.Name="播放或暂停" Tag="Toggle" Click="Transport_Click">
+        <FlyoutBase.AttachedFlyout>
+            <Flyout x:Name="NowPlayingPanel">
+                <StackPanel Spacing="12" Width="260">
+                    <TextBlock x:Name="MediaTitle" TextWrapping="Wrap" MaxLines="3" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock x:Name="MediaArtist" Style="{StaticResource SecondaryTextStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                        <Button Tag="Previous" Content="上一首" Click="Transport_Click" />
+                        <Button Tag="Toggle" Content="播放/暂停" Click="Transport_Click" />
+                        <Button Tag="Next" Content="下一首" Click="Transport_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Flyout>
+        </FlyoutBase.AttachedFlyout>
                         <FontIcon Glyph="&#xE768;" FontSize="16" />
                     </Button>
                     <Button x:Name="NextTrack" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="下一首"
@@ -103,6 +116,7 @@
                         <FontIcon Glyph="&#xE712;" FontSize="18"/>
                         <Button.Flyout>
                             <MenuFlyout>
+                                <MenuFlyoutItem Text="正在播放" Click="NowPlaying_Click" />
                                 <MenuFlyoutItem Text="查看设备" Click="Home_Click" />
                                 <MenuFlyoutItem Text="打开蓝牙设置" Click="Bluetooth_Click" />
                                 <MenuFlyoutItem Text="暂停扫描 10 分钟" Click="SnoozeScan_Click" />
