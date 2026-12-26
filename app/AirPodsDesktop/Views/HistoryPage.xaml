@@ -32,6 +32,7 @@
                         <ComboBoxItem Content="充电盒电量"/>
                         <ComboBoxItem Content="左右电量差"/>
                         <ComboBoxItem Content="较低电量"/>
+                        <ComboBoxItem Content="信号强度"/>
                         <!-- metrics -->
                     </ComboBox>
                     <!-- chartSettings -->

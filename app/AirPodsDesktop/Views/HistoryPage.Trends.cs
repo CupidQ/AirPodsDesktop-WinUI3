@@ -17,6 +17,7 @@ public sealed partial class HistoryPage
     private (int Low, int High, string Unit) Domain => Metric.SelectedIndex switch
     {
         3 => (0, 100, " 个百分点"),
+        5 => (-110, 0, " dBm"),
         _ => (0, 100, "%")
     };
 
