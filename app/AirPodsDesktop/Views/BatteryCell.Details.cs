@@ -51,7 +51,10 @@ public sealed partial class BatteryCell
     {
         if (_readout == null || _rule == null) return;
         _readout.Text = $"{cell.Name}  {cell.Level}  ·  {cell.State}";
-        _rule.Text = cell.WarningRule(App.Options);
+        string state = !Catalog.Enabled("notices") ? "通知组件已关闭" :
+            App.MainWindow is MainWindow window && window.QuietReason() != QuietHours.Reason.None
+                ? "免打扰中" : "";
+        _rule.Text = cell.WarningRule(App.Options) + (state.Length == 0 ? "" : "\n" + state);
         if (_goal == null) return;
         _goal.Visibility = cell.Kind != MetricKind.Case && App.Options.FullAlert && cell.Known
             ? Visibility.Visible : Visibility.Collapsed;
