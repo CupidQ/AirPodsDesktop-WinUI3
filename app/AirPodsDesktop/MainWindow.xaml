@@ -100,6 +100,7 @@
                             <MenuFlyoutItem Text="电量速览" Tag="0" Click="MiniView_Click"/>
                             <MenuFlyoutItem Text="仅播放栏" Tag="1" Click="MiniView_Click"/>
                             <MenuFlyoutItem Text="专注倒计时" Tag="2" Click="MiniView_Click"/>
+                            <MenuFlyoutItem Text="正在播放" Tag="3" Click="MiniView_Click"/>
                             <!-- miniModes -->
                         </MenuFlyout></Button.Flyout>
                     </Button>
@@ -136,6 +137,11 @@
                 <ProgressBar x:Name="MiniProgress" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="当前专注进度"/>
                 <Button x:Name="MiniHold" Content="前往专注" Click="MiniHold_Click" HorizontalAlignment="Center"/>
                 <!-- miniFocus -->
+            </StackPanel>
+            <StackPanel Grid.Row="1" x:Name="MiniMedia" Visibility="Collapsed" VerticalAlignment="Center" Spacing="7">
+                <TextBlock x:Name="MiniTitle" FontWeight="SemiBold" FontSize="18" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="MiniByline" Style="{StaticResource SecondaryTextStyle}" MaxLines="1" TextTrimming="CharacterEllipsis"/>
+                <!-- miniMedia -->
             </StackPanel>
             <!-- miniPanel -->
         </Grid>

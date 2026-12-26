@@ -137,7 +137,7 @@ public sealed partial class MainWindow : Window
         ContentFrame.Navigated += (_, _) => NavView.IsBackEnabled = ContentFrame.CanGoBack;
 
         _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _tickTimer.Tick += (_, _) => { App.Core.Tick(); App.History.Sample(DateTimeOffset.Now, Studio.Catalog.NeedsSamples); CheckResume(); CheckSleep(); App.Timer.Tick(Environment.TickCount64, _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning); ExpireNotice(); };
+        _tickTimer.Tick += (_, _) => { App.Core.Tick(); App.History.Sample(DateTimeOffset.Now, Studio.Catalog.NeedsSamples); CheckResume(); CheckSleep(); if (_miniMode == 3 && _restoreSize.HasValue) _ = RefreshMiniAsync(); App.Timer.Tick(Environment.TickCount64, _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning); ExpireNotice(); };
         App.Timer.Finished += TimerFinished;
         App.Timer.Changed += TimerChanged;
         _tickTimer.Start();
@@ -454,6 +454,8 @@ public sealed partial class MainWindow : Window
         if (_restoreSize is { } size)
         {
             _restoreSize = null;
+            _miniVersion++;
+            MiniTitle.Text = MiniByline.Text = "";
             MiniPanel.Visibility = Visibility.Collapsed;
             NavView.Visibility = Visibility.Visible;
             AppWindow.Resize(size);

@@ -13,6 +13,10 @@ public sealed partial class MainWindow
     {
         if (_miniMode == 2 && !Studio.Catalog.Enabled("focus")) _miniMode = 0;
         MiniFocus.Visibility = _miniMode == 2 ? Visibility.Visible : Visibility.Collapsed;
+        MiniMedia.Visibility = _miniMode == 3 ? Visibility.Visible : Visibility.Collapsed;
+        MiniTitle.Text = MiniByline.Text = "";
+        _miniVersion++;
+        if (_miniMode == 3) _ = RefreshMiniAsync();
         MiniPanel.Visibility = _miniMode == 1 ? Visibility.Collapsed : Visibility.Visible;
         MiniCells.Visibility = _miniMode == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (AppWindow.Presenter is OverlappedPresenter p) MiniPin.IsChecked = PinWindow.IsChecked = p.IsAlwaysOnTop;
@@ -26,6 +30,7 @@ public sealed partial class MainWindow
     private void MiniReadings()
     {
         if (_restoreSize == null) return;
+        if (_miniMode == 3) { MiniHeading.Text = "正在播放"; return; }
         if (_miniMode == 2) { MiniFocusTick(); return; }
         MiniHeading.Text = _stripInfo is not { } info ? App.Core.IsScannerRunning ? "正在寻找耳机" : "扫描已暂停"
             : info.IsBothInEar ? "双耳佩戴中" : info.Left.IsInEar ? "左耳佩戴中" : info.Right.IsInEar ? "右耳佩戴中"
@@ -70,5 +75,29 @@ public sealed partial class MainWindow
     {
         if (App.Timer.Active) App.Timer.Pause(Environment.TickCount64);
         else SelectPage("Focus");
+    }
+
+    private bool _miniBusy;
+    private int _miniVersion;
+    private async Task RefreshMiniAsync()
+    {
+        if (_miniBusy || _restoreSize == null || _miniMode != 3 || !AppWindow.IsVisible ||
+            AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized }) return;
+        if (App.Options.ConcealTracks || !Studio.Catalog.Enabled("mediaInfo"))
+        {
+            MiniTitle.Text = "媒体信息已隐藏";
+            MiniByline.Text = "仍可在下方控制播放";
+            return;
+        }
+        _miniBusy = true;
+        var revision = _miniVersion;
+        try
+        {
+            var media = await App.Playback.DescribeAsync();
+            if (revision != _miniVersion) return;
+            ChangeReading(MiniTitle, media.Title);
+            ChangeReading(MiniByline, media.Artist);
+        }
+        finally { _miniBusy = false; }
     }
 }
