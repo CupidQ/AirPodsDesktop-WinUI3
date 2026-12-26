@@ -33,6 +33,7 @@ public sealed partial class StudioPage : Page
             tools = tools.Where(t => t.Key.Contains(token, StringComparison.OrdinalIgnoreCase) || t.Hint.Contains(token, StringComparison.OrdinalIgnoreCase));
         if (Section.SelectedIndex != 2) tools = tools.OrderByDescending(t => App.Options.PinnedTools.Contains(t.Key));
         Library.ItemsSource = tools.ToArray();
+        ListLabel.Text = $"共 {Library.Items.Count} 项  ·  选中后按 Enter 运行";
         Library.SelectedIndex = Library.Items.Count == 0 ? -1 : 0;
         Describe();
     }
@@ -127,5 +128,14 @@ public sealed partial class StudioPage : Page
             Hint.Text = "已复制结果";
         }
         catch { Hint.Text = "无法访问剪贴板"; }
+    }
+
+    private void Library_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
+    {
+        if (e.Key == Windows.System.VirtualKey.Enter && Run.IsEnabled)
+        {
+            e.Handled = true;
+            Run_Click(sender, e);
+        }
     }
 }

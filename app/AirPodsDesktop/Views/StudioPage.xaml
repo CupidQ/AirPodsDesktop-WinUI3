@@ -21,7 +21,8 @@
                     <TextBlock x:Name="Result" TextWrapping="Wrap" IsTextSelectionEnabled="True" LineHeight="24" AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
             </Border>
-            <ListView x:Name="Library" SelectionChanged="Selected" AutomationProperties.Name="所有工具" MaxHeight="440" />
+            <TextBlock x:Name="ListLabel" Style="{StaticResource SecondaryTextStyle}" />
+            <ListView x:Name="Library" KeyDown="Library_KeyDown" SelectionChanged="Selected" AutomationProperties.Name="所有工具" MaxHeight="440" />
         </StackPanel>
     </ScrollViewer>
 </Page>
