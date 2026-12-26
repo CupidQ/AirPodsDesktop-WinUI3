@@ -19,6 +19,7 @@ internal static class TrendSeries
             if (row.At < start || row.At > end) continue;
             int? value = metric switch
             {
+                1 => row.R >= 0 ? row.R : null,
                 _ => row.L >= 0 ? row.L : null
             };
             if (!value.HasValue) { previous = null; continue; }

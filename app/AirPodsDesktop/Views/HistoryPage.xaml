@@ -28,6 +28,7 @@
                 <StackPanel Spacing="10">
                     <ComboBox x:Name="Metric" Header="数据通道" HorizontalAlignment="Stretch" SelectionChanged="TrendChoice_Changed" SelectedIndex="0">
                         <ComboBoxItem Content="左耳电量"/>
+                        <ComboBoxItem Content="右耳电量"/>
                         <!-- metrics -->
                     </ComboBox>
                     <!-- chartSettings -->
