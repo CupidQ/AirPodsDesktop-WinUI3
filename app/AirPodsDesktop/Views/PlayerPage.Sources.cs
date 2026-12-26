@@ -14,7 +14,8 @@ public sealed partial class PlayerPage
     }
 
     private Session? _subscribed;
-    private Session? Current => (Sources.SelectedItem as Choice)?.Source;
+    private Session? Current { get; set; }
+    private bool _updatingSources;
     private void Player_Loaded(object sender, RoutedEventArgs args)
     {
 #if !APD_PAGE_PROBE
@@ -36,9 +37,14 @@ public sealed partial class PlayerPage
             _manager = manager;
             var choices = _sourceList.Reconcile(manager.GetSessions()).Select(DescribeSession).ToArray();
             var old = _sourceList.Select(Current, manager.GetCurrentSession(), false);
-            Sources.ItemsSource = choices;
-            Sources.SelectedItem = choices.FirstOrDefault(c => ReferenceEquals(c.Source, old)) ?? choices.FirstOrDefault();
-            if (choices.Length == 0) PresentSource(false);
+            _updatingSources = true;
+            try
+            {
+                Sources.ItemsSource = choices;
+                Sources.SelectedItem = choices.FirstOrDefault(c => ReferenceEquals(c.Source, old));
+            }
+            finally { _updatingSources = false; }
+            ActivateSource(old);
         }
         catch
         {
@@ -49,6 +55,13 @@ public sealed partial class PlayerPage
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
     private void Source_Changed(object sender, SelectionChangedEventArgs args)
     {
+        if (!_updatingSources) ActivateSource((Sources.SelectedItem as Choice)?.Source);
+    }
+
+    private void ActivateSource(Session? selected)
+    {
+        if (ReferenceEquals(Current, selected)) return;
+        Current = selected;
         _revision++;
         Message.Text = "";
         _playing = null;
