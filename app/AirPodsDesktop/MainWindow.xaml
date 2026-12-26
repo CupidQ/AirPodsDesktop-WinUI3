@@ -93,6 +93,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBlock Text="电量速览" x:Name="MiniHeading" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <ToggleButton x:Name="MiniPin" Click="MiniPin_Click" ToolTipService.ToolTip="窗口置顶" AutomationProperties.Name="窗口置顶" CornerRadius="16" Padding="8"><FontIcon Glyph="&#xE718;" FontSize="13"/></ToggleButton>
                     <!-- miniTools -->
                     <Button Style="{StaticResource SubtleButtonStyle}" Click="Compact_Click" ToolTipService.ToolTip="恢复主窗口    Ctrl+M" AutomationProperties.Name="恢复主窗口">
                         <FontIcon FontSize="15" Glyph="&#xE8A7;"/>

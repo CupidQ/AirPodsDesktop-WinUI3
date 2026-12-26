@@ -11,6 +11,7 @@ public sealed partial class MainWindow
     private void OpenMini()
     {
         MiniPanel.Visibility = Visibility.Visible;
+        if (AppWindow.Presenter is OverlappedPresenter p) MiniPin.IsChecked = PinWindow.IsChecked = p.IsAlwaysOnTop;
         var scale = RootGrid.XamlRoot.RasterizationScale;
         AppWindow.ResizeClient(new SizeInt32((int)((App.Options.MiniSize switch { 1 => 332, 2 => 540, _ => 390 }) * scale), (int)(226 * scale)));
         MiniReadings();
@@ -34,5 +35,11 @@ public sealed partial class MainWindow
         if (text.Text == next) return;
         text.Text = next;
         MotionFx.Arrive(text, y: 4);
+    }
+
+    private void MiniPin_Click(object sender, RoutedEventArgs e)
+    {
+        PinWindow.IsChecked = MiniPin.IsChecked == true;
+        Pin_Click(sender, e);
     }
 }

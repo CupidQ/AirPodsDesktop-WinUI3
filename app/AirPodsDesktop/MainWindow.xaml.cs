@@ -443,6 +443,7 @@ public sealed partial class MainWindow : Window
     {
         if (AppWindow.Presenter is OverlappedPresenter presenter)
             presenter.IsAlwaysOnTop = PinWindow.IsChecked;
+        MiniPin.IsChecked = PinWindow.IsChecked;
     }
 
     private SizeInt32? _restoreSize;
