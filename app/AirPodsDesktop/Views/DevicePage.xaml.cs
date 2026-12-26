@@ -166,9 +166,9 @@ public sealed partial class DevicePage : Page
         if (previous?.Case.IsCharging != info.Case.IsCharging) Charging(CaseBolt, info.Case.IsCharging);
         if (previous != null && previous.Model == info.Model)
         {
-            AnimateLevel(previous.Left.Percent, info.Left.Percent, LeftBatteryText, LeftBatteryBar);
-            AnimateLevel(previous.Right.Percent, info.Right.Percent, RightBatteryText, RightBatteryBar);
-            AnimateLevel(previous.Case.Percent, info.Case.Percent, CaseBatteryText, CaseBatteryBar);
+            AnimateLevel(previous.Left.Percent, info.Left.Percent, LeftBatteryText, App.Options.NativeMeter ? LeftBatteryBar : LeftMeter);
+            AnimateLevel(previous.Right.Percent, info.Right.Percent, RightBatteryText, App.Options.NativeMeter ? RightBatteryBar : RightMeter);
+            AnimateLevel(previous.Case.Percent, info.Case.Percent, CaseBatteryText, App.Options.NativeMeter ? CaseBatteryBar : CaseMeter);
         }
         if (previous != null && previous.Case.IsLidOpened != info.Case.IsLidOpened)
         {
@@ -240,7 +240,7 @@ public sealed partial class DevicePage : Page
             if (!earlier && BalanceTip.IsOpen)
             {
                 BringNotice(BalanceTip);
-                MotionFx.Pop(gap > 0 ? RightBatteryBar : LeftBatteryBar, 1.05f);
+                MotionFx.Pop(gap > 0 ? RightTile : LeftTile, 1.025f);
             }
             if (BalanceTip.IsOpen) BalanceTip.Title = $"{(gap > 0 ? "右耳" : "左耳")}电量低 {Math.Abs(gap)} 个百分点，可先放回盒中充电";
         }
@@ -390,7 +390,7 @@ public sealed partial class DevicePage : Page
         // Apply more
     }
 
-    private static void AnimateLevel(int old, int next, TextBlock caption, ProgressRing ring)
+    private static void AnimateLevel(int old, int next, TextBlock caption, FrameworkElement ring)
     {
         if (App.Options.StaticBattery) return;
         if (old == next) return;
