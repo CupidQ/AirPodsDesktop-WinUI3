@@ -32,6 +32,8 @@ public sealed partial class StylePage : Page
         Switch("隐藏底部扫描按钮", p.HideScan, value => App.Options with { HideScan = value });
         Choice("底部设备摘要", ["三路电量", "佩戴状态", "较低电量", "仅显示型号"], p.StripDetail, value => App.Options with { StripDetail = value });
         Choice("迷你模式宽度", ["标准", "精简", "完整播放器"], p.MiniSize, value => App.Options with { MiniSize = value });
+        Group("设备面板");
+        Choice("首页间距", ["标准", "紧凑", "宽松"], p.DeviceDensity, value => App.Options with { DeviceDensity = value });
         // More controls
     }
 

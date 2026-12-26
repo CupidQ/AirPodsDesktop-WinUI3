@@ -27,6 +27,7 @@ internal sealed record DesktopPreferences
     public bool HideScan { get; init; }
     public int StripDetail { get; init; } = 0;
     public int MiniSize { get; init; } = 0;
+    public int DeviceDensity { get; init; } = 0;
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;

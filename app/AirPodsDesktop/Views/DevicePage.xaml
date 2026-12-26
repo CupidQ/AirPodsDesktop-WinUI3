@@ -3,7 +3,7 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer Padding="28,20,28,28" HorizontalContentAlignment="Stretch">
-        <StackPanel MaxWidth="780" Spacing="16">
+        <StackPanel x:Name="PageBody" MaxWidth="780" Spacing="16">
             <InfoBar x:Name="BoundNotice" Severity="Informational" IsClosable="False">
                 <InfoBar.ActionButton><Button Content="解除锁定" Click="UnbindDevice_Click" /></InfoBar.ActionButton>
             </InfoBar>

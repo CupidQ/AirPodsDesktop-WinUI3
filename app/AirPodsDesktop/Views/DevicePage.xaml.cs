@@ -18,6 +18,7 @@ public sealed partial class DevicePage : Page
         _rssiTimer.Tick += (_, _) => FlushRssi();
         Loaded += (_, _) =>
         {
+            ApplyDeviceLayout();
             Shortcuts.Children.Clear();
             foreach (var key in App.Options.PinnedTools.Take(3))
             {
@@ -259,4 +260,11 @@ public sealed partial class DevicePage : Page
     }
 
     private void Control_Click(object sender, RoutedEventArgs e) => (App.MainWindow as MainWindow)?.SelectPage("Control");
+
+    private void ApplyDeviceLayout()
+    {
+        var p = App.Options;
+        PageBody.Spacing = p.DeviceDensity switch { 1 => 8, 2 => 24, _ => 16 };
+        // Apply more
+    }
 }
