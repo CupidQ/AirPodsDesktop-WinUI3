@@ -1002,6 +1002,22 @@ try
         store.Save(new() { DefaultPin = true });
         Equal(true, store.Load().DefaultPin);
     });
+    Check("Every appearance editor reads and writes just its own field and round trips all supported choices", () =>
+    {
+        var p = new DesktopPreferences { LowThreshold = 30, StartHidden = true, DisabledModules = ["mixer"] };
+        var fields = StyleOption.All;
+        Equal(fields.Count, fields.Select(f => f.Title).Distinct().Count());
+        foreach (var option in fields)
+        {
+            for (int i = 0; i < (option.Choices?.Length ?? 2); i++)
+            {
+                var next = option.Change(p, i);
+                Equal(i, option.Read(next.Validated()));
+                Equal(true, option.Change(next, option.Read(p)) == p);
+                Equal(true, fields.All(f => f == option || f.Read(p) == f.Read(next)));
+            }
+        }
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

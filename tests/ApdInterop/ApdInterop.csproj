@@ -34,5 +34,6 @@
     <Compile Include="../../app/AirPodsDesktop/Studio/ModulePolicy.cs" Link="ModulePolicy.cs" />
     <Compile Include="../../app/AirPodsDesktop/Studio/ModuleHistory.cs" Link="ModuleHistory.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/PreferenceStore.cs" Link="PreferenceStore.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/StyleOption.cs" Link="StyleOption.cs" />
   </ItemGroup>
 </Project>
