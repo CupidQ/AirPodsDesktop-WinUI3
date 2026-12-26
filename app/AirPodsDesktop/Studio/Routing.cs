@@ -27,6 +27,7 @@ internal static partial class Catalog
         yield return new(group, "声音控制面板", "直达默认输出与音量设置", () => LaunchSettings("sound"), ReadOnly: false);
         yield return new(group, "应用音量路由", "打开 Windows 音量合成器，排查单个应用走错输出", () => LaunchSettings("apps-volume"), ReadOnly: false);
         yield return new(group, "麦克风权限", "打开系统隐私控制，仅由用户决定是否授权", () => LaunchSettings("privacy-microphone"), ReadOnly: false);
+        yield return new(group, "设备管理入口", "打开已连接设备设置检查重复配对", () => LaunchSettings("connecteddevices"), ReadOnly: false);
     }
 
     private static async Task<DeviceInformation[]> AudioDevices(bool output) =>
