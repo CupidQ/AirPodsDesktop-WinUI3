@@ -16,6 +16,7 @@ internal static partial class Catalog
         yield return new(group, "输出端点清单", "标出可用输出、系统默认和通话设备", () => AudioList(true));
         yield return new(group, "录音端点清单", "只枚举麦克风名称和角色，不采集音频", () => AudioList(false));
         yield return new(group, "默认角色冲突", "检查媒体和通话的输入输出是否分别指向不同端点", () => Task.FromResult($"输出 {(Endpoint(true,false)==Endpoint(true,true)?"共用":"各自独立")} · 输入 {(Endpoint(false,false)==Endpoint(false,true)?"共用":"各自独立")}"));
+        yield return new(group, "耳机播放路径", "按设备名寻找 AirPods 与 Beats 输出并标出当前默认设备", async () => {var list=(await AudioDevices(true)).Where(d=>IsHeadsetName(d.Name)).ToArray();return list.Length==0?"未匹配到名称。改名后的耳机请查看全部输出。":string.Join("\n",list.Select(d=>d.Name+(d.Id==Endpoint(true,false)?"  ·  默认播放":"  ·  非默认")));});
     }
 
     private static async Task<DeviceInformation[]> AudioDevices(bool output) =>
