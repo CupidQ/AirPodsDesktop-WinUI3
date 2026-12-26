@@ -251,6 +251,21 @@ namespace AirPodsDesktop.Views
     {
         internal async Task ProbeStyle()
         {
+            Presets.IsExpanded = true;
+            TransferArea.IsExpanded = true;
+            IncludeName.IsChecked = true;
+            LoadProfiles();
+            if (IncludeName.IsChecked == true) throw new InvalidOperationException("Layout export consent persisted");
+            OnlyMotion_Click(this, new RoutedEventArgs());
+            var candidate = AppearanceProfile.Capture("sample", App.Options with
+            {
+                Material = 3, NoDelay = !App.Options.NoDelay
+            });
+            if (Scoped(candidate).Material != App.Options.Material || Scoped(candidate).NoDelay == App.Options.NoDelay)
+                throw new InvalidOperationException("Appearance scope ignored");
+            AllScope_Click(this, new RoutedEventArgs());
+            TransferArea.IsExpanded = false;
+            Presets.IsExpanded = false;
             int groups = Sections.Children.Count;
             FindOption.Text = "窗口 云母";
             await Task.Delay(150);
