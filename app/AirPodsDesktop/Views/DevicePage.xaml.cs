@@ -12,6 +12,7 @@ public sealed partial class DevicePage : Page
     private short? _pendingRssi;
     private bool _wasSearching;
     private short? _displayedRssi;
+    private long _lastBand;
 
     public DevicePage()
     {
@@ -230,6 +231,12 @@ public sealed partial class DevicePage : Page
         _rssiTimer.Stop();
         if (_renderedState != null && _pendingRssi is short rssi && _displayedRssi != rssi)
         {
+            static int Band(short value) => value >= -55 ? 2 : value >= -75 ? 1 : 0;
+            if (_displayedRssi is short old && Band(old) != Band(rssi) && Environment.TickCount64 - _lastBand > 4_000)
+            {
+                _lastBand = Environment.TickCount64;
+                MotionFx.Fade(RssiText, .58f);
+            }
             Signal.Value = Math.Clamp((int)rssi, -100, -30);
             RssiText.Text = $"{(rssi >= -55 ? "信号强" : rssi >= -75 ? "信号一般" : "信号弱，请靠近电脑")}  ·  {rssi} dBm";
             _displayedRssi = rssi;
