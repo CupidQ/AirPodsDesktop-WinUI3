@@ -67,22 +67,26 @@ public sealed partial class MainWindow
         // Apply more
     }
 
-    private bool _following;
+    private (bool Indicator, bool EarDetection) _following;
     private void UpdatePlaybackObserver()
     {
         var enabled = Studio.Catalog.Enabled("indicator");
-        if (enabled == _following) return;
-        _following = enabled;
+        if (_following == (enabled, _detect)) return;
+        _following = (enabled, _detect);
         if (!enabled)
         {
-            App.Playback.StopListening();
             TransportGlyph.Glyph = "\uE768";
             ToolTipService.SetToolTip(Transport, "播放或暂停");
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Transport, "播放或暂停");
-            return;
+            if (!_detect)
+            {
+                App.Playback.StopListening();
+                return;
+            }
         }
         App.Playback.Listen(DispatcherQueue, playing =>
         {
+            if (!enabled) return;
             TransportGlyph.Glyph = playing ? "\uE769" : "\uE768";
             var name = playing ? "暂停播放" : "开始播放";
             ToolTipService.SetToolTip(Transport, name + "  Ctrl+P");

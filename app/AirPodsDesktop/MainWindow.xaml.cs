@@ -148,6 +148,7 @@ public sealed partial class MainWindow : Window
         {
             if (_detect != settings.AutomaticEarDetection) App.Playback.Reset();
             _detect = _tray.EarDetectionChecked = settings.AutomaticEarDetection;
+            UpdatePlaybackObserver();
         };
 
         UpdateScanButton();
