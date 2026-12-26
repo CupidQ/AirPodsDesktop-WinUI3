@@ -16,9 +16,15 @@ public sealed partial class StylePage
             Header = Header(name, items), Content = panel, HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch
         };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(group, name);
         void Populate()
         {
             if (panel.Children.Count != 0) return;
+            if (name == "启动") panel.Children.Add(new TextBlock
+            {
+                Text = "启动选项会在下次打开应用时应用。",
+                Style = (Style)Application.Current.Resources["SecondaryTextStyle"]
+            });
             Fill(panel, items);
             if (!filtering && items.Length > 1 && !items[0].Private)
             {

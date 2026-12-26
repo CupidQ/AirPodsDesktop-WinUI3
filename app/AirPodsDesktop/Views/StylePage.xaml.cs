@@ -47,6 +47,9 @@ public sealed partial class StylePage : Page
         var matches = StyleOption.All.Where(o => o.Matches(terms) &&
             (ModifiedOnly.IsChecked != true || o.Modified(p))).ToArray();
         MatchCount.Text = matches.Length == 0 ? "没有匹配项" : $"{matches.Length} 项设置";
+        SettingsHelp.Visibility = matches.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        SettingsHelp.Text = terms.Length == 0 ? "所有外观选项均保持默认。" :
+            "未找到设置。可尝试“云母”“动画”或“播放栏”。设备相关设置在“电量与偏好”中。";
         bool filtering = terms.Length != 0 || ModifiedOnly.IsChecked == true;
         ResetSearch.Visibility = filtering ? Visibility.Visible : Visibility.Collapsed;
         DefaultAction.Visibility = filtering ? Visibility.Collapsed : Visibility.Visible;
