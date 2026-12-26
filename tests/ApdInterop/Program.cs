@@ -612,6 +612,10 @@ try
     {
         Equal(true, MetricChecks.RunMetric("电量跳变排查", At(0, right: -1), At(1, left: 40, right: -1)).Contains("左耳 80→40%"));
     });
+    Check("One charging side can independently report a drop", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("充电期间意外下跌", At(0, right: -1, charging: true), At(1, left: 40, right: -1, charging: true)).Contains("共 1 次"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

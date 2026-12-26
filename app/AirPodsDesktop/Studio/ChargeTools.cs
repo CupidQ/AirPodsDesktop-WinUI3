@@ -106,7 +106,14 @@ internal static class ChargeTools
         return v.Length == 0 ? "未观察到取出事件" : string.Join("\n", v.Select(r => $"{r.At:HH:mm:ss} · 左 {r.Device.Left.Display} 右 {r.Device.Right.Display}"));
     }
 
-    private static string UnexpectedDrop(Reading[] rows) => Readings.ChargeEvents(rows, (a, b) => a.Known && b.Known && ((a.Device.Left.IsCharging && b.Device.Left.IsCharging && b.L < a.L) || (a.Device.Right.IsCharging && b.Device.Right.IsCharging && b.R < a.R)));
+    private static string UnexpectedDrop(Reading[] rows)
+    {
+        static bool Dropped(BatteryInfo a, BatteryInfo b) => a.IsAvailable && b.IsAvailable &&
+            a.IsCharging && b.IsCharging && b.Percent < a.Percent;
+        return Readings.ChargeEvents(rows, (a, b) => Dropped(a.Device.Left, b.Device.Left) ||
+            Dropped(a.Device.Right, b.Device.Right) ||
+            (a.Power && b.Power && a.C >= 0 && b.C >= 0 && b.C < a.C));
+    }
 
     private static string LowCase(Reading[] rows) => $"盒电量 ≤20% 且仍供电 {rows.Count(r => r.C is >= 0 and <= 20 && r.Charging && !r.Power)} 点 · 最长连续 {Readings.Longest(rows, r => r.C is >= 0 and <= 20 && r.Charging && !r.Power)} 点";
 
