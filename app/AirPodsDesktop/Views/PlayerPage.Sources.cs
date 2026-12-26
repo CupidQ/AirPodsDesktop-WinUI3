@@ -60,7 +60,10 @@ public sealed partial class PlayerPage
                 Sources.SelectedItem = choices.FirstOrDefault(c => ReferenceEquals(c.Source, old));
             }
             finally { _updatingSources = false; }
+            bool closed = Current != null && !ReferenceEquals(Current, old) && !FollowSystem.IsChecked;
             ActivateSource(old);
+            if (closed) Message.Text = old == null ? "所选播放器已关闭" :
+                $"原播放器已关闭，现已切换到 {DescribeSession(old).Name}";
         }
         catch
         {
@@ -99,6 +102,7 @@ public sealed partial class PlayerPage
     {
         if (ReferenceEquals(Current, selected)) return;
         Current = selected;
+        ToolTipService.SetToolTip(Sources, selected == null ? null : DescribeSession(selected).Name);
         _revision++;
         Message.Text = "";
         _playing = null;
