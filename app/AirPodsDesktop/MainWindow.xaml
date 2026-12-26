@@ -60,7 +60,9 @@
 
             <NavigationView.PaneHeader>
                 <StackPanel x:Name="BrandPanel" Margin="8,4,4,10" Orientation="Horizontal" Spacing="8">
-                    <Image Source="ms-appx:///Assets/Square44x44Logo.png" Width="32" Height="32" />
+                    <Border Background="{ThemeResource HeroBrush}" Width="36" Height="36" CornerRadius="11">
+                        <FontIcon Glyph="&#xE7F6;" Foreground="{ThemeResource BrandBrush}" FontSize="21"/>
+                    </Border>
                     <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="AirPods" FontSize="17" FontWeight="SemiBold" />
                     <TextBlock x:Name="NavStatus" Text="尚未连接" MaxWidth="112" TextTrimming="CharacterEllipsis" MaxLines="1" Style="{StaticResource SecondaryTextStyle}" />
