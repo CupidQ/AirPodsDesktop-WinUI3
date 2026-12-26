@@ -286,6 +286,7 @@ pub extern "C" fn apd_start_scanner() -> i32 {
             }
             // Recreate a watcher that was aborted (for example when Bluetooth was disabled).
             guard.take();
+            ctx.manager.mark_lost();
             match crate::ble::BleWatcher::new() {
                 Ok(watcher) => {
                     let id = ctx.sessions.begin();
@@ -303,9 +304,10 @@ pub extern "C" fn apd_start_scanner() -> i32 {
                             crate::ble::WatcherState::Started => ctx
                                 .sessions
                                 .start(id, || emit(ApdEvent::ScannerStarted, None, 0)),
-                            crate::ble::WatcherState::Stopped => ctx
-                                .sessions
-                                .stop(id, || emit(ApdEvent::ScannerStopped, None, aux)),
+                            crate::ble::WatcherState::Stopped => ctx.sessions.stop(id, || {
+                                emit(ApdEvent::ScannerStopped, None, aux);
+                                ctx.manager.mark_lost();
+                            }),
                         }
                     }));
                     match watcher.start() {

@@ -70,4 +70,31 @@ mod tests {
         scan.stop(next, || panic!("duplicate stop"));
         scan.receive(next, || panic!("closed"));
     }
+
+    #[test]
+    fn stopping_waits_for_an_accepted_packet_before_clearing_the_cache() {
+        use std::sync::mpsc;
+        use std::thread;
+        let sessions = Sessions::default();
+        let id = sessions.begin();
+        sessions.start(id, || {});
+        let cache = Mutex::new(false);
+        thread::scope(|scope| {
+            let (started, received) = mpsc::channel();
+            let (resume, wait) = mpsc::channel();
+            let scan = &sessions;
+            let state = &cache;
+            scope.spawn(move || {
+                scan.receive(id, || {
+                    started.send(()).unwrap();
+                    wait.recv().unwrap();
+                    *state.lock() = true;
+                });
+            });
+            received.recv().unwrap();
+            scope.spawn(|| sessions.stop(id, || *cache.lock() = false));
+            resume.send(()).unwrap();
+        });
+        assert!(!*cache.lock());
+    }
 }
