@@ -223,22 +223,20 @@
                     <Button x:Name="MiniMenuButton" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="更多迷你操作" AutomationProperties.Name="更多迷你操作" Padding="0" Width="32" Height="32">
                         <FontIcon Glyph="&#xE712;" FontSize="14"/>
                         <Button.Flyout><MenuFlyout>
-                            <MenuFlyoutItem Text="电量速览" Tag="0" Click="MiniView_Click"/>
                             <MenuFlyoutItem Text="仅播放栏" Tag="1" Click="MiniView_Click"/>
-                            <MenuFlyoutItem x:Name="MiniPickFocus" Text="专注倒计时" Tag="2" Click="MiniView_Click"/>
-                            <MenuFlyoutItem Text="正在播放" Tag="3" Click="MiniView_Click"/>
-                            <MenuFlyoutSeparator/>
-                            <MenuFlyoutItem Text="停靠屏幕左上" Tag="LT" Click="Dock_Click"/>
-                            <MenuFlyoutItem Text="停靠屏幕右上" Tag="RT" Click="Dock_Click"/>
-                            <MenuFlyoutItem Text="停靠屏幕左下" Tag="LB" Click="Dock_Click"/>
-                            <MenuFlyoutItem Text="停靠屏幕右下" Tag="RB" Click="Dock_Click"/>
+                            <MenuFlyoutItem Text="下一种视图    Ctrl+Shift+M" Click="CycleMini_Click"/>
+                            <MenuFlyoutSubItem Text="停靠屏幕">
+                                <MenuFlyoutItem Text="左上角" Tag="LT" Click="Dock_Click"/>
+                                <MenuFlyoutItem Text="右上角" Tag="RT" Click="Dock_Click"/>
+                                <MenuFlyoutItem Text="左下角" Tag="LB" Click="Dock_Click"/>
+                                <MenuFlyoutItem Text="右下角" Tag="RB" Click="Dock_Click"/>
+                            </MenuFlyoutSubItem>
                             <MenuFlyoutSeparator/>
                             <MenuFlyoutItem Text="召回主窗口" Click="Compact_Click"/>
                             <MenuFlyoutItem Text="隐藏到托盘" Click="Hide_Click"/>
                             <MenuFlyoutItem Text="上一首" Tag="Previous" Click="MiniTransport_Click"/>
                             <MenuFlyoutItem Text="下一首" Tag="Next" Click="MiniTransport_Click"/>
-                            <MenuFlyoutItem Text="下一种视图" Click="CycleMini_Click"/>
-                            <MenuFlyoutItem Text="切回电量并隐藏媒体详情" Click="HideMiniTrack_Click"/>
+                            <MenuFlyoutItem x:Name="MiniHideMedia" Text="切回电量并隐藏媒体详情" Click="HideMiniTrack_Click"/>
                             <MenuFlyoutItem x:Name="MiniVolume" Text="系统音量" Click="MiniVolume_Click"/>
                         </MenuFlyout></Button.Flyout>
                     </Button>

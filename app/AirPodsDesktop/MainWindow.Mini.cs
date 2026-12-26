@@ -298,5 +298,6 @@ public sealed partial class MainWindow
         MiniPowerTab.IsChecked = _miniMode == 0;
         MiniFocusTab.IsChecked = _miniMode == 2;
         MiniMediaTab.IsChecked = _miniMode == 3;
+        MiniHideMedia.Visibility = Show(_miniMode == 3);
     }
 }

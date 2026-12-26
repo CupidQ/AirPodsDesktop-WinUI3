@@ -27,7 +27,6 @@ public sealed partial class MainWindow
         ShowPlayer.Visibility = Show(Studio.Catalog.Enabled("player"));
         MoreCommands.Visibility = Show(Studio.Catalog.Enabled("commands"));
         MoreMiniFocus.Visibility = Show(Studio.Catalog.Enabled("focus"));
-        MiniPickFocus.Visibility = MoreMiniFocus.Visibility;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(Transport,
             Studio.Catalog.Enabled("mediaInfo") ? "Ctrl+P 播放或暂停，右键或 Ctrl+I 查看正在播放" : "Ctrl+P 播放或暂停");
         // A disappearing tab stop should land on the menu that now contains its action.
