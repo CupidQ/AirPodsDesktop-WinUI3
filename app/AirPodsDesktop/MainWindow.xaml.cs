@@ -483,7 +483,7 @@ public sealed partial class MainWindow : Window
             AppWindow.Resize(size);
             AppWindow.Move(_restorePosition);
             if (_wasMaximized) presenter.Maximize();
-            MotionFx.Arrive(NavView, y: 10);
+            if (!App.Options.StaticMini) MotionFx.Arrive(NavView, y: 10);
             return;
         }
         _wasMaximized = presenter.State == OverlappedPresenterState.Maximized;

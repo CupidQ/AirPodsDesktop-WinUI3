@@ -25,8 +25,11 @@ public sealed partial class MainWindow
         var scale = RootGrid.XamlRoot.RasterizationScale;
         AppWindow.ResizeClient(new SizeInt32((int)((App.Options.MiniSize switch { 1 => 332, 2 => 540, _ => 390 }) * scale), (int)((_miniMode == 1 ? 96 : 226) * scale)));
         MiniReadings();
-        MotionFx.Arrive(MiniPanel, y: -8);
-        MotionFx.Fade(BottomBar, .7f);
+        if (!App.Options.StaticMini)
+        {
+            MotionFx.Arrive(MiniPanel, y: -8);
+            MotionFx.Fade(BottomBar, .7f);
+        }
     }
 
     private void MiniReadings()

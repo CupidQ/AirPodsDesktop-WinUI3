@@ -54,6 +54,7 @@ public sealed partial class StylePage : Page
         Switch("电量读数立即更新，不播放数字动画", p.StaticBattery, value => App.Options with { StaticBattery = value });
         Switch("停用封面过渡和缩放", p.StaticCover, value => App.Options with { StaticCover = value });
         Switch("停用信号等级变化动画", p.StaticSignal, value => App.Options with { StaticSignal = value });
+        Switch("关闭迷你视图切换动画", p.StaticMini, value => App.Options with { StaticMini = value });
         Group("媒体显示");
         Switch("打开播放器时隐藏曲目信息", p.ConcealTracks, value => App.Options with { ConcealTracks = value });
         Switch("不加载媒体封面", p.NoCovers, value => App.Options with { NoCovers = value });
