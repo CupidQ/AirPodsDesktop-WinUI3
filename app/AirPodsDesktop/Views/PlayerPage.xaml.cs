@@ -89,6 +89,7 @@ public sealed partial class PlayerPage : Page
             _ => "循环 · 未提供"
         };
         Restart.IsEnabled = controls?.IsPlaybackPositionEnabled == true;
+        StopButton.IsEnabled = controls?.IsStopEnabled == true;
         // Capabilities
     }
 
@@ -230,4 +231,7 @@ public sealed partial class PlayerPage : Page
 
     private async void Restart_Click(object sender, RoutedEventArgs e) =>
         await Command(async s => await s.TryChangePlaybackPositionAsync(s.GetTimelineProperties().MinSeekTime.Ticks));
+
+    private async void StopButton_Click(object sender, RoutedEventArgs e) =>
+        await Command(async s => await s.TryStopAsync());
 }
