@@ -44,5 +44,11 @@ internal static partial class Catalog
             if (use.Length == 0) return "暂无有效佩戴样本";
             return $"低电量使用 {use.Count(r=>r.Weak<=20)/(double)use.Length:P1} · 其中 ≤10% 有 {use.Count(r=>r.Weak<=10)} 点";
         }));
+        yield return new(group, "提醒阈值回放", "比较三档阈值下可能触发的双耳合计次数", () => Measure(rows => string.Join("\n", new[] {10,20,30}.Select(t =>
+        {
+            var alert = new BatteryAlerts();
+            var options = new DesktopPreferences { LowThreshold = t, CaseAlert = false };
+            return $"{t}% · {rows.Count(r => alert.Check(r.Device, options) != null)} 次";
+        }))));
     }
 }
