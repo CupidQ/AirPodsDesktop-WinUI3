@@ -3,10 +3,11 @@ namespace AirPodsDesktop.Services;
 internal sealed class ListeningTimer
 {
     private long _last;
+    public int Interruptions { get; private set; }
     public string Subject { get; set; } = "";
-    public sealed record Entry(DateTimeOffset End, long Milliseconds, string Subject)
+    public sealed record Entry(DateTimeOffset End, long Milliseconds, string Subject, int Interruptions)
     {
-        public override string ToString() => $"{End:HH:mm}   ·   {Milliseconds / 60_000d:0.#} 分钟  {Subject}";
+        public override string ToString() => $"{End:HH:mm}   ·   {Milliseconds / 60_000d:0.#} 分钟  ·  手动暂停 {Interruptions} 次  {Subject}";
     }
     private readonly List<Entry> _log = [];
     public IReadOnlyList<Entry> Log => _log;
@@ -32,7 +33,7 @@ internal sealed class ListeningTimer
     public int Round { get; private set; }
     public int Rounds { get; private set; }
     public bool Paused { get; private set; }
-    public void Pause(long now) { _last = now; Paused = !Paused; Changed?.Invoke(); }
+    public void Pause(long now) { _last = now; Paused = !Paused; if (Paused && !Resting) Interruptions++; Changed?.Invoke(); }
     public bool Active => Left > 0;
     public long Left { get; private set; }
     public long Duration { get; private set; }
@@ -47,6 +48,7 @@ internal sealed class ListeningTimer
         _rest = Math.Clamp(rest, 0, 60);
         Resting = false;
         Round = 1;
+        Interruptions = 0;
         Rounds = Math.Clamp(rounds, 1, 12);
         Left = Duration = Math.Clamp(minutes, 1, 180) * 60_000L;
         Changed?.Invoke();
@@ -67,7 +69,7 @@ internal sealed class ListeningTimer
         if (!Active && !Resting && Journal)
         {
             if (_log.Count == 60) _log.RemoveAt(0);
-            _log.Add(new Entry(DateTimeOffset.Now, Duration, Subject));
+            _log.Add(new Entry(DateTimeOffset.Now, Duration, Subject, Interruptions));
         }
         if (!Active) Finished?.Invoke();
         if (Left == 0 && Round < Rounds)
@@ -79,6 +81,7 @@ internal sealed class ListeningTimer
 
     private void Next()
     {
+        Interruptions = 0;
             Resting = !Resting && _rest > 0;
             if (!Resting) Round++;
             Left = Duration = (Resting ? _rest : Math.Clamp(_work, 1, 180)) * 60_000L;
