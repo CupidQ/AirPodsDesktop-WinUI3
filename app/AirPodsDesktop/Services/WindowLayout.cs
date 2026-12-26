@@ -55,4 +55,11 @@ internal readonly record struct WindowRect(int X, int Y, int Width, int Height)
     // Ignore the rounding error from a DPI transition. An intentional drag releases the anchor.
     public bool Near(WindowRect previous) =>
         Math.Abs((long)previous.X - X) <= 2 && Math.Abs((long)previous.Y - Y) <= 2;
+
+    public bool TitleVisible(WindowRect area)
+    {
+        long overlap = Math.Min((long)area.X + area.Width, (long)X + Width) - Math.Max(area.X, X);
+        return Y >= area.Y && (long)Y + Math.Min(32, Height) <= (long)area.Y + area.Height &&
+            overlap >= Math.Min(140, Width);
+    }
 }

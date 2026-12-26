@@ -591,6 +591,12 @@ public sealed partial class MainWindow : Window
         AppWindow.Show();
         if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter)
             presenter.Restore();
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored })
+        {
+            var current = CurrentBounds;
+            var area = WorkArea(CurrentScreen);
+            if (!current.TitleVisible(area)) Place(current.Inside(area));
+        }
         Activate();
     }
 

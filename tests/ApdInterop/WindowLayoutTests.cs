@@ -36,5 +36,12 @@ internal static class WindowLayoutTests
             Equal(false, start.Near(start with { X = -1603 }));
             Equal(false, start.Near(start with { Y = int.MinValue }));
         });
+        check("Tray rescue leaves intentionally overhanging windows alone if the title is usable", () =>
+        {
+            var area = new WindowRect(0, 48, 1280, 720);
+            Equal(false, new WindowRect(40, 12, 980, 760).TitleVisible(area));
+            Equal(false, new WindowRect(1190, 200, 660, 520).TitleVisible(area));
+            Equal(true, new WindowRect(730, 80, 660, 700).TitleVisible(area));
+        });
     }
 }
