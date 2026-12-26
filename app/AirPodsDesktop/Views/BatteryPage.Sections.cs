@@ -82,4 +82,10 @@ public sealed partial class BatteryPage
         double target = Math.Max(-100, info.Rssi - 10);
         if (target < RssiMinBox.Value) RssiMinBox.Value = target;
     }
+
+    private void InspectLink_Click(object sender, RoutedEventArgs e) =>
+        (App.MainWindow as MainWindow)?.SelectPage("Device");
+
+    private void Customize_Click(object sender, RoutedEventArgs e) =>
+        (App.MainWindow as MainWindow)?.SelectPage("Style");
 }

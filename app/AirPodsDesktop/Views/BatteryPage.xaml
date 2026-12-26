@@ -220,8 +220,10 @@
                                     <NumberBox x:Name="RssiMinBox" Width="130" HorizontalAlignment="Left" Minimum="-100" Maximum="0" SmallChange="5" Value="-80" SpinButtonPlacementMode="Compact" ValueChanged="RssiMin_Changed" AutomationProperties.Name="最低信号强度 dBm"/>
                                 </StackPanel>
                             </Grid>
+                            <HyperlinkButton Content="查看设备与连接状态" Click="InspectLink_Click"/>
                             <TextBlock x:Name="SignalAdvice" Style="{StaticResource SecondaryTextStyle}"/>
                             <HyperlinkButton x:Name="IncludeDetected" Content="放宽到当前信号以下 10 dBm" Click="IncludeDetected_Click"/>
+                            <HyperlinkButton Content="更多外观和动画设置" Click="Customize_Click"/>
                             <Grid x:Name="PreferenceRow3" ColumnSpacing="24" RowSpacing="12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
