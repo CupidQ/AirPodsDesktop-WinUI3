@@ -59,4 +59,10 @@ internal sealed class NoticeQueue
         _pending.RemoveAll(item => item.Kind == kind);
         if (Current?.Kind == kind) Dismiss();
     }
+
+    public void OnlyTimer()
+    {
+        _pending.RemoveAll(item => item.Kind != NoticeKind.Focus);
+        if (Current?.Kind != NoticeKind.Focus) Dismiss();
+    }
 }

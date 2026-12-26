@@ -54,5 +54,17 @@ internal static class NoticeQueueTests
             queue.Cancel(NoticeKind.Lid);
             Equal(0, queue.Count);
         });
+        check("Focusing clears regular messages but retains the timer boundary", () =>
+        {
+            var queue = new NoticeQueue();
+            queue.Offer(new(NoticeKind.LowBattery, "low", "", 0));
+            queue.Take(0);
+            queue.Offer(new(NoticeKind.Focus, "focus", "", 0));
+            queue.Offer(new(NoticeKind.Lid, "", "", 0));
+            queue.OnlyTimer();
+            Equal<Notice?>(null, queue.Current);
+            Equal(NoticeKind.Focus, queue.Take(1)!.Kind);
+            Equal(0, queue.Count);
+        });
     }
 }

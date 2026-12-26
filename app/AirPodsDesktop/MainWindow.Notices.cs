@@ -73,6 +73,11 @@ public sealed partial class MainWindow
             ClearNotices();
             return;
         }
+        if ((_notices.Current != null || _notices.Count > 0) && QuietReason() == QuietHours.Reason.Focusing)
+        {
+            _notices.OnlyTimer();
+            if (_notices.Current == null) BatteryNotice.IsOpen = false;
+        }
         if (BatteryNotice.IsOpen && Environment.TickCount64 >= _hideNotice) BatteryNotice.IsOpen = false;
         if (!BatteryNotice.IsOpen && (_notices.Current != null || _notices.Count > 0))
         {
