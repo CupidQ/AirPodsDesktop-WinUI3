@@ -9,6 +9,7 @@
                 <ComboBox x:Name="Sources" HorizontalAlignment="Stretch" PlaceholderText="选择播放器" AutomationProperties.Name="选择播放器" SelectionChanged="Source_Changed" />
                 <Button Grid.Column="1" Content="刷新" Click="Refresh_Click" />
             </Grid>
+            <ToggleSwitch x:Name="Simple" Header="精简显示" OnContent="只显示可用控制" OffContent="显示全部" Toggled="Simple_Toggled" />
             <TextBlock Text="这里的按钮只控制所选播放器。底栏与入耳联动跟随系统当前会话。" Style="{StaticResource SecondaryTextStyle}" />
             <Border Background="{ThemeResource HeroBrush}" Padding="22" CornerRadius="22">
                 <StackPanel Spacing="14">

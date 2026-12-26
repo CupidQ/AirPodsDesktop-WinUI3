@@ -100,6 +100,11 @@ public sealed partial class PlayerPage : Page
                 (controls.IsPreviousEnabled,"上一首"),(controls.IsRepeatEnabled,"循环"),(controls.IsShuffleEnabled,"随机"),
                 (controls.IsPlaybackRateEnabled,"倍速"),(controls.IsPlaybackPositionEnabled,"进度")
             }.Where(x=>x.Item1).Select(x=>x.Item2));
+        if (!_busy)
+        {
+            foreach (var button in new Control[] { Rate, Loop, Restart, StopButton, Seek, Shuffle, Prev, Next })
+                button.Visibility = Simple.IsOn && !button.IsEnabled ? Visibility.Collapsed : Visibility.Visible;
+        }
         // Capabilities
     }
 
@@ -287,4 +292,6 @@ public sealed partial class PlayerPage : Page
         TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
         if (!_private && Current is { } s) _ = MetadataAsync(s, _revision);
     }
+
+    private void Simple_Toggled(object sender, RoutedEventArgs e) { if (IsLoaded) UpdateActions(); }
 }
