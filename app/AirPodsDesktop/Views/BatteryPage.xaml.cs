@@ -52,6 +52,8 @@ public sealed partial class BatteryPage : Page
         WornOnly.IsOn = App.Options.WornAlertsOnly;
         FullAlert.IsOn = App.Options.FullAlert;
         QuietNight.IsOn = App.Options.QuietNight;
+        DuringFocus.IsOn = App.Options.QuietFocus;
+        DuringFocus.IsEnabled = Studio.Catalog.Enabled("focus");
         BreakReminder.IsOn = App.Options.BreakReminder;
         LostAlert.IsOn = App.Options.LostAlert;
         LowLevel.SelectedIndex = Math.Clamp(App.Options.LowThreshold / 10, 0, 3);
@@ -217,6 +219,7 @@ public sealed partial class BatteryPage : Page
             LostAlert = LostAlert.IsOn,
             BreakReminder = BreakReminder.IsOn,
             QuietNight = QuietNight.IsOn,
+            QuietFocus = DuringFocus.IsOn,
             FullAlert = FullAlert.IsOn,
             CaseAlert = CaseAlert.IsOn,
             WornAlertsOnly = WornOnly.IsOn,

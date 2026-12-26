@@ -118,6 +118,7 @@
                         <TextBlock Text="只发送提醒，无法限制或停止充电。" Style="{StaticResource SecondaryTextStyle}"/>
                     </StackPanel>
                     <TextBlock x:Name="QuietState" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
+                    <ToggleSwitch x:Name="DuringFocus" Header="专注时暂停常规提醒" OnContent="保留计时结束提示" OffContent="按原规则提醒" Toggled="Alerts_Toggled"/>
                     <ToggleSwitch x:Name="QuietNight" Header="定时免打扰" OffContent="未启用排程" Toggled="Alerts_Toggled" />
                     <Expander x:Name="ScheduleEditor" Header="设置免打扰时段" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="12">
