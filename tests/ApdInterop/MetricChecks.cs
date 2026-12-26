@@ -20,6 +20,7 @@ internal static partial class Catalog
         var tools = new List<Tool>();
         tools.AddRange(SignalTools());
         tools.AddRange(PowerTools());
+        tools.AddRange(WearTools());
         foreach (var tool in tools)
         {
             foreach (var kind in new[] { "missing", "charging", "wear", "changes" })

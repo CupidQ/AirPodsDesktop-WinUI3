@@ -18,5 +18,6 @@
     <Compile Include="../../app/AirPodsDesktop/Studio/Tool.cs" Link="Tool.cs" />
     <Compile Include="../../app/AirPodsDesktop/Studio/SignalTools.cs" Link="SignalTools.cs" />
     <Compile Include="../../app/AirPodsDesktop/Studio/PowerTools.cs" Link="PowerTools.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/WearTools.cs" Link="WearTools.cs" />
   </ItemGroup>
 </Project>

@@ -5,6 +5,8 @@ namespace AirPodsDesktop.Studio;
 internal readonly record struct Reading(DateTimeOffset At, DeviceInfo Device, int Segment)
 {
     public int Signal => Device.Rssi;
+    public int Wear => (Device.Left.IsInEar ? 1 : 0) + (Device.Right.IsInEar ? 2 : 0);
+    public string Side => Wear switch { 1 => "左耳", 2 => "右耳", 3 => "双耳", _ => "未佩戴" };
     public int L => Device.Left.Percent;
     public int R => Device.Right.Percent;
     public int C => Device.Case.Percent;
@@ -42,5 +44,33 @@ internal static partial class Readings
             return values.Length == 0 ? "未报告" : render(values);
         }
         return $"左耳 {Summarize(r => r.L)}\n右耳 {Summarize(r => r.R)}\n充电盒 {Summarize(r => r.C)}";
+    }
+
+    internal sealed record Span(Reading First, Reading Last, int Count)
+    {
+        public double Seconds => (Last.At - First.At).TotalSeconds;
+    }
+
+    public static IEnumerable<Span> Runs(Reading[] rows, Func<Reading,int> key)
+    {
+        int first = 0;
+        for (int i = 1; i <= rows.Length; i++)
+        {
+            if (i < rows.Length && rows[i-1].Segment == rows[i].Segment &&
+                (rows[i].At - rows[i-1].At).TotalSeconds is > 0 and <= 3 &&
+                key(rows[i-1]) == key(rows[i])) continue;
+            yield return new Span(rows[first], rows[i-1], i-first);
+            first = i;
+        }
+    }
+
+    public static string Durations(Reading[] rows, Func<Reading,string> key) =>
+        string.Join("\\n", Pairs(rows).GroupBy(p => key(p.A)).Select(g =>
+            $"{g.Key} · {g.Sum(p => (p.B.At-p.A.At).TotalSeconds):0.#} 秒")) is { Length: > 0 } result ? result : "缺少连续采样";
+
+    public static string Timeline(IEnumerable<Span> spans)
+    {
+        var list = spans.TakeLast(8).Select(s => $"{s.First.At:HH:mm:ss}  {s.First.Side}  ·  {s.Count} 点").ToArray();
+        return list.Length > 0 ? string.Join("\\n", list) : "没有匹配时段";
     }
 }
