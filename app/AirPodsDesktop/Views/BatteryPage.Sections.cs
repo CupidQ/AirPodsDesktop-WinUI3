@@ -72,7 +72,7 @@ public sealed partial class BatteryPage
         }
         var p = App.Options;
         string trigger = p.SingleEar ? "摘下最后一只" : "摘下任意一只";
-        string resume = p.PauseOnly ? "戴回后手动播放" : "两分钟内戴回可恢复原会话";
+        string resume = p.PauseOnly ? "戴回后手动播放" : "两分钟内戴回可恢复本程序暂停的内容，切歌或手动操作后取消";
         PlaybackRule.Text = $"{trigger} {p.DelayMs} 毫秒后暂停。{resume}。";
     }
 

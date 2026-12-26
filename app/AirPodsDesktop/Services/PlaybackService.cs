@@ -58,9 +58,8 @@ internal sealed partial class PlaybackService
 
     public void Reset()
     {
-        _revision++;
+        InvalidateAutomatic();
         _worn = null;
-        _ears.Reset();
     }
 
     public void Observe(DeviceInfo? state, bool enabled)
@@ -84,7 +83,7 @@ internal sealed partial class PlaybackService
             if (session == null) { _ears.Reset(); return; }
             await Task.Delay(Math.Clamp(App.Options.DelayMs, 250, 1500));
             if (revision != _revision) return;
-            if (!ReferenceEquals(_manager?.GetCurrentSession(), session)) { _ears.Reset(); return; }
+            if (!ReferenceEquals(_observed, session) || !ReferenceEquals(_manager?.GetCurrentSession(), session)) { _ears.Reset(); return; }
             var result = await _commands.RunAsync(session, async () =>
             {
                 await _ears.ApplyAsync(worn, new Player(session));
