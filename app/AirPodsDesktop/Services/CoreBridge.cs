@@ -111,7 +111,6 @@ public sealed unsafe partial class CoreBridge : IDisposable
     {
         var previous = GetSettings();
         var rebinding = previous.BoundDeviceAddress != s.BoundDeviceAddress;
-        if (previous.AutoStart != s.AutoStart) StartupService.SetEnabled(s.AutoStart);
         unsafe
         {
             Native.ApdSettings n = new()
@@ -123,7 +122,7 @@ public sealed unsafe partial class CoreBridge : IDisposable
                 AutoStart = (byte)(s.AutoStart ? 1 : 0),
                 ShowPopupOnConnect = (byte)(s.ShowPopupOnConnect ? 1 : 0),
             };
-            Native.apd_set_settings(n);
+            CoreSettings.Commit(previous.AutoStart, s.AutoStart, StartupService.Change, () => Native.apd_set_settings(n));
             // Native drops any cached snapshot on rebind. Invalidate older queued work
             // after the atomic update, then read back the new state in case it arrived.
             if (rebinding)

@@ -19,4 +19,26 @@ internal static class CoreSettings
     {
         if (code != 0) throw new IOException(Message(code));
     }
+
+    internal static void Commit(bool previousLogin, bool nextLogin, Func<bool, Action> setLogin, Func<int> save)
+    {
+        Action? rollback = null;
+        try
+        {
+            if (previousLogin != nextLogin) rollback = setLogin(nextLogin);
+            Check(save());
+        }
+        catch (Exception error)
+        {
+            try { rollback?.Invoke(); }
+            catch (Exception restore)
+            {
+                throw new IOException("设备设置未保存，登录启动项无法还原。请在 Windows 启动应用中确认。",
+                    new AggregateException(error, restore));
+            }
+            if (error is UnauthorizedAccessException or System.Security.SecurityException)
+                throw new IOException("Windows 拒绝了登录启动设置，请检查账户权限。", error);
+            throw;
+        }
+    }
 }
