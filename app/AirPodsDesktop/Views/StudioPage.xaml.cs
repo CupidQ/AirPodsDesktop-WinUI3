@@ -290,19 +290,26 @@ public sealed partial class StudioPage : Page
         var power = gap || group == "续航分析";
         var wear = !gap && group == "佩戴节奏";
         var charge = !gap && group == "充电检查";
-        var values = rows.Select(r => (double)(gap ? (r.Known ? r.Gap : -1) : charge ? r.Charge : wear ? r.Wear : power ? r.Weak : r.Signal)).Where(x => !power || x >= 0).ToArray();
-        if (values.Length < 2) { Chart.Visibility = Visibility.Collapsed; return; }
-        var low = wear || charge ? 0 : values.Min();
-        var high = wear || charge ? 3 : values.Max();
+        var values = rows.Select(r => (double)(gap ? (r.Known ? r.Gap : -1) : charge ? r.Charge : wear ? r.Wear : power ? r.Weak : r.Signal)).ToArray();
+        var valid = values.Where(v => !power || v >= 0).ToArray();
+        if (valid.Length < 2)
+        {
+            Series.Points = new Microsoft.UI.Xaml.Media.PointCollection();
+            Legend.Text = "已知电量不足，请选择其他指标。";
+            return;
+        }
+        var low = wear || charge ? 0 : valid.Min();
+        var high = wear || charge ? 3 : valid.Max();
         var points = new Microsoft.UI.Xaml.Media.PointCollection();
         int stride = Math.Max(1, values.Length / 400);
         for (int i = 0; i < values.Length; i += stride)
         {
+            if (power && values[i] < 0) continue;
             var y = high == low ? 50 : 90 - 80 * (values[i] - low) / (high - low);
             points.Add(new Windows.Foundation.Point(8 + width * i / (values.Length - 1), y));
         }
         Series.Points = points;
-        Legend.Text = gap ? $"左右差距 {low:0}–{high:0} 个百分点" : charge ? "充电状态 · 从低到高：未充 / 左 / 右 / 双耳" : wear ? "佩戴状态 · 从低到高：未佩戴 / 左 / 右 / 双耳" : power ? $"双耳较低电量 {low:0}–{high:0}% · 仅展示有效点" : $"信号   {low:0} 至 {high:0} dBm    ·    每秒采样，横轴按采样顺序";
+        Legend.Text = gap ? $"左右差距 {low:0}–{high:0} 个百分点" : charge ? "充电状态 · 从低到高：未充 / 左 / 右 / 双耳" : wear ? "佩戴状态 · 从低到高：未佩戴 / 左 / 右 / 双耳" : power ? $"双耳较低电量 {low:0}–{high:0}% · 缺失点沿用原始时间位置，连线仅供参考" : $"信号   {low:0} 至 {high:0} dBm    ·    每秒采样，横轴按采样顺序";
     }
 
     private bool _compact;
