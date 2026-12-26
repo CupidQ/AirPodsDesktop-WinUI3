@@ -36,6 +36,9 @@ public sealed partial class FocusPage
         RoundList.ItemsSource = _filtered = entries.ToArray();
         if (selected is Entry row && _filtered.Contains(row)) RoundList.SelectedItem = selected;
         var total = _filtered.Sum(r => r.Milliseconds) / 60_000d;
+        var goal = Target.Value > 0 ? Target.Value : 120;
+        TargetProgress.Value = Math.Min(100, total * 100 / goal);
+        TargetStatus.Text = total >= goal ? "已达成目标" : $"还差 {goal - total:0.#} 分钟";
         Distribution.Children.Clear();
         foreach (var group in _filtered.GroupBy(r => r.Subject).OrderByDescending(g => g.Sum(r => r.Milliseconds)))
         {
@@ -51,4 +54,5 @@ public sealed partial class FocusPage
     private void Query_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) RenderJournal(true); }
     private void Review_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) RenderJournal(true); }
     private void Continuous_Click(object sender, RoutedEventArgs e) => RenderJournal(true);
+    private void Target_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args) { if (IsLoaded) RenderJournal(true); }
 }
