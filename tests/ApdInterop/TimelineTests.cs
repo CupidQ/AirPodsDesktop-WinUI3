@@ -69,5 +69,25 @@ internal static class TimelineTests
                 Equal(TimeSpan.FromSeconds(Math.Min(15, length)), t.AtPercent(t.Step(15)));
             }
         });
+        check("Randomly generated provider limits never produce unsafe absolute targets", () =>
+        {
+            var rng = new Random(901);
+            for (int i = 0; i < 3000; i++)
+            {
+                TimeSpan Any() => TimeSpan.FromTicks(rng.NextInt64(long.MinValue, long.MaxValue));
+                var start = Any();
+                var end = Any();
+                var min = Any();
+                var max = Any();
+                var t = MediaTimeline.Read(start, end, Any(), min, max, true, rng.NextDouble() * 8 - 2,
+                    DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch.AddDays(3));
+                Equal(true, t.Position >= TimeSpan.Zero && t.Position <= t.Duration);
+                if (t.SeekBy(Any()) is { } result)
+                {
+                    Equal(true, start.Ticks <= result && result <= end.Ticks);
+                    Equal(true, min.Ticks <= result && result <= max.Ticks);
+                }
+            }
+        });
     }
 }
