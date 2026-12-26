@@ -20,6 +20,7 @@ public sealed partial class PlayerPage
         _removed = null;
         FilterMarks.Text = "";
         _origin = null;
+        NoteStatus.Text = "";
         _marks.Clear();        _marks.Clear();
         _moment = _length = TimeSpan.Zero;
         ShowMarks();
@@ -164,5 +165,12 @@ public sealed partial class PlayerPage
     private async void Tail_Click(object sender, RoutedEventArgs e)
     {
         await GoToAsync(_length - TimeSpan.FromMinutes(1));
+    }
+
+    private void Range_Click(object sender, RoutedEventArgs e)
+    {
+        if (MarkList.SelectedItem is not Mark m) return;
+        var end = _marks.Where(x=>x.At > m.At).MinBy(x=>x.At)?.At ?? _length;
+        NoteStatus.Text = $"至下一标记或片尾还剩 {Stamp(end-m.At)}";
     }
 }

@@ -52,6 +52,8 @@
                     <Button Content="前进指定秒数" Click="SkipBy_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="回听指定秒数" Click="ReplayBy_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="跳至最后一分钟" Click="Tail_Click" HorizontalAlignment="Stretch"/>
+                    <TextBlock x:Name="NoteStatus" TextWrapping="Wrap" />
+                    <Button Content="书签间距" Click="Range_Click" HorizontalAlignment="Stretch"/>
                     <!-- actions -->
                 </StackPanel>
             </Expander>
