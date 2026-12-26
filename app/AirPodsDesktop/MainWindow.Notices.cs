@@ -17,7 +17,7 @@ public sealed partial class MainWindow
         App.Quiet.Snooze(minutes, Environment.TickCount64);
         RefreshMute();
         if (minutes > 0) BatteryNotice.IsOpen = false;
-        if (ContentFrame.Content is Views.BatteryPage page) page.ShowQuietState();
+        if (ContentFrame.Content is Views.BatteryPage page) page.RefreshQuietStatus();
     }
 
     private int _muteMinutes;

@@ -20,10 +20,10 @@ public sealed partial class BatteryPage
         CustomDays.Visibility = QuietPattern.SelectedIndex == 3 ? Visibility.Visible : Visibility.Collapsed;
         QuietDescription.Text = QuietHours.Description(App.Options);
         _lastQuiet = null;
-        RefreshQuietStatus();        RefreshQuietStatus();
+        RefreshQuietStatus();
     }
 
-    private (QuietHours.Reason Reason, int Minutes, bool Enabled, int Hour)? _lastQuiet;
+    private (QuietHours.Reason Reason, int Minutes, bool Enabled, DateTime Minute)? _lastQuiet;
 
     internal void RefreshQuietStatus()
     {
@@ -31,9 +31,10 @@ public sealed partial class BatteryPage
         int minutes = (int)Math.Ceiling(App.Quiet.Remaining(Environment.TickCount64).TotalMinutes);
         var reason = window.QuietReason();
         bool enabled = Studio.Catalog.Enabled("notices");
-        if (_lastQuiet == (reason, minutes, enabled, DateTime.Now.Hour)) return;
-        _lastQuiet = (reason, minutes, enabled, DateTime.Now.Hour);
         var now = DateTime.Now;
+        var minute = now.AddTicks(-(now.Ticks % TimeSpan.TicksPerMinute));
+        if (_lastQuiet == (reason, minutes, enabled, minute)) return;
+        _lastQuiet = (reason, minutes, enabled, minute);
         NextChange.Visibility = App.Options.QuietNight && enabled ? Visibility.Visible : Visibility.Collapsed;
         var next = QuietHours.NextChange(App.Options, now);
         string action = QuietHours.Scheduled(App.Options, now) ? "结束" : "开始";
@@ -54,7 +55,7 @@ public sealed partial class BatteryPage
         var p = App.Options;
         int value = (int)args.NewTime.TotalMinutes;
         if (value is < 0 or >= 1440 || value % 15 != 0) return;
-        var next = sender == QuietStart ? p with { QuietFrom = value } : p with { QuietUntil = value };
+        var next = sender is TimePicker picker && picker == QuietStart ? p with { QuietFrom = value } : p with { QuietUntil = value };
         if (next != p) SaveDesktop(next);
     }
 
