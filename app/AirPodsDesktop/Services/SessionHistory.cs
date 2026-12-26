@@ -34,5 +34,9 @@ internal sealed class SessionHistory
             Add(now, "连接", $"发现 {next.ModelName}");
             old = null;
         }
+        if (old?.Left.Percent != next.Left.Percent || old?.Right.Percent != next.Right.Percent ||
+            old?.Case.Percent != next.Case.Percent || old.Left.IsCharging != next.Left.IsCharging ||
+            old.Right.IsCharging != next.Right.IsCharging || old.Case.IsCharging != next.Case.IsCharging)
+            Add(now, "电量", $"左 {next.Left.Display}   右 {next.Right.Display}   盒 {next.Case.Display}");
     }
 }
