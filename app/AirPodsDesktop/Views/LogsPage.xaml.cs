@@ -126,6 +126,8 @@ public sealed partial class LogsPage : Page
     {
         if (!_isLoaded) return;
         var rows = LogExplorer.Filter(_entries, Query.Text, Severity.SelectedIndex).ToArray();
+        if (!string.IsNullOrWhiteSpace(Exclude.Text))
+            rows = rows.Where(x => !x.Contains(Exclude.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
         if (Newest.IsChecked) Array.Reverse(rows);
         Counts.Text = $"匹配 {rows.Length} / {_entries.Length}    警告 {rows.Count(x => LogExplorer.Level(x) == 1)}    错误 {rows.Count(x => LogExplorer.Level(x) == 2)}";
         if (GroupRepeats.IsChecked) rows = LogExplorer.Group(rows).ToArray();

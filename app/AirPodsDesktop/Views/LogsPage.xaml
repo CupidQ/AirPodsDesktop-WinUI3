@@ -13,6 +13,11 @@
             <ComboBox x:Name="LogFiles" AutomationProperties.Name="日志日期" HorizontalAlignment="Stretch" SelectionChanged="LogFiles_Changed">
                 <ComboBoxItem Content="自动跟随最新日志" />
             </ComboBox>
+            <Expander Header="高级检索" HorizontalAlignment="Stretch">
+                <StackPanel Spacing="8">
+                    <TextBox x:Name="Exclude" PlaceholderText="排除关键词" AutomationProperties.Name="排除关键词" TextChanged="Query_Changed" />
+                </StackPanel>
+            </Expander>
             <TextBox x:Name="Query" PlaceholderText="搜索日志，保留关联的多行异常" AutomationProperties.Name="搜索日志" TextChanged="Query_Changed" />
             <StackPanel Orientation="Horizontal" Spacing="6">
                 <ComboBox x:Name="Severity" AutomationProperties.Name="日志级别" SelectionChanged="Severity_Changed" SelectedIndex="0">
