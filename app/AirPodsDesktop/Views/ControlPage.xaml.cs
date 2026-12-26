@@ -63,7 +63,7 @@ public sealed partial class ControlPage : Page
             ConnectionText.Text = state.Device is null ? state.Message : $"{state.Device.Name}：{state.Message}";
             ModeText.Text = "当前听音模式：" + (state.ListeningMode switch
             { 1 => "关闭", 2 => "降噪", 3 => "通透", 4 => "自适应", _ => "等待耳机回传" });
-            ModeSelector.SelectedIndex = state.ListeningMode is >= 2 and <= 4 ? state.ListeningMode.Value - 2 : -1;
+            ModeSelector.SelectedIndex = state.ListeningMode is >= 1 and <= 4 ? state.ListeningMode.Value - 1 : -1;
             ConversationCheck.IsChecked = state.ConversationAwareness;
             OneEarCheck.IsChecked = state.OneEarAnc;
             DuckCheck.IsChecked = state.DuckEnabled;
