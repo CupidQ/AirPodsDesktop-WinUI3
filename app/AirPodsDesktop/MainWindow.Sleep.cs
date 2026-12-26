@@ -77,9 +77,12 @@ public sealed partial class MainWindow
     private void CustomSleep_Click(object sender, RoutedEventArgs e) =>
         DispatcherQueue.TryEnqueue(OpenSleepEditor);
 
+    private Flyout? _sleepEditor;
     private void OpenSleepEditor()
     {
-        if (_exiting || !RootGrid.IsLoaded) return;
+        if (_exiting || !RootGrid.IsLoaded || _sleepEditor?.IsOpen == true) return;
+        if (Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(RootGrid.XamlRoot)
+            .Any(p => p.Child is ContentDialog)) return;
         if (_restoreBounds.HasValue && RootGrid.ActualHeight < 200) ToggleMini();
         var editor = new Views.SleepEditor();
         editor.LoadPlan(_sleep);
@@ -95,6 +98,11 @@ public sealed partial class MainWindow
         {
             panel.Hide();
             _ = SetSleepAsync(minutes, follow);
+        };
+        _sleepEditor = panel;
+        panel.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_sleepEditor, panel)) _sleepEditor = null;
         };
         panel.ShowAt(SleepBadge.Visibility == Visibility.Visible ? SleepBadge : MoreButton);
     }

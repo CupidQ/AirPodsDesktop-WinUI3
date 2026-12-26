@@ -59,6 +59,7 @@ public sealed partial class MainWindow : Window
             {
                 if (NowPlayingPanel.IsOpen) NowPlayingPanel.Hide();
                 MotionFx.Finish();
+                _sleepEditor?.Hide();
             }
         };
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));

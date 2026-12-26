@@ -16,6 +16,7 @@ public sealed partial class MainWindow
         if (ContentFrame.Content is PlayerPage player) player.SetPlayerVisible(false);
         if (ContentFrame.Content is StylePage style) style.CancelThemePreview();
         if (NowPlayingPanel.IsOpen) NowPlayingPanel.Hide();
+        _sleepEditor?.Hide();
         UpdateCaptionInsets();
         HeaderMessages.MaxHeight = _miniMode == 1 ? 48 : 102;
         _miniMode = MiniLayout.Resolve(_miniMode, Studio.Catalog.Enabled("focus"));
