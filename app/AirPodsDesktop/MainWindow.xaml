@@ -28,6 +28,9 @@
                     <TextBlock x:Name="WindowLabel" Grid.Column="1" Text="AirPods Desktop" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </Grid>
                 <StackPanel x:Name="TitleActions" Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal" Spacing="2">
+                    <Button x:Name="TitleFind" Style="{StaticResource SubtleButtonStyle}" Click="TitleFind_Click" ToolTipService.ToolTip="搜索功能" AutomationProperties.Name="搜索功能" Padding="8" MinHeight="0">
+                        <FontIcon Glyph="&#xE721;" FontSize="13"/>
+                    </Button>
                     <!-- titleButtons -->
                 </StackPanel>
             </Grid>
