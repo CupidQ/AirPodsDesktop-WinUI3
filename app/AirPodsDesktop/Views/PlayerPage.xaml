@@ -31,12 +31,12 @@
                     <TextBlock x:Name="Clock" HorizontalAlignment="Center" />
                     <Slider x:Name="Position" Minimum="0" Maximum="100" IsEnabled="False" AutomationProperties.Name="播放位置" />
                     <Button x:Name="Seek" Content="跳到所选位置" HorizontalAlignment="Center" Click="Seek_Click" />
-                    <StackPanel x:Name="TransportRow" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-                        <Button x:Name="Prev" AutomationProperties.Name="上一首" Click="Prev_Click"><FontIcon Glyph="&#xE892;"/></Button>
+                    <StackPanel x:Name="TransportRow" VerticalAlignment="Center" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                        <Button Style="{StaticResource SubtleButtonStyle}" Width="44" Height="44" Padding="0" CornerRadius="22" x:Name="Prev" AutomationProperties.Name="上一首" Click="Prev_Click"><FontIcon Glyph="&#xE892;"/></Button>
                         <Button x:Name="PlayButton" Click="Play_Click" Style="{StaticResource PrimaryButtonStyle}" CornerRadius="26" Width="50" Height="50" Padding="0" AutomationProperties.Name="播放或暂停" IsEnabled="False">
                             <FontIcon x:Name="PlayGlyph" Glyph="&#xE768;" FontSize="20"/>
                         </Button>
-                        <Button x:Name="Next" AutomationProperties.Name="下一首" Click="Next_Click"><FontIcon Glyph="&#xE893;"/></Button>
+                        <Button Style="{StaticResource SubtleButtonStyle}" Width="44" Height="44" Padding="0" CornerRadius="22" x:Name="Next" AutomationProperties.Name="下一首" Click="Next_Click"><FontIcon Glyph="&#xE893;"/></Button>
                     </StackPanel>
                     </StackPanel>
                 </Grid>
