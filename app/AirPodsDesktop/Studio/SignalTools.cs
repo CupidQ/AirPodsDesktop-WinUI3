@@ -75,5 +75,9 @@ internal static partial class Catalog
         }));
         yield return new(group, "分钟摘要", "最近五个分钟桶内的均值和样本量", () => Measure(rows => string.Join("\n", rows.GroupBy(r => r.At.ToUnixTimeSeconds() / 60).TakeLast(5)
             .Select(g => $"{g.First().At:HH:mm}   {g.Average(r => r.Signal):0.0} dBm · {g.Count()} 点"))));
+        yield return new(group, "平滑信号", "按指数移动平均降低瞬时跳动影响", () => Measure(rows => {
+            var ema = rows.Skip(1).Aggregate((double)rows[0].Signal, (value, r) => value * 0.8 + r.Signal * 0.2);
+            return $"平滑值 {ema:0.0} dBm · 最新 {rows[^1].Signal} dBm";
+        }));
     }
 }
