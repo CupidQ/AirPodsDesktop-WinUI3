@@ -61,6 +61,7 @@ public sealed partial class VolumePanel : UserControl
     private void SetBusy(bool busy)
     {
         Refresh.IsEnabled = !busy;
+        Role.IsEnabled = !busy;
         Reading.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -70,5 +71,15 @@ public sealed partial class VolumePanel : UserControl
         ToolTipService.SetToolTip(Destination, Destination.Text);
         Level.Text = $"{device.Stamp.Level}%";
         Status.Text = device.Stamp.Muted ? "已静音" : "当前 Windows 输出音量";
+    }
+
+    private async void Role_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || Role.SelectedIndex < 0 || _busy) return;
+        _role = Role.SelectedIndex;
+        _device = null;
+        Controls.Visibility = Visibility.Collapsed;
+        Destination.Text = Status.Text = Level.Text = "";
+        await UpdateAsync();
     }
 }

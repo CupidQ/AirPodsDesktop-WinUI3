@@ -4,6 +4,11 @@
     <ScrollViewer MaxHeight="420" HorizontalContentAlignment="Stretch">
         <StackPanel x:Name="Body" Width="280" Spacing="10" Padding="4">
             <TextBlock Text="系统音量" FontSize="20" FontWeight="SemiBold"/>
+            <ComboBox x:Name="Role" SelectedIndex="0" SelectionChanged="Role_Changed"
+                      AutomationProperties.Name="要调整的输出" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="媒体播放"/>
+                <ComboBoxItem Content="通话输出"/>
+            </ComboBox>
             <TextBlock x:Name="Destination" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
             <ProgressBar x:Name="Reading" IsIndeterminate="True" AutomationProperties.Name="正在读取输出"/>
             <TextBlock x:Name="Level" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource BrandBrush}"/>
