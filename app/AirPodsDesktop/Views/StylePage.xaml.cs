@@ -26,6 +26,12 @@ public sealed partial class StylePage : Page
         var matches = StyleOption.All.Where(o => o.Matches(terms) &&
             (ModifiedOnly.IsChecked != true || o.Modified(p))).ToArray();
         MatchCount.Text = matches.Length == 0 ? "没有匹配项" : $"{matches.Length} 项设置";
+        bool filtering = terms.Length != 0 || ModifiedOnly.IsChecked == true;
+        ResetSearch.Visibility = filtering ? Visibility.Visible : Visibility.Collapsed;
+        Recovery.Visibility = !filtering || App.Preferences.Status != PreferenceStore.State.Ready ? Visibility.Visible : Visibility.Collapsed;
+        Presets.Visibility = !filtering && Studio.Catalog.Enabled("profiles") ? Visibility.Visible : Visibility.Collapsed;
+        MotionDemo.Visibility = matches.Any(o => o.Section == "动画") ? Visibility.Visible : Visibility.Collapsed;
+        if (filtering) MotionDemo.IsExpanded = MotionDemo.Visibility == Visibility.Visible;
         foreach (var group in matches.GroupBy(o => o.Section))
         {
             if (group.Key == "动画") _panel = MotionControls;
@@ -113,4 +119,12 @@ public sealed partial class StylePage : Page
     }
 
     private void ChangeFilter_Click(object sender, RoutedEventArgs args) => Build();
+
+    private void ResetSearch_Click(object sender, RoutedEventArgs args)
+    {
+        ModifiedOnly.IsChecked = false;
+        FindOption.Text = "";
+        Build();
+        FindOption.Focus(FocusState.Keyboard);
+    }
 }

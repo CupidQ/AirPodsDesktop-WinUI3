@@ -12,6 +12,7 @@
                 <TextBlock Grid.Column="1" x:Name="MatchCount" Style="{StaticResource SecondaryTextStyle}"
                            VerticalAlignment="Center" HorizontalAlignment="Right" AutomationProperties.LiveSetting="Polite"/>
             </Grid>
+            <HyperlinkButton x:Name="ResetSearch" Content="显示全部设置" Visibility="Collapsed" Click="ResetSearch_Click"/>
             <InfoBar x:Name="Problem" Severity="Error" />
             <Expander x:Name="Recovery" Header="本地设置与恢复" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="10">
