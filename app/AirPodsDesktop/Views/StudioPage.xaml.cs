@@ -51,7 +51,10 @@ public sealed partial class StudioPage : Page
             }
         };
         Unloaded += (_, _) => { _revision++; _refresh.Stop(); };
-        _refresh.Tick += (_, _) => { if (Run.IsEnabled && IsLoaded) Run_Click(this, new RoutedEventArgs()); };
+        _refresh.Tick += async (_, _) =>
+        {
+            if (Live.IsOn && IsLoaded) await RunSelected(automatic: true);
+        };
     }
 
     private bool _reloading;
@@ -125,14 +128,18 @@ public sealed partial class StudioPage : Page
         Result.Text = "";
     }
 
-    private async void Run_Click(object sender, RoutedEventArgs args)
+    private async void Run_Click(object sender, RoutedEventArgs args) => await RunSelected();
+
+    private async Task RunSelected(bool automatic = false)
     {
-        if (Library.SelectedItem is not Tool item) return;
+        if (!Run.IsEnabled || Library.SelectedItem is not Tool item || !Catalog.Available(item.Key)) return;
+        if (automatic && (!item.CanRefresh || App.MainWindow?.AppWindow.IsVisible != true)) return;
         _showList = false;
         LayoutTools();
         Heading.Text = item.Name;
+        GroupBadge.Text = item.Group;
         int revision = ++_revision;
-        Run.IsEnabled = false;
+        Run.IsEnabled = Batch.IsEnabled = false;
         Cancel.Visibility = Running.Visibility = Visibility.Visible;
         Result.Text = "";
         try
@@ -143,7 +150,6 @@ public sealed partial class StudioPage : Page
             Recent.Remove(item.Key);
             Recent.Insert(0, item.Key);
             if (Recent.Count > 12) Recent.RemoveAt(12);
-            if (revision != _revision) return;
             ResultTime.Visibility = Visibility.Visible;
             ResultTime.Text = $"{DateTime.Now:HH:mm:ss} · 用时 {start.ElapsedMilliseconds} ms";
             Result.Text = result;
@@ -167,6 +173,7 @@ public sealed partial class StudioPage : Page
             if (revision == _revision)
             {
                 Run.IsEnabled = true;
+                Batch.IsEnabled = ToolIndex.Batch(Library.Items.OfType<Tool>()).Length > 0;
                 Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
             }
         }
