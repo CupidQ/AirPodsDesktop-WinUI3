@@ -128,4 +128,15 @@ public sealed partial class PlayerPage
         }
         catch { Message.Text = "无法访问剪贴板"; }
     }
+
+    private async void TimeInputGo_Click(object sender, RoutedEventArgs e)
+    {
+        var parts = TimeInput.Text.Split(':');
+        if (parts.Length != 2 || !int.TryParse(parts[0], out var min) || min is < 0 or > 100000 ||
+            !int.TryParse(parts[1], out var sec) || sec is < 0 or > 59)
+        { Message.Text = "请使用 分:秒 格式"; return; }
+        var target = TimeSpan.FromSeconds(min * 60 + sec);
+        if (target > _length) { Message.Text = "超出当前播放时长"; return; }
+        await GoToAsync(target);
+    }
 }
