@@ -13,7 +13,8 @@ public sealed partial class ComponentsPage
         {
             var previous = App.Options.DisabledModules;
             var next = disabled.Distinct().Order(StringComparer.Ordinal).ToArray();
-            if (batch && !await Confirm(previous, next)) return;
+            var warnings = Warnings(previous, next);
+            if ((batch || warnings.Count > 0) && !await Confirm(previous, next, warnings)) return;
             App.SaveOptions(App.Options with { DisabledModules = next });
             _previous = previous;
             Undo.IsEnabled = true;
@@ -28,7 +29,7 @@ public sealed partial class ComponentsPage
         finally { DispatcherQueue.TryEnqueue(Render); }
     }
 
-    private async Task<bool> Confirm(string[] previous, string[] next)
+    private async Task<bool> Confirm(string[] previous, string[] next, List<string> warnings)
     {
         var lines = Catalog.Modules.Select(m => ModulePolicy.Describe(m.Id, m.Name, previous, next))
             .Where(line => line != null);
@@ -39,12 +40,25 @@ public sealed partial class ComponentsPage
             Content = new ScrollViewer
             {
                 MaxHeight = 300,
-                Content = new TextBlock { Text = string.Join("\n", lines), TextWrapping = TextWrapping.Wrap }
+                Content = new TextBlock { Text = string.Join("\n", warnings.Concat(lines)), TextWrapping = TextWrapping.Wrap }
             },
             PrimaryButtonText = "应用",
             CloseButtonText = "取消",
             DefaultButton = ContentDialogButton.Close
         };
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
+
+    private static List<string> Warnings(string[] previous, string[] next)
+    {
+        bool Stopping(string id) => ModulePolicy.Active(id, previous) && !ModulePolicy.Active(id, next);
+        var warnings = new List<string>();
+        if (Stopping("focus") && App.Timer.Active)
+            warnings.Add("正在运行的专注计时将结束，撤销设置无法恢复进度。");
+        if (Stopping("journal"))
+            warnings.Add("本次专注回顾和主题将清空，撤销设置无法恢复这些记录。");
+        if (Stopping("commands"))
+            warnings.Add("最近使用的命令将清空。");
+        return warnings;
     }
 }
