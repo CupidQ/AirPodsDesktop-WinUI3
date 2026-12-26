@@ -70,6 +70,7 @@ public sealed partial class MainWindow
             _ => "查看电量与偏好"
         };
         NoticeDetail.Text = item.Detail;
+        ToolTipService.SetToolTip(NoticeDetail, item.Detail);
         NoticeGlyph.Glyph = item.Kind switch
         {
             NoticeKind.LowBattery => "\uE850",
@@ -134,6 +135,7 @@ public sealed partial class MainWindow
         BatteryNotice.Visibility = Visibility.Collapsed;
         _noticeHover = _noticeFocused = false;
         NoticeTitle.Text = NoticeDetail.Text = "";
+        ToolTipService.SetToolTip(NoticeDetail, null);
     }
 
     private void CloseNotice_Click(object sender, RoutedEventArgs e)
@@ -180,5 +182,12 @@ public sealed partial class MainWindow
     {
         _menuItem = null;
         AllowMoreReading();
+    }
+
+    private void Notice_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        NoticeBadge.Visibility = e.NewSize.Width < 430 ? Visibility.Collapsed : Visibility.Visible;
+        PendingNotices.Visibility = e.NewSize.Width < 360 ? Visibility.Collapsed : Visibility.Visible;
+        NoticeDetail.MaxLines = e.NewSize.Width < 400 ? 3 : 0;
     }
 }
