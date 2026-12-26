@@ -9,5 +9,6 @@ internal static partial class Catalog
         const string group = "佩戴节奏";
         yield return new(group, "佩戴状态图", "可视化左右与双耳切换时间线", () => Measure(rows => Readings.Timeline(Readings.Runs(rows, r=>r.Wear))));
         yield return new(group, "时长分摊", "剔除时钟缺口，按四种状态累计秒数", () => Measure(rows => Readings.Durations(rows, r=>r.Side)));
+        yield return new(group, "连续佩戴纪录", "跨单耳和双耳切换合并佩戴区间", () => Measure(rows => { var best=Readings.Runs(rows,r=>r.Wear==0?0:1).Where(x=>x.First.Wear!=0).MaxBy(x=>x.Seconds); return best==null?"没有佩戴记录":$"{best.First.At:HH:mm:ss} 开始，连续约 {best.Seconds:0} 秒"; }));
     }
 }
