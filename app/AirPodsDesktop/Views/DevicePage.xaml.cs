@@ -141,6 +141,8 @@ public sealed partial class DevicePage : Page
         StopScanButton.IsEnabled = App.Core.IsScannerRunning;
         var settings = App.Core.GetSettings();
         UnbindDeviceButton.IsEnabled = settings.BoundDeviceAddress != 0;
+        BoundNotice.IsOpen = UnbindDeviceButton.IsEnabled;
+        BoundNotice.Title = $"只接收地址尾号 {settings.BoundDeviceAddress & 0xffff:X4} 的广播";
         FilterText.Text = $"只接收 ≥ {settings.RssiMin} dBm 的广播。信号强度不能精确代表距离。";
         RangePreset.SelectedItem = RangePreset.Items.OfType<ComboBoxItem>()
             .FirstOrDefault(item => item.Tag?.ToString() == settings.RssiMin.ToString());
@@ -182,7 +184,7 @@ public sealed partial class DevicePage : Page
         var address = Native.apd_get_device_address();
         if (address == 0) { StatusText.Text = "请先等待扫描到设备"; return; }
         App.Core.SetSettings(s with { BoundDeviceAddress = address });
-        StatusText.Text = $"已锁定广播地址 {address:X12}；地址变化后请解除锁定";
+        StatusText.Text = "已锁定当前广播地址，地址变化后请解除锁定。";
     }
 
     private void UnbindDevice_Click(object sender, RoutedEventArgs e)

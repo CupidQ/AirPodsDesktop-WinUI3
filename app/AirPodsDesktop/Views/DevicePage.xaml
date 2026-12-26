@@ -8,6 +8,9 @@
                 <TextBlock Text="我的设备" Style="{StaticResource PageHeadingStyle}" />
                 <TextBlock Text="电量、佩戴状态，一眼就好。" Style="{StaticResource SecondaryTextStyle}" />
             </StackPanel>
+            <InfoBar x:Name="BoundNotice" Severity="Informational" IsClosable="False">
+                <InfoBar.ActionButton><Button Content="解除锁定" Click="UnbindDevice_Click" /></InfoBar.ActionButton>
+            </InfoBar>
             <Border Background="{ThemeResource HeroBrush}" CornerRadius="24" Padding="24,20">
                 <Grid x:Name="DeviceHero" ColumnSpacing="16" SizeChanged="DeviceHero_SizeChanged">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
