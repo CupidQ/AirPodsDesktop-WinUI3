@@ -59,6 +59,7 @@ public sealed partial class StudioPage : Page
             _pending = null;
             _last = null;
             _chartRows = [];
+            PlotLayer.Children.Clear();
             Result.Text = Delta.Text = PointLabel.Text = "";
         };
         _refresh.Tick += async (_, _) =>
@@ -127,6 +128,7 @@ public sealed partial class StudioPage : Page
         Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
         Pin.IsEnabled = item != null;
         _chartRows = [];
+        PlotLayer.Children.Clear();
         Chart.Visibility = Visibility.Collapsed;
         ResultTime.Visibility = Visibility.Collapsed;
         _last = null;

@@ -25,10 +25,19 @@ public sealed partial class HistoryPage
     };
 
     private long _lastTrendRefresh;
+    private void ClearPlot()
+    {
+        _rows = [];
+        _points = [];
+        _anchor = null;
+        Readout.Text = TrendInfo.Text = Comparison.Text = "";
+        TrendPlot.Children.Clear();
+    }
+
     private void ReadTrend(bool opening = false)
     {
         if (!IsLoaded || !Studio.Catalog.Enabled("trend")) return;
-        if (!TrendCard.IsExpanded && !opening) { _rows = []; _points = []; TrendPlot.Children.Clear(); return; }
+        if (!TrendCard.IsExpanded && !opening) { ClearPlot(); return; }
         _lastTrendRefresh = Environment.TickCount64;
         _rows = App.History.Samples.ToArray();
         PlotTrend();
