@@ -86,4 +86,12 @@ internal static partial class Readings
         return list.Length == 0 ? "没有匹配的变化" : $"共 {list.Length} 次，最近记录\n" + string.Join("\n",
             list.TakeLast(6).Select(r=>$"{r.At:HH:mm:ss}  {r.ChargeLabel}  ·  盒 {r.Device.Case.Display}"));
     }
+
+    public static IEnumerable<Reading> LatestRun(Reading[] rows)
+    {
+        if (rows.Length == 0) yield break;
+        int start = rows.Length - 1;
+        while (start > 0 && Adjacent(rows[start - 1], rows[start])) start--;
+        for (int i = start; i < rows.Length; i++) yield return rows[i];
+    }
 }

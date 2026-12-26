@@ -79,7 +79,8 @@ internal static partial class Catalog
         yield return new(group, "分钟摘要", "最近五个分钟桶内的均值和样本量", () => Measure(rows => string.Join("\n", rows.GroupBy(r => r.At.ToUnixTimeSeconds() / 60).TakeLast(5)
             .Select(g => $"{g.First().At:HH:mm}   {g.Average(r => r.Signal):0.0} dBm · {g.Count()} 点"))));
         yield return new(group, "平滑信号", "按指数移动平均降低瞬时跳动影响", () => Measure(rows => {
-            var ema = rows.Skip(1).Aggregate((double)rows[0].Signal, (value, r) => value * 0.8 + r.Signal * 0.2);
+            var ema = Readings.LatestRun(rows).Select(r => (double)r.Signal)
+                .Aggregate((value, signal) => value * 0.8 + signal * 0.2);
             return $"平滑值 {ema:0.0} dBm · 最新 {rows[^1].Signal} dBm";
         }));
         yield return new(group, "波动根因建议", "结合样本量、信号低谷与突变模式给出下一步", () => Measure(rows => rows.Length < 20 ? "采样不足 20 点，暂不判断。" :

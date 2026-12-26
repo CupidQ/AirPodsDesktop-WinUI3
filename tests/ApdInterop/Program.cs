@@ -341,6 +341,10 @@ try
     {
         Equal(true, Catalog.RunMetric("实测恢复速度", At(0, signal: -90), At(1)).Contains("完整恢复 1 次"));
     });
+    Check("Smoothing restarts after a gap", () =>
+    {
+        Equal(true, Catalog.RunMetric("平滑信号", At(0, signal: -95), At(5)).Contains("平滑值 -50"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
