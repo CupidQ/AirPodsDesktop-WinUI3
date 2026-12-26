@@ -37,10 +37,15 @@ public sealed partial class HistoryPage
 
     private void TrendRefresh_Click(object sender, RoutedEventArgs e) => ReadTrend();
     private void TrendChoice_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) { PlotTrend(); MotionFx.Fade(TrendPlot); } }
-    private void TrendPlot_SizeChanged(object sender, SizeChangedEventArgs e) { if (IsLoaded) PlotTrend(); }
-
-    private void PlotTrend()
+    private void TrendPlot_SizeChanged(object sender, SizeChangedEventArgs e)
     {
+        if (IsLoaded && e.NewSize.Width != e.PreviousSize.Width) PlotTrend(preserve: true);
+    }
+
+    private void PlotTrend(bool preserve = false)
+    {
+        DateTimeOffset? selected = preserve && _points.Length > 0 ? SelectedPoint.At : null;
+        var anchor = preserve ? _anchor : null;
         _anchor = null;
         Comparison.Text = "";
         double width = Math.Max(1, TrendPlot.ActualWidth - 20);
@@ -52,7 +57,10 @@ public sealed partial class HistoryPage
         if (_points.Length > 0 && _points[^1].Segment > 1)
             TrendInfo.Text += $"  ·  {_points[^1].Segment - 1} 处中断";
         TrendCursor.Maximum = Math.Max(1, _points.Length - 1);
-        TrendCursor.Value = Math.Max(0, _points.Length - 1);
+        if (anchor.HasValue && _points.Length > 0)
+            _anchor = _points[Closest(anchor.Value.At)];
+        TrendCursor.Value = selected.HasValue && _points.Length > 0
+            ? Closest(selected.Value) : Math.Max(0, _points.Length - 1);
         if (_points.Length == 0) { Inspect(); return; }
         var (low, high, unit) = Domain;
         if (ScaleTrend.IsChecked == true)
@@ -68,9 +76,13 @@ public sealed partial class HistoryPage
         Inspect();
     }
 
+    private TrendBucket SelectedPoint => _points[Math.Clamp((int)TrendCursor.Value, 0, _points.Length - 1)];
+    private int Closest(DateTimeOffset at) => Enumerable.Range(0, _points.Length).MinBy(i =>
+        at >= _points[i].FirstAt && at <= _points[i].At ? TimeSpan.Zero : (_points[i].At - at).Duration());
+
     private PlotRange Range => new(_rows[^1].At.AddSeconds(-WindowSeconds), _rows[^1].At);
 
-    private void ScaleTrend_Click(object sender, RoutedEventArgs e) => PlotTrend();
+    private void ScaleTrend_Click(object sender, RoutedEventArgs e) => PlotTrend(preserve: true);
 
     private void Cursor_Changed(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs args)
     {
@@ -81,7 +93,7 @@ public sealed partial class HistoryPage
     private void Inspect()
     {
         if (_points.Length == 0) { Readout.Text = ""; return; }
-        var p = _points[Math.Clamp((int)TrendCursor.Value, 0, _points.Length - 1)];
+        var p = SelectedPoint;
         _needle.Stroke = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
         var x = TrendRenderer.Padding + TrendRenderer.Extent(TrendPlot.ActualWidth) * Range.Fraction(p.At);
         _needle.X1 = _needle.X2 = x;
@@ -96,7 +108,7 @@ public sealed partial class HistoryPage
         if (_points.Length == 0) return;
         var offset = (e.GetPosition(TrendPlot).X - 10) / Math.Max(1, TrendPlot.ActualWidth - 20);
         var at = Range.At(offset);
-        TrendCursor.Value = Enumerable.Range(0, _points.Length).MinBy(i => (_points[i].At - at).Duration());
+        TrendCursor.Value = Closest(at);
         MotionFx.Fade(Readout);
     }
 
@@ -112,7 +124,7 @@ public sealed partial class HistoryPage
     private void ComparePoint_Click(object sender, RoutedEventArgs e)
     {
         if (_points.Length == 0) return;
-        _anchor = _points[(int)TrendCursor.Value];
+        _anchor = SelectedPoint;
         Inspect();
     }
 }
