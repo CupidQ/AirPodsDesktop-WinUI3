@@ -15,6 +15,7 @@
                     <Button Content="应用所选布局" Click="ApplyLayout_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="撤销布局切换" Click="UndoLayout_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="用上方名称重命名" Click="RenameLayout_Click" HorizontalAlignment="Stretch"/>
+                    <Button Content="用上方名称复制所选布局" Click="CloneLayout_Click" HorizontalAlignment="Stretch"/>
                     <!-- Presets -->
                 </StackPanel>
             </Expander>

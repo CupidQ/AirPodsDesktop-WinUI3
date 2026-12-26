@@ -69,4 +69,11 @@ public sealed partial class StylePage
         var name = PresetName.Text.Trim();
         Store(App.Options.Profiles.Select(x => x == selected ? x with { Name = name } : x).ToArray(), name, "已更名");
     }
+
+    private void CloneLayout_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectedProfile is not { } selected) { PresetStatus.Text = "请先选择布局"; return; }
+        var clone = selected with { Name = PresetName.Text.Trim() };
+        Store([.. App.Options.Profiles, clone], clone.Name, "已复制方案");
+    }
 }
