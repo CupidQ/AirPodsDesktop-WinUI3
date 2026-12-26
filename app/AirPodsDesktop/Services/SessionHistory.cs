@@ -49,8 +49,17 @@ internal sealed class SessionHistory
         Revision++;
     }
 
+    public bool Recording { get; private set; } = true;
+    public void SetRecording(bool enabled)
+    {
+        Recording = enabled;
+        _since = null;
+        Current = null;
+    }
+
     public void Observe(DeviceInfo? next, DateTimeOffset now)
     {
+        if (!Recording) return;
         Advance(now);
         var old = Current;
         Current = next;

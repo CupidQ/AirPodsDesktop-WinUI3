@@ -12,7 +12,7 @@ public sealed partial class HistoryPage : Page
     public HistoryPage()
     {
         InitializeComponent();
-        Loaded += (_, _) => { UpdateView(); _timer.Start(); };
+        Loaded += (_, _) => { Record.IsOn = App.History.Recording; UpdateView(); _timer.Start(); };
         Unloaded += (_, _) => _timer.Stop();
         _timer.Tick += (_, _) => UpdateView();
     }
@@ -72,6 +72,14 @@ public sealed partial class HistoryPage : Page
         Frozen.IsOn = false;
         CopyResult.Text = "";
         ClearButton.Flyout.Hide();
+        UpdateView();
+    }
+
+    private void Record_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded || Record.IsOn == App.History.Recording) return;
+        App.History.SetRecording(Record.IsOn);
+        if (Record.IsOn) App.History.Observe(App.Core.GetState(), DateTimeOffset.Now);
         UpdateView();
     }
 }

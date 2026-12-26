@@ -11,6 +11,45 @@ Directory.CreateDirectory(directory);
 var passed = 0;
 try
 {
+    Check("Session clock, gaps and single ear", () =>
+    {
+        var h = new SessionHistory();
+        var now = DateTimeOffset.UnixEpoch;
+        var pod = new BatteryInfo(80, false, true);
+        var d = new DeviceInfo(1, "AirPods", pod, pod, default, -45);
+        h.Observe(d, now);
+        h.Observe(d with { Left = pod with { IsInEar = false } }, now.AddSeconds(2));
+        h.Sample(now.AddSeconds(5));
+        h.Sample(now.AddHours(1));
+        Equal(5.0, h.Worn.TotalSeconds);
+        Equal(2.0, h.Dual.TotalSeconds);
+        h.Observe(null, now.AddHours(1));
+        h.Sample(now.AddHours(1).AddSeconds(1));
+        Equal(5.0, h.Worn.TotalSeconds);
+    });
+    Check("Bounded session, deduplication, privacy and clear", () =>
+    {
+        var h = new SessionHistory();
+        var now = DateTimeOffset.UnixEpoch;
+        var d = new DeviceInfo(1, "AirPods", default, default, default, -50);
+        h.Observe(d, now);
+        var revision = h.Revision;
+        h.Observe(d with { Rssi = -60 }, now);
+        Equal(revision, h.Revision);
+        for (var i = 0; i < 150; i++)
+        {
+            h.Observe(d with { Left = new BatteryInfo(i % 2 * 10, false, false) }, now);
+            h.Sample(now);
+        }
+        Equal(120, h.Events.Count());
+        Equal(120, h.Signal.Count);
+        h.SetRecording(false);
+        h.Clear();
+        h.Observe(d, now);
+        h.Sample(now);
+        Equal(0, h.Events.Count());
+        Equal(0, h.Signal.Count);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
