@@ -57,5 +57,16 @@ internal static class SleepTests
             Equal(true, reset);
             Equal(0, player.Commands.Count);
         });
+        check("The explicit follow mode sends only Pause and handles rejection without toggle fallback", () =>
+        {
+            var player = new FakePlayer { Playing = true, Accept = false };
+            var plan = SleepPlan.Start(1, 0, null);
+            string Run() => plan.FinishAsync(60001, () => Task.FromResult<IPlayer?>(player), () => true, new(), () => { }).GetAwaiter().GetResult();
+            Equal(true, Run().Contains("未接受"));
+            Equal(PlayerCommand.Pause, player.Commands.Single());
+            player.Accept = true;
+            Equal("", Run());
+            Equal(false, player.Playing);
+        });
     }
 }
