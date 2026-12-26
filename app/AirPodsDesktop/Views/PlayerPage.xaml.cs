@@ -101,7 +101,7 @@ public sealed partial class PlayerPage : Page
         };
         if (_playing != playing && info != null)
         {
-            if (_playing.HasValue) MotionFx.Pop(Jacket, playing ? 1.038f : .965f);
+            if (_playing.HasValue && !App.Options.StaticCover) MotionFx.Pop(Jacket, playing ? 1.038f : .965f);
             MotionFx.Pop(PlayGlyph, 1.16f);
             _playing = playing;
         }
@@ -187,8 +187,11 @@ public sealed partial class PlayerPage : Page
             if (revision == _revision && !_private)
             {
                 Cover.Source = cover;
-                MotionFx.Fade(Cover, 0);
-                await Task.Delay(330);
+                if (!App.Options.StaticCover && MotionFx.Enabled && App.Options.FadeLevel != 2)
+                {
+                    MotionFx.Fade(Cover, 0);
+                    await Task.Delay(330);
+                }
                 if (revision == _revision) LastCover.Source = null;
             }
         }
@@ -225,7 +228,7 @@ public sealed partial class PlayerPage : Page
             ResetMarks();
             TrackName.Text = s.SourceAppUserModelId;
             Artist.Text = "";
-            LastCover.Source = MotionFx.Enabled && !_private ? Cover.Source : null;
+            LastCover.Source = !App.Options.StaticCover && MotionFx.Enabled && !_private ? Cover.Source : null;
             Cover.Source = null;
             _ = MetadataAsync(s, ++_revision);
         });

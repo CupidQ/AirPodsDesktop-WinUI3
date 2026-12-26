@@ -52,6 +52,7 @@ public sealed partial class StylePage : Page
         Choice("运动曲线", ["迅速进入", "柔和加减速", "匀速"], p.Easing, value => App.Options with { Easing = value });
         Switch("使用物理弹簧反馈", p.Elastic, value => App.Options with { Elastic = value });
         Switch("电量读数立即更新，不播放数字动画", p.StaticBattery, value => App.Options with { StaticBattery = value });
+        Switch("停用封面过渡和缩放", p.StaticCover, value => App.Options with { StaticCover = value });
         Group("媒体显示");
         Switch("打开播放器时隐藏曲目信息", p.ConcealTracks, value => App.Options with { ConcealTracks = value });
         Switch("不加载媒体封面", p.NoCovers, value => App.Options with { NoCovers = value });
