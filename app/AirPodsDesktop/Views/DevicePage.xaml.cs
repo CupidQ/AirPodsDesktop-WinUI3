@@ -40,6 +40,11 @@ public sealed partial class DevicePage : Page
             UpdateActions();
             Render(App.Core.GetState());
             MotionFx.Arrive(DeviceHero, y: 14);
+            var first = App.Options.InvertEars ? RightTile : LeftTile;
+            var second = App.Options.InvertEars ? LeftTile : RightTile;
+            MotionFx.Arrive(first, 50);
+            MotionFx.Arrive(second, 88);
+            MotionFx.Arrive(CaseTile, 126);
         };
         Unloaded += (_, _) =>
         {
