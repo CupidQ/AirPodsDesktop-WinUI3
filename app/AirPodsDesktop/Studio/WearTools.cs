@@ -88,7 +88,7 @@ internal static class WearTools
     private static string ResumeReplay(Reading[] rows)
     {
         var v = Readings.CompleteRuns(rows, r => r.Wear == 0 ? 0 : 1).Where(s => s.First.Wear == 0).ToArray();
-        return $"中途摘下 {v.Length} 次，约 {v.Count(s => s.Seconds < 120)} 次可能在恢复窗口内";
+        return $"中途摘下 {v.Length} 次，约 {v.Count(s => s.Seconds <= 120)} 次可能在恢复窗口内";
     }
 
     private static string Debounce(Reading[] rows)

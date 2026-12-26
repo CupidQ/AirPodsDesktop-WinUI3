@@ -638,6 +638,13 @@ try
         Equal(0d, spans[2].Seconds);
         Equal(4d, spans.Sum(s => s.Seconds));
     });
+    Check("Resume simulation matches the inclusive 120 second playback policy", () =>
+    {
+        Reading[] Trace(int excluded) => Enumerable.Range(0, excluded + 2)
+            .Select(i => At(i, i == 0 || i == excluded + 1 ? 3 : 0)).ToArray();
+        Equal(true, MetricChecks.RunMetric("自动恢复窗口", Trace(120)).Contains("约 1 次"));
+        Equal(true, MetricChecks.RunMetric("自动恢复窗口", Trace(121)).Contains("约 0 次"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
