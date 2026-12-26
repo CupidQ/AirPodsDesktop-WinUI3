@@ -218,5 +218,23 @@ internal static class ScanTests
             pause.Schedule(0, 5);
             Equal(true, pause.TakeDue(903020));
         });
+        check("A manual restart gets a fresh allowance after the cap", () =>
+        {
+            var r = new ScanRetry();
+            r.Started(0);
+            for (int i = 0; i < 3; i++)
+            {
+                r.Stopped(i * 40000, new(2), true, false);
+                Equal(true, r.TakeDue(i * 40000 + 30000));
+            }
+            r.Stopped(150000, new(2), true, false);
+            Equal(true, r.Exhausted);
+            r.Cancel();
+            r.Started(150100);
+            r.Stopped(155000, new(2), true, false);
+            Equal(false, r.Exhausted);
+            Equal(0, r.Attempts);
+            Equal(true, r.Waiting);
+        });
     }
 }

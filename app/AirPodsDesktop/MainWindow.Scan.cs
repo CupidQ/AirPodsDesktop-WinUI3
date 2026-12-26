@@ -24,6 +24,7 @@ public sealed partial class MainWindow
             Log.Warning("Bluetooth scanner stopped with code {Code}", App.Core.ScanStatus.Code);
             UpdateTrayTooltip(null, force: true);
             var issue = App.Core.ScanStatus;
+            if (_retry.Exhausted) ScanError.Text = "自动恢复未成功。" + issue.Message;
             ScanRepair.Content = issue.Code == 8 ? "检查权限" : issue.SettingsPage != null ? "蓝牙设置" : "重试";
             if (_retry.Waiting) ScanRepair.Content = "立即重试";
             ScanRepair.Visibility = issue.CanRetry ? Visibility.Visible : Visibility.Collapsed;
@@ -83,6 +84,7 @@ public sealed partial class MainWindow
 
     private async void Retry_Click(object sender, RoutedEventArgs e)
     {
+        if (App.Core.SettingsIssue != 0) { ReviewDeviceFile(); return; }
         if (_retry.Waiting) { App.Core.StartScanner(); return; }
         if (App.Core.ScanStatus.SettingsPage is not { } settings)
         {
