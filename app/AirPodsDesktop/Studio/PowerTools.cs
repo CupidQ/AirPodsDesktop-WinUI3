@@ -39,5 +39,10 @@ internal static partial class Catalog
                 (p.B.L > p.A.L || p.B.R > p.A.R)).ToArray();
             return changes.Length == 0 ? "没有检测到回弹" : $"共 {changes.Length} 次，最近 {changes[^1].B.At:HH:mm:ss} · 可能存在读数波动";
         }));
+        yield return new(group, "低电量暴露", "统计未充电且电量低于或等于 20% 的使用样本", () => Measure(rows => {
+            var use = rows.Where(r=>r.Known && r.Device.IsAnyInEar && !r.Charging).ToArray();
+            if (use.Length == 0) return "暂无有效佩戴样本";
+            return $"低电量使用 {use.Count(r=>r.Weak<=20)/(double)use.Length:P1} · 其中 ≤10% 有 {use.Count(r=>r.Weak<=10)} 点";
+        }));
     }
 }
