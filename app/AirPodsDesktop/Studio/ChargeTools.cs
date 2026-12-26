@@ -42,7 +42,13 @@ internal static class ChargeTools
         return v.Length == 0 ? "没有符合条件的在盒读数" : $"左侧未充 {v.Count(r => r.Charge == 2)} 点 · 右侧未充 {v.Count(r => r.Charge == 1)} 点。若持续存在请重新放置耳机。";
     }
 
-    private static string Interrupted(Reading[] rows) => Readings.ChargeEvents(rows, (a, b) => a.Charging && !b.Charging && b.Docked && b.Known && b.Weak < 100);
+    private static string Interrupted(Reading[] rows)
+    {
+        static bool InterruptedSide(BatteryInfo a, BatteryInfo b) =>
+            a.IsCharging && !b.IsCharging && b.Percent is >= 0 and < 100;
+        return Readings.ChargeEvents(rows, (a, b) => a.Docked && b.Docked &&
+            (InterruptedSide(a.Device.Left, b.Device.Left) || InterruptedSide(a.Device.Right, b.Device.Right)));
+    }
 
     private static string ContactChanges(Reading[] rows)
     {

@@ -616,6 +616,15 @@ try
     {
         Equal(true, MetricChecks.RunMetric("充电期间意外下跌", At(0, right: -1, charging: true), At(1, left: 40, right: -1, charging: true)).Contains("共 1 次"));
     });
+    Check("A single side ceasing charge before 100% is distinguishable from reaching full", () =>
+    {
+        var start = At(0, docked: true, charging: true);
+        var end = At(1, docked: true, charging: true);
+        Reading StopLeft(int value) => end with { Device = end.Device with { Left = new(value, false, false) } };
+        Equal(true, MetricChecks.RunMetric("充电中断", start, StopLeft(90)).Contains("共 1 次"));
+        Equal(true, MetricChecks.RunMetric("充电中断", start, StopLeft(100)).Contains("没有匹配"));
+        Equal(true, MetricChecks.RunMetric("充电中断", start, StopLeft(-1)).Contains("没有匹配"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
