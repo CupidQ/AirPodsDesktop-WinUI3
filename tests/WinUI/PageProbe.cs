@@ -43,6 +43,8 @@ namespace AirPodsDesktop
                 await home.ProbeBatteryCells(fake);
                 await home.ProbeDiagnosis();
                 Note("APD_UI scan_sample");
+                await home.ProbeNearby();
+                Note("APD_UI nearby_sources");
                 int writes = 0;
                 var output = new OutputVolume(request =>
                 {
@@ -153,6 +155,31 @@ namespace AirPodsDesktop.Views
             LeftTile.Clear();
             Render(null);
             Render(sample);
+        }
+
+        internal async Task ProbeNearby()
+        {
+            AddressDetails.IsExpanded = true;
+            await Task.Delay(240);
+            var current = App.Core.GetSettings();
+            Discover_Click(this, new RoutedEventArgs());
+            var one = new RadioSource(101, 8, -61, true, false, 2);
+            var two = one with { Token = 102, Seen = 1, Signal = -51 };
+            RenderSources(new(20, [one, two]));
+            var first = _sources[101].Button;
+            if (SourceRows.Children.Count != 2 || _sources[102].Button.IsEnabled || !first.IsEnabled)
+                throw new InvalidOperationException("Unexpected selection state");
+            RenderSources(new(19, [one with { Signal = -35 }, two with { Seen = 3, LidChanged = true }]));
+            if (SourceRows.Children[0] != first || !_sources[102].Button.IsEnabled ||
+                !_sources[102].Detail.Text.Contains("开合"))
+                throw new InvalidOperationException("Source focus or lid indication lost");
+            RenderSources(new(18, [two]));
+            if (_sources.ContainsKey(101) || _sources[102].Number != 2)
+                throw new InvalidOperationException("Stale source kept or renumbered");
+            AddressDetails.IsExpanded = false;
+            await Task.Delay(540);
+            if (SourceRows.Children.Count != 0 || App.Core.Picking || App.Core.GetSettings() != current)
+                throw new InvalidOperationException("Selection persisted without confirmation");
         }
 
         internal async Task ProbeDiagnosis()
