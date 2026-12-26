@@ -16,6 +16,9 @@ public sealed partial class ControlPage
     {
         var mode = state.Phase == "connected" ? state.ListeningMode : null;
         ModeTitle.Text = ModeName(mode);
+        if (mode == null) ConfirmedAt.Text = "";
+        else if (old?.ListeningMode != mode || old?.Device?.Path != state.Device?.Path)
+            ConfirmedAt.Text = $"本页于 {DateTime.Now:HH:mm:ss} 观察到此模式";
         if (state.Speaking != old?.Speaking && state.Speaking.HasValue)
         {
             MotionFx.Fade(SpeakingText);
