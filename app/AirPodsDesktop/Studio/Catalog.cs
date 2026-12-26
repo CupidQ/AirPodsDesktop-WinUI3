@@ -11,8 +11,26 @@ internal sealed record Tool(string Group, string Name, string Hint, Func<Task<st
 internal static partial class Catalog
 {
     internal static readonly IReadOnlyList<Tool> Items = Build().ToArray();
+    internal static int WindowSeconds { get; set; } = 300;
+    internal static Reading[] Window()
+    {
+        var all = App.History.Samples;
+        var last = all.LastOrDefault();
+        if (last.Device == null) return [];
+        return all.Where(r => r.Segment == last.Segment && r.At >= last.At.AddSeconds(1 - WindowSeconds)).ToArray();
+    }
+
+    private static Task<string> Measure(Func<Reading[], string> metric)
+    {
+        if (!App.History.Recording) return Task.FromResult("本次使用记录已停止。请在「本次使用」中手动开启。");
+        var rows = Window();
+        if (rows.Length < 2) return Task.FromResult("打开充电盒并等待至少两个采样点。");
+        return Task.FromResult($"{rows[0].At:HH:mm:ss} – {rows[^1].At:HH:mm:ss}  ·  {rows.Length} 点 · {rows[^1].Device.ModelName}\n" + metric(rows));
+    }
+
     private static IEnumerable<Tool> Build()
     {
+        foreach (var item in SignalTools()) yield return item;
         const string group = "设备";
         yield return new(group, "连接检查", "核对蓝牙扫描、信号过滤与绑定状态", () =>
         {

@@ -1,3 +1,5 @@
+using AirPodsDesktop.Studio;
+
 namespace AirPodsDesktop.Services;
 
 // UI thread only. Session data never includes addresses, raw packets or media titles.
@@ -32,6 +34,10 @@ internal sealed class SessionHistory
         _since = now;
     }
 
+    private readonly Queue<Reading> _samples = new();
+    private int _segment;
+    public IEnumerable<Reading> Samples => _samples;
+
     private readonly Queue<short> _signal = new();
     public IReadOnlyCollection<short> Signal => _signal;
     public void Sample(DateTimeOffset now)
@@ -40,6 +46,8 @@ internal sealed class SessionHistory
         if (Current == null) return;
         if (_signal.Count >= 120) _signal.Dequeue();
         _signal.Enqueue(Current.Rssi);
+        if (_samples.Count == 7200) _samples.Dequeue();
+        _samples.Enqueue(new Reading(now, Current, _segment));
     }
 
     private void Add(DateTimeOffset now, string category, string text)
@@ -70,6 +78,7 @@ internal sealed class SessionHistory
         }
         if (old?.Model != next.Model)
         {
+            _segment++;
             _signal.Clear();
             Add(now, "连接", $"发现 {next.ModelName}");
             old = null;
@@ -86,6 +95,7 @@ internal sealed class SessionHistory
 
     public void Clear()
     {
+        _samples.Clear();
         _events.Clear();
         _signal.Clear();
         Worn = Dual = TimeSpan.Zero;
