@@ -101,8 +101,14 @@ public sealed partial class HistoryPage
         _needle.X1 = _needle.X2 = x;
         if (!TrendPlot.Children.Contains(_needle)) TrendPlot.Children.Add(_needle);
         Readout.Text = $"{p.At:HH:mm:ss}   ·   平均 {p.Mean:0.#}{Domain.Unit}  ·  {p.Count} 点  ·  最低 {p.Low}{Domain.Unit}（{p.LowAt:HH:mm:ss}）  ·  最高 {p.High}{Domain.Unit}（{p.HighAt:HH:mm:ss}）";
+        if (TrendSeries.Discrete((MetricKind)Metric.SelectedIndex))
+        {
+            Readout.Text = $"{p.FirstAt:HH:mm:ss} – {p.At:HH:mm:ss}  ·  {p.Mean:0} 只  ·  {p.Count} 点";
+        }
+        else if (p.Count == 1)
+            Readout.Text = $"{p.At:HH:mm:ss}  ·  {p.Mean:0.#}{Domain.Unit}";
         if (_anchor is TrendBucket reference) Comparison.Text = p.Segment != reference.Segment ? "无法跨中断区间比较" :
-            $"相对 {reference.At:HH:mm:ss} 的均值变化 {p.Mean - reference.Mean:+0.#;-0.#;0}{Domain.Unit}  ·  间隔 {Math.Abs((p.At-reference.At).TotalSeconds):0} 秒";
+            $"相对 {reference.At:HH:mm:ss} 的变化 {p.Mean - reference.Mean:+0.#;-0.#;0}{Domain.Unit}  ·  间隔 {Math.Abs((p.At-reference.At).TotalSeconds):0} 秒";
     }
 
     private void TrendPlot_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
