@@ -18,5 +18,17 @@ internal static class MediaGateTests
             Equal(MediaResult.Accepted, first.Result);
             Equal(MediaResult.Rejected, gate.RunAsync(player, () => Task.FromResult(false)).Result);
         });
+        check("Timeout never releases a hung player early or submits a duplicate", () =>
+        {
+            var gate = new MediaCommandGate(TimeSpan.FromMilliseconds(25));
+            var player = new object();
+            var held = new TaskCompletionSource<bool>();
+            Equal(MediaResult.TimedOut, gate.RunAsync(player, () => held.Task).Result);
+            Equal(MediaResult.Busy, gate.RunAsync(player, () => throw new Exception("duplicate")).Result);
+            held.SetResult(false);
+            Equal(MediaResult.Accepted, gate.RunAsync(player, () => Task.FromResult(true)).Result);
+            Equal(MediaResult.Unavailable, gate.RunAsync(player, () => throw new IOException()).Result);
+            Equal(MediaResult.Accepted, gate.RunAsync(player, () => Task.FromResult(true)).Result);
+        });
     }
 }
