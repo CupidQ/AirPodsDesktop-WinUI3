@@ -649,6 +649,14 @@ try
     {
         Equal(true, MetricChecks.RunMetric("单耳习惯", At(0, 1), At(3, 2), At(4)).Contains("左耳 3 秒"));
     });
+    Check("Sitting unused on the desk is not a break", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("休息区间", At(0), At(1), At(2)).Contains("暂未观察到完整休息"));
+    });
+    Check("An observed removal between uses is a break", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("休息区间", At(0, 1), At(1), At(4, 1)).Contains("共 3 秒"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

@@ -72,8 +72,11 @@ internal static class WearTools
 
     private static string Breaks(Reading[] rows)
     {
-        var v = Readings.Runs(rows, r => r.Wear == 0 ? 0 : 1).Where(x => x.First.Wear == 0).ToArray();
-        return $"短于 1 分钟 {v.Count(x => x.Seconds < 60)} 段 · 达到 1 分钟 {v.Count(x => x.Seconds >= 60)} 段";
+        var pauses = Readings.CompleteRuns(rows, r => r.Wear == 0 ? 0 : 1)
+            .Where(s => s.First.Wear == 0).ToArray();
+        if (pauses.Length == 0) return "暂未观察到完整休息区间";
+        return $"完整休息 {pauses.Length} 次 · 短于 1 分钟 {pauses.Count(s => s.Seconds < 60)} 段 · " +
+            $"达到 1 分钟 {pauses.Count(s => s.Seconds >= 60)} 段 · 共 {pauses.Sum(s => s.Seconds):0.#} 秒";
     }
 
     private static string Latest(Reading[] rows)
