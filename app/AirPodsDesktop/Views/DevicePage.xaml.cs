@@ -141,7 +141,7 @@ public sealed partial class DevicePage : Page
         if (previous?.Left != info.Left || previous?.Right != info.Right)
         {
             var gap = info.Left.Percent - info.Right.Percent;
-            BalanceTip.IsOpen = info.Left.IsAvailable && info.Right.IsAvailable && Math.Abs(gap) >= 20 &&
+            BalanceTip.IsOpen = !App.Options.NoImbalance && info.Left.IsAvailable && info.Right.IsAvailable && Math.Abs(gap) >= 20 &&
                 !info.Left.IsCharging && !info.Right.IsCharging;
             if (BalanceTip.IsOpen) BalanceTip.Title = $"{(gap > 0 ? "右耳" : "左耳")}电量低 {Math.Abs(gap)} 个百分点，可先放回盒中充电";
         }

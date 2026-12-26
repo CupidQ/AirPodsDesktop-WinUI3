@@ -33,6 +33,7 @@ internal sealed record DesktopPreferences
     public bool LargeNumbers { get; init; }
     public bool InvertEars { get; init; }
     public bool VerticalTiles { get; init; }
+    public bool NoImbalance { get; init; }
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;
