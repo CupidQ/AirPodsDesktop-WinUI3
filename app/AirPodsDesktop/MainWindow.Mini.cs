@@ -21,6 +21,9 @@ public sealed partial class MainWindow
     private void MiniReadings()
     {
         if (_restoreSize == null) return;
+        MiniHeading.Text = _stripInfo is not { } info ? App.Core.IsScannerRunning ? "正在寻找耳机" : "扫描已暂停"
+            : info.IsBothInEar ? "双耳佩戴中" : info.Left.IsInEar ? "左耳佩戴中" : info.Right.IsInEar ? "右耳佩戴中"
+            : info.Case.IsLidOpened ? "充电盒已打开" : "电量速览";
         ChangeReading(MiniLeft, _stripInfo?.Left.Display ?? "—");
         ChangeReading(MiniRight, _stripInfo?.Right.Display ?? "—");
         ChangeReading(MiniCase, _stripInfo?.Case.Display ?? "—");
