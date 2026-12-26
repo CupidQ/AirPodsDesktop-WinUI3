@@ -26,6 +26,7 @@
                     <TextBlock x:Name="Result" TextWrapping="Wrap" IsTextSelectionEnabled="True" LineHeight="24" AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
             </Border>
+            <Button Content="清除本次工具记录" Click="Forget_Click" />
             <TextBlock x:Name="ListLabel" Style="{StaticResource SecondaryTextStyle}" />
             <Button x:Name="Batch" Click="Batch_Click" Content="检查当前列表的前 8 个只读工具" />
             <ListView x:Name="Library" KeyDown="Library_KeyDown" SelectionChanged="Selected" AutomationProperties.Name="所有工具" MaxHeight="440" />

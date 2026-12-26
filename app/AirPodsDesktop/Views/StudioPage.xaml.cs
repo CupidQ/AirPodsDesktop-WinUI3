@@ -192,4 +192,10 @@ public sealed partial class StudioPage : Page
             if (revision == _revision) Running.Visibility = Visibility.Collapsed;
         }
     }
+
+    private void Forget_Click(object sender, RoutedEventArgs e)
+    {
+        Recent.Clear();
+        Populate();
+    }
 }
