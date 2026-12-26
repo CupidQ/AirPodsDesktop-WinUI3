@@ -103,4 +103,7 @@ public sealed partial class ComponentsPage : Page
         StateFilter.SelectedIndex = 0;
         Find.Focus(FocusState.Keyboard);
     }
+
+    private void PauseRecords_Click(object sender, RoutedEventArgs e) =>
+        SetModules(Catalog.Modules.Where(m => m.Samples || m.Id is "shortsignal" or "duration" or "events" or "journal"), false);
 }

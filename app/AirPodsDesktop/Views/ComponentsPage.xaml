@@ -19,6 +19,7 @@
                     <MenuFlyout>
                         <MenuFlyoutItem Text="全部启用" Click="EnableAll_Click" />
                         <MenuFlyoutItem Text="暂停所有分析采样" Click="PauseAnalysis_Click" />
+                        <MenuFlyoutItem Text="暂停本次使用和专注记录" Click="PauseRecords_Click" />
                         <MenuFlyoutItem Text="只启用有收藏的可选工具" Click="Pinned_Click" />
                         <MenuFlyoutItem Text="精简模式 · 仅保留核心" Click="CoreOnly_Click" />
                     </MenuFlyout>
