@@ -47,6 +47,7 @@ public sealed partial class MainWindow
         if (!Studio.Catalog.Enabled("focus") && App.Timer.Active) App.Timer.Stop();
         App.Timer.Record(Studio.Catalog.Enabled("focus") && Studio.Catalog.Enabled("journal"));
         SyncChrome();
+        PruneHistory();
         // Apply more
     }
 

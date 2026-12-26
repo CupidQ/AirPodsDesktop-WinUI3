@@ -60,4 +60,19 @@ public sealed partial class MainWindow
         ContentFrame.GoForward();
         SelectPage(ContentFrame.CurrentSourcePageType.Name.Replace("Page", ""));
     }
+
+    private void PruneHistory()
+    {
+        foreach (var stack in new[] { ContentFrame.BackStack, ContentFrame.ForwardStack })
+        {
+            for (int i = stack.Count - 1; i >= 0; i--)
+            {
+                var type = stack[i].SourcePageType;
+                if ((type == typeof(Views.PlayerPage) && !Studio.Catalog.Enabled("player")) ||
+                    (type == typeof(Views.FocusPage) && !Studio.Catalog.Enabled("focus")))
+                    stack.RemoveAt(i);
+            }
+        }
+        UpdateHistoryButtons();
+    }
 }
