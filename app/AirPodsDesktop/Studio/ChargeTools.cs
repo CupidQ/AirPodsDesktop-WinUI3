@@ -19,5 +19,6 @@ internal static partial class Catalog
         yield return new(group, "补电增量", "仅在对应一侧持续充电时累计每路上升值", () => Measure(rows => {var p=Readings.Pairs(rows).ToArray();int Gain(Func<Reading,int> get,Func<Reading,bool> on)=>p.Where(x=>on(x.A)&&on(x.B)&&get(x.A)>=0&&get(x.B)>=0).Sum(x=>Math.Max(0,get(x.B)-get(x.A)));return $"累计上升（百分点）\n左 {Gain(r=>r.L,r=>r.Device.Left.IsCharging)}  右 {Gain(r=>r.R,r=>r.Device.Right.IsCharging)}  盒 {Gain(r=>r.C,r=>r.Power)}";}));
         yield return new(group, "双耳满电节点", "查看双耳从未满到满电的时刻", () => Measure(rows => Readings.ChargeEvents(rows,(a,b)=>a.Known && a.Weak<100 && b.Weak==100)));
         yield return new(group, "外部供电中断", "标记充电盒未满时停止充电的瞬间", () => Measure(rows => Readings.ChargeEvents(rows,(a,b)=>a.Power && !b.Power && b.C is >=0 and <100)));
+        yield return new(group, "在盒无电量", "筛出已归盒但耳机或盒读数缺失的情况", () => Measure(rows => {var v=rows.Where(r=>r.Docked).ToArray();return v.Length==0?"没有双耳在盒标记":$"在盒 {v.Length} 点 · 耳机读数不全 {v.Count(x=>!x.Known)} 点 · 盒未报告 {v.Count(x=>x.C<0)} 点";}));
     }
 }
