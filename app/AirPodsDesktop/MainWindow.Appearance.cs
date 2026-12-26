@@ -51,6 +51,7 @@ public sealed partial class MainWindow
         PruneHistory();
         if (!Studio.Catalog.Enabled("commands")) _recentCommands.Clear();
         VolumeButton.Visibility = Studio.Catalog.Enabled("volume") ? Visibility.Visible : Visibility.Collapsed;
+        MiniVolume.Visibility = VolumeButton.Visibility;
         // Apply more
     }
 

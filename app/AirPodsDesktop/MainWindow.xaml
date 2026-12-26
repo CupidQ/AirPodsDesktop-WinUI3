@@ -157,6 +157,7 @@
                             <MenuFlyoutItem Text="下一首" Tag="Next" Click="MiniTransport_Click"/>
                             <MenuFlyoutItem Text="下一种视图" Click="CycleMini_Click"/>
                             <MenuFlyoutItem Text="切回电量并隐藏媒体详情" Click="HideMiniTrack_Click"/>
+                            <MenuFlyoutItem x:Name="MiniVolume" Text="系统音量" Click="MiniVolume_Click"/>
                             <!-- miniModes -->
                         </MenuFlyout></Button.Flyout>
                     </Button>

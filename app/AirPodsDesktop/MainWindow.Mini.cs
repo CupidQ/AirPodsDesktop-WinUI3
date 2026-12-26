@@ -141,4 +141,7 @@ public sealed partial class MainWindow
         _miniMode = 0;
         OpenMini();
     }
+
+    private void MiniVolume_Click(object sender, RoutedEventArgs e) =>
+        DispatcherQueue.TryEnqueue(OpenVolume);
 }
