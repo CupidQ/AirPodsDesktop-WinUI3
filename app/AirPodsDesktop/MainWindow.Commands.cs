@@ -54,6 +54,12 @@ public sealed partial class MainWindow
             yield return new("操作", "系统音量", "输出、通话、静音 · volume mute", OpenVolume);
         yield return new("操作", "实时电量面板", "显示三路电量 · battery", ShowBatteryPopup);
         yield return new("操作", "迷你窗口", "打开或还原 · mini", ToggleMini);
+        if (App.Media.Enabled)
+        {
+            if (App.Media.Shield)
+                yield return new("操作", "结束本次曲目隐藏", "恢复媒体默认设置 · privacy", () => ApplyMediaVisibility(false));
+            else yield return new("操作", "本次隐藏所有曲目", "分享屏幕 隐私 · Ctrl+Shift+H", HideMedia);
+        }
         yield return new("操作", "播放或暂停", "控制系统当前播放器 · play pause",
             () => _ = App.Playback.SendAsync(PlayerCommand.Toggle));
         yield return new("操作", "上一首", "控制系统当前播放器 · previous",

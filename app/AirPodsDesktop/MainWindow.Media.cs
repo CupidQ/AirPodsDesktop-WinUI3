@@ -28,4 +28,9 @@ public sealed partial class MainWindow
     }
 
     private void ShieldMedia_Click(object sender, RoutedEventArgs e) => ApplyMediaVisibility(ShieldMedia.IsChecked);
+
+    private void HideMedia()
+    {
+        if (App.Media.Enabled) ApplyMediaVisibility(true);
+    }
 }
