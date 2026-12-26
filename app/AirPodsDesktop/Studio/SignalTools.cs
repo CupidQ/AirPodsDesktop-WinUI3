@@ -57,5 +57,7 @@ internal static partial class Catalog
         }));
         yield return new(group, "佩戴对信号的影响", "分别比较佩戴和未佩戴时的样本", () => Measure(rows => string.Join("\n", rows.GroupBy(r => r.Device.IsAnyInEar).Select(g =>
             $"{(g.Key ? "佩戴" : "未佩戴")}   {g.Average(r => r.Signal):0.0} dBm · {g.Count()} 点"))));
+        yield return new(group, "开盖信号对照", "查看开盖与合盖条件下信号的差别", () => Measure(rows => string.Join("\n", rows.GroupBy(r => r.Device.Case.IsLidOpened).Select(g =>
+            $"{(g.Key ? "开盖" : "合盖")}   {g.Min(r => r.Signal)} 至 {g.Max(r => r.Signal)} dBm · 中位 {g.Select(r => r.Signal).Order().ElementAt(g.Count()/2)} dBm"))));
     }
 }
