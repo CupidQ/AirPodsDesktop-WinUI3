@@ -145,6 +145,14 @@ namespace AirPodsDesktop
                         await RenderPreview("empty-player");
                         await player.CheckStage();
                         await RenderPreview("player");
+                        var settings = App.Options;
+                        HideMedia();
+                        player.CheckPlayerPrivacy();
+                        HideMedia();
+                        if (!App.Media.Shield || App.Options != settings || !ShieldMedia.IsChecked)
+                            throw new InvalidOperationException("Temporary privacy did not stay local");
+                        ApplyMediaVisibility(false);
+                        Note("APD_UI media_privacy");
                         Note("APD_UI player_layout");
                     }
                     if (page is Views.BatteryPage battery) await battery.ProbeAlerts();
@@ -713,6 +721,15 @@ namespace AirPodsDesktop.Views
 {
     public sealed partial class PlayerPage
     {
+        internal void CheckPlayerPrivacy()
+        {
+            if (!_private || TrackName.Text != "曲目信息已隐藏" || Artist.Text.Length != 0 ||
+                Chapter.Text.Length != 0 || Cover.Source != null || LastCover.Source != null ||
+                CopyTrack.IsEnabled || _metadataText.Length != 0 || Markers.Visibility == Visibility.Visible ||
+                QuickMark.Visibility == Visibility.Visible || Privacy.IsEnabled)
+                throw new InvalidOperationException("Player exposed private metadata");
+        }
+
         internal void CheckNoSource()
         {
             if (ActiveSource.Visibility != Visibility.Collapsed || NoSource.Visibility != Visibility.Visible ||
@@ -748,6 +765,7 @@ namespace AirPodsDesktop.Views
             Details_Click(this, new RoutedEventArgs());
             PlayerBody.Width = double.NaN;
             TrackName.Text = "日落之后";
+            SetCopyable(TrackName.Text, "示例艺人");
             PlayGlyph.Glyph = "\uE769";
             Position.IsEnabled = PlayButton.IsEnabled = true;
             _length = TimeSpan.FromMinutes(4);
