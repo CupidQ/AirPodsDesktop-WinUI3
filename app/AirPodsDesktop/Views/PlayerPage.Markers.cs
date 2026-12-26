@@ -160,4 +160,9 @@ public sealed partial class PlayerPage
     {
         if (double.IsFinite(OffsetSeconds.Value)) await GoToAsync(_moment - TimeSpan.FromSeconds(OffsetSeconds.Value));
     }
+
+    private async void Tail_Click(object sender, RoutedEventArgs e)
+    {
+        await GoToAsync(_length - TimeSpan.FromMinutes(1));
+    }
 }
