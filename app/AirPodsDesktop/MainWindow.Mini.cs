@@ -322,6 +322,9 @@ public sealed partial class MainWindow
 
     private void SyncMiniTabs()
     {
+        string mode = _miniMode switch { 1 => "仅播放栏", 2 => "专注倒计时", 3 => "正在播放", _ => "电量速览" };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(MiniMenuButton, mode + "，更多迷你操作");
+        ToolTipService.SetToolTip(MiniMenuButton, mode + "  ·  Ctrl+Shift+M 切换");
         MiniFocusTab.Visibility = Show(Studio.Catalog.Enabled("focus"));
         MiniPowerTab.IsChecked = _miniMode == 0;
         MiniFocusTab.IsChecked = _miniMode == 2;

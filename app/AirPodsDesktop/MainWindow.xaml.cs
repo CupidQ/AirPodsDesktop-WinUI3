@@ -503,6 +503,8 @@ public sealed partial class MainWindow : Window
         {
             _restoreSize = null;
             SyncMiniTabs();
+            if (MiniPin.FocusState == FocusState.Keyboard || MiniRestore.FocusState == FocusState.Keyboard)
+                DispatcherQueue.TryEnqueue(() => Transport.Focus(FocusState.Keyboard));
             HeaderMessages.MaxHeight = double.PositiveInfinity;
             _miniMedia.Clear();
             _miniVersion++;
