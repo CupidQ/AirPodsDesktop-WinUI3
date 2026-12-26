@@ -29,8 +29,11 @@ public sealed partial class PlayerPage
 
     private void ShowMarks()
     {
+        var selected = MarkList.SelectedItem;
         DrawTicks();
         MarkList.ItemsSource = _marks.Where(x=>x.Note.Contains(FilterMarks.Text.Trim(), StringComparison.OrdinalIgnoreCase)).OrderBy(m => m.At).ToArray();
+        if (selected is Mark row && MarkList.Items.Contains(row)) MarkList.SelectedItem = row;
+        DrawTicks();
     }
 
     private void AddMark(TimeSpan at)
@@ -207,10 +210,10 @@ public sealed partial class PlayerPage
     {
         if (TrackTicks == null) return;
         TrackTicks.Children.Clear();
-        var show = _marks.Count > 0 && _length > TimeSpan.Zero && Markers.Visibility == Visibility.Visible;
+        var show = MarkList.Items.Count > 0 && _length > TimeSpan.Zero && Markers.Visibility == Visibility.Visible;
         TrackTicks.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         if (!show || TrackTicks.ActualWidth <= 0) return;
-        foreach (var point in _marks)
+        foreach (var point in MarkList.Items.OfType<Mark>())
         {
             var selected = MarkList.SelectedItem == point;
             var tick = new Button
