@@ -543,6 +543,17 @@ try
         Equal(3, TrendSeries.NextGap(samples, MetricKind.Right, 0));
         Equal(3, TrendSeries.NextGap(samples, MetricKind.Left, 1));
     });
+    Check("Signal plot invalidates after clear and only for new data", () =>
+    {
+        var history = new SessionHistory();
+        history.Observe(At(0).Device, At(0).At);
+        history.Sample(At(1).At);
+        var version = history.SignalRevision;
+        history.Sample(At(1).At);
+        Equal(version, history.SignalRevision);
+        history.Clear();
+        Equal(true, history.SignalRevision != version);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

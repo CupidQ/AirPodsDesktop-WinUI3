@@ -8,6 +8,7 @@ public sealed partial class HistoryPage : Page
 {
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private int _revision = -1;
+    private (int Revision, double Width, bool Active)? _signalLayout;
 
     public HistoryPage()
     {
@@ -52,6 +53,9 @@ public sealed partial class HistoryPage : Page
 
     private void DrawSignal(IReadOnlyCollection<short> signal)
     {
+        var layout = (App.History.SignalRevision, Plot.ActualWidth, App.History.Current != null);
+        if (_signalLayout == layout) return;
+        _signalLayout = layout;
         SignalCaption.Text = signal.Count == 0 ? "等待信号采样" : $"{(App.History.Current == null ? "已断开，最后记录" : "每秒采样")} · {signal.Count} 点 · 最弱 {signal.Min()} / 平均 {signal.Average(v => (double)v):0} / 最强 {signal.Max()} dBm";
         var points = new Microsoft.UI.Xaml.Media.PointCollection();
         var width = Math.Max(0, Plot.ActualWidth - 16);
@@ -59,6 +63,7 @@ public sealed partial class HistoryPage : Page
         foreach (var sample in signal)
             points.Add(new Windows.Foundation.Point(8 + width * index++ / Math.Max(1, signal.Count - 1),
                 8 + 66 * Math.Clamp((-sample - 30) / 70.0, 0, 1)));
+        if (points.Count == 1) points.Add(new Windows.Foundation.Point(10, points[0].Y));
         Trace.Points = points;
     }
 
