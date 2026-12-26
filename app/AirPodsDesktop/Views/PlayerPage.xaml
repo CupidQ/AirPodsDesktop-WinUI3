@@ -47,6 +47,7 @@
                     <Button Content="复制已筛选的时间笔记" Click="CopyNotes_Click" HorizontalAlignment="Stretch"/>
                     <TextBox x:Name="TimeInput" Header="精确跳转" PlaceholderText="分:秒，例如 12:34" MaxLength="12" />
                     <Button Content="跳至输入时间" Click="TimeInputGo_Click" HorizontalAlignment="Stretch"/>
+                    <Button Content="返回跳转前的位置" Click="Origin_Click" HorizontalAlignment="Stretch"/>
                     <!-- actions -->
                 </StackPanel>
             </Expander>

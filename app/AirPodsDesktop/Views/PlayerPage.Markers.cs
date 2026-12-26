@@ -12,12 +12,14 @@ public sealed partial class PlayerPage
 
     private readonly List<Mark> _marks = [];
     private Mark? _removed;
+    private TimeSpan? _origin;
     private TimeSpan _moment, _length;
     private void ResetMarks()
     {
         Note.Text = "";
         _removed = null;
         FilterMarks.Text = "";
+        _origin = null;
         _marks.Clear();        _marks.Clear();
         _moment = _length = TimeSpan.Zero;
         ShowMarks();
@@ -59,7 +61,11 @@ public sealed partial class PlayerPage
                 return false;
             long ticks = Math.Clamp((line.StartTime + value).Ticks, line.MinSeekTime.Ticks, line.MaxSeekTime.Ticks);
             _seeking = false;
-            return await session.TryChangePlaybackPositionAsync(ticks);
+            var origin = _moment;
+            var revision = _revision;
+            bool ok = await session.TryChangePlaybackPositionAsync(ticks);
+            if (ok && revision == _revision) _origin = origin;
+            return ok;
         });
     }
 
@@ -138,5 +144,10 @@ public sealed partial class PlayerPage
         var target = TimeSpan.FromSeconds(min * 60 + sec);
         if (target > _length) { Message.Text = "超出当前播放时长"; return; }
         await GoToAsync(target);
+    }
+
+    private async void Origin_Click(object sender, RoutedEventArgs e)
+    {
+        if (_origin is { } at) await GoToAsync(at);
     }
 }
