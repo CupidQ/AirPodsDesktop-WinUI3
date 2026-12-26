@@ -79,5 +79,9 @@ internal static partial class Catalog
             var ema = rows.Skip(1).Aggregate((double)rows[0].Signal, (value, r) => value * 0.8 + r.Signal * 0.2);
             return $"平滑值 {ema:0.0} dBm · 最新 {rows[^1].Signal} dBm";
         }));
+        yield return new(group, "波动根因建议", "结合样本量、信号低谷与突变模式给出下一步", () => Measure(rows => rows.Length < 20 ? "采样不足 20 点，暂不判断。" :
+            rows.Count(r => r.Signal < -75) > rows.Length / 3 ? "弱信号占比较高，先靠近电脑再复测。" :
+            Readings.Pairs(rows).Count(p => Math.Abs(p.B.Signal - p.A.Signal) >= 10) > 3 ?
+            "多次出现突变，请移开附近其他耳机并比较锁定地址前后的读数。" : "未检测到持续弱信号或频繁突变，请检查配对和播放器设置。"));
     }
 }

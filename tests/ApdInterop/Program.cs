@@ -113,6 +113,16 @@ try
         Equal(1, LogExplorer.Group([lines[0], lines[0]]).Count());
         Equal(@"[已隐藏] [已隐藏] [已隐藏]\file", LogExplorer.Redact(@"AA:BB:CC:DD:EE:FF abc@example.com C:\Users\test\file"));
     });
+    Check("Signal analysis excludes gaps and reconnects", () =>
+    {
+        var time = DateTimeOffset.UnixEpoch;
+        var d = new DeviceInfo(1, "A", default, default, default, -50);
+        AirPodsDesktop.Studio.Reading[] samples = [new(time, d, 1), new(time.AddSeconds(1), d, 1),
+            new(time.AddSeconds(8), d, 1), new(time.AddSeconds(9), d, 2)];
+        Equal(1, AirPodsDesktop.Studio.Readings.Pairs(samples).Count());
+        Equal(2, AirPodsDesktop.Studio.Readings.Longest(samples, r => r.Signal > -60));
+        Equal(0, AirPodsDesktop.Studio.Readings.Longest(samples, r => r.Signal < -80));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
