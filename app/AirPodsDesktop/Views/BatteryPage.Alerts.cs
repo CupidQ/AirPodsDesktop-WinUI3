@@ -14,8 +14,10 @@ public sealed partial class BatteryPage
             LeftLine.SelectedIndex = Array.IndexOf(Lines, App.Options.LeftThreshold);
             RightLine.SelectedIndex = Array.IndexOf(Lines, App.Options.RightThreshold);
             BoxLine.SelectedIndex = Array.IndexOf(Lines, App.Options.BoxThreshold);
+            ChargeTarget.SelectedIndex = App.Options.ChargeGoal / 10 - 5;
         }
         BoxLine.IsEnabled = App.Options.CaseAlert;
+        GoalOptions.Visibility = App.Options.FullAlert ? Visibility.Visible : Visibility.Collapsed;
         Critical.IsEnabled = limits.Left > 10 || limits.Right > 10 || limits.Case > 10;
         WornOnly.IsEnabled = limits.Left > 0 || limits.Right > 0;
         FollowAll.IsEnabled = App.Options is not { LeftThreshold: -1, RightThreshold: -1, BoxThreshold: -1 };
@@ -27,6 +29,7 @@ public sealed partial class BatteryPage
 
     private void SetupThresholds()
     {
+        ChargeTarget.ItemsSource = Enumerable.Range(5, 6).Select(i => $"{i * 10}%").ToArray();
         string[] items = Lines.Select(x => x switch { -1 => "使用默认值", 0 => "不提醒", _ => $"{x}%" }).ToArray();
         foreach (ComboBox box in new[] { LeftLine, RightLine, BoxLine })
         {
@@ -49,5 +52,11 @@ public sealed partial class BatteryPage
     {
         SaveDesktop(App.Options with { LeftThreshold = -1, RightThreshold = -1, BoxThreshold = -1 });
         LoadSettings();
+    }
+
+    private void Goal_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loading && ChargeTarget.SelectedIndex >= 0)
+            SaveDesktop(App.Options with { ChargeGoal = 50 + ChargeTarget.SelectedIndex * 10 });
     }
 }

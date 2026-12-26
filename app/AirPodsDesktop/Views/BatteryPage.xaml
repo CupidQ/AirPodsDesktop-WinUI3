@@ -107,7 +107,11 @@
                             <TextBlock Text="单独的提醒线会覆盖默认值。电量通常按 10% 一档上报。" Style="{StaticResource SecondaryTextStyle}"/>
                         </StackPanel>
                     </Expander>
-                    <ToggleSwitch x:Name="FullAlert" Header="耳机充满通知" OnContent="从充电到双耳满电时提醒" OffContent="不通知" Toggled="Alerts_Toggled" />
+                    <ToggleSwitch x:Name="FullAlert" Header="补电目标提醒" OnContent="双耳达到目标时提醒" OffContent="不通知" Toggled="Alerts_Toggled" />
+                    <StackPanel x:Name="GoalOptions" Spacing="6">
+                        <ComboBox x:Name="ChargeTarget" Header="双耳目标" HorizontalAlignment="Stretch" SelectionChanged="Goal_Changed"/>
+                        <TextBlock Text="只发送提醒，无法限制或停止充电。" Style="{StaticResource SecondaryTextStyle}"/>
+                    </StackPanel>
                     <ToggleSwitch x:Name="QuietNight" Header="夜间免打扰" OnContent="22:00 至次日 08:00 静音" OffContent="全天允许通知" Toggled="Alerts_Toggled" />
                     <ToggleSwitch x:Name="BreakReminder" Header="连续佩戴一小时提醒" OnContent="提醒摘下耳机休息" OffContent="不提醒" Toggled="Alerts_Toggled" />
                     <ToggleSwitch x:Name="LostAlert" Header="佩戴中失去信号" OnContent="失去广播时提醒检查连接" OffContent="不提醒" Toggled="Alerts_Toggled" />
