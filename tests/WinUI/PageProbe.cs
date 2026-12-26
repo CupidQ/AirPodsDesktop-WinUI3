@@ -218,7 +218,12 @@ namespace AirPodsDesktop
                 Note("APD_UI transport_overflow");
                 if (MiniPanel.ActualHeight < 80) throw new InvalidOperationException("Mini panel not visible");
                 await ProbeMiniCells(fake);
+                Dock_Click(new MenuFlyoutItem { Tag = "RB" }, new RoutedEventArgs());
+                await Task.Delay(160);
+                CheckDock();
                 await ProbeMiniModes();
+                CheckDock();
+                Note("APD_UI mini_dock");
                 Note("APD_UI mini_modes");
                 Note("APD_UI compact_battery");
                 ToggleMini();
@@ -227,6 +232,14 @@ namespace AirPodsDesktop
             }
             catch (Exception ex) { Note("APD_UI_FAILED " + ex); }
             finally { _exiting = true; Close(); }
+        }
+
+        private void CheckDock()
+        {
+            var area = WorkArea(CurrentScreen);
+            var b = CurrentBounds;
+            if (_dockCorner != "RB" || !b.Near(b.Dock(area, "RB", RootGrid.XamlRoot.RasterizationScale)))
+                throw new InvalidOperationException($"Docking lost at {b} on {area}");
         }
 
         private async Task ProbeMiniModes()
