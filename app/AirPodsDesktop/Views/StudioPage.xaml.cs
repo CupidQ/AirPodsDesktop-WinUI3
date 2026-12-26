@@ -105,4 +105,17 @@ public sealed partial class StudioPage : Page
         }
         catch { Result.Text = "无法保存收藏，请检查配置目录权限。"; }
     }
+
+    private void Copy_Click(object sender, RoutedEventArgs e)
+    {
+        if (Result.Text.Length == 0) return;
+        try
+        {
+            var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
+            package.SetText($"{Heading.Text} · {DateTime.Now:g}\n{Result.Text}");
+            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
+            Hint.Text = "已复制结果";
+        }
+        catch { Hint.Text = "无法访问剪贴板"; }
+    }
 }
