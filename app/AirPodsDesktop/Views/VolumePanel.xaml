@@ -30,6 +30,8 @@
                 </CheckBox>
                 <Button x:Name="Apply" Content="应用音量" Style="{StaticResource PrimaryButtonStyle}"
                         HorizontalAlignment="Stretch" Click="Apply_Click" IsEnabled="False"/>
+                <Button x:Name="UndoLevel" Content="预览上次音量" Click="Undo_Click"
+                        HorizontalAlignment="Stretch" Visibility="Collapsed"/>
                 <Button x:Name="Mute" Content="静音" Click="Mute_Click" HorizontalAlignment="Stretch"/>
             </StackPanel>
             <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>

@@ -687,6 +687,15 @@ try
         Equal(true, VolumeSafety.NeedsConfirmation(high, 85, true));
         Equal(true, VolumeSafety.NeedsConfirmation(high, 86));
     });
+    Check("Output undo expires when an endpoint or its current state changes", () =>
+    {
+        var stamp = new OutputStamp("test", .4f, false);
+        var undo = new VolumeUndo(0, stamp, 45);
+        Equal(true, undo.ValidFor(0, stamp));
+        Equal(false, undo.ValidFor(1, stamp));
+        Equal(false, undo.ValidFor(0, stamp with { Id = "other" }));
+        Equal(false, undo.ValidFor(0, stamp with { Muted = true }));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

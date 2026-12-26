@@ -9,6 +9,7 @@ public sealed partial class VolumePanel : UserControl
     private OutputDevice? _device;
     private CancellationTokenSource? _lifetime;
     private int _role;
+    private VolumeUndo? _undo;
     private bool _busy;
 
     public VolumePanel()
@@ -24,6 +25,7 @@ public sealed partial class VolumePanel : UserControl
             _lifetime?.Cancel();
             _lifetime?.Dispose();
             _lifetime = null;
+            _undo = null;
             _device = null;
         };
     }
@@ -48,6 +50,11 @@ public sealed partial class VolumePanel : UserControl
                 Status.Text = result.Error ?? "设备不可用，请刷新。";
                 return;
             }
+            if (edit is { Level: not null, Expected: { } original } && _device.Stamp.Id == original.Id)
+                _undo = new(_role, _device.Stamp, original.Level);
+            if (_undo?.ValidFor(_role, _device.Stamp) != true) _undo = null;
+            UndoLevel.Visibility = _undo == null ? Visibility.Collapsed : Visibility.Visible;
+            if (_undo != null) UndoLevel.Content = $"预览调整前的音量（{_undo.Previous}%）";
             Render(_device);
             if (edit?.Level is { } level)
                 Status.Text = level == _device.Stamp.Level ? "Windows 已确认音量。" :
@@ -86,6 +93,7 @@ public sealed partial class VolumePanel : UserControl
     private async void Role_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!IsLoaded || Role.SelectedIndex < 0 || _busy) return;
+        _undo = null;
         _role = Role.SelectedIndex;
         _device = null;
         Controls.Visibility = Visibility.Collapsed;
@@ -143,4 +151,10 @@ public sealed partial class VolumePanel : UserControl
     }
 
     private bool _confirmedUnmute;
+
+    private void Undo_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_busy && _device != null && _undo?.ValidFor(_role, _device.Stamp) == true)
+            Preview.Value = _undo.Previous;
+    }
 }

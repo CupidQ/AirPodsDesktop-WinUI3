@@ -38,3 +38,8 @@ internal static class VolumeSafety
             increase >= 20 || (candidate >= 80 && increase > 0);
     }
 }
+
+internal sealed record VolumeUndo(int Role, OutputStamp Applied, int Previous)
+{
+    public bool ValidFor(int role, OutputStamp current) => Role == role && Applied == current;
+}
