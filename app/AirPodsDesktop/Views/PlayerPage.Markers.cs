@@ -181,7 +181,7 @@ public sealed partial class PlayerPage
     private void Range_Click(object sender, RoutedEventArgs e)
     {
         if (MarkList.SelectedItem is not Mark m) return;
-        var end = _marks.Where(x=>x.At > m.At).MinBy(x=>x.At)?.At ?? _length;
+        var end = ChapterLayout.Current(_marks, m.At, _length)?.End ?? _length;
         NoteStatus.Text = $"至下一标记或片尾还剩 {Stamp(end-m.At)}";
     }
 
@@ -207,34 +207,6 @@ public sealed partial class PlayerPage
         NoteStatus.Text = "笔记已清空，本曲内可撤销";
     }
 
-    private void Ticks_SizeChanged(object sender, SizeChangedEventArgs args) => DrawTicks();
-
-    private void DrawTicks()
-    {
-        if (TrackTicks == null) return;
-        TrackTicks.Children.Clear();
-        var show = !_private && MarkList.Items.Count > 0 && _length > TimeSpan.Zero && Markers.Visibility == Visibility.Visible;
-        TrackTicks.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        if (!show || TrackTicks.ActualWidth <= 0) return;
-        var newest = _marks.Max(m => m.Id);
-        foreach (var point in MarkList.Items.OfType<Mark>())
-        {
-            var selected = ReferenceEquals(MarkList.SelectedItem, point);
-            var tick = new Button
-            {
-                Content = new FontIcon { Glyph = selected ? "\uE73E" : "\uE840", FontSize = selected ? 14 : 11 },
-                Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
-                Width = 20, Height = 18, Padding = new Thickness(0), MinWidth = 0, MinHeight = 0
-            };
-            if (point.Id == newest) tick.Loaded += (_, _) => MotionFx.Pop(tick, 1.23f);
-            TrackTicks.Children.Add(tick);
-            Canvas.SetLeft(tick, Math.Max(0, TrackTicks.ActualWidth - 20) * Math.Clamp(point.At / _length, 0, 1));
-            ToolTipService.SetToolTip(tick, point.ToString());
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(tick, point.ToString());
-            tick.Click += async (_, _) => await GoToAsync(point.At);
-        }
-    }
-
     private void Mark_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!IsLoaded) return;
@@ -243,25 +215,6 @@ public sealed partial class PlayerPage
         JumpToMark.IsEnabled = SaveNote.IsEnabled && Position.IsEnabled;
         if (MarkList.SelectedItem is Mark m) NoteStatus.Text = "已选中 " + m;
         else NoteStatus.Text = "";
-    }
-
-    private Mark? _chapter;
-    private void RefreshChapter()
-    {
-        var now = _private ? null : _marks.Where(m => m.At <= _moment).MaxBy(m => m.At);
-        Chapter.Visibility = now == null || _private ? Visibility.Collapsed : Visibility.Visible;
-        ChapterProgress.Visibility = Chapter.Visibility;
-        if (now != null)
-        {
-            var end = _marks.Where(m => m.At > now.At).MinBy(m => m.At)?.At ?? _length;
-            ChapterProgress.Value = end <= now.At ? 100 : Math.Clamp(100d * ((_moment - now.At) / (end - now.At)), 0, 100);
-        }
-        if (now != _chapter)
-        {
-            _chapter = now;
-            Chapter.Text = now?.ToString() ?? "";
-            if (now != null) MotionFx.Arrive(Chapter, y: 4);
-        }
     }
 
     private void EditNote_Click(object sender, RoutedEventArgs e)
