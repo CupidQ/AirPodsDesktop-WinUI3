@@ -109,6 +109,7 @@ public sealed partial class PlayerPage
     {
         if (ReferenceEquals(Current, selected)) return;
         EndTemporaryReveal();
+        if (!App.Media.CanReveal) _private = true;
         Current = selected;
         SetCopyable();
         _commandId++;

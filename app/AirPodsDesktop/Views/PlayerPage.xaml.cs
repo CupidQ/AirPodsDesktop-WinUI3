@@ -144,8 +144,7 @@ public sealed partial class PlayerPage : Page
         try
         {
             var details = await session.TryGetMediaPropertiesAsync();
-            if (_private) return;
-            if (revision != _revision || details == null) return;
+            if (_private || !App.Media.CanReveal || revision != _revision || details == null) return;
             SetCopyable(details.Title, details.Artist);
             if (!string.IsNullOrWhiteSpace(details.Title)) TrackName.Text = details.Title;
             MotionFx.Arrive(TrackName, y: 6);
@@ -153,10 +152,10 @@ public sealed partial class PlayerPage : Page
             Artist.Text = string.Join("  ·  ", new[] { details.Artist, details.AlbumTitle }.Where(x=>!string.IsNullOrWhiteSpace(x)));
             if (App.Options.NoCovers || details.Thumbnail == null) { LastCover.Source = Cover.Source = null; return; }
             using var stream = await details.Thumbnail.OpenReadAsync();
-            if (revision != _revision || stream.Size > 12 * 1024 * 1024) return;
+            if (revision != _revision || _private || !App.Media.CanReveal || App.Options.NoCovers || stream.Size > 12 * 1024 * 1024) return;
             var cover = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage { DecodePixelWidth = 388 };
             await cover.SetSourceAsync(stream);
-            if (revision == _revision && !_private)
+            if (revision == _revision && !_private && App.Media.CanReveal && !App.Options.NoCovers)
             {
                 Cover.Source = cover;
                 if (!App.Options.StaticCover && MotionFx.Enabled && App.Options.FadeLevel != 2)
