@@ -17,7 +17,7 @@ public sealed partial class FocusPage : Page
 
     private void Launch_Click(object sender, RoutedEventArgs e)
     {
-        if (Studio.Catalog.Enabled("focus")) Timer.Start(Work, Environment.TickCount64, Cycles.Value >= 1 ? (int)Cycles.Value : 1);
+        if (Studio.Catalog.Enabled("focus")) Timer.Start(Work, Environment.TickCount64, Cycles.Value >= 1 ? (int)Cycles.Value : 1, Rest.Value >= 0 ? (int)Rest.Value : 5);
     }
 
     private void Update()
@@ -31,6 +31,7 @@ public sealed partial class FocusPage : Page
         Ring.Value = Timer.Duration == 0 ? 0 : (Timer.Duration - Timer.Left) * 100d / Timer.Duration;
         Finish.IsEnabled = Hold.IsEnabled = Timer.Active;
         Hold.Content = Timer.Paused ? "继续" : "暂停";
+        if (Timer.Active && Timer.Resting) Phase.Text = "休息中";
         if (Timer.Active && Timer.Paused) Phase.Text = "已暂停";
         if (Timer.Active) Phase.Text += $"   {Timer.Round} / {Timer.Rounds}";
     }

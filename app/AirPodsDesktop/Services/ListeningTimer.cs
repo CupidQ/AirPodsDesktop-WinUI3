@@ -4,6 +4,8 @@ internal sealed class ListeningTimer
 {
     private long _last;
     private int _work;
+    private int _rest;
+    public bool Resting { get; private set; }
     public int Round { get; private set; }
     public int Rounds { get; private set; }
     public bool Paused { get; private set; }
@@ -13,11 +15,13 @@ internal sealed class ListeningTimer
     public long Duration { get; private set; }
     public event Action? Changed;
     public event Action? Finished;
-    public void Start(int minutes, long now, int rounds = 1)
+    public void Start(int minutes, long now, int rounds = 1, int rest = 0)
     {
         _last = now;
         Paused = false;
         _work = minutes;
+        _rest = Math.Clamp(rest, 0, 60);
+        Resting = false;
         Round = 1;
         Rounds = Math.Clamp(rounds, 1, 12);
         Left = Duration = Math.Clamp(minutes, 1, 180) * 60_000L;
@@ -34,8 +38,9 @@ internal sealed class ListeningTimer
         if (!Active) Finished?.Invoke();
         if (Left == 0 && Round < Rounds)
         {
-            Round++;
-            Left = Duration = Math.Clamp(_work, 1, 180) * 60_000L;
+            Resting = !Resting && _rest > 0;
+            if (!Resting) Round++;
+            Left = Duration = (Resting ? _rest : Math.Clamp(_work, 1, 180)) * 60_000L;
         }
         Changed?.Invoke();
     }

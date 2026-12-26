@@ -591,6 +591,7 @@ public sealed partial class MainWindow : Window
 
     private void TimerFinished()
     {
+        if (App.Timer.Resting) { Notify("休息结束", "下一轮专注已开始。"); return; }
         Notify("专注结束", "让耳朵休息一会儿。");
     }
 }
