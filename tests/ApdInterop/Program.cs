@@ -736,6 +736,19 @@ try
         Equal(true, Native.Sessions(12).Error != null);
         Equal(true, Native.Output(new(0, stamp with { Session = "" }, Mute: true)).Error != null);
     });
+    Check("Mixer choices prioritize active sessions and disambiguate equal application names", () =>
+    {
+        MixerEntry Item(string session, string name, bool active = false, bool system = false) =>
+            new(new(new("endpoint", .35f, false, session), "Headset"), name, active, system, 5);
+        var entries = new[] { Item("a", "Music"), Item("b", "Music", true),
+            Item("c", @"C:\local\file"), Item("b", "Music"), Item("d", "hidden", system: true) };
+        var choices = SessionMixer.Choices(entries, id => "fallback");
+        Equal(4, choices.Length);
+        Equal("b", choices[0].Device.Stamp.Session);
+        Equal("Music（2）", choices[1].Name);
+        Equal("fallback", choices[2].Name);
+        Equal("系统声音", choices[3].Name);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

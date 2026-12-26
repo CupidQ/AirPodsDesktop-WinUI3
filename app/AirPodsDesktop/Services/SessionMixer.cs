@@ -1,4 +1,39 @@
 namespace AirPodsDesktop.Services;
 
 internal sealed record MixerEntry(OutputDevice Device, string Label, bool Active, bool System, uint ProcessId);
+internal sealed record MixerChoice(OutputDevice Device, string Name, bool Active)
+{
+    public override string ToString() =>
+        $"{Name} · {(Device.Stamp.Muted ? "静音" : $"{Device.Stamp.Level}%")}" + (Active ? "" : " · 空闲");
+}
+
 internal sealed record MixerReply(MixerEntry[] Sessions, string? Error);
+
+internal static class SessionMixer
+{
+    public static MixerChoice[] Choices(IEnumerable<MixerEntry> entries, Func<uint, string?> processName)
+    {
+        var names = new Dictionary<string, int>(StringComparer.CurrentCultureIgnoreCase);
+        var result = new List<MixerChoice>();
+        foreach (var entry in entries.Where(e => !string.IsNullOrEmpty(e.Device.Stamp.Session))
+            .DistinctBy(e => e.Device.Stamp.Session).OrderByDescending(e => e.Active))
+        {
+            string name = entry.System ? "系统声音" : Clean(entry.Label);
+            if (name.Length == 0 && entry.ProcessId > 0) name = Clean(processName(entry.ProcessId));
+            if (name.Length == 0) name = "未命名音频会话";
+            int number = names.GetValueOrDefault(name) + 1;
+            names[name] = number;
+            if (number > 1) name += $"（{number}）";
+            result.Add(new(entry.Device, name, entry.Active));
+        }
+        return result.ToArray();
+    }
+
+    private static string Clean(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value.StartsWith('@') || value.Contains('\\') ||
+            value.Contains('/') || value.Any(char.IsControl)) return "";
+        value = value.Trim();
+        return value.Length <= 80 ? value : value[..80] + "…";
+    }
+}
