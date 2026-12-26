@@ -45,6 +45,7 @@ public sealed partial class StylePage : Page
         Choice("反馈节奏", ["自然", "轻快", "舒展"], p.MotionSpeed, value => App.Options with { MotionSpeed = value });
         Group("媒体显示");
         Switch("打开播放器时隐藏曲目信息", p.ConcealTracks, value => App.Options with { ConcealTracks = value });
+        Switch("不加载媒体封面", p.NoCovers, value => App.Options with { NoCovers = value });
         // More controls
     }
 
