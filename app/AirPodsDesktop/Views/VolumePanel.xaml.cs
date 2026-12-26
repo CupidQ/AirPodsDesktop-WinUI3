@@ -65,6 +65,7 @@ public sealed partial class VolumePanel : UserControl
             Controls.Visibility = _device == null ? Visibility.Collapsed : Visibility.Visible;
             if (_device == null)
             {
+                if (_perApplication) ClearMixer();
                 Capabilities.Visibility = Visibility.Collapsed;
                 Destination.Text = Level.Text = "";
                 Status.Text = result.Error ?? "设备不可用，请刷新。";
@@ -76,6 +77,7 @@ public sealed partial class VolumePanel : UserControl
             UndoLevel.Visibility = _undo == null ? Visibility.Collapsed : Visibility.Visible;
             if (_undo != null) UndoLevel.Content = $"预览调整前的音量（{_undo.Previous}%）";
             Render(_device);
+            if (_perApplication) UpdateMixerItem(_device);
             if (edit != null) MotionFx.Pop(Level, 1.04f);
             if (edit?.Mute is { } wanted && _device.Stamp.Muted != wanted)
                 Status.Text = "设备未接受静音变更，请刷新后核对。";

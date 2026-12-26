@@ -58,4 +58,16 @@ public sealed partial class VolumePanel
         Render(item.Device);
         Status.Text = item.Device.Stamp.Muted ? "此应用已静音" : "只调整当前应用会话";
     }
+
+    private void UpdateMixerItem(OutputDevice device)
+    {
+        var current = SessionMixer.Restore(_choices, device.Stamp);
+        if (current == null) return;
+        int index = Array.IndexOf(_choices, current);
+        _choices[index] = current with { Device = device };
+        _binding = true;
+        Applications.ItemsSource = _choices.ToArray();
+        Applications.SelectedItem = _choices[index];
+        _binding = false;
+    }
 }
