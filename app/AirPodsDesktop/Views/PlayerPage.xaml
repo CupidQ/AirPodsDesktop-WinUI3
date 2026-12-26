@@ -36,6 +36,7 @@
                 <ComboBox x:Name="Loop" Header="循环模式" PlaceholderText="切换循环" HorizontalAlignment="Stretch" SelectionChanged="Loop_Changed"><ComboBoxItem Content="关闭"/><ComboBoxItem Content="单曲"/><ComboBoxItem Content="列表"/></ComboBox>
                 <Button x:Name="Restart" Content="从头播放当前内容" Click="Restart_Click" HorizontalAlignment="Stretch"/>
                 <Button x:Name="StopButton" Content="停止播放" Click="StopButton_Click" HorizontalAlignment="Stretch"/>
+                <TextBlock x:Name="Remaining" Style="{StaticResource SecondaryTextStyle}"/>
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

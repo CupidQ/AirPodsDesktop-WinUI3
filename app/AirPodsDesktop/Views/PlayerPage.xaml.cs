@@ -57,6 +57,7 @@ public sealed partial class PlayerPage : Page
         TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
         Cover.Source = null;
         Artist.Text = "";
+        Remaining.Text = "";
         _seeking = false;
         Tick();
         Subscribe(Current);
@@ -183,6 +184,7 @@ public sealed partial class PlayerPage : Page
                 elapsed += (DateTimeOffset.UtcNow - timeline.LastUpdatedTime) * (info.PlaybackRate ?? 1);
             elapsed = TimeSpan.FromTicks(Math.Clamp(elapsed.Ticks, 0, length.Ticks));
             Clock.Text = $"{Stamp(elapsed)}   /   {Stamp(length)}";
+            Remaining.Text = $"按当前速度还需 {Stamp((length - elapsed) / Math.Max(0.1, info?.PlaybackRate ?? 1))}";
             if (_seeking) { Clock.Text = "目标 " + Stamp(length * (Position.Value / 100)); return; }
             _autoPosition = true;
             Position.Value = 100 * elapsed.TotalSeconds / length.TotalSeconds;
