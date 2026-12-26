@@ -24,6 +24,7 @@ internal static partial class Catalog
         yield return new(group, "双模能力", "检查适配器是否同时支持 BLE 扫描和经典蓝牙", () => Adapter(a=>$"低功耗蓝牙 {(a.IsLowEnergySupported?"支持":"不支持")}\n经典蓝牙 {(a.IsClassicSupported?"支持":"不支持")}"));
         yield return new(group, "中心角色检查", "区分扫描端与外围端能力，避免把外围支持当成扫描前提", () => Adapter(a=>$"中心角色 {(a.IsCentralRoleSupported?"支持":"未报告")}\n外围角色 {(a.IsPeripheralRoleSupported?"支持":"未报告")}"));
         yield return new(group, "适配器设备检查", "核对当前蓝牙适配器名称与启用状态", async () => {var a=await BluetoothAdapter.GetDefaultAsync();if(a==null)return "没有可用适配器";var d=await DeviceInformation.CreateFromIdAsync(a.DeviceId);return $"{d.Name} · {(d.IsEnabled?"已启用":"已禁用")}";});
+        yield return new(group, "声音控制面板", "直达默认输出与音量设置", () => LaunchSettings("sound"), ReadOnly: false);
     }
 
     private static async Task<DeviceInformation[]> AudioDevices(bool output) =>
