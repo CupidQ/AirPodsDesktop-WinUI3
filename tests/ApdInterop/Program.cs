@@ -773,6 +773,14 @@ try
         Equal(null, SessionMixer.Restore([entry], stamp with { Id = "speakers" }));
         Equal(null, SessionMixer.Restore([entry], null));
     });
+    Check("Mixer distinguishes session mute from silent master without extrapolating an output level", () =>
+    {
+        var app = new OutputStamp("headset", .4f, false, "session");
+        Equal(true, SessionMixer.MasterNotice(new("headset", 0, false), app).Contains("为零"));
+        Equal(true, SessionMixer.MasterNotice(new("headset", .5f, true), app).Contains("静音"));
+        Equal(true, SessionMixer.MasterNotice(new("speakers", .9f, false), app).Contains("核对"));
+        Equal(true, SessionMixer.MasterNotice(new("headset", .5f, false), app).Contains("50%"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

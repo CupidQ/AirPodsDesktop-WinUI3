@@ -56,4 +56,12 @@ internal static class SessionMixer
 
     public static MixerChoice? Restore(IEnumerable<MixerChoice> choices, OutputStamp? selected) =>
         selected == null ? null : choices.FirstOrDefault(x => SameSession(x.Device.Stamp, selected));
+
+    public static string MasterNotice(OutputStamp? master, OutputStamp app)
+    {
+        if (master == null || master.Id != app.Id) return "请在系统音量中核对当前输出。";
+        if (master.Muted) return "系统输出已静音，调整应用不会解除系统静音。";
+        if (master.Level == 0) return "系统总音量为零，请先检查系统音量。";
+        return $"系统总音量 {master.Level}% · 应用音量独立调节";
+    }
 }

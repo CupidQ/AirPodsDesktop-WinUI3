@@ -7,12 +7,14 @@ namespace AirPodsDesktop.Views;
 public sealed partial class VolumePanel
 {
     private bool _perApplication;
+    private OutputDevice? _master;
     private MixerChoice[] _choices = [];
     private bool _binding;
 
     private void ClearMixer()
     {
         _choices = [];
+        _master = null;
         ActiveOnly.Visibility = Visibility.Collapsed;
         ActiveOnly.IsChecked = false;
         _binding = true;
@@ -28,6 +30,17 @@ public sealed partial class VolumePanel
         if (!Studio.Catalog.Enabled("mixer")) return;
         var (items, error) = await _volume.ListAsync(_role, token);
         if (token.IsCancellationRequested) return;
+        var output = error == null && items.Length != 0 ?
+            await _volume.ExecuteAsync(new(_role), token) : null;
+        if (token.IsCancellationRequested) return;
+        _master = output?.Device;
+        if (_master != null && items.Any(x => x.Device.Stamp.Id != _master.Stamp.Id))
+        {
+            ClearMixer();
+            Choose(null);
+            Status.Text = "系统切换了音频输出，请刷新应用列表。";
+            return;
+        }
         var previous = _device?.Stamp;
         _choices = items;
         ActiveOnly.Visibility = items.Any(i => !i.Active) ? Visibility.Visible : Visibility.Collapsed;
@@ -49,7 +62,7 @@ public sealed partial class VolumePanel
             Status.Text = error ?? (_choices.Length == 0 ? "此输出没有可调的应用，请播放声音后刷新。" :
                 visible.Length == 0 ? "没有符合条件的应用，请调整筛选。" :
                 previous != null ? "原会话已结束、被隐藏或更换输出，请重新选择。" : "请选择要调整的应用。");
-        MixerInfo.Text = $"共 {_choices.Length} 个音频会话 · {_choices.Count(i => i.Active)} 个活跃";
+        if (selected == null) MixerInfo.Text = $"共 {_choices.Length} 个音频会话 · {_choices.Count(i => i.Active)} 个活跃";
     }
 
     private MixerChoice[] FilteredSessions() =>
@@ -80,6 +93,7 @@ public sealed partial class VolumePanel
             return;
         }
         Render(item.Device);
+        MixerInfo.Text = SessionMixer.MasterNotice(_master?.Stamp, item.Device.Stamp);
         Status.Text = item.Device.Stamp.Muted ? "此应用已静音" : "只调整当前应用会话";
     }
 
