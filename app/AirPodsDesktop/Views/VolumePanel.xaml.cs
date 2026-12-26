@@ -157,7 +157,8 @@ public sealed partial class VolumePanel : UserControl
         Mute.IsEnabled = !stamp.Muted || next == stamp.Level;
         Level.Text = next != stamp.Level ? $"{stamp.Level}% → {next}%" : $"{next}%";
         Status.Text = next == stamp.Level ? stamp.Muted ? "已静音" : "音量未变" :
-            stamp.Muted ? "已静音。请先应用或还原预览，再取消静音。" : "预览中，应用后才会调整 Windows 音量。";
+            stamp.Muted ? "已静音。请先应用或还原预览，再取消静音。" :
+            _perApplication ? "预览中，应用后只调整所选会话。" : "预览中，应用后才会调整 Windows 音量。";
     }
 
     private async void Apply_Click(object sender, RoutedEventArgs e)

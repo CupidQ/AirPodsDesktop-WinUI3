@@ -94,7 +94,9 @@ public sealed partial class VolumePanel
         }
         Render(item.Device);
         MixerInfo.Text = SessionMixer.MasterNotice(_master?.Stamp, item.Device.Stamp);
-        Status.Text = item.Device.Stamp.Muted ? "此应用已静音" : "只调整当前应用会话";
+        Status.Text = item.Device.Stamp.Muted ? "此应用已静音" :
+            !item.Active ? "应用当前没有活跃音频，重新播放时可能创建新会话。" :
+            item.Device.Stamp.Level == 0 ? "此应用音量为零，请调高预览并应用。" : "只调整当前应用会话";
     }
 
     private void UpdateMixerItem(OutputDevice device)
