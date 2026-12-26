@@ -117,7 +117,7 @@ public sealed partial class MainWindow : Window
         ContentFrame.Navigated += (_, _) => NavView.IsBackEnabled = ContentFrame.CanGoBack;
 
         _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _tickTimer.Tick += (_, _) => { App.Core.Tick(); App.History.Sample(DateTimeOffset.Now); CheckResume(); CheckSleep(); };
+        _tickTimer.Tick += (_, _) => { App.Core.Tick(); App.History.Sample(DateTimeOffset.Now); CheckResume(); CheckSleep(); ExpireNotice(); };
         _tickTimer.Start();
 
         UpdateTrayTooltip(App.Core.GetState());
@@ -215,6 +215,22 @@ public sealed partial class MainWindow : Window
             $"{info.ModelName}  左 {info.Left.Display}  右 {info.Right.Display}  盒 {info.Case.Display}");
     }
 
+    private DateTimeOffset _hideNotice;
+    private void Notify(string title, string detail)
+    {
+        if ((!AppWindow.IsVisible || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
+            && _tray.Notify(title, detail)) return;
+        BatteryNotice.Title = title;
+        BatteryNotice.Message = detail;
+        BatteryNotice.IsOpen = true;
+        _hideNotice = DateTimeOffset.Now.AddSeconds(8);
+    }
+
+    private void ExpireNotice()
+    {
+        if (BatteryNotice.IsOpen && DateTimeOffset.Now >= _hideNotice) BatteryNotice.IsOpen = false;
+    }
+
     private void OnLidToggled(object? sender, bool opened)
     {
         Log.Information("Lid {State}", opened ? "opened" : "closed");
@@ -223,7 +239,11 @@ public sealed partial class MainWindow : Window
             var settings = App.Core.GetSettings();
             if (settings.ShowPopupOnConnect)
             {
-                _ = DispatcherQueue.TryEnqueue(ShowBatteryPopup);
+                _ = DispatcherQueue.TryEnqueue(() =>
+                {
+                    if (App.Core.GetState() is { Case.IsLidOpened: true } info)
+                        Notify(info.ModelName, $"左 {info.Left.Display}   右 {info.Right.Display}   盒 {info.Case.Display}");
+                });
             }
         }
     }

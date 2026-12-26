@@ -109,6 +109,20 @@ public sealed class TrayIconService : IDisposable
         _added = Shell_NotifyIconW(NIM_ADD, ref nid);
     }
 
+    public bool Notify(string title, string message)
+    {
+        if (!_added) return false;
+        var data = new NOTIFYICONDATA
+        {
+            cbSize = (uint)Marshal.SizeOf<NOTIFYICONDATA>(),
+            hWnd = _hwnd, uID = 1, uFlags = 0x10, // NIF_INFO
+            szInfoTitle = title[..Math.Min(title.Length, 63)],
+            szInfo = message[..Math.Min(message.Length, 255)],
+            dwInfoFlags = 0x01 | 0x10 // NIIF_INFO | NIIF_NOSOUND
+        };
+        return Shell_NotifyIconW(NIM_MODIFY, ref data);
+    }
+
     public void SetTooltip(string text)
     {
         if (!_added) { _tooltip = text; return; }
