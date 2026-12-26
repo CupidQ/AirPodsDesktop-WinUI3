@@ -492,6 +492,12 @@ try
         Equal(2, TrendSeries.Value(item, MetricKind.WearSide));
         Equal(3, TrendSeries.Value(At(0, charging: true), MetricKind.ChargeSide));
     });
+    Check("Chart shows only the monotone suffix after a clock reset", () =>
+    {
+        var points = TrendSeries.Build([At(3), At(5), At(2), At(3)], MetricKind.Signal, 60, 240);
+        Equal(2, points.Sum(p => p.Count));
+        Equal(At(2).At, points[0].At);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

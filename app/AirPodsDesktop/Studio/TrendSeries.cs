@@ -28,15 +28,18 @@ internal static class TrendSeries
     {
         if (source.Count == 0) return [];
         var end = source[^1].At;
-        var start = end.AddSeconds(-Math.Max(1, seconds));
+        var start = end.AddSeconds(-Math.Clamp(seconds, 1, 7200));
+        // A wall-clock reset can create overlapping but unrelated ranges.
+        int first = source.Count - 1;
+        while (first > 0 && source[first - 1].At < source[first].At && source[first - 1].At >= start) first--;
         var capacity = Math.Clamp(width, 2, 360);
         var result = new List<TrendBucket>();
         var previous = default(Reading?);
         var segment = 0;
         var lastColumn = -1;
-        foreach (var row in source)
+        for (var i = first; i < source.Count; i++)
         {
-            if (row.At < start || row.At > end) continue;
+            var row = source[i];
             var value = Value(row, metric);
             if (!value.HasValue) { previous = null; continue; }
             if (previous == null || !Readings.Adjacent(previous.Value, row)) segment++;
