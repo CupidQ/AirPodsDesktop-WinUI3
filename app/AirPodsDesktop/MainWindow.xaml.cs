@@ -447,6 +447,7 @@ public sealed partial class MainWindow : Window
     }
 
     private PointInt32 _restorePosition;
+    private bool _wasMaximized;
     private SizeInt32? _restoreSize;
     private void Compact_Click(object sender, RoutedEventArgs e) => ToggleMini();
     private void ToggleMini()
@@ -461,10 +462,12 @@ public sealed partial class MainWindow : Window
             NavView.Visibility = Visibility.Visible;
             AppWindow.Resize(size);
             AppWindow.Move(_restorePosition);
+            if (_wasMaximized) presenter.Maximize();
             MotionFx.Arrive(NavView, y: 10);
             return;
         }
-        if (presenter.State == OverlappedPresenterState.Maximized) presenter.Restore();
+        _wasMaximized = presenter.State == OverlappedPresenterState.Maximized;
+        if (_wasMaximized) presenter.Restore();
         _miniMode = _nextMiniMode ?? Math.Clamp(App.Options.MiniView, 0, 3);
         _nextMiniMode = null;
         _restorePosition = AppWindow.Position;
