@@ -43,5 +43,12 @@ internal static partial class Catalog
             return result.Error ?? (result.Devices.Length == 0 ? "未发现兼容控制接口" :
                 string.Join(Environment.NewLine, result.Devices.Select(device => device.Name)));
         });
+        yield return new("设备", "完整电量检查", "列出有效读数、充电与缺失数据", () =>
+        {
+            if (App.Core.GetState() is not { } d) return Task.FromResult("没有可用的广播");
+            var values = new[] { d.Left.Percent, d.Right.Percent, d.Case.Percent };
+            return Task.FromResult($"已收到 {values.Count(v => v >= 0)}/3 路读数\n左 {d.Left.Display}   右 {d.Right.Display}   盒 {d.Case.Display}\n" +
+                (values.Any(v => v < 0) ? "缺失数据并非零电量。请打开盒盖或将耳机放回盒中。" : "三路读数均可用"));
+        });
     }
 }
