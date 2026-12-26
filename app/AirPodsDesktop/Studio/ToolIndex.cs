@@ -35,9 +35,16 @@ internal static class ToolIndex
             source = source.Where(tool => terms.All(term =>
                 tool.Key.Contains(term, StringComparison.OrdinalIgnoreCase) ||
                 tool.Hint.Contains(term, StringComparison.OrdinalIgnoreCase)));
+        if (terms.Length != 0 && !alphabetical)
+            source = source.OrderBy(t => Rank(t.Name, query.Trim())).ThenByDescending(t => pins.Contains(t.Key));
         if (alphabetical) source = source.OrderBy(t => t.Name, StringComparer.CurrentCulture);
         return source.ToArray();
     }
+
+    private static int Rank(string name, string query) =>
+        name.Equals(query, StringComparison.OrdinalIgnoreCase) ? 0 :
+        name.StartsWith(query, StringComparison.OrdinalIgnoreCase) ? 1 :
+        name.Contains(query, StringComparison.OrdinalIgnoreCase) ? 2 : 3;
 
     private static IEnumerable<Tool> Ordered(IEnumerable<Tool> source, IEnumerable<string> keys)
     {

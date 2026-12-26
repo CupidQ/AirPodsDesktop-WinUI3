@@ -447,6 +447,17 @@ try
         Equal(c, ToolIndex.Filter([a, b, c], ToolIndex.Recent, "", [b.Key], [c.Key, a.Key], false, false).First());
         Equal(b, ToolIndex.Filter([a, b, c], "设备", "", [b.Key], [], false, false).First());
     });
+    Check("Exact tool title beats hint only and labels support multiple terms", () =>
+    {
+        var a = TestTool("连接排查", hint: "检查电量");
+        var b = TestTool("电量");
+        var c = TestTool("电量区间");
+        var result = ToolIndex.Filter([a, c, b], ToolIndex.Common, "电量", [a.Key], [], false, false);
+        Equal(b, result[0]);
+        Equal(c, result[1]);
+        Equal(a, result[2]);
+        Equal(a, ToolIndex.Filter([a, b, c], ToolIndex.Common, "设备  检查", [], [], false, false).Single());
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
