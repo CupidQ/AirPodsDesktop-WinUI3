@@ -754,6 +754,15 @@ namespace AirPodsDesktop.Views
             await DisplayArtAsync(art, CancellationToken.None);
             if (LastCover.Source != null || Cover.Source == null || SleeveArt.Visibility != Visibility.Collapsed ||
                 TintColor.Color.B < 150) throw new InvalidOperationException("Cover was not applied");
+            try
+            {
+                await MediaArt.ReadAsync(stream, 225, false, new CancellationToken(true));
+                throw new InvalidOperationException("Cancelled media decode continued");
+            }
+            catch (OperationCanceledException) { }
+            SetPlayerVisible(false);
+            if (_clock.IsEnabled) throw new InvalidOperationException("Hidden playback still polling");
+            SetPlayerVisible(true);
         }
 
         internal void CheckPlayerPrivacy()
@@ -761,6 +770,7 @@ namespace AirPodsDesktop.Views
             if (!_private || TrackName.Text != "曲目信息已隐藏" || Artist.Text.Length != 0 ||
                 Chapter.Text.Length != 0 || Cover.Source != null || LastCover.Source != null ||
                 CopyTrack.IsEnabled || _metadataText.Length != 0 || Markers.Visibility == Visibility.Visible ||
+                TintColor.Color.B != SleeveTint.Sunset.Blue ||
                 QuickMark.Visibility == Visibility.Visible || Privacy.IsEnabled)
                 throw new InvalidOperationException("Player exposed private metadata");
         }
