@@ -50,5 +50,14 @@ public sealed partial class MainWindow
     private void UpdateHistoryButtons()
     {
         NavView.IsBackEnabled = TitleBack.IsEnabled = ContentFrame.CanGoBack;
+        TitleForward.IsEnabled = ContentFrame.CanGoForward;
+    }
+
+    private void TitleForward_Click(object sender, RoutedEventArgs e) => GoForward();
+    private void GoForward()
+    {
+        if (!ContentFrame.CanGoForward) return;
+        ContentFrame.GoForward();
+        SelectPage(ContentFrame.CurrentSourcePageType.Name.Replace("Page", ""));
     }
 }
