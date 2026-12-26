@@ -20,6 +20,9 @@ public sealed partial class MainWindow
         MorePlaying.Visibility = Show(Studio.Catalog.Enabled("mediaInfo") && !plan.NowPlaying);
         MoreScan.Visibility = Show(!plan.Scan && !p.HideScan);
         ShowPlayer.Visibility = Show(Studio.Catalog.Enabled("player"));
+        MoreCommands.Visibility = Show(Studio.Catalog.Enabled("commands"));
+        MoreMiniFocus.Visibility = Show(Studio.Catalog.Enabled("focus"));
+        MiniPickFocus.Visibility = MoreMiniFocus.Visibility;
         if (_bar == plan) return;
         _bar = plan;
         TransportGrid.ColumnDefinitions[2].Width = plan.Center ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
