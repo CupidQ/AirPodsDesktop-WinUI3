@@ -102,4 +102,15 @@ internal sealed class BatteryAlerts
         _wornSince = now;
         return true;
     }
+
+    public static string Progress(DeviceInfo? device, int goal)
+    {
+        if (device == null) return "等待耳机信号";
+        if (!device.Left.IsAvailable || !device.Right.IsAvailable) return "等待双耳电量";
+        int left = Math.Max(0, goal - device.Left.Percent);
+        int right = Math.Max(0, goal - device.Right.Percent);
+        if (left == 0 && right == 0) return "双耳已达标";
+        static string Side(int gap) => gap == 0 ? "已达标" : $"还差 {gap} 个百分点";
+        return $"左耳{Side(left)}   ·   右耳{Side(right)}";
+    }
 }

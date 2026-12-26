@@ -88,6 +88,7 @@ public sealed partial class BatteryPage : Page
 
     private void Render(DeviceInfo? info)
     {
+        ShowGoal(info);
         BatteryEmptyText.Visibility = info is null ? Visibility.Visible : Visibility.Collapsed;
         if (info is null)
         {

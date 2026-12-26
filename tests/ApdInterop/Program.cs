@@ -1221,6 +1221,13 @@ try
         a.Reset();
         Equal(true, a.Check(low, new()) != null);
     });
+    Check("Charge progress distinguishes missing cells, already reached and percentage points remaining", () =>
+    {
+        var d = new DeviceInfo(1, "test", new(70, true, false), new(90, true, false), default, -54);
+        Equal("左耳还差 10 个百分点   ·   右耳已达标", BatteryAlerts.Progress(d, 80));
+        Equal("等待双耳电量", BatteryAlerts.Progress(d with { Left = new(-1, false, false) }, 80));
+        Equal("双耳已达标", BatteryAlerts.Progress(d, 70));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

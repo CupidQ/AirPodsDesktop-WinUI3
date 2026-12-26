@@ -18,6 +18,7 @@ public sealed partial class BatteryPage
         }
         BoxLine.IsEnabled = App.Options.CaseAlert;
         GoalOptions.Visibility = App.Options.FullAlert ? Visibility.Visible : Visibility.Collapsed;
+        ShowGoal(App.Core.GetState());
         Critical.IsEnabled = limits.Left > 10 || limits.Right > 10 || limits.Case > 10;
         WornOnly.IsEnabled = limits.Left > 0 || limits.Right > 0;
         FollowAll.IsEnabled = App.Options is not { LeftThreshold: -1, RightThreshold: -1, BoxThreshold: -1 };
@@ -58,5 +59,10 @@ public sealed partial class BatteryPage
     {
         if (!_loading && ChargeTarget.SelectedIndex >= 0)
             SaveDesktop(App.Options with { ChargeGoal = 50 + ChargeTarget.SelectedIndex * 10 });
+    }
+
+    private void ShowGoal(DeviceInfo? info)
+    {
+        if (App.Options.FullAlert) GoalStatus.Text = BatteryAlerts.Progress(info, App.Options.ChargeGoal);
     }
 }

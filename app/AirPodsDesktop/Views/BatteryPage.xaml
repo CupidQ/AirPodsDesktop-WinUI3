@@ -110,6 +110,7 @@
                     <ToggleSwitch x:Name="FullAlert" Header="补电目标提醒" OnContent="双耳达到目标时提醒" OffContent="不通知" Toggled="Alerts_Toggled" />
                     <StackPanel x:Name="GoalOptions" Spacing="6">
                         <ComboBox x:Name="ChargeTarget" Header="双耳目标" HorizontalAlignment="Stretch" SelectionChanged="Goal_Changed"/>
+                        <TextBlock x:Name="GoalStatus" TextWrapping="Wrap"/>
                         <TextBlock Text="只发送提醒，无法限制或停止充电。" Style="{StaticResource SecondaryTextStyle}"/>
                     </StackPanel>
                     <ToggleSwitch x:Name="QuietNight" Header="夜间免打扰" OnContent="22:00 至次日 08:00 静音" OffContent="全天允许通知" Toggled="Alerts_Toggled" />
