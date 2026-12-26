@@ -10,6 +10,9 @@
             </ResourceDictionary.MergedDictionaries>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF"/>
                     <SolidColorBrush x:Key="ActionBackgroundBrush" Color="#BD1745"/>
                     <SolidColorBrush x:Key="OnBrandBrush" Color="#FFFFFF"/>
                     <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#C41647" />
@@ -35,6 +38,9 @@
                     <SolidColorBrush x:Key="PowerLowBrush" Color="#A34200" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="#1A1015"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#1A1015"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#1A1015"/>
                     <SolidColorBrush x:Key="ActionBackgroundBrush" Color="#FF809B"/>
                     <SolidColorBrush x:Key="OnBrandBrush" Color="#1A1015"/>
                     <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#FF809B" />
@@ -60,6 +66,9 @@
                     <SolidColorBrush x:Key="PowerLowBrush" Color="#FFB479" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="{ThemeResource SystemColorHighlightTextColor}"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="{ThemeResource SystemColorHighlightTextColor}"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="{ThemeResource SystemColorHighlightTextColor}"/>
                     <SolidColorBrush x:Key="ActionBackgroundBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
                     <SolidColorBrush x:Key="OnBrandBrush" Color="{ThemeResource SystemColorHighlightTextColor}"/>
                     <SolidColorBrush x:Key="DeviceStageBrush" Color="{ThemeResource SystemColorWindowColor}"/>
@@ -68,11 +77,11 @@
                     <SolidColorBrush x:Key="HeroBrush" Color="{ThemeResource SystemColorWindowColor}" />
                     <SolidColorBrush x:Key="SoftStrokeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
                     <SolidColorBrush x:Key="BrandBrush" Color="{ThemeResource SystemColorHotlightColor}" />
-                    <SolidColorBrush x:Key="AccentButtonBackground" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="{ThemeResource SystemColorHighlightColor}" />
                     <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="{ThemeResource SystemColorHotlightColor}" />
                     <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="{ThemeResource SystemColorHotlightColor}" />
-                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="{ThemeResource SystemColorHotlightColor}" />
-                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="{ThemeResource SystemColorHighlightColor}" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="{ThemeResource SystemColorHighlightColor}" />
                     <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="{ThemeResource SystemColorHotlightColor}" />
                     <SolidColorBrush x:Key="PowerOkBrush" Color="{ThemeResource SystemColorHotlightColor}" />
                     <SolidColorBrush x:Key="PowerLowBrush" Color="{ThemeResource SystemColorHotlightColor}" />
