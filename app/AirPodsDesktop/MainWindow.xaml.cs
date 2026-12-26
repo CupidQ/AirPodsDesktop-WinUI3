@@ -127,16 +127,19 @@ public sealed partial class MainWindow : Window
         _tray.ExitRequested += (_, _) => { _exiting = true; Close(); };
         AppWindow.Closing += (_, args) =>
         {
-            if (App.Options.WindowSize == 3 && _restoreBounds == null && RootGrid.XamlRoot is { } root &&
-                AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored })
+            if (App.Options.WindowSize == 3 && RootGrid.XamlRoot is { } root &&
+                (_restoreBounds.HasValue || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored }))
             {
                 try
                 {
-                    App.SaveOptions(App.Options with
+                    var saved = _restoreBounds ?? CurrentBounds;
+                    var scale = _restoreBounds.HasValue ? _restoreScale : root.RasterizationScale;
+                    var updated = App.Options with
                     {
-                        Width = (int)(AppWindow.Size.Width / root.RasterizationScale),
-                        Height = (int)(AppWindow.Size.Height / root.RasterizationScale)
-                    });
+                        Width = (int)Math.Round(saved.Width / scale),
+                        Height = (int)Math.Round(saved.Height / scale)
+                    };
+                    if (updated != App.Options) App.SaveOptions(updated);
                 }
                 catch (Exception ex) { Log.Warning(ex, "Failed to save window size"); }
             }
@@ -510,6 +513,7 @@ public sealed partial class MainWindow : Window
         MiniPin.IsChecked = PinWindow.IsChecked;
     }
 
+    private double _restoreScale;
     private bool _wasMaximized;
     private WindowRect? _restoreBounds;
     private void Compact_Click(object sender, RoutedEventArgs e) => ToggleMini();
@@ -544,6 +548,7 @@ public sealed partial class MainWindow : Window
         _miniMode = _nextMiniMode ?? Math.Clamp(App.Options.MiniView, 0, 3);
         _nextMiniMode = null;
         _restoreBounds = CurrentBounds;
+        _restoreScale = RootGrid.XamlRoot.RasterizationScale;
         NavView.Visibility = Visibility.Collapsed;
         OpenMini();
     }
