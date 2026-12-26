@@ -64,6 +64,9 @@
                     <CheckBox x:Name="DuckCheck" Content="对话时降低 Windows 输出音量" IsEnabled="False" Click="Duck_Click" />
                     <TextBlock Text="音量联动会把当前默认输出的所有应用音量降至原来的 30%，对话结束后恢复。中途手动调过音量时保留新值。"
                                TextWrapping="Wrap" Opacity="0.7" />
+                    <InfoBar x:Name="DuckStatus" IsClosable="False" Title="对话音量联动已开启">
+                        <InfoBar.ActionButton><Button x:Name="StopDuck" Content="停用并恢复音量" Click="StopDuck_Click"/></InfoBar.ActionButton>
+                    </InfoBar>
                     <TextBlock x:Name="SpeakingText" Text="对话状态：等待耳机回传" Opacity="0.7" />
                     <TextBlock x:Name="ActionText" Text="各项设置在收到耳机回传后开放；不支持的选项保持不可用。" TextWrapping="Wrap" Opacity="0.7" />
                     <TextBlock x:Name="VolumeText" TextWrapping="Wrap" />
