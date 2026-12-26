@@ -41,8 +41,10 @@ public sealed partial class MainWindow : Window
         App.Core.LowBattery += OnLowBattery;
         App.Core.Lost += (_, _) => UpdateTrayTooltip(null);
         App.Core.Disconnected += (_, _) => UpdateTrayTooltip(null);
+        App.Core.ScannerFailed += (_, _) => ScanError.IsOpen = true;
         App.Core.ScannerStatusChanged += (_, started) =>
         {
+            if (started) ScanError.IsOpen = false;
             UpdateScanButton();
             UpdateTrayTooltip(App.Core.GetState());
             Log.Information("Scanner {State}", started ? "started" : "stopped");
@@ -282,4 +284,6 @@ public sealed partial class MainWindow : Window
         if (App.Core.IsScannerRunning) App.Core.StopScanner();
         else App.Core.StartScanner();
     }
+
+    private void Retry_Click(object sender, RoutedEventArgs e) => App.Core.StartScanner();
 }

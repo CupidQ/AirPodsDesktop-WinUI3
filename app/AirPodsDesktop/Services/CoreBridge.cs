@@ -23,6 +23,7 @@ public sealed unsafe class CoreBridge : IDisposable
     public event EventHandler<bool>? LidToggled;
     public event EventHandler<bool>? BothInEar;
     public event EventHandler? Lost;
+    public event EventHandler? ScannerFailed;
     public event EventHandler? Disconnected;
     public event EventHandler<bool>? ScannerStatusChanged; // true = started
     public event EventHandler<DeviceInfo?>? LowBattery;
@@ -48,6 +49,7 @@ public sealed unsafe class CoreBridge : IDisposable
     public void StartScanner()
     {
         var rc = Native.apd_start_scanner();
+        if (rc != 0) ScannerFailed?.Invoke(this, EventArgs.Empty);
         Log.Information("start_scanner → {Rc}", rc);
     }
 
@@ -190,6 +192,7 @@ public sealed unsafe class CoreBridge : IDisposable
                 case Native.ApdEvent.ScannerStopped:
                     IsScannerRunning = false;
                     ScannerStatusChanged?.Invoke(this, false);
+                    if (aux != 0) ScannerFailed?.Invoke(this, EventArgs.Empty);
                     break;
                 case Native.ApdEvent.LowBattery:
                     LowBattery?.Invoke(this, info);
