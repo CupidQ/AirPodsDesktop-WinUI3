@@ -83,6 +83,7 @@
                                 <MenuFlyoutItem Text="移到滑块选择处" Click="MovePreview_Click"/>
                                 <MenuFlyoutItem Text="撤销位置更改" Click="RestoreMove_Click"/>
                                 <MenuFlyoutItem Text="定位当前章节" Click="SelectChapter_Click"/>
+                                <MenuFlyoutItem Text="用滑块预览选中的位置" Click="PreviewMark_Click"/>
                                 <!-- editMenu -->
                             </MenuFlyout>
                         </Button.Flyout>

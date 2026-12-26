@@ -309,4 +309,13 @@ public sealed partial class PlayerPage
         MarkList.SelectedItem = _chapter;
         MarkList.ScrollIntoView(_chapter);
     }
+
+    private void PreviewMark_Click(object sender, RoutedEventArgs e)
+    {
+        if (MarkList.SelectedItem is not Mark row || _length <= TimeSpan.Zero) { NoteStatus.Text = "请先选中书签"; return; }
+        _seeking = true;
+        Position.Value = Math.Clamp(100 * (row.At / _length), 0, 100);
+        MotionFx.Pop(SeekPanel);
+        Seek.Focus(FocusState.Keyboard);
+    }
 }
