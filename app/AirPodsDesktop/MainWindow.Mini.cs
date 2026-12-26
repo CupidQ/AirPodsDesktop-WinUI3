@@ -93,20 +93,25 @@ public sealed partial class MainWindow
             AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized }) return;
         if (!App.Media.ShowByDefault)
         {
+            MiniPosition.Visibility = Visibility.Collapsed;
             MiniTitle.Text = "媒体信息已隐藏";
             MiniByline.Text = "仍可在下方控制播放";
             return;
         }
         _miniBusy = true;
         var revision = _miniVersion;
+        int privacy = App.Media.Version;
+        bool Valid() => revision == _miniVersion && App.Media.CanShow(privacy) && _restoreSize.HasValue &&
+            _miniMode == 3 && AppWindow.IsVisible &&
+            AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized };
         try
         {
             var progress = await App.Playback.ProgressAsync();
-            if (revision != _miniVersion) return;
+            if (!Valid()) return;
             MiniPosition.Visibility = progress.Duration > TimeSpan.Zero ? Visibility.Visible : Visibility.Collapsed;
             MiniPosition.Value = progress.Duration > TimeSpan.Zero ? Math.Clamp(progress.Position / progress.Duration * 100, 0, 100) : 0;
             var media = await App.Playback.DescribeAsync();
-            if (revision != _miniVersion) return;
+            if (!Valid()) return;
             ChangeReading(MiniTitle, media.Title);
             ChangeReading(MiniByline, media.Artist);
         }
