@@ -40,6 +40,8 @@ public sealed partial class MainWindow
                 SelectPage("Studio");
             });
         }
+        yield return new("操作", "实时电量面板", "显示三路电量 · battery", ShowBatteryPopup);
+        yield return new("操作", "迷你窗口", "打开或还原 · mini", ToggleMini);
     }
 
     private void Commands_Click(object sender, RoutedEventArgs e) => OpenCommands();
@@ -59,7 +61,7 @@ public sealed partial class MainWindow
             var body = new StackPanel { Spacing = 10 };
             var scope = new ComboBox
             {
-                ItemsSource = new[] { "所有功能", "页面", "工具" }, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch
+                ItemsSource = new[] { "所有功能", "页面", "工具", "操作" }, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch
             };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(scope, "搜索范围");
             body.Children.Add(scope);
