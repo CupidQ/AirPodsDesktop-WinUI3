@@ -75,18 +75,27 @@ public sealed partial class ComponentsPage : Page
 
     private void Filter_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) Render(); }
 
-    private void EnableAll_Click(object sender, RoutedEventArgs e) => Apply([]);
+    private void SetModules(IEnumerable<Module> modules, bool enabled) =>
+        Apply(ModulePolicy.ChangeGroup(App.Options.DisabledModules, modules.Select(m => m.Id), enabled));
 
-    private void PauseAnalysis_Click(object sender, RoutedEventArgs e) => Apply(App.Options.DisabledModules.Concat(Catalog.Modules.Where(m => m.Samples).Select(m => m.Id)));
+    private void EnableAll_Click(object sender, RoutedEventArgs e) => SetModules(Catalog.Modules, true);
 
-    private void Pinned_Click(object sender, RoutedEventArgs e) => Apply(Catalog.Modules.Where(m => m.Tools != null && !App.Options.PinnedTools.Any(k => k.StartsWith(m.Name + " · ", StringComparison.Ordinal))).Select(m => m.Id).Concat(Catalog.Modules.Where(m => m.Tools == null && !m.Enabled).Select(m=>m.Id)));
+    private void PauseAnalysis_Click(object sender, RoutedEventArgs e) =>
+        SetModules(Catalog.Modules.Where(m => m.Samples), false);
+
+    private void Pinned_Click(object sender, RoutedEventArgs e)
+    {
+        var tools = Catalog.Modules.Where(m => m.Tools != null).ToArray();
+        var disabled = ModulePolicy.ChangeGroup(App.Options.DisabledModules, tools.Select(m => m.Id), true);
+        Apply(disabled.Concat(tools.Where(m => m.Pins == 0).Select(m => m.Id)));
+    }
 
     private void Undo_Click(object sender, RoutedEventArgs e)
     {
         if (_previous != null) Apply(_previous);
     }
 
-    private void CoreOnly_Click(object sender, RoutedEventArgs e) => Apply(Catalog.Modules.Select(m => m.Id));
+    private void CoreOnly_Click(object sender, RoutedEventArgs e) => SetModules(Catalog.Modules, false);
 
     private void ResetFilters_Click(object sender, RoutedEventArgs e)
     {
