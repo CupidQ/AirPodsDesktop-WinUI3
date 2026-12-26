@@ -33,5 +33,18 @@ internal static class MediaSourcesTests
             after.Reconcile([current]);
             Equal(current, after.Select(selected, null, false));
         });
+        check("Same-name sessions have stable suffixes without retaining old sessions", () =>
+        {
+            var list = new MediaSources<object>();
+            var first = new object();
+            var second = new object();
+            var third = new object();
+            list.Reconcile([first, second]);
+            Equal("Music", list.Label(first, "Music"));
+            Equal("Music  ·  2", list.Label(second, "Music"));
+            list.Reconcile([second, third]);
+            Equal("Music  ·  2", list.Label(second, "Music"));
+            Equal("Music", list.Label(third, "Music"));
+        });
     }
 }

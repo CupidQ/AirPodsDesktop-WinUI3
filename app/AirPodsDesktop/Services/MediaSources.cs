@@ -9,6 +9,8 @@ internal sealed class MediaSources<T> where T : class
     {
         var incoming = sessions.Distinct<T>(ReferenceEqualityComparer.Instance).ToArray();
         var live = new HashSet<T>(incoming, ReferenceEqualityComparer.Instance);
+        foreach (var session in _order)
+            if (!live.Contains(session)) _numbers.Remove(session);
         _order.RemoveAll(s => !live.Contains(s));
         foreach (var session in _order) live.Remove(session);
         foreach (var session in incoming)
@@ -22,5 +24,20 @@ internal sealed class MediaSources<T> where T : class
         if (!follow && Contains(selected)) return selected;
         if (Contains(system)) return system;
         return follow ? null : _order.FirstOrDefault();
+    }
+
+    private readonly Dictionary<T, (string Label, int Number)> _numbers = new(ReferenceEqualityComparer.Instance);
+
+    public string Label(T session, string name)
+    {
+        if (!_numbers.TryGetValue(session, out var value) || value.Label != name)
+        {
+            var used = _numbers.Values.Where(x => StringComparer.OrdinalIgnoreCase.Equals(x.Label, name))
+                .Select(x => x.Number).ToHashSet();
+            int number = 1;
+            while (used.Contains(number)) number++;
+            _numbers[session] = value = (name, number);
+        }
+        return value.Number == 1 ? name : $"{name}  ·  {value.Number}";
     }
 }
