@@ -66,6 +66,7 @@ public sealed partial class DevicePage : Page
         {
             ClearRenderedState();
             UpdateArtwork();
+            ChargeTip.IsOpen = false;
             BalanceTip.IsOpen = false;
             LeftBud.Opacity = RightBud.Opacity = 1;
             StatusBadgeText.Text = App.Core.IsScannerRunning ? "正在寻找" : "扫描已暂停";
@@ -131,6 +132,13 @@ public sealed partial class DevicePage : Page
             BalanceTip.IsOpen = info.Left.IsAvailable && info.Right.IsAvailable && Math.Abs(gap) >= 20 &&
                 !info.Left.IsCharging && !info.Right.IsCharging;
             if (BalanceTip.IsOpen) BalanceTip.Title = $"{(gap > 0 ? "右耳" : "左耳")}电量低 {Math.Abs(gap)} 个百分点，可先放回盒中充电";
+        }
+
+        if (previous?.Case != info.Case || previous?.HasLowBattery != info.HasLowBattery)
+        {
+            var lowCase = info.Case.Percent is >= 0 and <= 20 && !info.Case.IsCharging;
+            ChargeTip.IsOpen = info.HasLowBattery || lowCase;
+            ChargeTip.Title = lowCase ? (info.HasLowBattery ? "耳机和充电盒电量偏低" : "记得为充电盒充电") : "耳机电量偏低";
         }
 
         // Only RSSI display is throttled; battery, lid and ear state stay immediate.

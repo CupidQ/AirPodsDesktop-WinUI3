@@ -124,6 +124,7 @@
                     </StackPanel>
                 </Border>
             </Grid>
+            <InfoBar x:Name="ChargeTip" Severity="Warning" IsClosable="False"/>
             <InfoBar x:Name="BalanceTip" IsClosable="False" Severity="Informational" />
             <Border Padding="4,4,4,0">
                 <StackPanel Spacing="12">
