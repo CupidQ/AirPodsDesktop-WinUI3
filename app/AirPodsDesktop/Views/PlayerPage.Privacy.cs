@@ -20,6 +20,11 @@ public sealed partial class PlayerPage
     }
 
     private bool _private;
+
+    internal void EndTemporaryReveal()
+    {
+        if (!_private && !App.Media.ShowByDefault) SetPrivacy(true);
+    }
     private void Privacy_Click(object sender, RoutedEventArgs e)
     {
         if (!App.Media.CanReveal) return;

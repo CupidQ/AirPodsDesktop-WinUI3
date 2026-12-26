@@ -12,6 +12,7 @@ public sealed partial class MainWindow
     private int? _nextMiniMode;
     private void OpenMini()
     {
+        if (ContentFrame.Content is Views.PlayerPage player) player.EndTemporaryReveal();
         if (ContentFrame.Content is Views.StylePage style) style.CancelThemePreview();
         UpdateCaptionInsets();
         if (_miniMode == 2 && !Studio.Catalog.Enabled("focus")) _miniMode = 0;

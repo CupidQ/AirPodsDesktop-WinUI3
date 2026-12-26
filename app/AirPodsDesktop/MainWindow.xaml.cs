@@ -34,7 +34,12 @@ public sealed partial class MainWindow : Window
         {
             if (args.DidVisibilityChange && !AppWindow.IsVisible && ContentFrame.Content is StylePage style)
                 style.CancelThemePreview();
-            if (args.DidVisibilityChange && !AppWindow.IsVisible) MotionFx.Finish();
+            if (args.DidVisibilityChange && !AppWindow.IsVisible)
+            {
+                if (ContentFrame.Content is Views.PlayerPage player) player.EndTemporaryReveal();
+                if (_mediaClock.IsEnabled) NowPlayingPanel.Hide();
+                MotionFx.Finish();
+            }
         };
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
         RootGrid.Loaded += RootGrid_Loaded;

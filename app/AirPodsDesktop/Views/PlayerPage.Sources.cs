@@ -108,6 +108,7 @@ public sealed partial class PlayerPage
     private void ActivateSource(Session? selected)
     {
         if (ReferenceEquals(Current, selected)) return;
+        EndTemporaryReveal();
         Current = selected;
         _commandId++;
         _busy = false;
