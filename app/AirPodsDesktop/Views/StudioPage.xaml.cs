@@ -48,6 +48,8 @@ public sealed partial class StudioPage : Page
         _revision++;
         var item = Library.SelectedItem as Tool;
         Heading.Text = item?.Name ?? "未找到工具";
+        Interval.Visibility = item?.Group == "信号分析" ? Visibility.Visible : Visibility.Collapsed;
+        Interval.SelectedIndex = Catalog.WindowSeconds switch { 30 => 0, 1800 => 2, 7200 => 3, _ => 1 };
         Hint.Text = item?.Hint ?? "请尝试其他关键词。";
         Run.IsEnabled = item != null;
         Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
@@ -211,5 +213,15 @@ public sealed partial class StudioPage : Page
         Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
         Run.IsEnabled = Library.SelectedItem != null;
         Result.Text = "已停止等待。已发送的操作可能仍在完成。";
+    }
+
+    private void Interval_Changed(object sender, SelectionChangedEventArgs args)
+    {
+        if (Interval.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out var seconds) &&
+            Catalog.WindowSeconds != seconds)
+        {
+            Catalog.WindowSeconds = seconds;
+            Describe();
+        }
     }
 }
