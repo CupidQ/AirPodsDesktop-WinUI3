@@ -12,6 +12,10 @@
             <TextBlock Text="这里的按钮只控制所选播放器。底栏与入耳联动跟随系统当前会话。" Style="{StaticResource SecondaryTextStyle}" />
             <Border Background="{ThemeResource HeroBrush}" Padding="22" CornerRadius="22">
                 <StackPanel Spacing="14">
+                    <Grid Width="194" Height="194" CornerRadius="16" Background="{ThemeResource SurfaceBrush}" HorizontalAlignment="Center">
+                        <FontIcon Glyph="&#xE8D6;" FontSize="64" Foreground="{ThemeResource BrandBrush}"/>
+                        <Image x:Name="Cover" Stretch="UniformToFill" AutomationProperties.Name="播放器提供的封面" />
+                    </Grid>
                     <TextBlock x:Name="TrackName" TextWrapping="Wrap" FontSize="24" FontWeight="SemiBold" TextAlignment="Center" Text="等待播放器" />
                     <TextBlock x:Name="Artist" TextAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
                     <StackPanel x:Name="TransportRow" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">

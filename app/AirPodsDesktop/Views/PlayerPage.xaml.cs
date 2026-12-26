@@ -50,6 +50,7 @@ public sealed partial class PlayerPage : Page
         _revision++;
         Message.Text = "";
         TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
+        Cover.Source = null;
         Artist.Text = "";
         if (Current is { } s) _ = MetadataAsync(s, _revision);
         UpdateActions();
@@ -95,6 +96,13 @@ public sealed partial class PlayerPage : Page
             if (revision != _revision || details == null) return;
             if (!string.IsNullOrWhiteSpace(details.Title)) TrackName.Text = details.Title;
             Artist.Text = string.Join("  ·  ", new[] { details.Artist, details.AlbumTitle }.Where(x=>!string.IsNullOrWhiteSpace(x)));
+            Cover.Source = null;
+            if (details.Thumbnail == null) return;
+            using var stream = await details.Thumbnail.OpenReadAsync();
+            if (revision != _revision || stream.Size > 12 * 1024 * 1024) return;
+            var cover = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage { DecodePixelWidth = 388 };
+            await cover.SetSourceAsync(stream);
+            if (revision == _revision) Cover.Source = cover;
         }
         catch { if (revision == _revision) Message.Text = "当前播放器未提供媒体信息"; }
     }
