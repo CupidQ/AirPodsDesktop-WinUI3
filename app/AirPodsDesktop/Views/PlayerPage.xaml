@@ -39,6 +39,7 @@
                 <TextBlock x:Name="Remaining" Style="{StaticResource SecondaryTextStyle}"/>
                 <Button Content="选中系统当前会话" Click="UseCurrent_Click" />
                 <Button Content="复制标题和艺人" Click="CopyMetadata_Click" />
+                <TextBlock x:Name="Support" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}"/>
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

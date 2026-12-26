@@ -93,6 +93,13 @@ public sealed partial class PlayerPage : Page
         };
         Restart.IsEnabled = controls?.IsPlaybackPositionEnabled == true;
         StopButton.IsEnabled = controls?.IsStopEnabled == true;
+        if (!_busy) Support.Text = controls == null ? "当前没有可用控制" :
+            "播放器允许：" + string.Join(" · ", new[]
+            {
+                (controls.IsPlayEnabled,"播放"),(controls.IsPauseEnabled,"暂停"),(controls.IsNextEnabled,"下一首"),
+                (controls.IsPreviousEnabled,"上一首"),(controls.IsRepeatEnabled,"循环"),(controls.IsShuffleEnabled,"随机"),
+                (controls.IsPlaybackRateEnabled,"倍速"),(controls.IsPlaybackPositionEnabled,"进度")
+            }.Where(x=>x.Item1).Select(x=>x.Item2));
         // Capabilities
     }
 
