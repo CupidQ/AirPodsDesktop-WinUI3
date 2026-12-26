@@ -8,6 +8,8 @@ public sealed partial class BatteryPage
 {
     internal void ShowQuietState()
     {
+        for (int i = 0; i < CustomDays.Children.Count; i++)
+            ((CheckBox)CustomDays.Children[i]).IsChecked = (App.Options.QuietDays & (1 << ((i + 1) % 7))) != 0;
         if (_loading)
         {
             QuietPattern.SelectedIndex = App.Options.QuietDays switch { 127 => 0, 62 => 1, 65 => 2, _ => 3 };
@@ -15,6 +17,7 @@ public sealed partial class BatteryPage
             QuietEnd.Time = TimeSpan.FromMinutes(App.Options.QuietUntil);
         }
         ScheduleEditor.Visibility = App.Options.QuietNight ? Visibility.Visible : Visibility.Collapsed;
+        CustomDays.Visibility = QuietPattern.SelectedIndex == 3 ? Visibility.Visible : Visibility.Collapsed;
         QuietDescription.Text = QuietHours.Description(App.Options);
         if (App.MainWindow is not MainWindow window) return;
         QuietState.Text = !Studio.Catalog.Enabled("notices") ? "通知组件已关闭" : window.QuietReason() switch
@@ -39,7 +42,29 @@ public sealed partial class BatteryPage
     private void QuietPattern_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (_loading) return;
+        CustomDays.Visibility = QuietPattern.SelectedIndex == 3 ? Visibility.Visible : Visibility.Collapsed;
         int days = QuietPattern.SelectedIndex switch { 0 => 127, 1 => 62, 2 => 65, _ => App.Options.QuietDays };
         if (days != App.Options.QuietDays) SaveDesktop(App.Options with { QuietDays = days });
+    }
+
+    private void SetupDays()
+    {
+        for (int i = 1; i <= 7; i++)
+        {
+            int bit = 1 << (i % 7);
+            var day = new CheckBox { Content = "周" + "日一二三四五六"[i % 7] };
+            day.Click += (_, _) =>
+            {
+                int mask = day.IsChecked == true ? App.Options.QuietDays | bit : App.Options.QuietDays & ~bit;
+                if (mask == 0)
+                {
+                    day.IsChecked = true;
+                    QuietDescription.Text = "至少保留一天，或在上方关闭定时免打扰。";
+                    return;
+                }
+                SaveDesktop(App.Options with { QuietDays = mask });
+            };
+            CustomDays.Children.Add(day);
+        }
     }
 }

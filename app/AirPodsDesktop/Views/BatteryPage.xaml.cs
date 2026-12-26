@@ -15,6 +15,7 @@ public sealed partial class BatteryPage : Page
     {
         InitializeComponent();
         SetupThresholds();
+        SetupDays();
         QuietStart.TimeChanged += QuietTime_Changed;
         QuietEnd.TimeChanged += QuietTime_Changed;
         Loaded += (_, _) =>
