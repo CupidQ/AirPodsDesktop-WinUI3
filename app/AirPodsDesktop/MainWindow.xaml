@@ -73,6 +73,9 @@
                     </StackPanel>
                 </Button>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                    <Button x:Name="ScanToggle" Click="ToggleScan_Click" Style="{StaticResource SubtleButtonStyle}">
+                        <FontIcon x:Name="ScanGlyph" Glyph="&#xE768;" FontSize="16" />
+                    </Button>
                     <Button Style="{StaticResource SubtleButtonStyle}" x:Name="MoreButton"
                             ToolTipService.ToolTip="更多操作" AutomationProperties.Name="更多操作">
                         <FontIcon Glyph="&#xE712;" FontSize="18"/>
