@@ -319,6 +319,7 @@ public sealed partial class DevicePage : Page
         for (var i = 0; i < tiles.Length; i++)
         {
             tiles[i].ArrangeRow(columns == 1);
+            tiles[i].KeyboardOrder = i;
             Grid.SetRow(tiles[i], i / columns);
             Grid.SetColumn(tiles[i], i % columns);
             Grid.SetColumnSpan(tiles[i], 3 / columns);
