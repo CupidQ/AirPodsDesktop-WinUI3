@@ -134,25 +134,31 @@ public sealed partial class StudioPage : Page
     {
         if (!Run.IsEnabled || Library.SelectedItem is not Tool item || !Catalog.Available(item.Key)) return;
         if (automatic && (!item.CanRefresh || App.MainWindow?.AppWindow.IsVisible != true)) return;
-        _showList = false;
-        LayoutTools();
+        if (!automatic)
+        {
+            _showList = false;
+            LayoutTools();
+        }
         Heading.Text = item.Name;
         GroupBadge.Text = item.Group;
         int revision = ++_revision;
         Run.IsEnabled = Batch.IsEnabled = false;
-        Cancel.Visibility = Running.Visibility = Visibility.Visible;
-        Result.Text = "";
+        Cancel.Visibility = Running.Visibility = automatic ? Visibility.Collapsed : Visibility.Visible;
+        if (!automatic) Result.Text = "";
         try
         {
             var start = System.Diagnostics.Stopwatch.StartNew();
             var result = await item.Run();
             if (revision != _revision) return;
-            Recent.Remove(item.Key);
-            Recent.Insert(0, item.Key);
-            if (Recent.Count > 12) Recent.RemoveAt(12);
+            if (!automatic)
+            {
+                Recent.Remove(item.Key);
+                Recent.Insert(0, item.Key);
+                if (Recent.Count > 12) Recent.RemoveAt(12);
+            }
             ResultTime.Visibility = Visibility.Visible;
             ResultTime.Text = $"{DateTime.Now:HH:mm:ss} · 用时 {start.ElapsedMilliseconds} ms";
-            Result.Text = result;
+            if (Result.Text != result) Result.Text = result;
             if (Interval.Visibility == Visibility.Visible) DrawChart(Catalog.Window());
             if (_last != null)
             {
