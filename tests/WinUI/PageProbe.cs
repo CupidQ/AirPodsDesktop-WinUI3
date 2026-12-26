@@ -723,6 +723,13 @@ namespace AirPodsDesktop.Views
         internal async Task CheckStage()
         {
             // Only static sample text. No live media provider, metadata, audio or OS commands.
+            FollowSystem.IsChecked = true;
+            ShowScope(null);
+            if (SourceScope.Visibility != Visibility.Visible || !SourceScope.Text.Contains("跟随"))
+                throw new InvalidOperationException("No feedback on follow mode");
+            FollowSystem.IsChecked = false;
+            ShowScope(null);
+            if (SourceScope.Visibility != Visibility.Collapsed) throw new InvalidOperationException("Stale source hint");
             PresentSource(true);
             _clock.Stop();
             Sources.PlaceholderText = "本地音乐";

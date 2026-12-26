@@ -54,5 +54,18 @@ internal static class MediaSourcesTests
             Equal("媒体应用", MediaSources<object>.Readable(null, ""));
             Equal(false, MediaSources<object>.Readable(new string('X', 95) + "🎧", null).Contains("�"));
         });
+        check("Source matching uses identity even for equal names and a stale system session", () =>
+        {
+            var list = new MediaSources<string>();
+            var one = new string('A', 3);
+            var two = new string('A', 3);
+            var stale = new string('A', 3);
+            Equal(2, list.Reconcile([one, two]).Count);
+            Equal(true, ReferenceEquals(two, list.Select(two, one, false)));
+            Equal(true, ReferenceEquals(one, list.Select(two, one, true)));
+            Equal(true, list.Select(two, stale, true) == null);
+            list.Reconcile([]);
+            Equal(true, list.Select(one, two, false) == null);
+        });
     }
 }
