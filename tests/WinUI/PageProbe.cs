@@ -44,6 +44,7 @@ namespace AirPodsDesktop
                     if (ContentFrame.Content is not Page page || page.GetType().Name != tag + "Page" ||
                         !page.IsLoaded || page.ActualWidth < 100 || page.ActualHeight < 100)
                         throw new InvalidOperationException("Failed to load " + tag);
+                    if (page is Views.HistoryPage history) await history.ProbeTrend(fake);
                     if (page is Views.StudioPage tools) tools.ProbeLibrary();
                     Note($"APD_UI {tag} {page.ActualWidth}x{page.ActualHeight}");
                 }
@@ -117,6 +118,41 @@ namespace AirPodsDesktop.Views
             if (Library.Items.Count == 0 || Library.Items.OfType<Studio.Tool>().Any(t => t.Group != "充电检查"))
                 throw new InvalidOperationException("Tool category failed");
             ClearFilter_Click(this, new RoutedEventArgs());
+        }
+    }
+}
+
+namespace AirPodsDesktop.Views
+{
+    public sealed partial class HistoryPage
+    {
+        internal async Task ProbeTrend(DeviceInfo sample)
+        {
+            var start = DateTimeOffset.Now.AddMinutes(-4);
+            for (int i = 0; i < 200; i++)
+            {
+                if (i is >= 40 and <= 60) continue;
+                var now = start.AddSeconds(i);
+                var left = sample.Left with { Percent = i == 70 ? -1 : i < 75 ? 80 : 70 };
+                App.History.Observe(sample with { Left = left }, now);
+                App.History.Sample(now);
+            }
+            App.History.Observe(null, DateTimeOffset.Now);
+            TrendCard.IsExpanded = true;
+            await Task.Delay(350);
+            ReadTrend();
+            if (_points.Length < 2 || _points[^1].Segment != 3 || TrendPlot.Children.Count < 2)
+                throw new InvalidOperationException("Missing graph segments");
+            Minimum_Click(this, new RoutedEventArgs());
+            ComparePoint_Click(this, new RoutedEventArgs());
+            Maximum_Click(this, new RoutedEventArgs());
+            if (!Comparison.Text.Contains("中断")) throw new InvalidOperationException("Joined a chart gap");
+            Metric.SelectedIndex = 5;
+            if (!Readout.Text.Contains("dBm")) throw new InvalidOperationException("Chart channel failed");
+            App.History.Clear();
+            ReadTrend();
+            if (_points.Length > 0 || Readout.Text.Length > 0) throw new InvalidOperationException("Chart not cleared");
+            TrendCard.IsExpanded = false;
         }
     }
 }
