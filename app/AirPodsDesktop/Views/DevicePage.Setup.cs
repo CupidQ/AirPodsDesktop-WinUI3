@@ -100,8 +100,10 @@ public sealed partial class DevicePage
             var id = MediaDevice.GetDefaultAudioRenderId(AudioDeviceRole.Default);
             var items = await DeviceInformation.FindAllAsync(DeviceClass.AudioRender);
             var output = items.FirstOrDefault(x => x.Id == id);
+            var voice = MediaDevice.GetDefaultAudioRenderId(AudioDeviceRole.Communications);
+            var roles = voice.Length > 0 && voice != id ? " 通话与媒体使用不同输出。" : "";
             return output == null ? "未找到默认输出。" : $"默认播放设备  ·  {output.Name}  " +
-                (Headset(output.Name) ? "名称匹配，仍请确认实际声音。" : "请手动确认是否为目标耳机。");
+                (Headset(output.Name) ? "名称匹配，仍请确认实际声音。" : "请手动确认是否为目标耳机。") + roles;
         }
         return "请根据提示手动核对本步骤。";
     }
