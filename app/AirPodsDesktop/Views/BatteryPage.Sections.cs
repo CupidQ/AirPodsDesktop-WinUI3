@@ -9,6 +9,7 @@ public sealed partial class BatteryPage
     private StackPanel[] _sections = [];
     internal bool ShowingQuiet => _selected == 2;
     private int _selected = -1;
+    private bool _switchingArea;
     private readonly double[] _offsets = new double[4];
 
     private void SetupSections()
@@ -20,20 +21,31 @@ public sealed partial class BatteryPage
         {
             if (sender.SelectedItem != null) SelectArea(sender.Items.IndexOf(sender.SelectedItem));
         };
+        SmallTabs.KeyDown += (_, args) =>
+        {
+            if (args.Key != Windows.System.VirtualKey.Enter || SmallTabs.IsDropDownOpen) return;
+            FirstEditor().Focus(FocusState.Keyboard);
+            args.Handled = true;
+        };
         SelectArea(0);
     }
 
     internal void SelectArea(int index)
     {
-        if (index == _selected || index < 0 || index >= _sections.Length) return;
+        if (_switchingArea || index == _selected || index < 0 || index >= _sections.Length) return;
         if (_selected >= 0)
         {
             _offsets[_selected] = PageScroll.VerticalOffset;
             _sections[_selected].Visibility = Visibility.Collapsed;
         }
         _selected = index;
-        AreaTabs.SelectedItem = AreaTabs.Items[index];
-        SmallTabs.SelectedIndex = index;
+        _switchingArea = true;
+        try
+        {
+            AreaTabs.SelectedItem = AreaTabs.Items[index];
+            SmallTabs.SelectedIndex = index;
+        }
+        finally { _switchingArea = false; }
         _sections[index].Visibility = Visibility.Visible;
         if (IsLoaded && _selected == 1) ShowGoal(App.Core.GetState());
         if (IsLoaded && ShowingQuiet) RefreshQuietStatus();
@@ -96,4 +108,12 @@ public sealed partial class BatteryPage
         (App.MainWindow as MainWindow)?.SelectPage("Style");
 
     private void RelaxSignal_Click(object sender, RoutedEventArgs e) => RssiMinBox.Value = -80;
+
+    private Control FirstEditor() => _selected switch
+    {
+        0 => EarDetectionSwitch,
+        1 => PopupSwitch,
+        2 => QuietNight,
+        _ => AutoStartSwitch
+    };
 }
