@@ -8,6 +8,7 @@
                 <StackPanel Spacing="16">
                     <TextBlock x:Name="Phase" TextAlignment="Center" FontSize="18" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
                     <Grid HorizontalAlignment="Center">
+                        <ProgressRing x:Name="Ring" IsIndeterminate="False" IsActive="True" Width="200" Height="200" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="本轮进度"/>
                         <TextBlock x:Name="Time" Text="25:00" HorizontalAlignment="Center" FontSize="42" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </Grid>
                     <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="8">
