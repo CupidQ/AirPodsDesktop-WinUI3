@@ -67,6 +67,12 @@ public sealed partial class HistoryPage
             {
                 double x = 10 + width * ((p.At - start) / (end - start));
                 double y = 130 - Math.Clamp((p.Mean - low) / (high - low), 0, 1) * 120;
+                if (p.High > p.Low)
+                {
+                    var y1 = 130 - Math.Clamp((p.High - low) / (double)(high - low), 0, 1) * 120;
+                    var y2 = 130 - Math.Clamp((p.Low - low) / (double)(high - low), 0, 1) * 120;
+                    TrendPlot.Children.Add(new Line { X1 = x, X2 = x, Y1 = y1, Y2 = y2, Stroke = brush, Opacity = .45, StrokeThickness = 2 });
+                }
                 line.Points.Add(new Point(x, y));
             }
             if (line.Points.Count == 1)
