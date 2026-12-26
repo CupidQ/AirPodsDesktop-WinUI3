@@ -11,6 +11,7 @@ public sealed partial class BatteryCell : UserControl
     public BatteryCell()
     {
         InitializeComponent();
+        Unloaded += (_, _) => _details?.Hide();
         ActualThemeChanged += (_, _) =>
         {
             if (_reading is { } current) UpdateColors(current);
@@ -21,6 +22,7 @@ public sealed partial class BatteryCell : UserControl
 
     internal void Clear()
     {
+        _details?.Hide();
         _reading = null;
         NativeGauge.IsActive = false;
         NativeGauge.Visibility = Meter.Visibility = Bolt.Visibility = Visibility.Collapsed;
@@ -34,6 +36,8 @@ public sealed partial class BatteryCell : UserControl
     {
         var before = sameDevice ? _reading : null;
         _reading = value;
+        if (!sameDevice) _details?.Hide();
+        else if (_details != null) RefreshDetails(value);
         if (before == value) return;
         Label.Text = value.Name;
         Caption.Text = value.Level;

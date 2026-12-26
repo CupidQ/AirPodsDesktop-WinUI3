@@ -24,6 +24,7 @@ public sealed partial class BatteryCell
         };
         _rule = new TextBlock { Style = (Style)Application.Current.Resources["SecondaryTextStyle"] };
         content.Children.Add(_readout);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetLiveSetting(_readout, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
         content.Children.Add(_rule);
         RefreshDetails(cell);
         var settings = new Button { Content = "调整电量提醒", HorizontalAlignment = HorizontalAlignment.Stretch };
