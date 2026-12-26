@@ -70,6 +70,7 @@ public sealed partial class DevicePage
         {
             var adapter = await BluetoothAdapter.GetDefaultAsync();
             if (adapter == null) return "未发现蓝牙适配器，或无权读取。";
+            if (!adapter.IsLowEnergySupported) return "此适配器未报告支持低功耗蓝牙，可能无法读取电量。";
             var radio = await adapter.GetRadioAsync();
             return radio == null ? "无法读取蓝牙，请在设置中确认。" : $"蓝牙状态  ·  {radio.State}";
         }
