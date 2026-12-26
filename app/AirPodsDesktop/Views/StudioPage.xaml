@@ -4,6 +4,7 @@
     <ScrollViewer x:Name="Scroller" Padding="28,20,28,32" HorizontalContentAlignment="Stretch">
         <StackPanel Spacing="16" MaxWidth="860">
             <TextBlock Text="工具库" Style="{StaticResource PageHeadingStyle}" />
+            <ComboBox x:Name="Section" HorizontalAlignment="Stretch" SelectionChanged="Section_Changed" AutomationProperties.Name="工具类别" />
             <TextBox x:Name="Keyword" PlaceholderText="查找工具或功能" AutomationProperties.Name="工具关键词" TextChanged="Keyword_Changed" />
             <Border Background="{ThemeResource HeroBrush}" CornerRadius="18" Padding="20">
                 <StackPanel Spacing="12">

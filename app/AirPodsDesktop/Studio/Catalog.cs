@@ -33,5 +33,9 @@ internal static partial class Catalog
                 $"左耳 {Ear(state.Left)}  ·  右耳 {Ear(state.Right)}\n" +
                 (App.Core.GetSettings().AutomaticEarDetection ? "已启用自动媒体控制" : "自动媒体控制未启用"));
         });
+        yield return new("播放", "媒体联动检查", "显示自动控制的有效策略和响应时间", () =>
+            Task.FromResult(!App.Core.GetSettings().AutomaticEarDetection ? "自动控制已关闭" :
+                $"{(App.Options.SingleEar ? "摘下最后一只" : "摘下任意一只")}后暂停 · 稳定时间 {App.Options.DelayMs} ms\n" +
+                (App.Options.PauseOnly ? "不会自动恢复" : "两分钟内戴回可继续原会话")));
     }
 }
