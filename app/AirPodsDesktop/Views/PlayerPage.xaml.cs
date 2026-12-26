@@ -26,6 +26,9 @@ public sealed partial class PlayerPage : Page
     public PlayerPage()
     {
         InitializeComponent();
+        _private = App.Options.ConcealTracks;
+        Privacy.Content = _private ? "显示曲目信息" : "隐藏曲目信息";
+        Privacy.IsEnabled = Studio.Catalog.Enabled("mediaInfo");
         Sleeve.Shadow = new Microsoft.UI.Xaml.Media.ThemeShadow();
         Sleeve.Translation = new System.Numerics.Vector3(0, 0, 18);
         Position.ValueChanged += (_, _) =>
