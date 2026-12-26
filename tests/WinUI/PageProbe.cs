@@ -60,6 +60,8 @@ namespace AirPodsDesktop
                 Note("APD_UI volume_preview");
                 await ProbeNoticeQueue();
                 App.Core.SimulateScan(false);
+                home.CheckSearch(false, false);
+                home.CheckStopped();
                 foreach (var item in NavView.MenuItems.Concat(NavView.FooterMenuItems).OfType<NavigationViewItem>())
                 {
                     if (item.Visibility == Visibility.Collapsed || item.Tag is not string tag) continue;
@@ -135,6 +137,14 @@ namespace AirPodsDesktop.Views
     public sealed partial class DevicePage
     {
         internal void RenderSample(DeviceInfo item) => Render(item);
+
+        internal void CheckStopped()
+        {
+            if (_action != SearchAction.Start || StatusBadgeText.Text != "已暂停" ||
+                _waitTimer.IsEnabled || Signal.Visibility != Visibility.Collapsed ||
+                BindDeviceButton.IsEnabled || ChargeTip.IsOpen || BalanceTip.IsOpen)
+                throw new InvalidOperationException("Stale readings after stopping");
+        }
 
         internal void CheckSearch(bool connected, bool failed)
         {
