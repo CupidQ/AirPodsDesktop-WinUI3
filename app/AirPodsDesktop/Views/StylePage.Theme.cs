@@ -47,6 +47,7 @@ public sealed partial class StylePage
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(button,
                 current ? _trial.Active ? "正在预览" : "当前主题" : "");
         }
+        ThemeActions.Visibility = _trial.Active ? Visibility.Visible : Visibility.Collapsed;
         ThemeHint.Text = _trial.Active ? "仅预览。离开页面或按 Esc 可恢复原主题。" :
             selected == "system"
             ? ActualTheme == ElementTheme.Dark ? "跟随 Windows · 当前为深色" : "跟随 Windows · 当前为浅色"
@@ -72,7 +73,10 @@ public sealed partial class StylePage
 
     private void TrialTick()
     {
-        if (_trial.Remaining(Environment.TickCount64) == 0) CompleteTheme(false);
+        var seconds = _trial.Remaining(Environment.TickCount64);
+        if (seconds == 0) { CompleteTheme(false); return; }
+        TrialProgress.Value = seconds;
+        KeepTheme.Content = $"保留 · {seconds} 秒";
     }
 
     private void CompleteTheme(bool accept)
@@ -94,4 +98,7 @@ public sealed partial class StylePage
         }
         if (IsLoaded) UpdateThemeChoices();
     }
+
+    private void KeepTheme_Click(object sender, RoutedEventArgs e) => CompleteTheme(true);
+    private void RestoreTheme_Click(object sender, RoutedEventArgs e) => CompleteTheme(false);
 }

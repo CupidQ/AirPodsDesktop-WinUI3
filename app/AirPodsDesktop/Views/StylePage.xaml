@@ -20,6 +20,14 @@
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 </Grid>
                 <TextBlock x:Name="ThemeHint" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
+                <StackPanel x:Name="ThemeActions" Visibility="Collapsed" Spacing="8">
+                    <ProgressBar x:Name="TrialProgress" Maximum="20" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="剩余预览秒数"/>
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Button x:Name="KeepTheme" Content="保留" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" Click="KeepTheme_Click"/>
+                        <Button Grid.Column="1" Content="恢复" HorizontalAlignment="Stretch" Click="RestoreTheme_Click"/>
+                    </Grid>
+                </StackPanel>
             </StackPanel>
             <TextBox x:Name="FindOption" PlaceholderText="查找设置，如云母、封面、切换" TextChanged="FindOption_Changed"
                      AutomationProperties.Name="搜索个性化选项"/>
