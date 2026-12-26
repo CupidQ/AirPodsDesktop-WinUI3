@@ -9,6 +9,7 @@ public sealed partial class StylePage : Page
 {
 
     private bool _editingMotion;
+    private bool _motionWasOpen;
     private StyleOption[] _motion = [];
 
     public StylePage()
@@ -29,7 +30,11 @@ public sealed partial class StylePage : Page
         KeyboardAccelerators.Add(search);
         LoadProfiles();
         ShowSettingsStatus();
-        Loaded += (_, _) => Build();
+        Loaded += (_, _) =>
+        {
+            Build();
+            if (App.Preferences.Status != PreferenceStore.State.Ready) Recovery.IsExpanded = true;
+        };
     }
 
     private void Build()
@@ -45,12 +50,14 @@ public sealed partial class StylePage : Page
         bool filtering = terms.Length != 0 || ModifiedOnly.IsChecked == true;
         ResetSearch.Visibility = filtering ? Visibility.Visible : Visibility.Collapsed;
         DefaultAction.Visibility = filtering ? Visibility.Collapsed : Visibility.Visible;
-        if (App.Preferences.Status != PreferenceStore.State.Ready) Recovery.StartBringIntoView();
+        if (!filtering && App.Preferences.Status != PreferenceStore.State.Ready)
+            DispatcherQueue.TryEnqueue(() => { if (IsLoaded) Recovery.StartBringIntoView(); });
         Recovery.Visibility = !filtering || App.Preferences.Status != PreferenceStore.State.Ready ? Visibility.Visible : Visibility.Collapsed;
         Presets.Visibility = !filtering && Studio.Catalog.Enabled("profiles") ? Visibility.Visible : Visibility.Collapsed;
         MotionDemo.Visibility = matches.Any(o => o.Section == "动画") ? Visibility.Visible : Visibility.Collapsed;
         _motion = matches.Where(o => o.Section == "动画").ToArray();
-        if (!filtering && _editingMotion) MotionDemo.IsExpanded = false;
+        if (filtering && !_editingMotion) _motionWasOpen = MotionDemo.IsExpanded;
+        if (!filtering && _editingMotion) MotionDemo.IsExpanded = _motionWasOpen;
         if (filtering) MotionDemo.IsExpanded = MotionDemo.Visibility == Visibility.Visible;
         _editingMotion = filtering;
         foreach (var group in matches.GroupBy(o => o.Section))
