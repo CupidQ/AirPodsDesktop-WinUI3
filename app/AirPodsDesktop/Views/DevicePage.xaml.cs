@@ -372,17 +372,16 @@ public sealed partial class DevicePage : Page
         }
     }
 
-    private void BindDevice_Click(object sender, RoutedEventArgs e)
+    private async void BindDevice_Click(object sender, RoutedEventArgs e)
     {
-        var s = App.Core.GetSettings();
         var address = Native.apd_get_device_address();
-        if (!App.Core.IsScannerRunning || _renderedState == null || address == 0)
+        if (!App.Core.IsScannerRunning || _renderedState is not { } device || address == 0)
         {
             FilterStatus.Text = "尚未发现可锁定的耳机。";
             return;
         }
-        if (!SaveFilters(s with { BoundDeviceAddress = address })) return;
-        FilterStatus.Text = "已锁定当前广播地址，地址变化后请解除锁定。";
+        await ConfirmSource($"{device.ModelName}   ·   {device.Rssi} dBm",
+            () => Native.apd_get_device_address() == address ? address : 0);
     }
 
     private void UnbindDevice_Click(object sender, RoutedEventArgs e)
