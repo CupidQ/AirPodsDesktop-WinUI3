@@ -178,7 +178,7 @@ public static unsafe partial class Native
         var bytes = System.Text.Encoding.UTF8.GetBytes(theme + "\0");
         fixed (byte* p = bytes)
         {
-            apd_set_theme(p);
+            CoreSettings.Check(apd_set_theme(p));
         }
     }
 }

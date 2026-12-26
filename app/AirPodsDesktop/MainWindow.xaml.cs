@@ -489,7 +489,9 @@ public sealed partial class MainWindow : Window
 
     private void Theme_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is MenuFlyoutItem { Tag: string theme }) App.Core.SetTheme(theme);
+        if (sender is not MenuFlyoutItem { Tag: string theme }) return;
+        try { App.Core.SetTheme(theme); }
+        catch (IOException error) { ShowSettingsError(error.Message); }
     }
 
     private async void Copy_Click(object sender, RoutedEventArgs e)
@@ -616,5 +618,11 @@ public sealed partial class MainWindow : Window
         if (!Studio.Catalog.Enabled("volume")) return;
         var panel = new Flyout { Content = new VolumePanel(mixer) };
         panel.ShowAt(_restoreSize.HasValue ? MiniPin : VolumeButton);
+    }
+
+    private void ShowSettingsError(string message)
+    {
+        MediaError.Message = message;
+        MediaError.IsOpen = true;
     }
 }
