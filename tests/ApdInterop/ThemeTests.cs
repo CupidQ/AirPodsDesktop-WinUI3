@@ -53,5 +53,15 @@ internal static class ThemeTests
         var b = colors[foreground];
         double ratio = (Math.Max(a, b) + .05) / (Math.Min(a, b) + .05);
         if (ratio < minimum) throw new InvalidOperationException($"{background}/{foreground} = {ratio:F2}");
+        check("Battery and link ink stays clear on card, page and badge surfaces", () =>
+        {
+            foreach (var colors in Palettes())
+            {
+                foreach (var background in new[] { "PageBackgroundBrush", "SurfaceBrush", "HeroBrush" })
+                    Contrast(colors, background, "BrandBrush", 4.5);
+                foreach (var role in new[] { "PowerOkBrush", "PowerLowBrush", "BrandBrush" })
+                    Contrast(colors, "SurfaceBrush", role, 3);
+            }
+        });
     }
 }
