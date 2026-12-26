@@ -65,6 +65,7 @@ namespace AirPodsDesktop
                         throw new InvalidOperationException("Failed to load " + tag);
                     if (page is Views.HistoryPage history) await history.ProbeTrend(fake);
                     if (page is Views.BatteryPage battery) await battery.ProbeAlerts();
+                    if (page is Views.BatteryPage) await RenderPreview("preferences");
                     if (page is Views.StudioPage tools) tools.ProbeLibrary();
                     if (page is Views.ComponentsPage modules) await modules.ProbeComponents();
                     if (page is Views.StylePage style) await style.ProbeRecovery();
@@ -323,6 +324,15 @@ namespace AirPodsDesktop.Views
         internal async Task ProbeAlerts()
         {
             SelectArea(1);
+            foreach (var index in new[] { 1, 3, 2, 0 })
+            {
+                AreaTabs.SelectedItem = AreaTabs.Items[index];
+                await Task.Delay(110);
+                if (_selected != index || SmallTabs.SelectedIndex != index ||
+                    _sections.Count(s => s.Visibility == Visibility.Visible) != 1 || _sections[index].ActualHeight <= 0)
+                    throw new InvalidOperationException("Preference section selection failed");
+            }
+            SelectArea(1);
             CellOptions.IsExpanded = true;
             await Task.Delay(150);
             var before = App.Options;
@@ -344,6 +354,11 @@ namespace AirPodsDesktop.Views
             if (!AlertSample.Text.Contains("左耳") || App.Options != before)
                 throw new InvalidOperationException("Unexpected alert preview");
             CellOptions.IsExpanded = false;
+            SelectArea(0);
+            Render(new(9, "AirPods", new(30, false, true), new(-1, false, false), new(70, true, false, true), -56));
+            if (RightMeter.Visibility != Visibility.Collapsed || LeftMeter.Value != 30)
+                throw new InvalidOperationException("Missing preference battery rendered as zero");
+            await Task.Delay(240);
         }
     }
 }
