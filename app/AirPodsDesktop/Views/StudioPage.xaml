@@ -23,6 +23,7 @@
                     </Button.Flyout>
                 </Button>
             </Grid>
+            <HyperlinkButton x:Name="BrowseAll" Content="浏览全部工具" Click="BrowseAll_Click" Padding="0,4"/>
             <TextBlock x:Name="ListLabel" Style="{StaticResource SecondaryTextStyle}" />
             <ListView x:Name="Library" KeyDown="Library_KeyDown" SelectionChanged="Selected" AutomationProperties.Name="所有工具" MaxHeight="440" IsItemClickEnabled="True" ItemClick="Library_Click">
                     <ListView.ItemTemplate>

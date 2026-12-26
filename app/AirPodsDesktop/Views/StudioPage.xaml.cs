@@ -57,11 +57,22 @@ public sealed partial class StudioPage : Page
             App.Options.PinnedTools, Recent, SafeOnly.IsChecked, Alphabetical.IsChecked);
         var selected = Library.SelectedItem as Tool;
         Library.ItemsSource = tools;
-        ListLabel.Text = $"共 {Library.Items.Count} 项  ·  选中后按 Enter 运行";
+        BrowseAll.Visibility = Section.SelectedItem as string == ToolIndex.Common && string.IsNullOrWhiteSpace(Keyword.Text) ? Visibility.Visible : Visibility.Collapsed;
+        ListLabel.Text = Section.SelectedItem as string == ToolIndex.Common
+            ? string.IsNullOrWhiteSpace(Keyword.Text)
+                ? $"常用 {tools.Length} 项 · 搜索全部 {Catalog.Items.Count} 项"
+                : $"全部工具中找到 {tools.Length} 项"
+            : $"共 {tools.Length} 项 · 选中后按 Enter 运行";
         if (selected != null && Library.Items.Contains(selected)) Library.SelectedItem = selected;
         else Library.SelectedIndex = Library.Items.Count == 0 ? -1 : 0;
         if (Library.SelectedItem != null) Library.ScrollIntoView(Library.SelectedItem);
         Describe();
+    }
+
+    private void BrowseAll_Click(object sender, RoutedEventArgs e)
+    {
+        Section.SelectedItem = ToolIndex.All;
+        Library.Focus(FocusState.Keyboard);
     }
 
     private void Selected(object sender, SelectionChangedEventArgs args) => Describe();
