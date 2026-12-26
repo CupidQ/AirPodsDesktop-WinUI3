@@ -194,7 +194,7 @@
             </Frame>
             </Border>
         </NavigationView>
-        <Grid x:Name="MiniPanel" Grid.Row="1" Visibility="Collapsed" Padding="14,6" RowSpacing="8">
+        <Grid x:Name="MiniPanel" Grid.Row="1" Visibility="Collapsed" Padding="14,6" RowSpacing="8" SizeChanged="MiniPanel_SizeChanged">
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
             <Grid ColumnSpacing="6">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

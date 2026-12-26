@@ -145,4 +145,15 @@ public sealed partial class BatteryCell : UserControl
     }
 
 
+
+    internal void FitCompact(double width, double height)
+    {
+        if (!_compact || width <= 0 || height <= 0) return;
+        double limit = App.Options.LargeNumbers ? 80 : 72;
+        bool small = width < 320 || height < 166;
+        StateText.Visibility = small ? Visibility.Collapsed : Visibility.Visible;
+        double size = Math.Clamp(Math.Min((width - 90) / 3, height - (small ? 100 : 119)), 42, limit);
+        Gauge.Width = Gauge.Height = Math.Floor(size);
+        Caption.FontSize = App.Options.LargeNumbers || size < 65 ? 26 : 22;
+    }
 }

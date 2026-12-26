@@ -130,6 +130,7 @@ public sealed partial class MainWindow
         _miniCells[0].Show(BatteryReading.Left(info), same);
         _miniCells[1].Show(BatteryReading.Right(info), same);
         _miniCells[2].Show(BatteryReading.Case(info), same);
+        foreach (var tile in _miniCells) tile.FitCompact(MiniPanel.ActualWidth, MiniPanel.ActualHeight);
         if (!same && !App.Options.StaticMini && !App.Options.StaticBattery)
         {
             MotionFx.Arrive(_miniCells[0], left * 35, y: 6);
@@ -269,5 +270,11 @@ public sealed partial class MainWindow
         int space = (int)Math.Ceiling(Math.Min(MessageStack.ActualHeight, HeaderMessages.MaxHeight));
         var size = (layout with { Height = layout.Height + space }).AtScale(scale, area.Width, area.Height);
         AppWindow.ResizeClient(new SizeInt32(size.Width, size.Height));
+    }
+
+    private void MiniPanel_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (_miniCells == null || _miniMode != 0) return;
+        foreach (var tile in _miniCells) tile.FitCompact(e.NewSize.Width, e.NewSize.Height);
     }
 }
