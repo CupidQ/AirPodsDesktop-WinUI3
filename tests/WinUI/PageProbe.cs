@@ -166,6 +166,18 @@ namespace AirPodsDesktop
                         if (!App.Media.Shield || App.Options != settings || !ShieldMedia.IsChecked)
                             throw new InvalidOperationException("Temporary privacy did not stay local");
                         ApplyMediaVisibility(false);
+                        RenderPreviewFrame(new(new("日落之后", "示例艺人"),
+                            new(default, TimeSpan.FromMinutes(4), TimeSpan.FromSeconds(90), default, TimeSpan.FromMinutes(4), 1.25),
+                            "正在播放", true, new(false, true, true)));
+                        if (TimeCode.Text != "1:30 / 4:00" || PlaybackProgress.Value != 37.5 ||
+                            PanelPrevious.IsEnabled || !PanelNext.IsEnabled || !PanelToggle.IsEnabled ||
+                            !PanelState.Text.Contains("×") || PanelSkip.Visibility != Visibility.Visible)
+                            throw new InvalidOperationException("Preview controls not observing frame capabilities");
+                        RenderPreviewFrame(MediaFrame.Missing);
+                        if (PanelSkip.Visibility == Visibility.Visible || PanelToggle.IsEnabled ||
+                            !string.IsNullOrEmpty(TimeCode.Text)) throw new InvalidOperationException("Stale preview after player closed");
+                        NowPlaying_Closed(this, new object());
+                        Note("APD_UI media_frames");
                         Note("APD_UI media_privacy");
                         Note("APD_UI player_layout");
                     }
