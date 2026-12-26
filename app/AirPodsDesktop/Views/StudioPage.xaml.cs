@@ -14,7 +14,7 @@ public sealed partial class StudioPage : Page
         InitializeComponent();
         Loaded += (_, _) =>
         {
-            Section.ItemsSource = new[] { "所有类别" }.Concat(Catalog.Items.Select(i => i.Group).Distinct()).ToArray();
+            Section.ItemsSource = new[] { "所有类别", "收藏" }.Concat(Catalog.Items.Select(i => i.Group).Distinct()).ToArray();
             Section.SelectedIndex = 0;
             Populate();
             OpenRequested();
@@ -25,7 +25,8 @@ public sealed partial class StudioPage : Page
     private void Populate()
     {
         var tools = Catalog.Items.AsEnumerable();
-        if (Section.SelectedIndex > 0) tools = tools.Where(t => t.Group == (string)Section.SelectedItem);
+        if (Section.SelectedIndex == 1) tools = tools.Where(t => App.Options.PinnedTools.Contains(t.Key));
+        if (Section.SelectedIndex > 1) tools = tools.Where(t => t.Group == (string)Section.SelectedItem);
         foreach (var token in Keyword.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             tools = tools.Where(t => t.Key.Contains(token, StringComparison.OrdinalIgnoreCase) || t.Hint.Contains(token, StringComparison.OrdinalIgnoreCase));
         tools = tools.OrderByDescending(t => App.Options.PinnedTools.Contains(t.Key));
@@ -95,7 +96,7 @@ public sealed partial class StudioPage : Page
         {
             App.SaveOptions(App.Options with { PinnedTools = pins.ToArray() });
             Populate();
-            Library.SelectedItem = item;
+            if (Library.Items.Contains(item)) Library.SelectedItem = item;
         }
         catch { Result.Text = "无法保存收藏，请检查配置目录权限。"; }
     }
