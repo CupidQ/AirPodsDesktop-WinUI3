@@ -13,5 +13,21 @@ internal static class MediaPrivacyTests
             Equal(true, renamed.Single(o => o.Key == "NoCovers").Private);
             Equal(false, renamed.Single(o => o.Key == "MiniView").Private);
         });
+        check("Temporary privacy wins over local reveal and invalidates delayed results", () =>
+        {
+            var media = new MediaVisibility();
+            Equal(false, media.CanReveal);
+            media.Configure(true, true, false);
+            int old = media.Version;
+            Equal(false, media.ShowByDefault);
+            Equal(true, media.CanShow(old, true));
+            media.Configure(true, false, true);
+            Equal(false, media.CanShow(media.Version, true));
+            media.Configure(true, false, false);
+            Equal(false, media.CanShow(old, true));
+            Equal(true, media.ShowByDefault);
+            media.Configure(false, false, false);
+            Equal(false, media.CanShow(media.Version, true));
+        });
     }
 }

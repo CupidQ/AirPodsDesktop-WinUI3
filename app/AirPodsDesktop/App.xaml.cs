@@ -33,6 +33,7 @@ public partial class App : Application
     internal static ListeningTimer Timer { get; } = new();
     internal static QuietHours Quiet { get; } = new();
     internal static OutputVolume Volume { get; } = new(Native.Output, Native.Sessions);
+    internal static MediaVisibility Media { get; } = new();
     internal static PlaybackService Playback { get; } = new();
     public static AirPodsControlService Controls { get; } = new();
 

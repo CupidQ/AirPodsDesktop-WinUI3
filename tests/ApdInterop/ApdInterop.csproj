@@ -15,6 +15,7 @@
     <Compile Include="../../app/AirPodsDesktop/Services/MediaSources.cs" Link="MediaSources.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/MediaTimeline.cs" Link="MediaTimeline.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/MediaCommandGate.cs" Link="MediaCommandGate.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/MediaVisibility.cs" Link="MediaVisibility.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../app/AirPodsDesktop/Services/Native.cs" Link="Native.cs" />
