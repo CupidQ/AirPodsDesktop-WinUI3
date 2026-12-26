@@ -47,5 +47,9 @@ internal static partial class Catalog
             }
             return $"从 {start:HH:mm:ss} 起连续 {best} 个点，相邻波动不超过 3 dB";
         }));
+        yield return new(group, "异常跳变", "列出幅度至少 10 dB 的最近五次变化", () => Measure(rows => {
+            var jumps = Readings.Pairs(rows).Where(p => Math.Abs(p.B.Signal - p.A.Signal) >= 10).ToArray();
+            return $"突变 {jumps.Length} 次\n" + string.Join("\n", jumps.TakeLast(5).Select(p => $"{p.B.At:HH:mm:ss}   {p.A.Signal} → {p.B.Signal} dBm"));
+        }));
     }
 }
