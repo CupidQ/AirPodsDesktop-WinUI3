@@ -17,6 +17,9 @@
                         <Button x:Name="Finish" Content="结束" Click="Finish_Click" />
                     </StackPanel>
                             <TextBlock x:Name="Due" TextAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
+                    <StackPanel x:Name="Adjustments" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                        <Button Content="延长 5 分钟" Click="Extend_Click"/>
+                    </StackPanel>
             <!-- timer -->
                 </StackPanel>
             </Border>
