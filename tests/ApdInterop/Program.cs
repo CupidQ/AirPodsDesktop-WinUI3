@@ -763,6 +763,16 @@ try
         Equal(0, result.Items.Length);
         Equal(null, result.Error);
     });
+    Check("A disappearing session is never replaced by a same-name application", () =>
+    {
+        var stamp = new OutputStamp("headset", .1f, false, "first");
+        var changed = stamp with { Scalar = .3f };
+        var entry = new MixerChoice(new(changed, "headset"), "Music", true);
+        Equal(entry, SessionMixer.Restore([entry], stamp));
+        Equal(null, SessionMixer.Restore([entry], stamp with { Session = "new" }));
+        Equal(null, SessionMixer.Restore([entry], stamp with { Id = "speakers" }));
+        Equal(null, SessionMixer.Restore([entry], null));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

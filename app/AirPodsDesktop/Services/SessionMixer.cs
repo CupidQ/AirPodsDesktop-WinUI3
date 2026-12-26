@@ -50,4 +50,10 @@ internal static class SessionMixer
             return null;
         }
     }
+
+    public static bool SameSession(OutputStamp a, OutputStamp b) =>
+        !string.IsNullOrEmpty(a.Session) && a.Session == b.Session && a.Id == b.Id;
+
+    public static MixerChoice? Restore(IEnumerable<MixerChoice> choices, OutputStamp? selected) =>
+        selected == null ? null : choices.FirstOrDefault(x => SameSession(x.Device.Stamp, selected));
 }

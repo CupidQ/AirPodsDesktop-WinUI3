@@ -24,14 +24,16 @@ public sealed partial class VolumePanel
         if (!Studio.Catalog.Enabled("mixer")) return;
         var (items, error) = await _volume.ListAsync(_role, token);
         if (token.IsCancellationRequested) return;
+        var previous = _device?.Stamp;
+        var selected = SessionMixer.Restore(items, previous);
         _choices = items;
         _binding = true;
         Applications.ItemsSource = items;
-        Applications.SelectedIndex = -1;
+        Applications.SelectedItem = selected;
         _binding = false;
-        Choose(null);
-        Status.Text = error ?? (items.Length == 0 ?
-            "此输出没有可调的应用。请先让目标应用播放声音，再刷新。" : "请选择要调整的应用。");
+        Choose(selected);
+        if (selected == null) Status.Text = error ?? (items.Length == 0 ?
+            "此输出没有可调的应用。请先让目标应用播放声音，再刷新。" : previous != null ? "原会话已结束或更换输出，请重新选择。" : "请选择要调整的应用。");
         MixerInfo.Text = $"共 {items.Length} 个音频会话";
     }
 
