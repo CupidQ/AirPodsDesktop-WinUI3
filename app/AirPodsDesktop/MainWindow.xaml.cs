@@ -192,7 +192,7 @@ public sealed partial class MainWindow : Window
     {
         App.Playback.Observe(info, _detect && App.Core.IsScannerRunning);
         if (info != null && _alerts.Check(info, App.Options) is { } warning)
-            Notify("耳机电量偏低", warning);
+            Notify("电量偏低", warning);
         App.History.Observe(info, DateTimeOffset.Now);
         UpdateTrayTooltip(info);
     }

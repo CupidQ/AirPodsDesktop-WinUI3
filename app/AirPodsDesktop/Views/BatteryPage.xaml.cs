@@ -43,6 +43,7 @@ public sealed partial class BatteryPage : Page
         KeepRunning.IsOn = App.Options.CloseToTray;
         QuietLogin.IsOn = App.Options.StartHidden;
         QuietLogin.IsEnabled = s.AutoStart;
+        CaseAlert.IsOn = App.Options.CaseAlert;
         LowLevel.SelectedIndex = Math.Clamp(App.Options.LowThreshold / 10, 0, 3);
         SingleEar.IsOn = App.Options.SingleEar;
         EarDetectionSwitch.IsOn = s.AutomaticEarDetection;
@@ -195,5 +196,13 @@ public sealed partial class BatteryPage : Page
     {
         if (!_loading && LowLevel.SelectedIndex >= 0)
             SaveDesktop(App.Options with { LowThreshold = LowLevel.SelectedIndex * 10 });
+    }
+
+    private void Alerts_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (!_loading) SaveDesktop(App.Options with
+        {
+            CaseAlert = CaseAlert.IsOn,
+        });
     }
 }
