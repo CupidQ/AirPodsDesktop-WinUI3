@@ -50,6 +50,7 @@ public sealed partial class MainWindow
         UpdateCaptionInsets();
         PruneHistory();
         if (!Studio.Catalog.Enabled("commands")) _recentCommands.Clear();
+        VolumeButton.Visibility = Studio.Catalog.Enabled("volume") ? Visibility.Visible : Visibility.Collapsed;
         // Apply more
     }
 

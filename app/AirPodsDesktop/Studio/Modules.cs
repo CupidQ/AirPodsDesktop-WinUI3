@@ -34,6 +34,7 @@ internal static partial class Catalog
         new("trend", "趋势图", "在本次使用中按时间浏览电量、信号、充电和佩戴。与分析工具共享有界采样。", Samples: true),
         new("commands", "快速命令", "Ctrl+Shift+P 按名称查找页面与操作。本次运行保留最近选项，停用后清空。"),
         new("setup", "连接向导", "按需检查蓝牙、配对、广播和音频输出。不会安装驱动或替你配对。"),
+        new("volume", "系统音量", "按需读取 Windows 输出和静音信息。面板关闭后停止读取，不保存设备标识。"),
     ];
 
     public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);

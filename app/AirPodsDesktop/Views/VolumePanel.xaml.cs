@@ -1,0 +1,74 @@
+using AirPodsDesktop.Services;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+namespace AirPodsDesktop.Views;
+
+public sealed partial class VolumePanel : UserControl
+{
+    private OutputDevice? _device;
+    private CancellationTokenSource? _lifetime;
+    private int _role;
+    private bool _busy;
+
+    public VolumePanel()
+    {
+        InitializeComponent();
+        Loaded += async (_, _) =>
+        {
+            _lifetime = new CancellationTokenSource();
+            await UpdateAsync();
+        };
+        Unloaded += (_, _) =>
+        {
+            _lifetime?.Cancel();
+            _lifetime?.Dispose();
+            _lifetime = null;
+            _device = null;
+        };
+    }
+
+    private async void Refresh_Click(object sender, RoutedEventArgs e) => await UpdateAsync();
+
+    private async Task UpdateAsync(OutputRequest? edit = null)
+    {
+        if (_busy || _lifetime == null || !Studio.Catalog.Enabled("volume")) return;
+        var token = _lifetime.Token;
+        _busy = true;
+        SetBusy(true);
+        try
+        {
+            var result = await App.Volume.ExecuteAsync(edit ?? new(_role), token);
+            if (token.IsCancellationRequested) return;
+            _device = result.Device;
+            Controls.Visibility = _device == null ? Visibility.Collapsed : Visibility.Visible;
+            if (_device == null)
+            {
+                Destination.Text = Level.Text = "";
+                Status.Text = result.Error ?? "设备不可用，请刷新。";
+                return;
+            }
+            Render(_device);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        finally
+        {
+            _busy = false;
+            if (!token.IsCancellationRequested) SetBusy(false);
+        }
+    }
+
+    private void SetBusy(bool busy)
+    {
+        Refresh.IsEnabled = !busy;
+        Reading.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void Render(OutputDevice device)
+    {
+        Destination.Text = string.IsNullOrWhiteSpace(device.Name) ? "Windows 默认输出" : device.Name;
+        ToolTipService.SetToolTip(Destination, Destination.Text);
+        Level.Text = $"{device.Stamp.Level}%";
+        Status.Text = device.Stamp.Muted ? "已静音" : "当前 Windows 输出音量";
+    }
+}

@@ -250,6 +250,10 @@
                             AutomationProperties.Name="下一首" Tag="Next" Click="Transport_Click" Padding="6">
                         <FontIcon Glyph="&#xE893;" FontSize="15" />
                     </Button>
+                    <Button x:Name="VolumeButton" Click="Volume_Click" Style="{StaticResource SubtleButtonStyle}"
+                            ToolTipService.ToolTip="系统音量" AutomationProperties.Name="系统音量">
+                        <FontIcon Glyph="&#xE767;" FontSize="16"/>
+                    </Button>
                     <Button x:Name="ScanToggle" Click="ToggleScan_Click" Style="{StaticResource SubtleButtonStyle}">
                         <FontIcon x:Name="ScanGlyph" Glyph="&#xE768;" FontSize="16" />
                     </Button>

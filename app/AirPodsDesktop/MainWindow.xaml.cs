@@ -624,4 +624,11 @@ public sealed partial class MainWindow : Window
         FocusNav.Content = !t.Active ? "专注聆听" :
             (t.Paused ? "暂停  " : t.Waiting ? "等待  " : t.Resting ? "休息  " : "专注  ") + t.Clock;
     }
+
+    private void Volume_Click(object sender, RoutedEventArgs e)
+    {
+        if (!Studio.Catalog.Enabled("volume")) return;
+        var panel = new Flyout { Content = new VolumePanel() };
+        panel.ShowAt((FrameworkElement)sender);
+    }
 }
