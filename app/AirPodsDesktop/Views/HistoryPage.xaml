@@ -30,6 +30,7 @@
                         <ComboBoxItem Content="左耳电量"/>
                         <ComboBoxItem Content="右耳电量"/>
                         <ComboBoxItem Content="充电盒电量"/>
+                        <ComboBoxItem Content="左右电量差"/>
                         <!-- metrics -->
                     </ComboBox>
                     <!-- chartSettings -->
