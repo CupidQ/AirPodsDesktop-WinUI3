@@ -25,4 +25,11 @@ public sealed partial class PlayerPage
         Grid.SetRow(SourceBar, narrow ? 1 : 0);
         SourceBar.Width = narrow ? double.NaN : Math.Min(326, e.NewSize.Width * .55);
     }
+
+    private void PresentSource(bool active)
+    {
+        ActiveSource.Visibility = SourceTools.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+        NoSource.Visibility = active ? Visibility.Collapsed : Visibility.Visible;
+        Sources.IsEnabled = active;
+    }
 }

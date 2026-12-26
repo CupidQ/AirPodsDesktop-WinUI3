@@ -54,6 +54,13 @@
                         </Grid>
                     </Grid>
                     <StackPanel x:Name="TrackPanel" Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Spacing="10">
+                        <StackPanel x:Name="NoSource" Spacing="12" VerticalAlignment="Center">
+                            <TextBlock Text="还没有播放内容" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock Text="在音乐应用或浏览器里播放一首歌或一段视频。支持 Windows 媒体控制的应用会自动出现在这里。"
+                                       Style="{StaticResource SecondaryTextStyle}"/>
+                            <HyperlinkButton Content="重新查找播放器" Click="Refresh_Click" Padding="0,4"/>
+                        </StackPanel>
+                        <StackPanel x:Name="ActiveSource" Visibility="Collapsed" Spacing="8">
                     <Button Click="Details_Click" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTipService.ToolTip="展开曲目信息">
                     <TextBlock x:Name="TrackName" TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap" FontSize="24" FontWeight="SemiBold" TextAlignment="Center" Text="等待播放器" />
                     </Button>
@@ -75,17 +82,19 @@
                         </Button>
                         <Button Style="{StaticResource SubtleButtonStyle}" Width="44" Height="44" Padding="0" CornerRadius="22" x:Name="Next" AutomationProperties.Name="下一首" Click="Next_Click"><FontIcon Glyph="&#xE893;"/></Button>
                     </StackPanel>
+                        </StackPanel>
                     </StackPanel>
                 </Grid>
             </Border>
+            <ProgressBar x:Name="Working" IsIndeterminate="False" Visibility="Collapsed" AutomationProperties.Name="等待播放器确认" />
+            <TextBlock x:Name="Message" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite" />
+            <StackPanel x:Name="SourceTools" Visibility="Collapsed" Spacing="12">
             <StackPanel Orientation="Horizontal" Spacing="6">
                 <Button x:Name="QuickMark" Content="加书签" Click="Capture_Click"/>
                 <Button Content="隐藏曲目信息" x:Name="Privacy" Click="Privacy_Click" />
             </StackPanel>
             <ToggleSwitch x:Name="Simple" Header="精简显示" OnContent="只显示可用控制" OffContent="显示全部" Toggled="Simple_Toggled" />
             <TextBlock Text="这里的按钮只控制所选播放器。底栏与入耳联动跟随系统当前会话。" Style="{StaticResource SecondaryTextStyle}" />
-            <ProgressBar x:Name="Working" IsIndeterminate="False" Visibility="Collapsed" AutomationProperties.Name="等待播放器确认" />
-            <TextBlock x:Name="Message" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite" />
             <Expander x:Name="Markers" HorizontalContentAlignment="Stretch" Header="临时书签" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="10">
                     <TextBlock Text="本页临时保存，切歌或离开即清除。" Style="{StaticResource SecondaryTextStyle}" />
@@ -158,6 +167,7 @@
                 <TextBlock x:Name="Support" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}"/>
             </StackPanel>
             </Expander>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </Page>

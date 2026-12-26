@@ -26,6 +26,7 @@ public sealed partial class PlayerPage : Page
     public PlayerPage()
     {
         InitializeComponent();
+        PresentSource(false);
         _private = App.Options.ConcealTracks;
         Privacy.Content = _private ? "显示曲目信息" : "隐藏曲目信息";
         Privacy.IsEnabled = Studio.Catalog.Enabled("mediaInfo");
@@ -61,7 +62,7 @@ public sealed partial class PlayerPage : Page
             var choices = manager.GetSessions().Select(s => new Choice(s, s.SourceAppUserModelId)).ToArray();
             Sources.ItemsSource = choices;
             Sources.SelectedItem = choices.FirstOrDefault(c => ReferenceEquals(c.Source, old)) ?? choices.FirstOrDefault();
-            if (choices.Length == 0) Message.Text = "请先在播放器开始播放，然后刷新。";
+            if (choices.Length == 0) PresentSource(false);
         }
         catch (Exception ex) { if (revision == _revision) Message.Text = ex.Message; }
     }
@@ -72,6 +73,7 @@ public sealed partial class PlayerPage : Page
         _revision++;
         Message.Text = "";
         _playing = null;
+        PresentSource(Current != null);
         TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
         LastCover.Source = Cover.Source = null;
         Artist.Text = "";
