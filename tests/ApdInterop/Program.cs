@@ -600,6 +600,10 @@ try
     {
         Equal(true, MetricChecks.RunMetric("低电量首达时间", At(0, left: -1), At(1, left: -1, right: 20)).Contains("右耳"));
     });
+    Check("Departure guidance retains a known low ear alongside a missing reading", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("行前检查", At(0), At(1, left: -1, right: 20)).Contains("建议补电"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

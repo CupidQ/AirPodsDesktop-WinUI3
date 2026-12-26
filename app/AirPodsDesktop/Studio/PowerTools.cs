@@ -181,7 +181,7 @@ internal static class PowerTools
         var result = new List<string>();
         if (!r.Known || r.C < 0)
             result.Add("读数不完整，请开盖核实。");
-        if (r.Weak is >= 0 and <= 30)
+        if (Readings.LowerValid(r.L, r.R) <= 30)
             result.Add("至少一只耳机余量不足或等于 30%，建议补电。");
         if (r.C is >= 0 and <= 20)
             result.Add("充电盒电量低，建议携带充电线。");
