@@ -31,5 +31,15 @@ internal static class TimelineTests
             Equal(8.0, Read(double.NaN, 2).Position.TotalSeconds);
             Equal(9.0, Read(null, 3).Position.TotalSeconds);
         });
+        check("Seek is bounded by both the media duration and app-provided seek window", () =>
+        {
+            var t = MediaTimeline.Read(TimeSpan.FromTicks(20), TimeSpan.FromTicks(50), default,
+                TimeSpan.FromTicks(26), TimeSpan.FromTicks(100), false, null, default, default);
+            Equal(26L, t.SeekTo(TimeSpan.MinValue)!.Value);
+            Equal(32L, t.SeekTo(TimeSpan.FromTicks(12))!.Value);
+            Equal(50L, t.SeekTo(TimeSpan.MaxValue)!.Value);
+            Equal(false, (t with { Maximum = TimeSpan.Zero }).Seekable);
+            Equal(false, default(MediaTimeline).SeekTo(default).HasValue);
+        });
     }
 }

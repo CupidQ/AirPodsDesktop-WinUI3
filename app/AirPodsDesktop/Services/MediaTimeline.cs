@@ -22,6 +22,10 @@ internal readonly record struct MediaTimeline(TimeSpan Start, TimeSpan Duration,
             else if (drift <= -elapsed.Ticks) elapsed = TimeSpan.Zero;
             else elapsed += TimeSpan.FromTicks((long)drift);
         }
-        return new(start, duration, elapsed, default, default, rate);
+        TimeSpan Relative(TimeSpan time) => TimeSpan.FromTicks(Math.Clamp(time.Ticks, start.Ticks, end.Ticks)) - start;
+        return new(start, duration, elapsed, Relative(minSeek), Relative(maxSeek), rate);
     }
+
+    public long? SeekTo(TimeSpan target) => Seekable
+        ? Start.Ticks + Math.Clamp(target.Ticks, Minimum.Ticks, Maximum.Ticks) : null;
 }
