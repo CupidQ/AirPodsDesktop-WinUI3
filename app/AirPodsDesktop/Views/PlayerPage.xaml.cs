@@ -39,7 +39,7 @@ public sealed partial class PlayerPage : Page
         {
             if (_autoPosition || _length <= TimeSpan.Zero) return;
             _seeking = true;
-            Clock.Text = "定位到 " + Stamp(_length * (Position.Value / 100));
+            PreviewClock();
         };
         Rate.ItemsSource = new[] { "0.5×", "0.75×", "1×", "1.25×", "1.5×", "1.75×", "2×" };
         ApplyBookmarkPrivacy();
@@ -287,7 +287,7 @@ public sealed partial class PlayerPage : Page
             Clock.Text = Stamp(elapsed);
             DrawDuration(elapsed);
             Remaining.Text = $"按当前速度还需 {Stamp((length - elapsed) / Math.Max(0.1, info?.PlaybackRate ?? 1))}";
-            if (_seeking) { Clock.Text = "目标 " + Stamp(length * (Position.Value / 100)); return; }
+            if (_seeking) { PreviewClock(); return; }
             _autoPosition = true;
             Position.Value = 100 * elapsed.TotalSeconds / length.TotalSeconds;
             _autoPosition = false;

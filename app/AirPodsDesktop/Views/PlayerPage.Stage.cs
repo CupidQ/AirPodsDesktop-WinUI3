@@ -51,7 +51,14 @@ public sealed partial class PlayerPage
     private void TimeMode_Click(object sender, RoutedEventArgs args)
     {
         _remainingTime = !_remainingTime;
-        DrawDuration(_moment);
+        if (_seeking) PreviewClock(); else DrawDuration(_moment);
         MotionFx.Fade(DurationText);
+    }
+
+    private void PreviewClock()
+    {
+        var selected = _length * (Position.Value / 100);
+        Clock.Text = "预览  " + Stamp(selected);
+        DrawDuration(selected);
     }
 }
