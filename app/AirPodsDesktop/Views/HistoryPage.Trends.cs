@@ -51,8 +51,7 @@ public sealed partial class HistoryPage
         TrendCursor.IsEnabled = _points.Length > 1;
         TrendCursor.Maximum = Math.Max(1, _points.Length - 1);
         TrendCursor.Value = Math.Max(0, _points.Length - 1);
-        Inspect();
-        if (_points.Length == 0) return;
+        if (_points.Length == 0) { Inspect(); return; }
         var (low, high, unit) = Domain;
         if (ScaleTrend.IsChecked == true)
         {
@@ -62,38 +61,13 @@ public sealed partial class HistoryPage
         }
         TrendInfo.Text += $"  ·  最低 {_points.Min(p => p.Low)}{unit}  ·  最高 {_points.Max(p => p.High)}{unit}";
         TrendInfo.Text += $"  ·  纵轴 {low} 至 {high}{unit}";
-        var end = _rows[^1].At;
-        var start = end.AddSeconds(-WindowSeconds);
-        var brush = (Brush)Application.Current.Resources["BrandBrush"];
-        for (int index = 0; index <= 4; index++)
-        {
-            var y = 10 + index * 30;
-            TrendPlot.Children.Add(new Line { X1 = 8, X2 = width + 12, Y1 = y, Y2 = y,
-                Stroke = brush, Opacity = .16, StrokeThickness = 1 });
-        }
-        foreach (var group in _points.GroupBy(b => b.Segment))
-        {
-            var line = new Polyline { Stroke = brush, StrokeThickness = 2, StrokeLineJoin = PenLineJoin.Round };
-            foreach (var p in group)
-            {
-                double x = 10 + width * ((p.At - start) / (end - start));
-                double y = 130 - Math.Clamp((p.Mean - low) / (high - low), 0, 1) * 120;
-                if (p.High > p.Low)
-                {
-                    var y1 = 130 - Math.Clamp((p.High - low) / (double)(high - low), 0, 1) * 120;
-                    var y2 = 130 - Math.Clamp((p.Low - low) / (double)(high - low), 0, 1) * 120;
-                    TrendPlot.Children.Add(new Line { X1 = x, X2 = x, Y1 = y1, Y2 = y2, Stroke = brush, Opacity = .45, StrokeThickness = 2 });
-                }
-                line.Points.Add(new Point(x, y));
-            }
-            if (line.Points.Count == 1)
-            {
-                var point = line.Points[0];
-                line.Points.Add(new Point(point.X + 2, point.Y));
-            }
-            TrendPlot.Children.Add(line);
-        }
+        TrendRenderer.Draw(TrendPlot, _points, Range, low, high, TrendPlot.ActualWidth, TrendPlot.Height,
+            TrendSeries.Discrete((MetricKind)Metric.SelectedIndex));
+        Inspect();
     }
+
+    private PlotRange Range => new(_rows[^1].At.AddSeconds(-WindowSeconds), _rows[^1].At);
+
     private void ScaleTrend_Click(object sender, RoutedEventArgs e) => PlotTrend();
 
     private void Cursor_Changed(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs args)
@@ -107,8 +81,7 @@ public sealed partial class HistoryPage
         if (_points.Length == 0) { Readout.Text = ""; return; }
         var p = _points[Math.Clamp((int)TrendCursor.Value, 0, _points.Length - 1)];
         _needle.Stroke = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
-        var end = _rows[^1].At;
-        var x = 10 + Math.Max(1, TrendPlot.ActualWidth - 20) * (1 - (end - p.At).TotalSeconds / WindowSeconds);
+        var x = TrendRenderer.Padding + TrendRenderer.Extent(TrendPlot.ActualWidth) * Range.Fraction(p.At);
         _needle.X1 = _needle.X2 = x;
         if (!TrendPlot.Children.Contains(_needle)) TrendPlot.Children.Add(_needle);
         Readout.Text = $"{p.At:HH:mm:ss}   ·   平均 {p.Mean:0.#}{Domain.Unit}  ·  {p.Count} 点  ·  最低 {p.Low}{Domain.Unit}（{p.LowAt:HH:mm:ss}）  ·  最高 {p.High}{Domain.Unit}（{p.HighAt:HH:mm:ss}）";
@@ -120,7 +93,7 @@ public sealed partial class HistoryPage
     {
         if (_points.Length == 0) return;
         var offset = (e.GetPosition(TrendPlot).X - 10) / Math.Max(1, TrendPlot.ActualWidth - 20);
-        var at = _rows[^1].At.AddSeconds((Math.Clamp(offset, 0, 1) - 1) * WindowSeconds);
+        var at = Range.At(offset);
         TrendCursor.Value = Enumerable.Range(0, _points.Length).MinBy(i => (_points[i].At - at).Duration());
         MotionFx.Fade(Readout);
     }
