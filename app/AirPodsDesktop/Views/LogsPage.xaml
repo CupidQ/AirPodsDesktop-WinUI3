@@ -29,6 +29,7 @@
                             <ToggleMenuFlyoutItem x:Name="HideDetails" Text="只显示摘要" Click="Options_Click" />
                             <ToggleMenuFlyoutItem x:Name="Mask" Text="隐藏常见标识符" Click="Options_Click" />
                             <MenuFlyoutItem Text="复制已遮盖的结果" Click="CopyMasked_Click" />
+                            <ToggleMenuFlyoutItem x:Name="LargeType" Text="大字查看" Click="Options_Click" />
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>

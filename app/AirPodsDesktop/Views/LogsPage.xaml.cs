@@ -131,6 +131,8 @@ public sealed partial class LogsPage : Page
         if (GroupRepeats.IsChecked) rows = LogExplorer.Group(rows).ToArray();
         if (HideDetails.IsChecked) rows = rows.Select(line => line.Split('\n', 2)[0].TrimEnd()).ToArray();
         if (Mask.IsChecked) rows = rows.Select(LogExplorer.Redact).ToArray();
+        LogText.FontSize = LargeType.IsChecked ? 17 : 12;
+        LogText.LineHeight = LargeType.IsChecked ? 26 : 20;
         LogText.Text = rows.Length == 0 ? "没有匹配的记录" : string.Join(Environment.NewLine, rows);
     }
 
