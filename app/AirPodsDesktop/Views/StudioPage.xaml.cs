@@ -64,6 +64,9 @@ public sealed partial class StudioPage : Page
         var selected = (Library.SelectedItem as Tool)?.Key;
         _reloading = true;
         Library.ItemsSource = tools;
+        int batchSize = ToolIndex.Batch(tools).Length;
+        Batch.IsEnabled = batchSize > 0;
+        Batch.Content = batchSize == 0 ? "批量检查" : $"检查 {batchSize} 项";
         NoMatches.Visibility = tools.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         BrowseAll.Visibility = Section.SelectedItem as string == ToolIndex.Common && string.IsNullOrWhiteSpace(Keyword.Text) ? Visibility.Visible : Visibility.Collapsed;
         ListLabel.Text = Section.SelectedItem as string == ToolIndex.Common
@@ -107,6 +110,7 @@ public sealed partial class StudioPage : Page
             _ => "请尝试其他关键词，或重置筛选条件。"
         });
         Run.IsEnabled = item != null;
+        Batch.IsEnabled = ToolIndex.Batch(Library.Items.OfType<Tool>()).Length > 0;
         Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
         Pin.IsEnabled = item != null;
         _chartRows = [];
@@ -258,7 +262,11 @@ public sealed partial class StudioPage : Page
         _last = null;
         KeepBaseline.IsChecked = false;
         var items = ToolIndex.Batch(Library.Items.OfType<Tool>());
-        Batch.IsEnabled = false;
+        if (items.Length == 0) return;
+        Run.IsEnabled = Batch.IsEnabled = false;
+        Live.IsEnabled = false;
+        Heading.Text = "批量检查";
+        Result.Text = "";
         var revision = ++_revision;
         Cancel.Visibility = Running.Visibility = Visibility.Visible;
         try
@@ -278,8 +286,13 @@ public sealed partial class StudioPage : Page
         }
         finally
         {
-            Batch.IsEnabled = true;
-            if (revision == _revision) Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
+            if (revision == _revision)
+            {
+                Batch.IsEnabled = true;
+                Run.IsEnabled = Library.SelectedItem != null;
+                Live.IsEnabled = Library.SelectedItem is Tool { CanRefresh: true };
+                Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
+            }
         }
     }
 
@@ -295,6 +308,8 @@ public sealed partial class StudioPage : Page
         Live.IsOn = false;
         Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
         Run.IsEnabled = Library.SelectedItem != null;
+        Batch.IsEnabled = ToolIndex.Batch(Library.Items.OfType<Tool>()).Length > 0;
+        Live.IsEnabled = Library.SelectedItem is Tool { CanRefresh: true };
         Result.Text = "已停止等待。已发送的操作可能仍在完成。";
     }
 
