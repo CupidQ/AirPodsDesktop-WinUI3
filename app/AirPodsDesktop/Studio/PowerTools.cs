@@ -92,5 +92,14 @@ internal static partial class Catalog
             bool left = !r.Device.Left.IsCharging && (r.Device.Right.IsCharging || r.L > r.R);
             return (left ? r.L : r.R) == 0 ? "请先补电" : left ? $"可使用左耳 {r.L}%" : $"可使用右耳 {r.R}%";
         }));
+        yield return new(group, "行前检查", "按三路读数生成是否需要补电和核对的清单", () => Measure(rows => {
+            var r=rows[^1];
+            var result = new List<string>();
+            if (!r.Known || r.C < 0) result.Add("读数不完整，请开盖核实。");
+            if (r.Weak is >= 0 and <= 30) result.Add("至少一只耳机余量不足或等于 30%，建议补电。");
+            if (r.C is >= 0 and <= 20) result.Add("充电盒电量低，建议携带充电线。");
+            if (r.Known && r.Gap >= 20) result.Add("左右电量差异较大，请确认较低一侧接触充电触点。");
+            return result.Count == 0 ? "三项读数都在检查线以上。实际可用时长取决于音量和模式。" : string.Join("\n", result);
+        }));
     }
 }
