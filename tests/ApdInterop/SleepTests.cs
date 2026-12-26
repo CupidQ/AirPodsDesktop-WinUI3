@@ -68,5 +68,30 @@ internal static class SleepTests
             Equal("", Run());
             Equal(false, player.Playing);
         });
+        check("A pending transport command prevents an automatic sleep pause from queuing behind it", () =>
+        {
+            var player = new FakePlayer { Playing = true };
+            var gate = new MediaCommandGate();
+            var slow = new TaskCompletionSource<bool>();
+            var pending = gate.RunAsync(player, () => slow.Task);
+            var plan = SleepPlan.Start(3, 0, player);
+            var notice = plan.FinishAsync(180050, () => Task.FromResult<IPlayer?>(player), () => true, gate, () => { }).GetAwaiter().GetResult();
+            Equal(0, player.Commands.Count);
+            Equal(MediaCommandGate.Describe(MediaResult.Busy), notice);
+            slow.SetResult(true);
+            Equal(MediaResult.Accepted, pending.GetAwaiter().GetResult());
+        });
+        check("An out-of-order lookup never replaces an explicit manual cancellation", () =>
+        {
+            var player = new FakePlayer { Playing = true };
+            var source = new TaskCompletionSource<IPlayer?>();
+            var plan = SleepPlan.Start(1, 0, player);
+            bool valid = true;
+            var result = plan.FinishAsync(60700, () => source.Task, () => valid, new(), () => { });
+            valid = false;
+            source.SetResult(player);
+            Equal("", result.GetAwaiter().GetResult());
+            Equal(0, player.Commands.Count);
+        });
     }
 }
