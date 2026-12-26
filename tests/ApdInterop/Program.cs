@@ -907,6 +907,18 @@ try
         Equal(false, ModulePolicy.Active("mediaInfo", fallback.DisabledModules));
         Equal(false, ModulePolicy.Active("events", fallback.DisabledModules));
     });
+    Check("Preferences create missing directories and commit complete snapshots without temporary files", () =>
+    {
+        var path = Path.Combine(directory, "prefs", "desktop.json");
+        var store = new PreferenceStore(path);
+        var options = store.Load() with { CloseToTray = true, PinnedTools = ["设备 · 信号"] };
+        store.Save(options);
+        store.Save(options with { NoArt = true });
+        var copy = new PreferenceStore(path).Load();
+        Equal(true, copy.NoArt && copy.CloseToTray);
+        Equal("设备 · 信号", copy.PinnedTools.Single());
+        Equal(1, Directory.GetFiles(Path.GetDirectoryName(path)!).Length);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

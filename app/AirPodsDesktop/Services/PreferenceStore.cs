@@ -56,11 +56,22 @@ internal sealed class PreferenceStore(string path)
     {
         if (Status != State.Ready) throw new IOException("桌面设置暂时只读，请在个性化中检查。");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(options);
+        WriteBytes(path, bytes);
+    }
+
+    private static void WriteBytes(string target, byte[] bytes)
+    {
+        if (bytes.Length > ByteLimit) throw new IOException("配置太大，本次更改未保存。");
+        var temp = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            File.WriteAllText(temp, JsonSerializer.Serialize(options));
-            File.Move(temp, path, overwrite: true);
+            using (var file = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                file.Write(bytes);
+                file.Flush(flushToDisk: true);
+            }
+            File.Move(temp, target, overwrite: true);
         }
         finally { if (File.Exists(temp)) File.Delete(temp); }
     }
