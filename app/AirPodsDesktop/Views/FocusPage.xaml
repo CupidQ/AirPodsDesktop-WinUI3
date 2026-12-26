@@ -43,7 +43,16 @@
                     <StackPanel x:Name="Actions" Orientation="Horizontal" Spacing="8">
                         <Button x:Name="Launch" Content="开始专注" Click="Launch_Click" Style="{StaticResource PrimaryButtonStyle}" />
                         <Button x:Name="Hold" Click="Hold_Click" Style="{StaticResource PrimaryButtonStyle}" />
-                        <Button x:Name="Finish" Content="结束" Click="Finish_Click" Padding="16,10" CornerRadius="10"/>
+                        <Button x:Name="Finish" Content="结束" Padding="16,10" CornerRadius="10">
+                            <Button.Flyout>
+                                <Flyout x:Name="FinishPanel" Opening="FinishPanel_Opening">
+                                    <StackPanel Spacing="12" MaxWidth="244">
+                                        <TextBlock x:Name="StopDetail" TextWrapping="Wrap"/>
+                                        <Button Content="结束本次计划" Click="Finish_Click" HorizontalAlignment="Stretch"/>
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
                     </StackPanel>
                     <StackPanel x:Name="Adjustments" Orientation="Horizontal" Spacing="8">
                         <Button x:Name="Shorten" Content="− 5 分钟" Click="Shorten_Click" AutomationProperties.Name="缩短五分钟"/>

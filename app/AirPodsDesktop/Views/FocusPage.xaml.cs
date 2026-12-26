@@ -108,7 +108,18 @@ public sealed partial class FocusPage : Page
 
     private void Hold_Click(object sender, RoutedEventArgs e) => Timer.Pause(Environment.TickCount64);
 
-    private void Finish_Click(object sender, RoutedEventArgs e) => Timer.Stop();
+    private void FinishPanel_Opening(object sender, object e)
+    {
+        StopDetail.Text = Timer.Resting ? "要停止后续轮次吗？已完成的计时会保留。" :
+            "结束后会保留已完成的轮次，本轮尚未完成的时间不计入回顾。";
+    }
+
+    private void Finish_Click(object sender, RoutedEventArgs e)
+    {
+        FinishPanel.Hide();
+        if (Timer.Active) Timer.Stop();
+        Launch.Focus(FocusState.Keyboard);
+    }
 
     private bool ReadPlan(out FocusPlan plan) => FocusPlan.TryRead(Minutes.Value, Cycles.Value, Rest.Value, out plan);
     private int Work => ReadPlan(out var plan) ? plan.Work : 0;
