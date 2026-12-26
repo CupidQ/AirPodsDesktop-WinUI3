@@ -26,15 +26,15 @@ internal sealed record AppearanceProfile(
     public static AppearanceProfile Capture(string name, DesktopPreferences p) =>
         new(name, p.Material, p.Navigation, p.PaneSize, p.Motion, p.StartPage, p.WindowSize, p.DefaultPin, p.BarDensity, p.HideTracks, p.HideScan, p.StripDetail, p.MiniSize, p.DeviceDensity, p.NoArt, p.NoSignal, p.LargeNumbers, p.InvertEars, p.VerticalTiles, p.NoImbalance);
 
-    public DesktopPreferences Apply(DesktopPreferences current, bool useWindow = true) => current with
+    public DesktopPreferences Apply(DesktopPreferences current, bool useLaunch = true, bool useWindow = true) => current with
     {
         Material = useWindow ? Material : current.Material,
         Navigation = useWindow ? Navigation : current.Navigation,
         PaneSize = useWindow ? PaneSize : current.PaneSize,
         Motion = useWindow ? Motion : current.Motion,
-        StartPage = StartPage,
-        WindowSize = WindowSize,
-        DefaultPin = DefaultPin,
+        StartPage = useLaunch ? StartPage : current.StartPage,
+        WindowSize = useLaunch ? WindowSize : current.WindowSize,
+        DefaultPin = useLaunch ? DefaultPin : current.DefaultPin,
         BarDensity = BarDensity,
         HideTracks = HideTracks,
         HideScan = HideScan,

@@ -44,7 +44,7 @@ public sealed partial class StylePage
     private void ApplyProfile(AppearanceProfile profile)
     {
         var previous = App.Options;
-        Save(profile.Apply(previous, useWindow: UseWindow.IsChecked == true));
+        Save(profile.Apply(previous, useLaunch: UseLaunch.IsChecked == true, useWindow: UseWindow.IsChecked == true));
         if (Problem.IsOpen) return;
         _previous = AppearanceProfile.Capture("上次布局", previous);
         Build();
