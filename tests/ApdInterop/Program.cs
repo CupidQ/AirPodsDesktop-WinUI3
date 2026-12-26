@@ -18,6 +18,9 @@ static Reading At(double second, int wear = 0, int signal = -50, int left = 80,
     return new Reading(DateTimeOffset.UnixEpoch.AddSeconds(second), d, segment);
 }
 
+static Tool TestTool(string name, bool readOnly = true, string group = "设备", string hint = "") =>
+    new(group, name, hint, () => throw new InvalidOperationException("search executed a tool"), readOnly);
+
 try
 {
     Check("Session clock, gaps and single ear", () =>
@@ -424,6 +427,15 @@ try
         pause.Schedule(0, 60);
         pause.Cancel();
         Equal(false, pause.TakeDue(3600000));
+    });
+    Check("Curated shelf stays short and preserves rare tools in global search", () =>
+    {
+        var common = TestTool("连接检查");
+        var tools = Enumerable.Range(0, 30).Select(i => TestTool($"测试 {i}")).Append(common).ToArray();
+        Equal(common, ToolIndex.Filter(tools, ToolIndex.Common, "", [], [], false, false).Single());
+        Equal(8, ToolIndex.Filter(tools, ToolIndex.Common, "", tools.Select(t => t.Key).ToArray(), [], false, false).Length);
+        Equal(31, ToolIndex.Filter(tools, ToolIndex.All, "", [], [], false, false).Length);
+        Equal("测试 27", ToolIndex.Filter(tools, ToolIndex.Common, "27", [], [], false, false).Single().Name);
     });
     Check("FFI layouts", () =>
     {

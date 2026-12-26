@@ -41,7 +41,7 @@ public sealed partial class StudioPage : Page
         Loaded += (_, _) =>
         {
             var previous = _lastTool;
-            Section.ItemsSource = new[] { "所有类别", "收藏", "最近运行" }.Concat(Catalog.Items.Select(i => i.Group).Distinct()).ToArray();
+            Section.ItemsSource = new[] { ToolIndex.Common, ToolIndex.All, ToolIndex.Pinned, ToolIndex.Recent }.Concat(Catalog.Items.Select(i => i.Group).Distinct()).ToArray();
             Section.SelectedIndex = 0;
             Populate();
             if (Requested == null && previous != null) Library.SelectedItem = previous;
@@ -53,17 +53,10 @@ public sealed partial class StudioPage : Page
 
     private void Populate()
     {
-        var tools = Catalog.Items.AsEnumerable();
-        if (Section.SelectedIndex == 1) tools = tools.Where(t => App.Options.PinnedTools.Contains(t.Key));
-        if (Section.SelectedIndex == 2) tools = tools.Where(t => Recent.Contains(t.Key)).OrderBy(t => Recent.IndexOf(t.Key));
-        if (Section.SelectedIndex > 2) tools = tools.Where(t => t.Group == (string)Section.SelectedItem);
-        if (SafeOnly.IsChecked) tools = tools.Where(t => t.ReadOnly);
-        foreach (var token in Keyword.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            tools = tools.Where(t => t.Key.Contains(token, StringComparison.OrdinalIgnoreCase) || t.Hint.Contains(token, StringComparison.OrdinalIgnoreCase));
-        if (Section.SelectedIndex != 2) tools = tools.OrderByDescending(t => App.Options.PinnedTools.Contains(t.Key));
-        if (Alphabetical.IsChecked) tools = tools.OrderBy(t => t.Name, StringComparer.CurrentCulture);
+        var tools = ToolIndex.Filter(Catalog.Items, Section.SelectedItem as string, Keyword.Text,
+            App.Options.PinnedTools, Recent, SafeOnly.IsChecked, Alphabetical.IsChecked);
         var selected = Library.SelectedItem as Tool;
-        Library.ItemsSource = tools.ToArray();
+        Library.ItemsSource = tools;
         ListLabel.Text = $"共 {Library.Items.Count} 项  ·  选中后按 Enter 运行";
         if (selected != null && Library.Items.Contains(selected)) Library.SelectedItem = selected;
         else Library.SelectedIndex = Library.Items.Count == 0 ? -1 : 0;
@@ -169,7 +162,7 @@ public sealed partial class StudioPage : Page
         if (Requested is not { } key) return;
         SafeOnly.IsChecked = false;
         Requested = null;
-        Section.SelectedIndex = 0;
+        Section.SelectedItem = ToolIndex.All;
         Keyword.Text = "";
         Populate();
         Library.SelectedItem = Catalog.Items.FirstOrDefault(t => t.Key == key);
