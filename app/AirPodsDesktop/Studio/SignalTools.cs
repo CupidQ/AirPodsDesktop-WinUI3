@@ -148,7 +148,19 @@ internal static class SignalTools
         return $"平滑值 {ema:0.0} dBm · 最新 {rows[^1].Signal} dBm";
     }
 
-    private static string Guidance(Reading[] rows) => rows.Length < 20 ? "采样不足 20 点，暂不判断。" : rows.Count(r => r.Signal < -75) > rows.Length / 3 ? "弱信号占比较高，先靠近电脑再复测。" : Readings.Pairs(rows).Count(p => Math.Abs(p.B.Signal - p.A.Signal) >= 10) > 3 ? "多次出现突变，请移开附近其他耳机并比较锁定地址前后的读数。" : "未检测到持续弱信号或频繁突变，请检查配对和播放器设置。";
+    private static string Guidance(Reading[] rows)
+    {
+        var valid = Readings.Pairs(rows).ToArray();
+        if (valid.Length < 19) return "连续样本对不足，暂不判断信号稳定性。";
+        var weak = rows.Count(r => r.Signal < -75);
+        if (weak > rows.Length / 3)
+            return $"弱信号 {weak}/{rows.Length} 点，请靠近电脑再复测。";
+        int jumps = valid.Count(p => Math.Abs(p.B.Signal - p.A.Signal) >= 10);
+        if (jumps >= 4 && jumps >= valid.Length * .05)
+            return $"突变 {jumps}/{valid.Length} 对，请移开其他耳机并比较锁定地址前后的读数。";
+        return $"突变 {jumps}/{valid.Length} 对，未见频繁跳变。可继续检查配对和播放器设置。";
+    }
+
 
     internal static double Quantile(int[] sorted, double proportion)
     {

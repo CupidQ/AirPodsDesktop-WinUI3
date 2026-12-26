@@ -580,6 +580,10 @@ try
     {
         Equal(true, MetricChecks.RunMetric("推荐过滤门槛", Enumerable.Range(0, 30).Select(i => At(i, signal: -62)).ToArray()).Contains("-67 dBm · 将保留 30/30"));
     });
+    Check("Four isolated jumps in a long stable session are not frequent", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("波动根因建议", Enumerable.Range(0, 7200).Select(i => At(i, signal: i is 2 or 10 ? -75 : -55)).ToArray()).Contains("未见频繁跳变"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
