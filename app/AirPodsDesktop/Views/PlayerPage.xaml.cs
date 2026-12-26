@@ -67,6 +67,8 @@ public sealed partial class PlayerPage : Page
         var playing = info?.PlaybackStatus == Status.Playing;
         PlayButton.Content = playing ? "暂停" : "播放";
         PlayButton.IsEnabled = playing ? controls?.IsPauseEnabled == true : controls?.IsPlayEnabled == true;
+        Prev.IsEnabled = controls?.IsPreviousEnabled == true;
+        Next.IsEnabled = controls?.IsNextEnabled == true;
         // Capabilities
     }
 
@@ -142,4 +144,7 @@ public sealed partial class PlayerPage : Page
 
     private void StatusChanged(Session s, PlaybackInfoChangedEventArgs args) =>
         DispatcherQueue.TryEnqueue(() => { if (IsLoaded && ReferenceEquals(Current,s)) UpdateActions(); });
+
+    private async void Prev_Click(object sender, RoutedEventArgs e) => await Command(async s => await s.TrySkipPreviousAsync());
+    private async void Next_Click(object sender, RoutedEventArgs e) => await Command(async s => await s.TrySkipNextAsync());
 }

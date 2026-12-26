@@ -19,7 +19,9 @@
                     <TextBlock x:Name="TrackName" TextWrapping="Wrap" FontSize="24" FontWeight="SemiBold" TextAlignment="Center" Text="等待播放器" />
                     <TextBlock x:Name="Artist" TextAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
                     <StackPanel x:Name="TransportRow" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                        <Button x:Name="Prev" AutomationProperties.Name="上一首" Click="Prev_Click"><FontIcon Glyph="&#xE892;"/></Button>
                         <Button x:Name="PlayButton" Click="Play_Click" Style="{StaticResource PrimaryButtonStyle}" Content="播放或暂停" IsEnabled="False"/>
+                        <Button x:Name="Next" AutomationProperties.Name="下一首" Click="Next_Click"><FontIcon Glyph="&#xE893;"/></Button>
                     </StackPanel>
                 </StackPanel>
             </Border>
