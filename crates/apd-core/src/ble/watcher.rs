@@ -88,10 +88,14 @@ impl BleWatcher {
         }
 
         let callbacks = self.callbacks.clone();
+        let active = self.running.clone();
         let received_handler = TypedEventHandler::<
             BluetoothLEAdvertisementWatcher,
             BluetoothLEAdvertisementReceivedEventArgs,
         >::new(move |_sender, args| {
+            if !active.load(Ordering::SeqCst) {
+                return Ok(());
+            }
             if let Some(args) = args.as_ref() {
                 if let Some(data) = extract_advertisement(args) {
                     if !data.manufacturer_data.is_empty() {
@@ -111,7 +115,10 @@ impl BleWatcher {
             BluetoothLEAdvertisementWatcher,
             BluetoothLEAdvertisementWatcherStoppedEventArgs,
         >::new(move |sender, args| {
-            running.store(false, Ordering::SeqCst);
+            // A requested stop already notified the caller before this async event.
+            if !running.swap(false, Ordering::SeqCst) {
+                return Ok(());
+            }
             let mut error: Option<String> = None;
             if let Some(args) = args.as_ref() {
                 if let Ok(err) = args.Error() {
@@ -149,10 +156,15 @@ impl BleWatcher {
             .map_err(|e| WatcherError(e.to_string()))?;
         *self.stopped_token.lock() = Some(st);
 
-        self.watcher
-            .Start()
-            .map_err(|e| WatcherError(e.to_string()))?;
+        // A disabled adapter can abort while Start is still returning.
         self.running.store(true, Ordering::SeqCst);
+        if let Err(error) = self.watcher.Start() {
+            self.running.store(false, Ordering::SeqCst);
+            return Err(WatcherError(error.to_string()));
+        }
+        if !self.is_running() {
+            return Err(WatcherError("Scanner aborted during startup".into()));
+        }
 
         let callback = self.callbacks.lock().on_state.clone();
         if let Some(cb) = callback {
@@ -162,14 +174,20 @@ impl BleWatcher {
     }
 
     pub fn stop(&self) -> Result<(), WatcherError> {
-        if !self.running.load(Ordering::SeqCst) {
+        // The FFI drops this watcher immediately. Do not rely on an OS callback
+        // whose registration will be removed in Drop.
+        if !self.running.swap(false, Ordering::SeqCst) {
             return Ok(());
         }
-        self.watcher
-            .Stop()
-            .map_err(|e| WatcherError(e.to_string()))?;
-        self.running.store(false, Ordering::SeqCst);
-        Ok(())
+        let result = self.watcher.Stop().map_err(|e| WatcherError(e.to_string()));
+        let callback = self.callbacks.lock().on_state.clone();
+        if let Some(cb) = callback {
+            cb(
+                WatcherState::Stopped,
+                result.as_ref().err().map(ToString::to_string),
+            );
+        }
+        result
     }
 
     pub fn is_running(&self) -> bool {

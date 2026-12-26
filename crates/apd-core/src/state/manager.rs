@@ -1,7 +1,7 @@
 //! AirPods state manager.
 //!
 //! AirPods use random non-resolvable BLE addresses, so devices cannot be tracked
-//! by address alone. The manager keeps the most recent advertisement from each
+//! by address alone. The manager keeps the most recent signal strength from each
 //! ear side, merges them into a single [`DeviceState`], and emits updates.
 //!
 //! Ported from `Source/Core/AirPodsStateManager.cpp` in the original project.
@@ -37,10 +37,11 @@ pub struct CaseState {
 }
 
 /// Fully merged device snapshot published to the UI.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct DeviceState {
     pub model: AirPodsModel,
-    pub display_name: String,
+    /// Model labels come from the static protocol table, never from the device.
+    pub display_name: &'static str,
     pub left: PodState,
     pub right: PodState,
     pub case: CaseState,
@@ -76,7 +77,7 @@ impl DeviceState {
 pub type StateSnapshot = DeviceState;
 
 /// Emitted when the merged state changes.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 pub struct UpdateEvent {
     pub old: Option<DeviceState>,
     pub new: DeviceState,
@@ -103,8 +104,6 @@ const LOST_TIMEOUT: Duration = Duration::from_secs(5);
 /// Internal per-side advertisement slot.
 #[derive(Debug, Clone)]
 struct AdvSlot {
-    packet: AirPodsPacket,
-    address: u64,
     rssi: i16,
     at: Instant,
 }
@@ -114,11 +113,19 @@ struct Inner {
     right: Option<AdvSlot>,
     cached: Option<DeviceState>,
     rssi_min: i16,
-    lost: bool,
-    prev_both_in_ear: bool,
-    prev_lid_opened: bool,
+    latest_address: Option<u64>,
     bound_address: Option<u64>,
-    listeners: Vec<Listener>,
+    listeners: Arc<Vec<Listener>>,
+}
+
+impl Inner {
+    fn reset(&mut self) -> Option<Arc<Vec<Listener>>> {
+        self.cached.take()?;
+        self.left = None;
+        self.right = None;
+        self.latest_address = None;
+        Some(self.listeners.clone())
+    }
 }
 
 /// Thread-safe state manager.
@@ -141,11 +148,9 @@ impl Manager {
                 right: None,
                 cached: None,
                 rssi_min: i16::MIN,
-                lost: true,
-                prev_both_in_ear: false,
-                prev_lid_opened: false,
+                latest_address: None,
                 bound_address: None,
-                listeners: Vec::new(),
+                listeners: Arc::default(),
             })),
         }
     }
@@ -153,7 +158,7 @@ impl Manager {
     /// Register a state-change listener. Returns a remove-handle index.
     pub fn add_listener(&self, listener: Listener) -> usize {
         let mut g = self.inner.lock();
-        g.listeners.push(listener);
+        Arc::make_mut(&mut g.listeners).push(listener);
         g.listeners.len() - 1
     }
 
@@ -164,15 +169,14 @@ impl Manager {
 
     /// Only accept advertisements from a specific Bluetooth address (0 = any).
     pub fn set_bound_address(&self, address: u64) {
-        let changed = {
-            let mut g = self.inner.lock();
-            let next = if address == 0 { None } else { Some(address) };
-            let changed = g.bound_address != next;
+        let mut g = self.inner.lock();
+        let next = (address != 0).then_some(address);
+        if g.bound_address != next {
             g.bound_address = next;
-            changed
-        };
-        if changed {
-            self.mark_lost();
+            // Reset under the same lock so the first new matching packet cannot be cleared.
+            let listeners = g.reset();
+            drop(g);
+            Self::notify_lost(listeners);
         }
     }
 
@@ -183,183 +187,97 @@ impl Manager {
         address: u64,
         rssi: i16,
     ) -> Option<UpdateEvent> {
-        let mut events: Vec<ManagerEvent> = Vec::new();
-        let update = {
+        let (update, listeners) = {
             let mut g = self.inner.lock();
-
-            // RSSI floor.
-            if rssi < g.rssi_min {
+            if rssi < g.rssi_min || g.bound_address.is_some_and(|bound| address != bound) {
                 return None;
             }
 
-            // Optional address binding.
-            if let Some(bound) = g.bound_address {
-                if address != bound {
-                    return None;
-                }
-            }
-
-            let slot = AdvSlot {
-                packet,
-                address,
-                rssi,
-                at: Instant::now(),
-            };
-
-            match slot.packet.broadcast_side {
-                Side::Left => g.left = Some(slot),
-                Side::Right => g.right = Some(slot),
-            }
-
-            // Drop stale opposite-side data.
+            // Each packet describes both ears. Only the opposite signal needs a TTL.
+            // Arrival order also breaks ties on clocks with coarse resolution.
             let now = Instant::now();
-            if let Some(l) = g.left.as_ref() {
-                if now.duration_since(l.at) > ADV_TTL {
-                    g.left = None;
+            g.latest_address = Some(address);
+            let slot = AdvSlot { rssi, at: now };
+            let other = match packet.broadcast_side {
+                Side::Left => {
+                    g.left = Some(slot);
+                    &g.right
                 }
-            }
-            if let Some(r) = g.right.as_ref() {
-                if now.duration_since(r.at) > ADV_TTL {
-                    g.right = None;
+                Side::Right => {
+                    g.right = Some(slot);
+                    &g.left
                 }
-            }
+            };
+            let signal = other
+                .as_ref()
+                .filter(|side| now.duration_since(side.at) <= ADV_TTL)
+                .map_or(rssi, |side| rssi.max(side.rssi));
 
-            match Self::merge_locked(&g) {
-                Some(new) => {
-                    // Edge triggers.
-                    let both = new.is_both_in_ear();
-                    if both != g.prev_both_in_ear {
-                        g.prev_both_in_ear = both;
-                        events.push(ManagerEvent::BothInEar { in_ear: both });
-                    }
-                    let lid = new.case.is_lid_opened;
-                    if lid != g.prev_lid_opened {
-                        g.prev_lid_opened = lid;
-                        events.push(ManagerEvent::LidToggled { opened: lid });
-                    }
-
-                    g.lost = false;
-                    let old = g.cached.replace(new.clone());
-                    Some(UpdateEvent { old, new })
-                }
-                None => None,
-            }
+            let new = Self::merge_locked(&g, &packet, signal)?;
+            let old = g.cached.replace(new);
+            (UpdateEvent { old, new }, g.listeners.clone())
         };
 
-        if let Some(ref up) = update {
-            events.push(ManagerEvent::StateUpdated(up.clone()));
-        }
-
-        if !events.is_empty() {
-            let listeners = self.inner.lock().listeners.clone();
-            for l in listeners {
-                for e in &events {
-                    l(e.clone());
-                }
+        // Snapshot the listeners once, then dispatch outside the lock. No event
+        // vector is needed, and only listeners receiving an update need a copy.
+        let old = update.old.as_ref();
+        let in_ear = update.new.is_both_in_ear();
+        let opened = update.new.case.is_lid_opened;
+        for listener in listeners.iter() {
+            if in_ear != old.is_some_and(DeviceState::is_both_in_ear) {
+                listener(ManagerEvent::BothInEar { in_ear });
             }
+            if opened != old.is_some_and(|state| state.case.is_lid_opened) {
+                listener(ManagerEvent::LidToggled { opened });
+            }
+            listener(ManagerEvent::StateUpdated(update));
         }
-
-        update
+        Some(update)
     }
 
     /// Mark the device as lost / disconnected and notify listeners.
     pub fn mark_lost(&self) {
-        let mut events = Vec::new();
-        {
-            let mut g = self.inner.lock();
-            if !g.lost {
-                g.lost = true;
-                g.left = None;
-                g.right = None;
-                g.cached = None;
-                g.prev_both_in_ear = false;
-                g.prev_lid_opened = false;
-                events.push(ManagerEvent::Lost);
-                events.push(ManagerEvent::Disconnected);
-            }
-        }
-        if !events.is_empty() {
-            let listeners = self.inner.lock().listeners.clone();
-            for l in listeners {
-                for e in &events {
-                    l(e.clone());
-                }
+        let listeners = self.inner.lock().reset();
+        Self::notify_lost(listeners);
+    }
+
+    fn notify_lost(listeners: Option<Arc<Vec<Listener>>>) {
+        if let Some(listeners) = listeners {
+            for listener in listeners.iter() {
+                listener(ManagerEvent::Lost);
+                listener(ManagerEvent::Disconnected);
             }
         }
     }
 
     /// Current merged state, if any.
     pub fn current_state(&self) -> Option<DeviceState> {
-        self.inner.lock().cached.clone()
+        self.inner.lock().cached
     }
 
     /// Latest BLE address; AirPods can rotate this address at any time.
     pub fn current_address(&self) -> Option<u64> {
-        let g = self.inner.lock();
-        [g.left.as_ref(), g.right.as_ref()]
+        self.inner.lock().latest_address
+    }
+
+    /// Run a lost-check using the monotonic clock from the UI timer.
+    pub fn tick(&self) {
+        let mut g = self.inner.lock();
+        let now = Instant::now();
+        if [g.left.as_ref(), g.right.as_ref()]
             .into_iter()
             .flatten()
-            .max_by_key(|slot| slot.at)
-            .map(|slot| slot.address)
-    }
-
-    /// Run a lost-check using the wall clock; call periodically from the UI timer.
-    pub fn tick(&self) {
-        let mut should_lost = false;
+            .any(|slot| now.duration_since(slot.at) <= LOST_TIMEOUT)
         {
-            let mut g = self.inner.lock();
-            if g.lost {
-                return;
-            }
-            let now = Instant::now();
-            let last = [g.left.as_ref(), g.right.as_ref()]
-                .into_iter()
-                .flatten()
-                .map(|s| s.at)
-                .max();
-            match last {
-                Some(t) if now.duration_since(t) <= LOST_TIMEOUT => {}
-                _ => {
-                    g.lost = true;
-                    g.left = None;
-                    g.right = None;
-                    g.cached = None;
-                    g.prev_both_in_ear = false;
-                    g.prev_lid_opened = false;
-                    should_lost = true;
-                }
-            }
+            return;
         }
-        if should_lost {
-            let listeners = self.inner.lock().listeners.clone();
-            for l in listeners {
-                l(ManagerEvent::Lost);
-                l(ManagerEvent::Disconnected);
-            }
-        }
+        let listeners = g.reset();
+        drop(g);
+        Self::notify_lost(listeners);
     }
 
-    /// Merge left/right advertisement slots into a single snapshot.
-    ///
-    /// Each packet contains both ears, so use the freshest packet for every field.
-    /// Return `None` for an unchanged snapshot before allocating its display name.
-    fn merge_locked(g: &Inner) -> Option<DeviceState> {
-        let left_slot = g.left.as_ref();
-        let right_slot = g.right.as_ref();
-
-        let (packet, rssi) = match (left_slot, right_slot) {
-            (Some(l), Some(r)) => {
-                if l.at >= r.at {
-                    (&l.packet, r.rssi.max(l.rssi))
-                } else {
-                    (&r.packet, r.rssi.max(l.rssi))
-                }
-            }
-            (Some(l), None) => (&l.packet, l.rssi),
-            (None, Some(r)) => (&r.packet, r.rssi),
-            (None, None) => return None,
-        };
-
+    /// Return early for an unchanged snapshot before allocating its display name.
+    fn merge_locked(g: &Inner, packet: &AirPodsPacket, rssi: i16) -> Option<DeviceState> {
         let left = PodState {
             battery: BatteryState::new(packet.left.battery, packet.left.is_charging),
             is_in_ear: packet.left.is_in_ear,
@@ -386,7 +304,7 @@ impl Manager {
 
         Some(DeviceState {
             model: packet.model,
-            display_name: packet.model.display_name().to_string(),
+            display_name: packet.model.display_name(),
             left,
             right,
             case,
@@ -522,8 +440,6 @@ mod tests {
     fn freshest_packet_supplies_both_ears_and_case() {
         let mgr = Manager::new();
         mgr.on_advertisement(make_packet(true, 8, 7, true), 0xAA, -40);
-        // Ensure strict ordering even on platforms with a coarse Instant clock.
-        mgr.inner.lock().left.as_mut().unwrap().at -= Duration::from_millis(1);
         let mut packet = make_packet(false, 6, 5, false);
         packet.case.is_lid_opened = false;
         let update = mgr.on_advertisement(packet, 0xBB, -50).unwrap();
@@ -533,7 +449,6 @@ mod tests {
         assert!(!update.new.case.is_lid_opened);
         assert_eq!(update.new.rssi, -40);
 
-        mgr.inner.lock().right.as_mut().unwrap().at -= Duration::from_millis(1);
         let update = mgr
             .on_advertisement(make_packet(true, 9, 8, true), 0xAA, -60)
             .unwrap();
@@ -545,35 +460,86 @@ mod tests {
     }
 
     #[test]
+    fn stale_signal_cannot_mask_new_weak_signal() {
+        let mgr = Manager::new();
+        mgr.on_advertisement(make_packet(true, 8, 7, true), 0xaa, -35);
+        mgr.inner.lock().left.as_mut().unwrap().at -= ADV_TTL + Duration::from_millis(1);
+        let update = mgr
+            .on_advertisement(make_packet(false, 8, 7, true), 0xbb, -70)
+            .unwrap();
+        assert_eq!(update.new.rssi, -70);
+        assert_eq!(mgr.current_address(), Some(0xbb));
+    }
+
+    #[test]
+    fn listeners_receive_edges_before_snapshot_and_loss_once() {
+        let mgr = Manager::new();
+        let recorded = Arc::new(Mutex::new(Vec::new()));
+        for id in [1, 2] {
+            let events = recorded.clone();
+            mgr.add_listener(Arc::new(move |event| {
+                let kind = match event {
+                    ManagerEvent::BothInEar { in_ear: true } => "wear",
+                    ManagerEvent::LidToggled { opened: true } => "open",
+                    ManagerEvent::StateUpdated(_) => "state",
+                    ManagerEvent::Lost => "lost",
+                    ManagerEvent::Disconnected => "disconnect",
+                    _ => panic!("unexpected edge"),
+                };
+                events.lock().push((id, kind));
+            }));
+        }
+        let mut packet = make_packet(true, 8, 7, true);
+        packet.right.is_in_ear = true;
+        mgr.on_advertisement(packet.clone(), 1, -40);
+        mgr.on_advertisement(packet, 2, -50);
+        mgr.mark_lost();
+        mgr.mark_lost();
+        assert_eq!(mgr.current_address(), None);
+        for id in [1, 2] {
+            let actual: Vec<_> = recorded
+                .lock()
+                .iter()
+                .filter(|e| e.0 == id)
+                .map(|e| e.1)
+                .collect();
+            assert_eq!(
+                actual,
+                ["wear", "open", "state", "state", "lost", "disconnect"]
+            );
+        }
+    }
+
+    #[test]
     fn low_battery_alerts_are_per_ear_and_rearm_after_recovery() {
         let mut old = DeviceState::default();
         old.left.battery.percent = Some(80);
         old.right.battery.percent = Some(80);
         assert!(!old.has_new_low_battery(None));
 
-        let mut low = old.clone();
+        let mut low = old;
         low.left.battery.percent = Some(20);
         assert!(low.has_new_low_battery(Some(&old)));
         assert!(low.has_new_low_battery(None)); // Initial/reconnected low device.
 
-        let mut changed = low.clone();
+        let mut changed = low;
         changed.rssi = -60;
         changed.left.is_in_ear = true;
         changed.left.battery.percent = Some(10);
         assert!(!changed.has_new_low_battery(Some(&low)));
 
-        old = changed.clone();
+        old = changed;
         changed.right.battery.percent = Some(20);
         assert!(changed.has_new_low_battery(Some(&old)));
 
-        let mut charging = changed.clone();
+        let mut charging = changed;
         charging.left.battery.is_charging = true;
         charging.right.battery.is_charging = true;
         assert!(!charging.has_low_battery());
         assert!(!charging.has_new_low_battery(Some(&changed)));
         assert!(changed.has_new_low_battery(Some(&charging)));
 
-        let mut recovered = changed.clone();
+        let mut recovered = changed;
         recovered.left.battery.percent = Some(30);
         assert!(!recovered.has_new_low_battery(Some(&changed)));
         assert!(changed.has_new_low_battery(Some(&recovered)));

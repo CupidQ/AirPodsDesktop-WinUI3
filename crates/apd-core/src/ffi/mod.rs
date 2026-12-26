@@ -276,10 +276,8 @@ pub extern "C" fn apd_start_scanner() -> i32 {
                 Ok(watcher) => {
                     let manager = ctx.manager.clone();
                     watcher.set_on_received(Arc::new(move |adv| {
-                        if let Some(payload) = adv.apple_payload() {
-                            if let Some(packet) = AirPodsPacket::parse(payload) {
-                                manager.on_advertisement(packet, adv.address, adv.rssi);
-                            }
+                        if let Some(packet) = adv.airpods_packet() {
+                            manager.on_advertisement(packet, adv.address, adv.rssi);
                         }
                     }));
                     watcher.set_on_state(Arc::new(|state, err| {
@@ -326,7 +324,10 @@ pub extern "C" fn apd_stop_scanner() -> i32 {
         let ctx = app();
         let mut guard = ctx.watcher.lock();
         if let Some(w) = guard.take() {
-            let _ = w.stop();
+            if let Err(error) = w.stop() {
+                log::warn!("failed to stop BLE watcher: {error}");
+                return -2;
+            }
         }
         0
     }
@@ -365,7 +366,7 @@ pub extern "C" fn apd_get_display_name() -> *mut c_char {
         .manager
         .current_state()
         .map(|s| s.display_name)
-        .unwrap_or_else(|| "AirPods".into());
+        .unwrap_or("AirPods");
     CString::new(name).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
 }
 

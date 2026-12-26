@@ -25,7 +25,7 @@
 cargo test -p apd-core --locked
 ```
 
-目前有 40 个单元测试和 4 个集成回归，覆盖协议解析、状态合并、重复广播保活、低电量提醒、断开重连、地址过滤、日志尾读、AAP 控制会话及 FFI 布局。GitHub Actions 在 Windows 上执行同一构建脚本，并运行 11 项 C# / Rust 互操作检查。
+单元测试和集成回归，覆盖协议解析、状态合并、重复广播保活、低电量提醒、断开重连、地址过滤、日志尾读、AAP 控制会话及 FFI 布局。GitHub Actions 在 Windows 上执行同一构建脚本，并运行 C# / Rust 互操作检查。
 
 日志页在后台调用 Rust 核心，只读取文件末尾最多 256 KiB，通常显示最后 200 行；超过字节上限时会提示截断。设备页按字段更新，仅 RSSI 显示合并到最多每秒 4 次，入耳、电量和盒盖事件保持即时处理。
 
@@ -40,7 +40,7 @@ cargo test -p apd-core --locked
 
 脚本完成构建与测试、自包含发布、运行组件打包，输出到 `dist/`：
 
-- `AirPodsDesktop-WinUI3-0.1.1-Setup-x64.exe`
+- `AirPodsDesktop-WinUI3-0.2.0-Setup-x64.exe`
 - `SHA256SUMS.txt`
 
 安装包包含 .NET、Windows App SDK 和 Visual C++ 运行组件。卸载保留个人设置和日志，并清理指向此安装目录的自启动项。
@@ -68,3 +68,7 @@ cargo test -p apd-core --locked
 - 用户设置位于 `%APPDATA%\AirPodsDesktop\settings.json`，日志位于 `%LOCALAPPDATA%\AirPodsDesktop\logs`。
 
 真实耳机及蓝牙兼容性仍需实机验证。
+
+## 广播性能回放
+
+运行 `cargo run -p apd-core --release --locked --example advertisement_replay`，分别向状态管理器发送 50 万条重复广播与仅信号变化的广播，挂接一个监听器。统计范围从已解析的广播到监听器，不包含 WinRT、蓝牙硬件或界面。v0.2 起 `DeviceState.display_name` 使用静态型号名引用，Rust 调用方需要拥有字符串时可调用 `.to_owned()`，C ABI 不变。
