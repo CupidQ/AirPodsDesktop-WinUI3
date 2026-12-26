@@ -63,6 +63,7 @@ internal sealed record DesktopPreferences
     public int ChargeGoal { get; init; } = 100;
     public int QuietFrom { get; init; } = 22 * 60;
     public int QuietUntil { get; init; } = 8 * 60;
+    public int QuietDays { get; init; } = 127;
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;
@@ -90,6 +91,7 @@ internal sealed record DesktopPreferences
         Travel = Index(Travel, 2),
         FadeLevel = Index(FadeLevel, 2),
         Easing = Index(Easing, 2),
+        QuietDays = QuietDays is >= 1 and <= 127 ? QuietDays : 127,
         QuietFrom = QuietFrom is >= 0 and < 1440 && QuietFrom % 15 == 0 ? QuietFrom : 22 * 60,
         QuietUntil = QuietUntil is >= 0 and < 1440 && QuietUntil % 15 == 0 ? QuietUntil : 8 * 60,
         ChargeGoal = ChargeGoal is 50 or 60 or 70 or 80 or 90 or 100 ? ChargeGoal : 100,

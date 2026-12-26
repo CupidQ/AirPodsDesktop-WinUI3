@@ -19,5 +19,16 @@ internal static class QuietHoursTests
             Equal(true, QuietHours.Scheduled(p, day.AddMinutes(600)));
             Equal(false, QuietHours.Scheduled(p, day.AddMinutes(675)));
         });
+        check("Overnight quiet hours follow the day of the start, including Sunday wraparound", () =>
+        {
+            var friday = new DateTime(2026, 12, 25, 23, 0, 0);
+            var p = new DesktopPreferences { QuietNight = true, QuietDays = 62 };
+            Equal(true, QuietHours.Scheduled(p, friday));
+            Equal(true, QuietHours.Scheduled(p, friday.AddHours(5)));
+            Equal(false, QuietHours.Scheduled(p, friday.AddDays(1)));
+            Equal(false, QuietHours.Scheduled(p, friday.AddDays(2).AddHours(5)));
+            p = p with { QuietDays = 64 };
+            Equal(true, QuietHours.Scheduled(p, friday.AddDays(1).AddHours(5)));
+        });
     }
 }
