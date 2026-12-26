@@ -576,6 +576,10 @@ try
     {
         Equal(true, MetricChecks.RunMetric("移动趋势", At(0), At(1), At(2), At(5), At(6), At(10)).Contains("不足 6 点"));
     });
+    Check("Filter recommendations show projected retention", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("推荐过滤门槛", Enumerable.Range(0, 30).Select(i => At(i, signal: -62)).ToArray()).Contains("-67 dBm · 将保留 30/30"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

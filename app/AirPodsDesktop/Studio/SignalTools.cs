@@ -58,7 +58,15 @@ internal static class SignalTools
 
     private static string ProximityFilter(Reading[] rows) => $"回放现有样本，将保留 {rows.Count(r => r.Signal >= -55)} 点，排除 {rows.Count(r => r.Signal < -55)} 点。当前设置不变。";
 
-    private static string RecommendedLimit(Reading[] rows) => rows.Length < 30 ? "请先采样 30 点" : $"建议试用 {Math.Clamp(rows.Select(r => r.Signal).Order().ElementAt(rows.Length / 10) - 5, -100, 0)} dBm。只参考已接收数据，附近有其他设备时谨慎放宽。";
+    private static string RecommendedLimit(Reading[] rows)
+    {
+        var data = Readings.LatestRun(rows).Select(r => r.Signal).Order().ToArray();
+        if (data.Length < 30) return "最新连续区间需要至少 30 个采样点。";
+        int threshold = Math.Clamp((int)Math.Floor(Quantile(data, .10)) - 5, -100, 0);
+        int kept = data.Count(v => v >= threshold);
+        return $"建议试用 {threshold} dBm · 将保留 {kept}/{data.Length} 个已接收样本。" +
+            "已过滤的广播无法回放，附近有其他设备时请谨慎放宽。";
+    }
 
     private static string Drift(Reading[] rows)
     {
