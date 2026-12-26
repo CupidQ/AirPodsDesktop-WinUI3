@@ -103,9 +103,9 @@
                             <TextBlock x:Name="Chapter" TextTrimming="CharacterEllipsis" MaxLines="1" FontWeight="SemiBold" TextAlignment="Center" Visibility="Collapsed"/>
                             <ProgressBar x:Name="ChapterProgress" Height="3" Visibility="Collapsed" AutomationProperties.Name="本章节进度" Foreground="{ThemeResource BrandBrush}"/>
                             <Canvas x:Name="TrackTicks" Margin="0,-10,0,0" Height="18" Visibility="Collapsed" SizeChanged="Ticks_SizeChanged"/>
-                            <StackPanel x:Name="SeekPanel" Orientation="Horizontal" Visibility="Collapsed" HorizontalAlignment="Center" Spacing="6">
-                                <Button x:Name="Seek" Content="跳到此处" Click="Seek_Click"/>
-                                <Button Content="取消" Click="ResetSeek_Click"/>
+                            <StackPanel x:Name="SeekPanel" KeyDown="Position_KeyDown" Orientation="Horizontal" Visibility="Collapsed" HorizontalAlignment="Center" Spacing="6">
+                                <Button x:Name="Seek" Style="{StaticResource PrimaryButtonStyle}" Content="跳到此处" ToolTipService.ToolTip="确认跳转" Click="Seek_Click"/>
+                                <Button Content="取消" Click="ResetSeek_Click" ToolTipService.ToolTip="返回播放位置 (Esc)"/>
                             </StackPanel>
                             <StackPanel x:Name="TransportRow" VerticalAlignment="Center" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
                                 <Button Style="{StaticResource SubtleButtonStyle}" Width="44" Height="44" Padding="0" CornerRadius="22" x:Name="Prev" ToolTipService.ToolTip="上一首" AutomationProperties.Name="上一首" Click="Prev_Click">

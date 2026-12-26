@@ -58,7 +58,12 @@ public sealed partial class PlayerPage
         await GoToAsync(_timeline.AtPercent(Position.Value));
     }
 
-    private void ResetSeek_Click(object sender, RoutedEventArgs e) { _seeking = false; Tick(); }
+    private void ResetSeek_Click(object sender, RoutedEventArgs e)
+    {
+        _seeking = false;
+        Tick();
+        if (Position.IsEnabled) Position.Focus(FocusState.Programmatic);
+    }
 
     private bool _remainingTime;
     private void DrawDuration(TimeSpan elapsed)
@@ -99,7 +104,7 @@ public sealed partial class PlayerPage
     private async void Position_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs args)
     {
         if (!_seeking || !Position.IsEnabled) return;
-        if (args.Key == Windows.System.VirtualKey.Enter)
+        if (sender == Position && args.Key == Windows.System.VirtualKey.Enter)
         {
             args.Handled = true;
             await GoToAsync(_timeline.AtPercent(Position.Value));
