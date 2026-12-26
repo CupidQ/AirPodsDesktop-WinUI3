@@ -85,6 +85,12 @@ public sealed partial class DevicePage : Page
         }
         if (info is null)
         {
+            if (_renderedState != null)
+            {
+                MotionFx.Fade(ModelText);
+                MotionFx.Fade(BatteryTiles);
+                MotionFx.Arrive(StatusBadgeText, y: -4);
+            }
             _wasSearching = true;
             ClearRenderedState();
             UpdateArtwork();
