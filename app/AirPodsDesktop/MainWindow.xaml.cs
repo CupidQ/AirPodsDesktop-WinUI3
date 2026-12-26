@@ -37,7 +37,7 @@ public sealed partial class MainWindow : Window
             if (args.DidVisibilityChange && !AppWindow.IsVisible)
             {
                 if (ContentFrame.Content is Views.PlayerPage player) player.EndTemporaryReveal();
-                if (_mediaClock.IsEnabled) NowPlayingPanel.Hide();
+                if (NowPlayingPanel.IsOpen) NowPlayingPanel.Hide();
                 MotionFx.Finish();
             }
         };

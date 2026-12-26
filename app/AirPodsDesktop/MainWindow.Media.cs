@@ -17,7 +17,13 @@ public sealed partial class MainWindow
         MiniTitle.Text = MiniByline.Text = "";
         MiniPosition.Visibility = Visibility.Collapsed;
         if (ContentFrame.Content is Views.PlayerPage player) player.EnforcePrivacy();
-        if (_mediaClock.IsEnabled) NowPlayingPanel.Hide();
+        if (!media.ShowByDefault)
+        {
+            _panelVersion++;
+            MediaTitle.Text = MediaArtist.Text = TimeCode.Text = "";
+            PlaybackProgress.Visibility = Visibility.Collapsed;
+        }
+        if (NowPlayingPanel.IsOpen) NowPlayingPanel.Hide();
         if (_restoreSize.HasValue && _miniMode == 3) _ = RefreshMiniAsync();
     }
 
