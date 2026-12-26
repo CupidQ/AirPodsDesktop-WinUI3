@@ -657,6 +657,10 @@ try
     {
         Equal(true, MetricChecks.RunMetric("休息区间", At(0, 1), At(1), At(4, 1)).Contains("共 3 秒"));
     });
+    Check("Summary uses real duration for the stereo record", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("使用节奏摘要", At(0, 3), At(3, 3), At(5, 1), At(6, 2)).Contains("最长双耳连续 5 秒"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

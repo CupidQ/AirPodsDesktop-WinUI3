@@ -130,7 +130,11 @@ internal static class WearTools
     private static string Summary(Reading[] rows)
     {
         var pairs = Readings.Pairs(rows).ToArray();
-        var seconds = pairs.Where(p => p.A.Wear != 0).Sum(p => (p.B.At - p.A.At).TotalSeconds);
-        return $"佩戴约 {seconds / 60:0.0} 分钟 · 切换 {pairs.Count(p => p.A.Wear != p.B.Wear)} 次\n最长双耳连续 {Readings.Longest(rows, r => r.Wear == 3)} 个点 · 不等同于播放时长";
+        double seconds = pairs.Where(p => p.A.Wear != 0).Sum(p => (p.B.At - p.A.At).TotalSeconds);
+        double stereo = Readings.Runs(rows, r => r.Wear).Where(s => s.First.Wear == 3)
+            .Select(s => s.Seconds).DefaultIfEmpty().Max();
+        return $"佩戴 {seconds:0.#} 秒 · 切换 {pairs.Count(p => p.A.Wear != p.B.Wear)} 次\n" +
+            $"最长双耳连续 {stereo:0.#} 秒 · 佩戴时长不代表播放时长";
     }
+
 }
