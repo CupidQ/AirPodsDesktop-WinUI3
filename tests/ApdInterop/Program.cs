@@ -1184,6 +1184,8 @@ try
         var d = new DeviceInfo(1, "test", new(10, false, false), new(70, false, true), new(10, false, false, true), -45);
         Equal("充电盒 10%", alerts.Check(d, p)!);
         Equal("左耳 10%", alerts.Check(d with { Left = d.Left with { IsInEar = true } }, p)!);
+        Equal<string?>(null, alerts.Check(d with { Left = new(80, true, false) }, p));
+        Equal("左耳 10%", alerts.Check(d with { Left = d.Left with { IsInEar = true } }, p)!);
     });
     Check("FFI layouts", () =>
     {

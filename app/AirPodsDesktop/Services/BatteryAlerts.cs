@@ -23,8 +23,10 @@ internal sealed class BatteryAlerts
             _model = device.Model;
         }
         var limits = Limits(options);
-        var left = (!options.WornAlertsOnly || device.Left.IsInEar) && Low(0, device.Left.Percent, device.Left.IsCharging, limits.Left, options.CriticalReminder);
-        var right = (!options.WornAlertsOnly || device.Right.IsInEar) && Low(1, device.Right.Percent, device.Right.IsCharging, limits.Right, options.CriticalReminder);
+        var left = Low(0, device.Left.Percent, device.Left.IsCharging, limits.Left,
+            options.CriticalReminder, !options.WornAlertsOnly || device.Left.IsInEar);
+        var right = Low(1, device.Right.Percent, device.Right.IsCharging, limits.Right,
+            options.CriticalReminder, !options.WornAlertsOnly || device.Right.IsInEar);
         var box = Low(2, device.Case.Percent, device.Case.IsCharging, limits.Case, options.CriticalReminder);
         if (!left && !right && !box) return null;
         var warnings = new List<string>(3);
@@ -34,7 +36,7 @@ internal sealed class BatteryAlerts
         return string.Join("   ", warnings);
     }
 
-    private bool Low(int index, int value, bool charging, int threshold, bool critical)
+    private bool Low(int index, int value, bool charging, int threshold, bool critical, bool eligible = true)
     {
         if (_thresholds[index] != threshold || charging || threshold == 0)
         {
@@ -45,7 +47,7 @@ internal sealed class BatteryAlerts
         // BLE reports in ten-point increments. A single step back above the
         // threshold may be rounding noise rather than a genuine new cycle.
         if (value >= threshold + 20) _warned[index] = Level.Fresh;
-        if (value > threshold) return false;
+        if (!eligible || value > threshold) return false;
         var next = critical && value <= 10 ? Level.Critical : Level.Low;
         if (_warned[index] >= next) return false;
         _warned[index] = next;
