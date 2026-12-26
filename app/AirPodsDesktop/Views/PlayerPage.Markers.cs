@@ -1,3 +1,4 @@
+using AirPodsDesktop.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -21,7 +22,7 @@ public sealed partial class PlayerPage
         FilterMarks.Text = "";
         _origin = null;
         NoteStatus.Text = "";
-        _marks.Clear();        _marks.Clear();
+        _marks.Clear();
         _moment = _length = TimeSpan.Zero;
         ShowMarks();
     }
@@ -38,6 +39,8 @@ public sealed partial class PlayerPage
         var mark = new Mark(at, Note.Text.Trim());
         Note.Text = "";
         _marks.Add(mark);
+        Message.Text = "已标记 " + Stamp(mark.At);
+        MotionFx.Pop(QuickMark);
         ShowMarks();
         if (MarkList.Items.Contains(mark))
         {

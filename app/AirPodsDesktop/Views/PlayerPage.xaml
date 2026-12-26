@@ -48,6 +48,7 @@
                 </Grid>
             </Border>
             <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="QuickMark" Content="加书签" Click="Capture_Click"/>
                 <Button Content="隐藏曲目信息" x:Name="Privacy" Click="Privacy_Click" />
             </StackPanel>
             <ToggleSwitch x:Name="Simple" Header="精简显示" OnContent="只显示可用控制" OffContent="显示全部" Toggled="Simple_Toggled" />

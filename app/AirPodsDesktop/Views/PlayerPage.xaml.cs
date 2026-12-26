@@ -39,6 +39,7 @@ public sealed partial class PlayerPage : Page
         };
         Rate.ItemsSource = new[] { "0.5×", "0.75×", "1×", "1.25×", "1.5×", "1.75×", "2×" };
         Markers.Visibility = Studio.Catalog.Enabled("bookmarks") ? Visibility.Visible : Visibility.Collapsed;
+        QuickMark.Visibility = Markers.Visibility;
         _clock.Tick += (_, _) => Tick();
         Loaded += async (_, _) => { _clock.Start(); await RefreshAsync(); };
         Unloaded += (_, _) => { _clock.Stop(); ResetMarks(); _revision++; Subscribe(null); LastCover.Source = Cover.Source = null; if (_manager != null) _manager.SessionsChanged -= SessionsChanged; _manager = null; };
