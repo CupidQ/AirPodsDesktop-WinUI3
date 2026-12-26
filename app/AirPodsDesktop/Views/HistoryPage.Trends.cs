@@ -106,4 +106,13 @@ public sealed partial class HistoryPage
         if (!TrendPlot.Children.Contains(_needle)) TrendPlot.Children.Add(_needle);
         Readout.Text = $"{p.At:HH:mm:ss}   ·   平均 {p.Mean:0.#}{Domain.Unit}  ·  {p.Count} 点  ·  {p.Low} 至 {p.High}{Domain.Unit}";
     }
+
+    private void TrendPlot_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
+    {
+        if (_points.Length == 0) return;
+        var offset = (e.GetPosition(TrendPlot).X - 10) / Math.Max(1, TrendPlot.ActualWidth - 20);
+        var at = _rows[^1].At.AddSeconds((Math.Clamp(offset, 0, 1) - 1) * WindowSeconds);
+        TrendCursor.Value = Enumerable.Range(0, _points.Length).MinBy(i => (_points[i].At - at).Duration());
+        MotionFx.Fade(Readout);
+    }
 }
