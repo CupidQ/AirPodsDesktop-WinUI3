@@ -63,6 +63,7 @@ namespace AirPodsDesktop
                         !page.IsLoaded || page.ActualWidth < 100 || page.ActualHeight < 100)
                         throw new InvalidOperationException("Failed to load " + tag);
                     if (page is Views.HistoryPage history) await history.ProbeTrend(fake);
+                    if (page is Views.BatteryPage battery) await battery.ProbeAlerts();
                     if (page is Views.StudioPage tools) tools.ProbeLibrary();
                     if (page is Views.ComponentsPage modules) await modules.ProbeComponents();
                     if (page is Views.StylePage style) await style.ProbeRecovery();
@@ -294,6 +295,27 @@ namespace AirPodsDesktop.Views
                 SettingsStatus.Text.Length == 0 || UseRestore.IsEnabled != App.Preferences.RecoveryDate.HasValue)
                 throw new InvalidOperationException("Recovery state inconsistent with configuration");
             Recovery.IsExpanded = false;
+        }
+    }
+}
+
+namespace AirPodsDesktop.Views
+{
+    public sealed partial class BatteryPage
+    {
+        internal async Task ProbeAlerts()
+        {
+            CellOptions.IsExpanded = true;
+            await Task.Delay(150);
+            var before = App.Options;
+            if (Lines[LeftLine.SelectedIndex] != before.LeftThreshold ||
+                Lines[BoxLine.SelectedIndex] != before.BoxThreshold ||
+                ChargeTarget.SelectedIndex * 10 + 50 != before.ChargeGoal)
+                throw new InvalidOperationException("Alert editor disagrees with preferences");
+            TryAlert_Click(this, new RoutedEventArgs());
+            if (!AlertSample.Text.Contains("左耳") || App.Options != before)
+                throw new InvalidOperationException("Unexpected alert preview");
+            CellOptions.IsExpanded = false;
         }
     }
 }
