@@ -58,4 +58,10 @@ public sealed partial class BatteryPage
         string resume = p.PauseOnly ? "戴回后手动播放" : "两分钟内戴回可恢复原会话";
         PlaybackRule.Text = $"{trigger} {p.DelayMs} 毫秒后暂停。{resume}。";
     }
+
+    private void QuietArea_Click(object sender, RoutedEventArgs e)
+    {
+        SelectArea(2);
+        QuietNight.Focus(FocusState.Keyboard);
+    }
 }

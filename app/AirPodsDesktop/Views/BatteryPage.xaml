@@ -96,6 +96,7 @@
                             <TextBlock x:Name="AlertDisabled" Text="通知组件已关闭，以下设置将在重新开启后生效。" TextWrapping="Wrap"/>
                             <HyperlinkButton x:Name="ManageAlerts" Content="管理通知组件" Click="ManageAlerts_Click"/>
                             <TextBlock x:Name="LimitsText" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
+                            <TextBlock Text="低电量" FontSize="17" FontWeight="SemiBold"/>
                             <ComboBox x:Name="LowLevel" Header="默认低电量线" HorizontalAlignment="Stretch" SelectionChanged="Level_Changed">
                                 <ComboBoxItem Content="关闭" Tag="0"/>
                                 <ComboBoxItem Content="10%" Tag="10"/>
@@ -120,6 +121,7 @@
                     </Border>
                     <Border Style="{StaticResource SurfaceStyle}">
                         <StackPanel Spacing="14">
+                            <TextBlock Text="补电与使用" FontSize="17" FontWeight="SemiBold"/>
                             <ToggleSwitch x:Name="FullAlert" Header="补电目标提醒" OnContent="双耳达到目标时提醒" OffContent="不通知" Toggled="Alerts_Toggled"/>
                             <StackPanel x:Name="GoalOptions" Spacing="6">
                                 <ComboBox x:Name="ChargeTarget" Header="双耳目标" HorizontalAlignment="Stretch" SelectionChanged="Goal_Changed"/>
@@ -128,12 +130,14 @@
                             </StackPanel>
                             <ToggleSwitch x:Name="BreakReminder" Header="连续佩戴一小时提醒" OnContent="提醒摘下耳机休息" OffContent="不提醒" Toggled="Alerts_Toggled"/>
                             <ToggleSwitch x:Name="LostAlert" Header="佩戴中失去信号" OnContent="失去广播时提醒检查连接" OffContent="不提醒" Toggled="Alerts_Toggled"/>
+                            <HyperlinkButton Content="设置免打扰时间" Click="QuietArea_Click"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
                 <StackPanel x:Name="QuietPanel" Spacing="16" Visibility="Collapsed">
                     <Border Style="{StaticResource SurfaceStyle}">
                         <StackPanel Spacing="14">
+                            <TextBlock Text="通知状态" FontSize="17" FontWeight="SemiBold"/>
                             <TextBlock x:Name="QuietState" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
                             <HyperlinkButton x:Name="StopMute" Content="取消临时免打扰" Visibility="Collapsed" Click="StopMute_Click"/>
                             <ToggleSwitch x:Name="QuietNight" Header="定时免打扰" OffContent="未启用排程" Toggled="Alerts_Toggled"/>
@@ -159,6 +163,7 @@
                     </Border>
                     <Border Style="{StaticResource SurfaceStyle}">
                         <StackPanel Spacing="14">
+                            <TextBlock Text="显示方式" FontSize="17" FontWeight="SemiBold"/>
                             <ComboBox Header="前台提醒停留时间" x:Name="NoticeLength" HorizontalAlignment="Stretch" SelectionChanged="Length_Changed">
                                 <ComboBoxItem Content="5 秒"/>
                                 <ComboBoxItem Content="8 秒"/>
@@ -197,6 +202,7 @@
                     </Border>
                     <Border Style="{StaticResource SurfaceStyle}">
                         <StackPanel Spacing="14">
+                            <TextBlock Text="蓝牙与界面" FontSize="17" FontWeight="SemiBold"/>
                             <Grid x:Name="PreferenceRow4" ColumnSpacing="24" RowSpacing="12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
