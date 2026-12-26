@@ -117,3 +117,24 @@ fn no_configuration_directory_never_falls_back_to_the_working_directory() {
     assert_eq!(missing.save(Settings::default()), Err(Issue::Unavailable));
     assert!(!missing.value.show_popup_on_connect);
 }
+
+#[test]
+fn reload_preview_is_anonymous_and_requires_a_current_token() {
+    let t = Temp::new("reload");
+    let mut s = t.open();
+    let first = s.preview().unwrap();
+    assert!(first.missing);
+    let data =
+        r#"{"bound_device_address":12456451092,"bound_device_name":"secret","theme":"dark"}"#;
+    fs::write(t.file(), data).unwrap();
+    let preview = s.preview().unwrap();
+    let summary = serde_json::to_string(&preview).unwrap();
+    assert!(!summary.contains("secret") && !summary.contains("12456451092"));
+    assert_eq!(s.value.theme, "system");
+    assert!(preview.bound);
+    assert_eq!(s.decide(first.token, true), Err(Issue::Changed));
+    s.decide(preview.token, true).unwrap();
+    assert_eq!(s.value.theme, "dark");
+    assert!(s.decide(preview.token, true).is_err());
+    assert_eq!(fs::read_to_string(t.file()).unwrap(), data);
+}
