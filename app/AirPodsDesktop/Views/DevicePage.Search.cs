@@ -109,4 +109,10 @@ public sealed partial class DevicePage
             MotionFx.Arrive(SearchWait, y: 5);
         };
     }
+
+    private void DefaultRange_Click(object sender, RoutedEventArgs e)
+    {
+        var s = App.Core.GetSettings();
+        if (s.RssiMin != -80) App.Core.SetSettings(s with { RssiMin = -80 });
+    }
 }

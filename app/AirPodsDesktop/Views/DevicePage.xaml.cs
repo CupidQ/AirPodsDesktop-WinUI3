@@ -323,6 +323,7 @@ public sealed partial class DevicePage : Page
         if (!BoundNotice.IsOpen && UnbindDeviceButton.IsEnabled) BringNotice(BoundNotice);
         SetNotice(BoundNotice, UnbindDeviceButton.IsEnabled);
         BoundNotice.Title = "已开启广播地址锁定";
+        ResetRange.IsEnabled = settings.RssiMin != -80;
         FilterText.Text = $"只接收 ≥ {settings.RssiMin} dBm 的广播。信号强度不能精确代表距离。";
         RangePreset.SelectedItem = RangePreset.Items.OfType<ComboBoxItem>()
             .FirstOrDefault(item => item.Tag?.ToString() == settings.RssiMin.ToString());
