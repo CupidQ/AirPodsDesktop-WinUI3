@@ -53,6 +53,20 @@ public sealed partial class BatteryCell
             (App.MainWindow as MainWindow)?.ShowPreferences(1);
         };
         content.Children.Add(settings);
+        var copy = new HyperlinkButton { Content = "复制这项读数" };
+        copy.Click += (_, _) =>
+        {
+            if (_reading is not { } latest) return;
+            try
+            {
+                var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
+                data.SetText(latest.AccessibleLabel);
+                Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
+                copy.Content = "已复制当前读数";
+            }
+            catch (System.Runtime.InteropServices.COMException) { copy.Content = "剪贴板繁忙，请重试"; }
+        };
+        content.Children.Add(copy);
         popup.Closed += (_, _) =>
         {
             if (_details != popup) return;
