@@ -30,7 +30,11 @@ public sealed unsafe partial class CoreBridge
         var result = Native.apd_start_scanner();
         // Start may queue a more precise BluetoothError immediately before failing.
         // Let that callback run first. Complete is idempotent for the fallback.
-        if (result != 0) FinishIfMissing(id, result);
+        if (result != 0) FinishIfMissing(id, result, starting: true);
+        else _dispatcher?.TryEnqueue(DispatcherQueuePriority.Low, () =>
+        {
+            if (_started && _scan.Starting && _scan.Serial == id) StartedScan(id);
+        });
         Log.Information("start_scanner → {Result}", result);
     }
 
@@ -44,11 +48,12 @@ public sealed unsafe partial class CoreBridge
         if (_started) FinishIfMissing(id, result == 0 ? 0 : -4);
     }
 
-    private void FinishIfMissing(int serial, int error)
+    private void FinishIfMissing(int serial, int error, bool starting = false)
     {
         _dispatcher?.TryEnqueue(DispatcherQueuePriority.Low, () =>
         {
-            if (_started && serial == _scan.Serial && _scan.Pending) CompleteScan(serial, error);
+            if (_started && serial == _scan.Serial && (starting ? _scan.Starting : _scan.Stopping))
+                CompleteScan(serial, error);
         });
     }
 
