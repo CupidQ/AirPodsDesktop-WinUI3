@@ -17,5 +17,15 @@ internal static class MotionTests
             Equal(540d, slow.Duration(900).TotalMilliseconds);
             Equal(TimeSpan.Zero, new MotionPlan(new() { NoDelay = true }).Delay(200));
         });
+        check("Fade-only disables scaling as well as translation and reduced travel attenuates both", () =>
+        {
+            var fade = new MotionPlan(new() { Travel = 2 });
+            Equal(0f, fade.Travel);
+            Equal(1f, fade.Peak(1.06f));
+            var micro = new MotionPlan(new() { Travel = 1 });
+            Equal(true, micro.Peak(.95f) is > .97f and < 1f);
+            Equal(1f, new MotionPlan(new() { NoPulse = true }).Peak(1.06f));
+            Equal(1f, micro.Peak(float.NaN));
+        });
     }
 }

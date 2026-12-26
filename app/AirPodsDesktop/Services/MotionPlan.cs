@@ -9,4 +9,11 @@ internal readonly record struct MotionPlan(DesktopPreferences Options)
         TimeSpan.FromMilliseconds(Math.Clamp(milliseconds * Rate, 50, 540));
     public TimeSpan Delay(int milliseconds) => TimeSpan.FromMilliseconds(
         Options.NoDelay ? 0 : Math.Clamp(milliseconds * Rate, 0, 165));
+
+    public float Travel => Options.Travel switch { 1 => .4f, 2 => 0f, _ => 1f };
+    public float Peak(float requested)
+    {
+        if (Options.NoPulse || Travel == 0f || !float.IsFinite(requested)) return 1;
+        return 1 + Math.Clamp(requested - 1, -.08f, .08f) * Travel;
+    }
 }

@@ -47,8 +47,10 @@ internal static class MotionFx
     public static void Arrive(FrameworkElement target, int delay = 0, float y = 10, float x = 0, float alpha = .3f)
     {
         if (!Ready(target)) return;
-        if (App.Options.Travel == 2) { Fade(target, alpha, delay); return; }
-        if (App.Options.Travel == 1) { x *= .4f; y *= .4f; }
+        float travel = new MotionPlan(App.Options).Travel;
+        if (travel == 0f) { Fade(target, alpha, delay); return; }
+        x *= travel;
+        y *= travel;
         ElementCompositionPreview.SetIsTranslationEnabled(target, true);
         var visual = ElementCompositionPreview.GetElementVisual(target);
         var c = visual.Compositor;
@@ -76,7 +78,8 @@ internal static class MotionFx
 
     public static void Pop(FrameworkElement target, float peak = 1.04f, int delay = 0)
     {
-        if (App.Options.NoPulse) return;
+        peak = new MotionPlan(App.Options).Peak(peak);
+        if (peak == 1) return;
         if (!Ready(target)) return;
         var visual = ElementCompositionPreview.GetElementVisual(target);
         visual.CenterPoint = new Vector3((float)target.ActualWidth / 2, (float)target.ActualHeight / 2, 0);
