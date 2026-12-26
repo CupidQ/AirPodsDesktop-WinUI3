@@ -53,4 +53,33 @@ internal readonly record struct BatteryReading(
         if (Percent <= limit) return $"已到达 {limit}% 提醒线  ·  {scope}";
         return $"距 {limit}% 提醒线还有 {Percent - limit} 个百分点  ·  {scope}";
     }
+
+    // Return the latest uninterrupted period for one part. Require a
+    // fresh sample and never infer a time-to-empty from quantized BLE levels.
+    public static string Recent(MetricKind kind, IEnumerable<Reading> samples, DateTimeOffset now)
+    {
+        Reading? first = null, last = null;
+        int Value(Reading row) => kind switch
+        {
+            MetricKind.Left => row.L,
+            MetricKind.Right => row.R,
+            _ => row.C
+        };
+        foreach (var row in samples)
+        {
+            if (now - row.At > TimeSpan.FromMinutes(15) || row.At > now || Value(row) is < 0 or > 100)
+            {
+                first = last = null;
+                continue;
+            }
+            if (last is not { } previous || !Readings.Adjacent(previous, row)) first = row;
+            last = row;
+        }
+        if (first is not { } a || last is not { } b || (b.At - a.At).TotalSeconds < 60 ||
+            (now - b.At).TotalSeconds > 3) return "等待至少 1 分钟连续读数";
+        int minutes = (int)(b.At - a.At).TotalMinutes;
+        int gap = Value(b) - Value(a);
+        string delta = gap == 0 ? "读数未变" : $"{(gap > 0 ? "增加" : "减少")} {Math.Abs(gap)} 个百分点";
+        return $"最近约 {minutes} 分钟  ·  {delta}";
+    }
 }

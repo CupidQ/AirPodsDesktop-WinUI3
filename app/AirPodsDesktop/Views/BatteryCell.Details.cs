@@ -31,6 +31,11 @@ public sealed partial class BatteryCell
         _goal = new TextBlock { TextWrapping = TextWrapping.Wrap };
         content.Children.Add(_goal);
         RefreshDetails(cell);
+        if (Catalog.Enabled("trend") && App.History.HasLiveSample)
+        {
+            var summary = BatteryReading.Recent(cell.Kind, App.History.Samples, DateTimeOffset.Now);
+            content.Children.Add(new TextBlock { Text = $"打开时  ·  {summary}", TextWrapping = TextWrapping.Wrap });
+        }
         var settings = new Button { Content = "调整电量提醒", HorizontalAlignment = HorizontalAlignment.Stretch };
         settings.Click += (_, _) =>
         {

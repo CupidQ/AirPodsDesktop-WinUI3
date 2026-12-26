@@ -42,5 +42,23 @@ internal static class BatteryReadingTests
             Equal(true, BatteryReading.Case(d).WarningRule(new()).Contains("等"));
             Equal(true, BatteryReading.Left(d).WarningRule(new() { LeftThreshold = 0 }).Contains("已关闭"));
         });
+        check("The per-cell trend summary stops at gaps, missing values and model changes", () =>
+        {
+            var now = DateTimeOffset.UnixEpoch.AddMinutes(4);
+            var d = new DeviceInfo(1, "test", new(80, false, true), new(80, false, true), new(100, false, false, false), -55);
+            var rows = Enumerable.Range(0, 121).Select(i => new Reading(now.AddSeconds(i - 120),
+                d with { Left = d.Left with { Percent = i > 90 ? 60 : 80 } }, 1)).ToArray();
+            string Describe() => BatteryReading.Recent(MetricKind.Left, rows, now);
+            Equal("最近约 2 分钟  ·  减少 20 个百分点", Describe());
+            Equal(true, BatteryReading.Recent(MetricKind.Right, rows, now).Contains("未变"));
+            Equal(true, BatteryReading.Recent(MetricKind.Left, rows, now.AddSeconds(5)).Contains("等待"));
+            var original = rows[90];
+            rows[90] = original with { Segment = 2 };
+            Equal(true, Describe().Contains("等待"));
+            rows[90] = original with { Device = d with { Model = 2 } };
+            Equal(true, Describe().Contains("等待"));
+            rows[90] = original with { Device = d with { Left = new(-1, false, true) } };
+            Equal(true, Describe().Contains("等待"));
+        });
     }
 }
