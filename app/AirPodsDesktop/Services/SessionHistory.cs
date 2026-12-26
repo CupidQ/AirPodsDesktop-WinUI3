@@ -51,8 +51,10 @@ internal sealed class SessionHistory
         _samples.Enqueue(new Reading(now, Current, _segment));
     }
 
+    internal bool CaptureEvents { get; set; } = true;
     private void Add(DateTimeOffset now, string category, string text)
     {
+        if (!CaptureEvents) return;
         if (_events.Count >= 120) _events.Dequeue();
         _events.Enqueue(new Entry(now, category, text));
         Revision++;

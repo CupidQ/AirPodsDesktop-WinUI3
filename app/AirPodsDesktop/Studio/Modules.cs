@@ -12,6 +12,7 @@ internal static partial class Catalog
         new("power", "续航分析", "电量偏差、行前检查与消耗趋势", PowerTools, true),
         new("wear", "佩戴节奏", "佩戴时间线、换耳和暂停策略", WearTools, true),
         new("charge", "充电检查", "供电、接触状态和补电时刻", ChargeTools, true),
+        new("events", "事件时间线", "保存本次运行的佩戴、电量与盒盖事件，关闭后不再记录新事件。"),
     ];
 
     public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);
