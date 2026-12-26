@@ -15,6 +15,7 @@ public sealed partial class ComponentsPage : Page
     private void Render()
     {
         Collection.Text = Catalog.NeedsSamples ? "分析组件共享一份采样，仅在本次使用记录开启时采集。" : "已暂停分析采样，保留已有记录。";
+        Total.Text = $"已启用 {Catalog.Modules.Count(m => m.Enabled)} / {Catalog.Modules.Count}";
         Cards.Children.Clear();
         var modules = Catalog.Modules.AsEnumerable();
         foreach (var m in modules)
@@ -30,6 +31,7 @@ public sealed partial class ComponentsPage : Page
             };
             body.Children.Add(toggle);
             body.Children.Add(new TextBlock { Text = m.Detail, Style = (Style)Application.Current.Resources["SecondaryTextStyle"] });
+            if (m.Samples) body.Children.Add(new TextBlock { Text = "使用共享采样", FontSize = 12 });
             var pins = App.Options.PinnedTools.Count(key => key.StartsWith(m.Name + " · ", StringComparison.Ordinal));
             if (pins > 0) body.Children.Add(new TextBlock { Text = $"{pins} 项收藏" + (m.Enabled ? "" : "已暂时隐藏") });
             Cards.Children.Add(new Border { Child = body, Style = (Style)Application.Current.Resources["BatteryTileStyle"] });
