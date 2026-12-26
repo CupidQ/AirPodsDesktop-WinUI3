@@ -86,6 +86,18 @@ public sealed partial class MainWindow
             }
             query.TextChanged += (_, _) => Update();
             scope.SelectionChanged += (_, _) => Update();
+            query.KeyDown += (_, args) =>
+            {
+                if (list.Items.Count == 0) return;
+                if (args.Key is VirtualKey.Down or VirtualKey.Up)
+                {
+                    args.Handled = true;
+                    var delta = args.Key == VirtualKey.Down ? 1 : -1;
+                    list.SelectedIndex = (list.SelectedIndex + delta + list.Items.Count) % list.Items.Count;
+                    list.ScrollIntoView(list.SelectedItem);
+                    return;
+                }
+            };
             dialog.Opened += (_, _) => query.Focus(FocusState.Keyboard);
             Update();
             if (await dialog.ShowAsync() == ContentDialogResult.Primary && list.SelectedItem is QuickCommand selected)
