@@ -328,6 +328,7 @@ public sealed partial class DevicePage : Page
     private static void AnimateLevel(int old, int next, TextBlock caption, ProgressRing ring)
     {
         if (old == next) return;
+        if (next == 100) MotionFx.Pop(ring, 1.075f, 65);
         if (next < 0 || old < 0) { MotionFx.Fade(caption); return; }
         MotionFx.Arrive(caption, y: next > old ? 7 : -7);
     }
