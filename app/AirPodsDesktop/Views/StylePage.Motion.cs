@@ -35,4 +35,16 @@ public sealed partial class StylePage
         MotionFx.Arrive(DemoDetails, y: 7);
         MotionFx.Pop(Disc, 1.075f, 65);
     }
+
+    private void DemoPaused_Click(object sender, RoutedEventArgs e)
+    {
+        var pause = DemoName.Text != "已暂停";
+        DemoSymbol.Glyph = pause ? "\uE769" : "\uE768";
+        DemoName.Text = pause ? "已暂停" : "正在播放";
+        DemoDetails.Text = "仅预览 · 不改变系统播放状态";
+        DemoLevel.Value = 56;
+        MotionFx.Pop(Disc, pause ? .965f : 1.038f);
+        MotionFx.Arrive(DemoName, y: 6);
+        MotionFx.Arrive(DemoDetails, 48, y: 5);
+    }
 }
