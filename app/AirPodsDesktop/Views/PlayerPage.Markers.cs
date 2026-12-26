@@ -29,6 +29,7 @@ public sealed partial class PlayerPage
 
     private void ShowMarks()
     {
+        DrawTicks();
         MarkList.ItemsSource = _marks.Where(x=>x.Note.Contains(FilterMarks.Text.Trim(), StringComparison.OrdinalIgnoreCase)).OrderBy(m => m.At).ToArray();
     }
 
@@ -198,5 +199,30 @@ public sealed partial class PlayerPage
         ClearNotes.Hide();
         ResetMarks();
         Tick();
+    }
+
+    private void Ticks_SizeChanged(object sender, SizeChangedEventArgs args) => DrawTicks();
+
+    private void DrawTicks()
+    {
+        if (TrackTicks == null) return;
+        TrackTicks.Children.Clear();
+        var show = _marks.Count > 0 && _length > TimeSpan.Zero && Markers.Visibility == Visibility.Visible;
+        TrackTicks.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (!show || TrackTicks.ActualWidth <= 0) return;
+        foreach (var point in _marks)
+        {
+            var tick = new Button
+            {
+                Content = new FontIcon { Glyph = "\uE840", FontSize = 11 },
+                Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
+                Width = 20, Height = 18, Padding = new Thickness(0), MinWidth = 0, MinHeight = 0
+            };
+            TrackTicks.Children.Add(tick);
+            Canvas.SetLeft(tick, Math.Max(0, TrackTicks.ActualWidth - 20) * Math.Clamp(point.At / _length, 0, 1));
+            ToolTipService.SetToolTip(tick, point.ToString());
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(tick, point.ToString());
+            tick.Click += async (_, _) => await GoToAsync(point.At);
+        }
     }
 }
