@@ -37,7 +37,7 @@ public sealed partial class StylePage
     private void SettingsLoaded()
     {
         ShowSettingsStatus();
-        _previous = null;
+        RevertProfile.Visibility = Visibility.Collapsed;
         _beforeEdit = null;
         _removed = null;
         Revert.Visibility = Visibility.Collapsed;
