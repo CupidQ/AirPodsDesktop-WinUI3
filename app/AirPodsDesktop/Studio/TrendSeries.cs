@@ -29,8 +29,7 @@ internal static class TrendSeries
                 _ => row.L >= 0 ? row.L : null
             };
             if (!value.HasValue) { previous = null; continue; }
-            if (previous == null || previous.Value.Segment != row.Segment ||
-                (row.At - previous.Value.At).TotalSeconds is <= 0 or > 3) segment++;
+            if (previous == null || !Readings.Adjacent(previous.Value, row)) segment++;
             var column = (int)((row.At - start) / (end - start) * (capacity - 1));
             previous = row;
             int sample = value.Value;

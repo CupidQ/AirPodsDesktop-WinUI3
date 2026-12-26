@@ -22,18 +22,21 @@ internal readonly record struct Reading(DateTimeOffset At, DeviceInfo Device, in
 
 internal static partial class Readings
 {
-    public static double Mean(IEnumerable<int> values) => values.Average();
+    public static bool Continuous(DateTimeOffset before, DateTimeOffset after) =>
+        (after - before).TotalSeconds is > 0 and <= 3;
+
+    public static bool Adjacent(Reading a, Reading b) =>
+        a.Segment == b.Segment && a.Device.Model == b.Device.Model && Continuous(a.At, b.At);
+
     public static IEnumerable<(Reading A, Reading B)> Pairs(Reading[] rows) =>
-        rows.Zip(rows.Skip(1), (a, b) => (A: a, B: b))
-            .Where(p => p.A.Segment == p.B.Segment && (p.B.At - p.A.At).TotalSeconds is > 0 and <= 3);
+        rows.Zip(rows.Skip(1), (a, b) => (A: a, B: b)).Where(p => Adjacent(p.A, p.B));
 
     public static int Longest(Reading[] rows, Func<Reading, bool> include)
     {
         int longest = 0, count = 0;
         for (var i = 0; i < rows.Length; i++)
         {
-            if (i > 0 && (rows[i].Segment != rows[i - 1].Segment ||
-                (rows[i].At - rows[i - 1].At).TotalSeconds is <= 0 or > 3)) count = 0;
+            if (i > 0 && !Adjacent(rows[i - 1], rows[i])) count = 0;
             count = include(rows[i]) ? count + 1 : 0;
             longest = Math.Max(longest, count);
         }
@@ -60,8 +63,7 @@ internal static partial class Readings
         int first = 0;
         for (int i = 1; i <= rows.Length; i++)
         {
-            if (i < rows.Length && rows[i-1].Segment == rows[i].Segment &&
-                (rows[i].At - rows[i-1].At).TotalSeconds is > 0 and <= 3 &&
+            if (i < rows.Length && Adjacent(rows[i - 1], rows[i]) &&
                 key(rows[i-1]) == key(rows[i])) continue;
             yield return new Span(rows[first], rows[i-1], i-first);
             first = i;

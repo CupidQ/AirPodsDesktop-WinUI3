@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 using AirPodsDesktop.Services;
+using AirPodsDesktop.Studio;
 
 if (args.Length != 1) throw new ArgumentException("Pass the path to the built apd_core library.");
 var libraryPath = Path.GetFullPath(args[0]);
@@ -229,6 +230,18 @@ try
         Equal("电量趋势", QuickCommand.Match(entries, "BATTERY 趋势").Single().Name);
         Equal(0, QuickCommand.Match(entries, "absent").Count());
         Equal(0, calls);
+    });
+    Check("Time, device and recording boundaries must agree across views", () =>
+    {
+        var d = new DeviceInfo(1, "test", default, default, default, -60);
+        var r = new Reading(DateTimeOffset.UnixEpoch, d, 2);
+        var next = r with { At = r.At.AddSeconds(3) };
+        Equal(true, Readings.Adjacent(r, next));
+        Equal(false, Readings.Adjacent(r, next with { Device = d with { Model = 2 } }));
+        Equal(false, Readings.Adjacent(r, next with { Segment = 3 }));
+        Equal(false, Readings.Adjacent(r, r));
+        Equal(false, Readings.Adjacent(next, r));
+        Equal(false, Readings.Adjacent(r, next with { At = next.At.AddTicks(1) }));
     });
     Check("FFI layouts", () =>
     {
