@@ -41,4 +41,5 @@ public sealed partial class FocusPage : Page
     private int Work => Minutes.Value >= 1 ? (int)Minutes.Value : 25;
     private void Minutes_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args) { if (IsLoaded) Update(); }
     private void Extend_Click(object sender, RoutedEventArgs e) => Timer.Adjust(5);
+    private void Shorten_Click(object sender, RoutedEventArgs e) => Timer.Adjust(-5);
 }
