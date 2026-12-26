@@ -26,6 +26,7 @@ internal static partial class Catalog
         yield return new(group, "适配器设备检查", "核对当前蓝牙适配器名称与启用状态", async () => {var a=await BluetoothAdapter.GetDefaultAsync();if(a==null)return "没有可用适配器";var d=await DeviceInformation.CreateFromIdAsync(a.DeviceId);return $"{d.Name} · {(d.IsEnabled?"已启用":"已禁用")}";});
         yield return new(group, "声音控制面板", "直达默认输出与音量设置", () => LaunchSettings("sound"), ReadOnly: false);
         yield return new(group, "应用音量路由", "打开 Windows 音量合成器，排查单个应用走错输出", () => LaunchSettings("apps-volume"), ReadOnly: false);
+        yield return new(group, "麦克风权限", "打开系统隐私控制，仅由用户决定是否授权", () => LaunchSettings("privacy-microphone"), ReadOnly: false);
     }
 
     private static async Task<DeviceInformation[]> AudioDevices(bool output) =>
