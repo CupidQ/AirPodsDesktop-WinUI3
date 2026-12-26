@@ -59,6 +59,7 @@ public sealed partial class VolumePanel
         Applications.SelectedItem = selected;
         _binding = false;
         Choose(selected);
+        Applications.PlaceholderText = visible.Length == 0 ? "没有匹配的会话" : "选择应用";
         if (selected == null)
             Status.Text = error ?? (_choices.Length == 0 ? "此输出没有可调的应用，请播放声音后刷新。" :
                 visible.Length == 0 ? "没有符合条件的应用，请调整筛选。" :
@@ -96,6 +97,7 @@ public sealed partial class VolumePanel
         }
         Render(item.Device);
         MixerInfo.Text = SessionMixer.MasterNotice(_master?.Stamp, item.Device.Stamp);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Preview, $"{item.Name} 的音量百分比");
         Status.Text = item.Device.Stamp.Muted ? "此应用已静音" :
             !item.Active ? "应用当前没有活跃音频，重新播放时可能创建新会话。" :
             item.Device.Stamp.Level == 0 ? "此应用音量为零，请调高预览并应用。" : "只调整当前应用会话";

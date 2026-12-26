@@ -132,7 +132,7 @@ public sealed partial class VolumePanel : UserControl
         Level.Text = $"{device.Stamp.Level}%";
         var scope = _perApplication ? "应用" : "系统";
         Mute.Content = device.Stamp.Muted ? $"取消{scope}静音" : $"{scope}静音";
-        Apply.Content = $"应用到{scope}";
+        Apply.Content = _perApplication ? "调整此应用" : "调整系统音量";
         Status.Text = device.Stamp.Muted ? "已静音" : "当前 Windows 输出音量";
     }
 
@@ -146,6 +146,7 @@ public sealed partial class VolumePanel : UserControl
 
     private void SelectScope(int index)
     {
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Preview, "待应用的系统音量百分比");
         _role = index % 2;
         _perApplication = index >= 2;
         Refresh.Content = _perApplication ? "刷新应用列表" : "刷新输出";
