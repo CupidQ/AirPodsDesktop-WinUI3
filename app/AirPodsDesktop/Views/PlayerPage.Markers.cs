@@ -212,9 +212,10 @@ public sealed partial class PlayerPage
         if (!show || TrackTicks.ActualWidth <= 0) return;
         foreach (var point in _marks)
         {
+            var selected = MarkList.SelectedItem == point;
             var tick = new Button
             {
-                Content = new FontIcon { Glyph = "\uE840", FontSize = 11 },
+                Content = new FontIcon { Glyph = selected ? "\uE73E" : "\uE840", FontSize = selected ? 14 : 11 },
                 Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
                 Width = 20, Height = 18, Padding = new Thickness(0), MinWidth = 0, MinHeight = 0
             };
@@ -225,5 +226,12 @@ public sealed partial class PlayerPage
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(tick, point.ToString());
             tick.Click += async (_, _) => await GoToAsync(point.At);
         }
+    }
+
+    private void Mark_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        DrawTicks();
+        if (MarkList.SelectedItem is Mark m) NoteStatus.Text = "已选中 " + m;
     }
 }
