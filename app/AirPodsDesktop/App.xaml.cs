@@ -10,6 +10,7 @@ public partial class App : Application
     public static Window? MainWindow { get; private set; }
     public static CoreBridge Core => CoreBridge.Instance;
     internal static SessionHistory History { get; } = new();
+    internal static PlaybackService Playback { get; } = new();
     public static AirPodsControlService Controls { get; } = new();
 
     public App()

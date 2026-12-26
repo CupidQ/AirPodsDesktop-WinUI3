@@ -33,7 +33,7 @@
                 <Grid x:Name="PreferenceRow0" ColumnSpacing="24" RowSpacing="12">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                    <StackPanel Spacing="5"><TextBlock Text="入耳检测" FontWeight="SemiBold" /><TextBlock Text="摘下暂停，戴上继续播放。" Style="{StaticResource SecondaryTextStyle}" /></StackPanel>
+                    <StackPanel Spacing="5"><TextBlock Text="入耳检测" FontWeight="SemiBold" /><TextBlock Text="摘下时暂停正在播放的内容。仅恢复由本应用暂停的同一播放会话。" Style="{StaticResource SecondaryTextStyle}" /></StackPanel>
                     <StackPanel x:Name="PreferenceControl0" Grid.Column="1" VerticalAlignment="Center"><ToggleSwitch x:Name="EarDetectionSwitch" Toggled="EarDetection_Toggled" AutomationProperties.Name="入耳检测" OnContent="开启" OffContent="关闭" /></StackPanel>
                 </Grid>
                     <Border Height="1" Background="{ThemeResource SoftStrokeBrush}" />

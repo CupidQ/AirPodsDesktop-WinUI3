@@ -50,6 +50,35 @@ try
         Equal(0, h.Events.Count());
         Equal(0, h.Signal.Count);
     });
+    Check("No unsolicited playback on discovery, rejection or session switch", () =>
+    {
+        var policy = new EarPlayback();
+        var p = new FakePlayer();
+        void Wear(bool worn, FakePlayer player) => policy.ApplyAsync(worn, player).GetAwaiter().GetResult();
+        Wear(true, p);
+        Wear(false, p);
+        Equal(0, p.Commands.Count);
+        p.Playing = true;
+        Wear(false, p);
+        var other = new FakePlayer();
+        Wear(true, other);
+        Equal(0, other.Commands.Count);
+        p.Playing = true;
+        p.Accept = false;
+        Wear(false, p);
+        p.Playing = false;
+        Wear(true, p);
+        Equal(2, p.Commands.Count);
+        p.Accept = true;
+        p.Playing = true;
+        Wear(false, p);
+        Wear(true, p);
+        Equal(PlayerCommand.Play, p.Commands.Last());
+        Wear(false, p);
+        policy.Reset();
+        Wear(true, p);
+        Equal(PlayerCommand.Pause, p.Commands.Last());
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
@@ -156,4 +185,19 @@ static void Equal<T>(T expected, T actual)
 {
     if (!EqualityComparer<T>.Default.Equals(expected, actual))
         throw new InvalidOperationException($"Expected {expected}, got {actual}.");
+}
+
+internal sealed class FakePlayer : IPlayer
+{
+    public object Identity => this;
+    public bool Playing { get; set; }
+    public bool Paused => !Playing;
+    public bool Accept { get; set; } = true;
+    public List<PlayerCommand> Commands { get; } = new();
+    public Task<bool> SendAsync(PlayerCommand command)
+    {
+        Commands.Add(command);
+        if (Accept) Playing = command == PlayerCommand.Play;
+        return Task.FromResult(Accept);
+    }
 }

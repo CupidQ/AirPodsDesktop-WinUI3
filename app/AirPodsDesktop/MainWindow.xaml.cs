@@ -10,6 +10,7 @@ namespace AirPodsDesktop;
 
 public sealed partial class MainWindow : Window
 {
+    private bool _detect;
     private DispatcherTimer? _tickTimer;
     private readonly TrayIconService _tray = new();
 
@@ -38,7 +39,7 @@ public sealed partial class MainWindow : Window
 
         App.Core.StateUpdated += OnStateUpdated;
         App.Core.LidToggled += OnLidToggled;
-        App.Core.BothInEar += OnBothInEar;
+        _detect = App.Core.GetSettings().AutomaticEarDetection;
         App.Core.LowBattery += OnLowBattery;
         App.Core.Lost += (_, _) => OnStateUpdated(this, null);
         App.Core.Disconnected += (_, _) => UpdateTrayTooltip(null);
@@ -46,6 +47,7 @@ public sealed partial class MainWindow : Window
         App.Core.ScannerStatusChanged += (_, started) =>
         {
             if (started) { _resumeAt = null; ScanError.IsOpen = false; }
+            if (!started) App.Playback.Reset();
             UpdateScanButton();
             UpdateTrayTooltip(App.Core.GetState());
             Log.Information("Scanner {State}", started ? "started" : "stopped");
@@ -59,6 +61,7 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             _tickTimer?.Stop();
+            App.Playback.Reset();
             App.Core.Dispose();
             _tray.Dispose();
             Log.CloseAndFlush();
@@ -71,7 +74,11 @@ public sealed partial class MainWindow : Window
             App.Core.SetSettings(s with { AutomaticEarDetection = on });
         };
         _tray.EarDetectionChecked = App.Core.GetSettings().AutomaticEarDetection;
-        App.Core.SettingsChanged += (_, settings) => _tray.EarDetectionChecked = settings.AutomaticEarDetection;
+        App.Core.SettingsChanged += (_, settings) =>
+        {
+            if (_detect != settings.AutomaticEarDetection) App.Playback.Reset();
+            _detect = _tray.EarDetectionChecked = settings.AutomaticEarDetection;
+        };
 
         UpdateScanButton();
         Shortcut(Windows.System.VirtualKey.B, ToggleScanning);
@@ -146,6 +153,7 @@ public sealed partial class MainWindow : Window
 
     private void OnStateUpdated(object? sender, DeviceInfo? info)
     {
+        App.Playback.Observe(info, _detect && App.Core.IsScannerRunning);
         App.History.Observe(info, DateTimeOffset.Now);
         UpdateTrayTooltip(info);
     }
@@ -182,15 +190,6 @@ public sealed partial class MainWindow : Window
                 _ = DispatcherQueue.TryEnqueue(ShowBatteryPopup);
             }
         }
-    }
-
-    private void OnBothInEar(object? sender, bool inEar)
-    {
-        var settings = App.Core.GetSettings();
-        if (!settings.AutomaticEarDetection) return;
-
-        if (inEar) App.Core.MediaPlay();
-        else App.Core.MediaPause();
     }
 
     private void OnLowBattery(object? sender, DeviceInfo? info)

@@ -15,7 +15,6 @@ public sealed unsafe class CoreBridge : IDisposable
 
     private Native.ApdEventCallback? _callback;
     private bool _started;
-    private Task _mediaTask = Task.CompletedTask;
 
     public event EventHandler<AppSettings>? SettingsChanged;
 
@@ -118,22 +117,8 @@ public sealed unsafe class CoreBridge : IDisposable
         SettingsChanged?.Invoke(this, GetSettings());
     }
 
-    public void MediaPause() => QueueMediaCommand(false);
-    public void MediaPlay() => QueueMediaCommand(true);
-
-    private void QueueMediaCommand(bool play)
-    {
-        // Serial execution keeps rapid remove/insert events in order and keeps SMTC off the UI thread.
-        _mediaTask = _mediaTask.ContinueWith(_ =>
-        {
-            try
-            {
-                var rc = play ? Native.apd_media_play() : Native.apd_media_pause();
-                if (rc != 0) Log.Warning("SMTC {Command} failed: {Rc}", play ? "play" : "pause", rc);
-            }
-            catch (Exception error) { Log.Warning(error, "SMTC command failed"); }
-        }, TaskScheduler.Default);
-    }
+    public void MediaPause() => _ = App.Playback.SendAsync(PlayerCommand.Pause);
+    public void MediaPlay() => _ = App.Playback.SendAsync(PlayerCommand.Play);
 
     private static unsafe DeviceInfo Convert(Native.ApdDeviceState* st)
     {

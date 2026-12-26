@@ -1,0 +1,78 @@
+using Serilog;
+using Windows.Media.Control;
+using Session = Windows.Media.Control.GlobalSystemMediaTransportControlsSession;
+using Status = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionPlaybackStatus;
+
+namespace AirPodsDesktop.Services;
+
+internal sealed class PlaybackService
+{
+    private sealed class Player(Session session) : IPlayer
+    {
+        public object Identity => session;
+        public bool Playing => session.GetPlaybackInfo()?.PlaybackStatus == Status.Playing;
+        public bool Paused => session.GetPlaybackInfo()?.PlaybackStatus == Status.Paused;
+        public async Task<bool> SendAsync(PlayerCommand command) => command switch
+        {
+            PlayerCommand.Play => await session.TryPlayAsync(),
+            PlayerCommand.Pause => await session.TryPauseAsync(),
+            _ => false
+        };
+    }
+
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly EarPlayback _ears = new();
+    private GlobalSystemMediaTransportControlsSessionManager? _manager;
+    private bool? _worn;
+    private int _revision;
+
+    private async Task<Session?> CurrentAsync()
+    {
+        _manager ??= await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+        return _manager.GetCurrentSession();
+    }
+
+    public void Reset()
+    {
+        _revision++;
+        _worn = null;
+        _ears.Reset();
+    }
+
+    public void Observe(DeviceInfo? state, bool enabled)
+    {
+        if (!enabled || state == null) { Reset(); return; }
+        bool worn = state.IsBothInEar;
+        if (_worn == worn) return;
+        var previous = _worn;
+        _worn = worn;
+        if (previous.HasValue) _ = ChangeAsync(worn, ++_revision);
+    }
+
+    private async Task ChangeAsync(bool worn, int revision)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            if (revision != _revision) return;
+            var session = await CurrentAsync();
+            if (revision == _revision) await _ears.ApplyAsync(worn, session == null ? null : new Player(session));
+        }
+        catch (Exception error) { _ears.Reset(); Log.Warning(error, "Automatic playback failed"); }
+        finally { _gate.Release(); }
+    }
+
+    public async Task SendAsync(PlayerCommand command)
+    {
+        _revision++;
+        _ears.Reset();
+        await _gate.WaitAsync();
+        try
+        {
+            var session = await CurrentAsync();
+            if (session != null) await new Player(session).SendAsync(command);
+        }
+        catch (Exception error) { Log.Warning(error, "Playback failed"); }
+        finally { _gate.Release(); }
+    }
+}
