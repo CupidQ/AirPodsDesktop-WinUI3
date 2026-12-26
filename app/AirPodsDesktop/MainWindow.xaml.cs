@@ -320,6 +320,8 @@ public sealed partial class MainWindow : Window
         if (info is null)
         {
             if (_scanPause.Active) UpdateScanButton();
+            else if (_retry.Waiting)
+                _tray.SetTooltip($"AirPodsDesktop — 扫描中断，将自动重试（{_retry.Attempts + 1}/3）");
             else _tray.SetTooltip("AirPodsDesktop — " + (App.Core.ScanStatus.Code != 0 ? App.Core.ScanStatus.Message : label));
             return;
         }
