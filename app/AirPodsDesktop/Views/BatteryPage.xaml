@@ -180,6 +180,13 @@
                     </Border>
                 </StackPanel>
                 <StackPanel x:Name="DesktopPanel" Spacing="16" Visibility="Collapsed">
+                    <Expander x:Name="DeviceSettings" Header="检查设备设置" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <StackPanel Spacing="10">
+                            <TextBlock x:Name="DeviceFileStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                            <TextBlock Text="检查扫描范围、入耳检测、开盖提醒和主题。桌面布局与提醒方案可在个性化中管理。" Style="{StaticResource SecondaryTextStyle}"/>
+                            <Button x:Name="CheckDeviceFile" Content="检查并预览" Click="ReadDeviceFile_Click" HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+                    </Expander>
                     <Border Style="{StaticResource SurfaceStyle}">
                         <StackPanel Spacing="14">
                             <TextBlock Text="启动与后台" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>

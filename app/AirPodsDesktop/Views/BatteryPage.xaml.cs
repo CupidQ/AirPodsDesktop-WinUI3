@@ -79,6 +79,7 @@ public sealed partial class BatteryPage : Page
             }
         }
         _loading = false;
+        ShowDeviceFile(App.Core.SettingsIssue);
         ShowSignal(App.Core.GetState());
         ShowPlaybackPolicy();
     }
