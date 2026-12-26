@@ -64,6 +64,7 @@ namespace AirPodsDesktop
                         throw new InvalidOperationException("Failed to load " + tag);
                     if (page is Views.HistoryPage history) await history.ProbeTrend(fake);
                     if (page is Views.StudioPage tools) tools.ProbeLibrary();
+                    if (page is Views.ComponentsPage modules) await modules.ProbeComponents();
                     Note($"APD_UI {tag} {page.ActualWidth}x{page.ActualHeight}");
                 }
                 SelectPage("Device");
@@ -208,6 +209,35 @@ namespace AirPodsDesktop.Views
             Reset_Click(this, new RoutedEventArgs());
             if (Apply.IsEnabled || Preview.Value != 35)
                 throw new InvalidOperationException("Reset did not restore the preview");
+        }
+    }
+}
+
+namespace AirPodsDesktop.Views
+{
+    public sealed partial class ComponentsPage
+    {
+        internal async Task ProbeComponents()
+        {
+            var modules = Studio.Catalog.Modules;
+            var ids = modules.Select(m => m.Id).ToHashSet();
+            if (ids.Count != modules.Count || modules.Any(m => Studio.ModulePolicy.Parents(m.Id).Any(id => !ids.Contains(id))))
+                throw new InvalidOperationException("Duplicate or orphan component");
+            int count = Cards.Children.Count;
+            if (count != modules.Select(m => m.Category).Distinct().Count())
+                throw new InvalidOperationException("Hidden component group");
+            var first = (Expander)Cards.Children[0];
+            first.IsExpanded = true;
+            await Task.Delay(250);
+            if (((StackPanel)first.Content).Children.Count == 0) throw new InvalidOperationException("Missing switches");
+            Find.Text = "混音器";
+            await Task.Delay(100);
+            if (Cards.Children.Count != 1 || Cards.Children[0] is not Expander { IsExpanded: true })
+                throw new InvalidOperationException("Component search failed");
+            ResetFilters_Click(this, new RoutedEventArgs());
+            await Task.Delay(100);
+            if (Cards.Children.Count != count || Cards.Children[0] is not Expander { IsExpanded: true })
+                throw new InvalidOperationException("Previous component group not restored");
         }
     }
 }
