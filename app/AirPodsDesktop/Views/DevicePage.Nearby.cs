@@ -111,18 +111,10 @@ public sealed partial class DevicePage
         try
         {
             var settings = App.Core.GetSettings();
-            var dialog = new ContentDialog
-            {
-                XamlRoot = XamlRoot, Title = settings.BoundDeviceAddress == 0 ? "锁定此广播来源？" : "更换锁定的广播来源？",
-                Content = new TextBlock
-                {
-                    Text = description + "\n\n只接收该地址的广播，地址会保存在本机。地址轮换或切换耳机后可解除锁定。Windows 配对和声音输出保持原样。",
-                    TextWrapping = TextWrapping.Wrap
-                },
-                PrimaryButtonText = "锁定此来源", CloseButtonText = "取消",
-                DefaultButton = ContentDialogButton.Close
-            };
-            if (await dialog.ShowAsync() != ContentDialogResult.Primary || !IsLoaded) return;
+            var title = settings.BoundDeviceAddress == 0 ? "锁定此广播来源？" : "更换锁定的广播来源？";
+            if (!await Dialogs.Confirm(this, title, description +
+                "\n\n只接收该地址的广播，地址会保存在本机。地址轮换或切换耳机后可解除锁定。Windows 配对和声音输出保持原样。",
+                "锁定此来源")) return;
             var address = resolve();
             if (epoch != _searchEpoch || !App.Core.IsScannerRunning || address == 0 || App.Core.GetSettings() != settings)
             {

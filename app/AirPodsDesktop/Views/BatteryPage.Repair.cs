@@ -21,20 +21,8 @@ public sealed partial class BatteryPage
         {
             pending = await Task.Run(Native.PreviewSettings);
             if (!IsLoaded) return;
-            var dialog = new ContentDialog
-            {
-                XamlRoot = XamlRoot,
-                Title = pending.Title,
-                Content = new ScrollViewer
-                {
-                    MaxHeight = 320,
-                    Content = new TextBlock { Text = pending.Summary, TextWrapping = TextWrapping.Wrap }
-                },
-                PrimaryButtonText = pending.Repair ? "备份并修复" : "载入设置",
-                CloseButtonText = "取消",
-                DefaultButton = ContentDialogButton.Close
-            };
-            if (await dialog.ShowAsync() != ContentDialogResult.Primary || !IsLoaded) return;
+            if (!await Dialogs.Confirm(this, pending.Title, pending.Summary,
+                pending.Repair ? "备份并修复" : "载入设置")) return;
             var confirmed = pending;
             pending = null;
             App.Core.ApplyPreview(confirmed);

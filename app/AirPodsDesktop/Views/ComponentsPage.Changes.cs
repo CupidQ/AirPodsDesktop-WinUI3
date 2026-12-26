@@ -1,3 +1,4 @@
+using AirPodsDesktop.Services;
 using AirPodsDesktop.Studio;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -52,20 +53,7 @@ public sealed partial class ComponentsPage
     {
         var lines = Catalog.Modules.Select(m => ModulePolicy.Describe(m.Id, m.Name, previous, next))
             .Where(line => line != null);
-        var dialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot,
-            Title = "检查组件更改",
-            Content = new ScrollViewer
-            {
-                MaxHeight = 300,
-                Content = new TextBlock { Text = string.Join("\n", warnings.Concat(lines)), TextWrapping = TextWrapping.Wrap }
-            },
-            PrimaryButtonText = "应用",
-            CloseButtonText = "取消",
-            DefaultButton = ContentDialogButton.Close
-        };
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await Dialogs.Confirm(this, "检查组件更改", string.Join(Environment.NewLine, warnings.Concat(lines)), "应用");
     }
 
     private static List<string> Warnings(string[] previous, string[] next)
