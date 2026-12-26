@@ -145,6 +145,8 @@ namespace AirPodsDesktop
                         await RenderPreview("empty-player");
                         await player.CheckStage();
                         await RenderPreview("player");
+                        await player.ProbeNotes();
+                        Note("APD_UI bookmarks");
                         await player.ProbeArt();
                         Note("APD_UI artwork_pixels");
                         var settings = App.Options;
@@ -732,6 +734,34 @@ namespace AirPodsDesktop.Views
 {
     public sealed partial class PlayerPage
     {
+        internal async Task ProbeNotes()
+        {
+            Markers.IsExpanded = true;
+            await Task.Delay(220);
+            Note.Text = "重复";
+            AddMark(TimeSpan.FromSeconds(30));
+            var first = _marks[0];
+            Note.Text = "重复";
+            AddMark(TimeSpan.FromSeconds(30));
+            var second = _marks[1];
+            if (MarkList.SelectedItem is not Mark selected || second.Id != selected.Id || !SaveNote.IsEnabled)
+                throw new InvalidOperationException("Duplicate selection lost");
+            Note.Text = "新备注";
+            RenameMark_Click(this, new RoutedEventArgs());
+            FilterMarks.Text = "重复";
+            await Task.Delay(130);
+            if (MarkList.Items.Count != 1 || _marks[0] != first || _marks[1].Note != "新备注")
+                throw new InvalidOperationException("Wrong duplicate edited");
+            FilterMarks.Text = "";
+            Combine_Click(this, new RoutedEventArgs());
+            if (_marks.Count != 1) throw new InvalidOperationException("Merge did not occur");
+            UndoEdit_Click(this, new RoutedEventArgs());
+            if (_marks.Count != 2 || !RedoEdit.IsEnabled) throw new InvalidOperationException("Undo not available");
+            RedoEdit_Click(this, new RoutedEventArgs());
+            if (_marks.Count != 1 || _marks[0].Note != "重复 / 新备注") throw new InvalidOperationException("Redo failed");
+            Markers.IsExpanded = false;
+        }
+
         internal async Task ProbeArt()
         {
             using var stream = new InMemoryRandomAccessStream();
