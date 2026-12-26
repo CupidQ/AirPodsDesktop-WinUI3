@@ -37,5 +37,11 @@ internal static partial class Catalog
             Task.FromResult(!App.Core.GetSettings().AutomaticEarDetection ? "自动控制已关闭" :
                 $"{(App.Options.SingleEar ? "摘下最后一只" : "摘下任意一只")}后暂停 · 稳定时间 {App.Options.DelayMs} ms\n" +
                 (App.Options.PauseOnly ? "不会自动恢复" : "两分钟内戴回可继续原会话")));
+        yield return new("设备", "驱动可用性", "只枚举兼容接口，不连接或写入耳机", async () =>
+        {
+            var result = await App.Controls.ListDevicesAsync();
+            return result.Error ?? (result.Devices.Length == 0 ? "未发现兼容控制接口" :
+                string.Join(Environment.NewLine, result.Devices.Select(device => device.Name)));
+        });
     }
 }

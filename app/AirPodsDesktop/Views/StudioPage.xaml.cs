@@ -46,6 +46,7 @@ public sealed partial class StudioPage : Page
         Heading.Text = item?.Name ?? "未找到工具";
         Hint.Text = item?.Hint ?? "请尝试其他关键词。";
         Run.IsEnabled = item != null;
+        Running.Visibility = Visibility.Collapsed;
         Pin.IsEnabled = item != null;
         Pin.Content = item != null && App.Options.PinnedTools.Contains(item.Key) ? "取消收藏" : "收藏";
         Result.Text = "";
@@ -56,6 +57,8 @@ public sealed partial class StudioPage : Page
         if (Library.SelectedItem is not Tool item) return;
         int revision = ++_revision;
         Run.IsEnabled = false;
+        Running.Visibility = Visibility.Visible;
+        Result.Text = "";
         try
         {
             var result = await item.Run();
@@ -68,7 +71,14 @@ public sealed partial class StudioPage : Page
         {
             if (revision == _revision) Result.Text = $"操作未完成：{ex.Message}";
         }
-        finally { if (revision == _revision) Run.IsEnabled = true; }
+        finally
+        {
+            if (revision == _revision)
+            {
+                Run.IsEnabled = true;
+                Running.Visibility = Visibility.Collapsed;
+            }
+        }
     }
 
     private void Keyword_Changed(object sender, TextChangedEventArgs e)

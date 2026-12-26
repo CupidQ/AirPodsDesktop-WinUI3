@@ -17,6 +17,7 @@
                             <FontIcon Glyph="&#xE8C8;" FontSize="15" />
                         </Button>
                     </StackPanel>
+                    <ProgressBar x:Name="Running" IsIndeterminate="True" Visibility="Collapsed"/>
                     <TextBlock x:Name="Result" TextWrapping="Wrap" IsTextSelectionEnabled="True" LineHeight="24" AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
             </Border>
