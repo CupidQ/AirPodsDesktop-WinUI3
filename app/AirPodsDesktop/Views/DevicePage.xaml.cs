@@ -139,7 +139,11 @@ public sealed partial class DevicePage : Page
     {
         StartScanButton.IsEnabled = !App.Core.IsScannerRunning;
         StopScanButton.IsEnabled = App.Core.IsScannerRunning;
-        UnbindDeviceButton.IsEnabled = App.Core.GetSettings().BoundDeviceAddress != 0;
+        var settings = App.Core.GetSettings();
+        UnbindDeviceButton.IsEnabled = settings.BoundDeviceAddress != 0;
+        FilterText.Text = $"只接收 ≥ {settings.RssiMin} dBm 的广播。信号强度不能精确代表距离。";
+        RangePreset.SelectedItem = RangePreset.Items.OfType<ComboBoxItem>()
+            .FirstOrDefault(item => item.Tag?.ToString() == settings.RssiMin.ToString());
     }
 
     private void DeviceHero_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -185,5 +189,12 @@ public sealed partial class DevicePage : Page
     {
         App.Core.SetSettings(App.Core.GetSettings() with { BoundDeviceAddress = 0 });
         StatusText.Text = "已解除地址锁定，正在扫描…";
+    }
+
+    private void Range_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (RangePreset.SelectedItem is not ComboBoxItem item || !short.TryParse(item.Tag?.ToString(), out var threshold)) return;
+        var settings = App.Core.GetSettings();
+        if (settings.RssiMin != threshold) App.Core.SetSettings(settings with { RssiMin = threshold });
     }
 }

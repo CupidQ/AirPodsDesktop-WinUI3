@@ -76,6 +76,17 @@
                     </Grid>
                 </StackPanel>
             </Border>
+            <Expander Header="扫描范围" HorizontalAlignment="Stretch">
+                <StackPanel Spacing="10">
+                    <TextBlock x:Name="FilterText" Style="{StaticResource SecondaryTextStyle}" />
+                    <ComboBox x:Name="RangePreset" PlaceholderText="自定义" HorizontalAlignment="Stretch"
+                              AutomationProperties.Name="最低信号预设" SelectionChanged="Range_Changed">
+                        <ComboBoxItem Content="仅近处 · −55 dBm" Tag="-55" />
+                        <ComboBoxItem Content="均衡 · −80 dBm" Tag="-80" />
+                        <ComboBoxItem Content="扩大搜索 · −100 dBm" Tag="-100" />
+                    </ComboBox>
+                </StackPanel>
+            </Expander>
             <Expander Header="高级 · 广播地址过滤" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="12">
                     <TextBlock Text="附近有多副耳机时，可暂时只读取当前设备。广播地址会随机变化；锁定地址不代表蓝牙配对。" Style="{StaticResource SecondaryTextStyle}" />
