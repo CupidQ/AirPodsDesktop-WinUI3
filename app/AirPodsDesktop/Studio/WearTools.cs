@@ -12,5 +12,6 @@ internal static partial class Catalog
         yield return new(group, "连续佩戴纪录", "跨单耳和双耳切换合并佩戴区间", () => Measure(rows => { var best=Readings.Runs(rows,r=>r.Wear==0?0:1).Where(x=>x.First.Wear!=0).MaxBy(x=>x.Seconds); return best==null?"没有佩戴记录":$"{best.First.At:HH:mm:ss} 开始，连续约 {best.Seconds:0} 秒"; }));
         yield return new(group, "短摘戴排查", "列出持续三个采样点以内的短暂状态", () => Measure(rows => Readings.Timeline(Readings.Runs(rows,r=>r.Wear).Skip(1).SkipLast(1).Where(s=>s.Count<=3))));
         yield return new(group, "双耳中断", "记录从双耳变成单耳或完全摘下的次数", () => Measure(rows => $"共 {Readings.Pairs(rows).Count(p=>p.A.Wear==3 && p.B.Wear!=3)} 次离开双耳状态"));
+        yield return new(group, "先摘哪一侧", "比较双耳改为左耳和右耳的频率", () => Measure(rows => {var p=Readings.Pairs(rows).Where(p=>p.A.Wear==3).ToArray(); return $"先摘左耳 {p.Count(x=>x.B.Wear==2)} 次 · 先摘右耳 {p.Count(x=>x.B.Wear==1)} 次 · 同时摘下 {p.Count(x=>x.B.Wear==0)} 次"; }));
     }
 }
