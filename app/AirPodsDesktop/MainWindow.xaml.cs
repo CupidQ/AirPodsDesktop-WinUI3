@@ -67,7 +67,7 @@ public sealed partial class MainWindow : Window
         _detect = App.Core.GetSettings().AutomaticEarDetection;
         App.Core.LowBattery += OnLowBattery;
         App.Core.Lost += (_, _) => OnStateUpdated(this, null);
-        App.Core.ScanRequested += () => _resumeAt = null;
+        App.Core.ScanRequested += () => _scanPause.Cancel();
         App.Core.ScannerFailed += (_, _) =>
         {
             ScanError.Message = App.Core.ScanStatus.Message;
@@ -85,7 +85,7 @@ public sealed partial class MainWindow : Window
         };
         App.Core.ScannerStatusChanged += (_, started) =>
         {
-            if (started) { _resumeAt = null; ScanError.IsOpen = false; }
+            if (started) { _scanPause.Cancel(); ScanError.IsOpen = false; }
             if (!started)
             {
                 App.Playback.Reset();
@@ -288,14 +288,14 @@ public sealed partial class MainWindow : Window
             last.Left == info.Left && last.Right == info.Right && last.Case == info.Case &&
             _stripScanning == App.Core.IsScannerRunning) return;
         _stripInfo = info;
-        CancelResume.Visibility = _resumeAt.HasValue ? Visibility.Visible : Visibility.Collapsed;
+        CancelResume.Visibility = _scanPause.Active ? Visibility.Visible : Visibility.Collapsed;
         MiniReadings();
         _stripScanning = App.Core.IsScannerRunning;
         var label = info?.ModelName ?? (App.Core.IsScannerRunning ? "正在寻找耳机" :
             App.Core.ScanStatus.Code != 0 ? "扫描中断" : "扫描已暂停");
         if (NavStatus.Text != label) NavStatus.Text = label;
         StripName.Text = label;
-        StripStatus.Text = _resumeAt is { } at ? $"将在 {at.ToLocalTime():HH:mm} 恢复扫描" : info is null ? App.Core.ScanStatus.Code != 0 ? App.Core.ScanStatus.Message :
+        StripStatus.Text = _scanPause.Active ? $"将在 {DateTimeOffset.Now.Add(_scanPause.Remaining(Environment.TickCount64)):HH:mm} 恢复扫描" : info is null ? App.Core.ScanStatus.Code != 0 ? App.Core.ScanStatus.Message :
             App.Core.IsScannerRunning ? "打开充电盒或戴上耳机" : "按 Ctrl+B 开始扫描" :
             App.Options.StripDetail switch
             {
@@ -488,27 +488,25 @@ public sealed partial class MainWindow : Window
         ScanError.Message = "无法打开设置，请手动打开 Windows 设置，检查蓝牙与应用权限。";
     }
 
-    private DateTimeOffset? _resumeAt;
+    private readonly ScanPause _scanPause = new();
     private void SnoozeScan_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not MenuFlyoutItem { Tag: string value } ||
             !int.TryParse(value, out int minutes) || minutes is < 1 or > 60) return;
-        _resumeAt = DateTimeOffset.UtcNow.AddMinutes(minutes);
+        _scanPause.Schedule(Environment.TickCount64, minutes);
         App.Core.StopScanner();
         UpdateTrayTooltip(null);
     }
 
     private void CancelResume_Click(object sender, RoutedEventArgs e)
     {
-        _resumeAt = null;
+        _scanPause.Cancel();
         UpdateTrayTooltip(App.Core.GetState(), force: true);
     }
 
     private void CheckResume()
     {
-        if (_resumeAt is not { } deadline) return;
-        if (DateTimeOffset.UtcNow < deadline) return;
-        _resumeAt = null;
+        if (!_scanPause.TakeDue(Environment.TickCount64)) return;
         App.Core.StartScanner();
     }
 

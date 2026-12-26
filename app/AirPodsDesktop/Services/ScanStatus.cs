@@ -29,3 +29,19 @@ internal readonly record struct ScanStatus(int Code)
         _ => "扫描意外中断，请确认蓝牙已开启后重试。"
     };
 }
+
+internal sealed class ScanPause
+{
+    private long? _until;
+    public bool Active => _until.HasValue;
+    public void Schedule(long now, int minutes) => _until = now + Math.Clamp(minutes, 1, 60) * 60_000L;
+    public void Cancel() => _until = null;
+    public TimeSpan Remaining(long now) => TimeSpan.FromMilliseconds(Math.Max(0, (_until ?? now) - now));
+
+    public bool TakeDue(long now)
+    {
+        if (!_until.HasValue || now < _until) return false;
+        Cancel();
+        return true;
+    }
+}

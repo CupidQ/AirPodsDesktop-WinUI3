@@ -412,6 +412,19 @@ try
         Equal("ms-settings:privacy-radios", new ScanStatus(8).SettingsPage);
         Equal("ms-settings:bluetooth", new ScanStatus(7).SettingsPage);
     });
+    Check("Scan snooze uses uptime, replaces old schedules and fires only once", () =>
+    {
+        var pause = new ScanPause();
+        pause.Schedule(1000, 10);
+        pause.Schedule(2000, 5);
+        Equal(1d, pause.Remaining(301000).TotalSeconds);
+        Equal(false, pause.TakeDue(301999));
+        Equal(true, pause.TakeDue(302000));
+        Equal(false, pause.TakeDue(302001));
+        pause.Schedule(0, 60);
+        pause.Cancel();
+        Equal(false, pause.TakeDue(3600000));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
