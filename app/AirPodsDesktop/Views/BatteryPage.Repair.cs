@@ -21,7 +21,26 @@ public sealed partial class BatteryPage
         {
             pending = await Task.Run(Native.PreviewSettings);
             if (!IsLoaded) return;
-            DeviceFileStatus.Text = pending.Summary;
+            var dialog = new ContentDialog
+            {
+                XamlRoot = XamlRoot,
+                Title = pending.Title,
+                Content = new ScrollViewer
+                {
+                    MaxHeight = 320,
+                    Content = new TextBlock { Text = pending.Summary, TextWrapping = TextWrapping.Wrap }
+                },
+                PrimaryButtonText = pending.Repair ? "备份并修复" : "载入设置",
+                CloseButtonText = "取消",
+                DefaultButton = ContentDialogButton.Close
+            };
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary || !IsLoaded) return;
+            var confirmed = pending;
+            pending = null;
+            App.Core.ApplyPreview(confirmed);
+            DeviceFileStatus.Text = confirmed.Repair ? "修复完成，原件已保存为 settings.*.invalid。" :
+                "已重新载入设备设置。";
+            MotionFx.Fade(DeviceFileStatus);
         }
         catch (Exception error) { if (IsLoaded) DeviceFileStatus.Text = error.Message; }
         finally
