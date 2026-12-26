@@ -26,6 +26,7 @@ public sealed partial class HistoryPage : Page
         DualShare.Value = share;
         WearSplit.Text = $"双耳 {history.Dual.TotalMinutes:0.#} 分钟  ·  单耳 {(worn - history.Dual).TotalMinutes:0.#} 分钟";
         DrawSignal(history.Signal);
+        if (Frozen.IsOn) return;
         if (_revision == history.Revision) return;
         _revision = history.Revision;
         var category = (Filter.SelectedItem as ComboBoxItem)?.Content as string;
@@ -48,6 +49,7 @@ public sealed partial class HistoryPage : Page
     private void Filter_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!IsLoaded) return;
+        Frozen.IsOn = false;
         _revision = -1;
         UpdateView();
     }
