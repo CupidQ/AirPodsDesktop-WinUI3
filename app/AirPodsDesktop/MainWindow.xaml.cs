@@ -23,6 +23,15 @@ public sealed partial class MainWindow : Window
         App.OptionsChanged += ApplyAppearance;
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
         RootGrid.Loaded += RootGrid_Loaded;
+        AppWindow.Changed += (window, change) =>
+        {
+            if (change.DidVisibilityChange && _restoreSize.HasValue && _miniMode == 3)
+            {
+                _miniVersion++;
+                if (AppWindow.IsVisible) _ = RefreshMiniAsync();
+                else { MiniTitle.Text = MiniByline.Text = ""; MiniPosition.Visibility = Visibility.Collapsed; }
+            }
+        };
         _mediaClock.Tick += async (_, _) => await RefreshMediaAsync();
         RootGrid.SizeChanged += (_, e) =>
         {

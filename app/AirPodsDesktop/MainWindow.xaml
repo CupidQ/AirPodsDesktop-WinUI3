@@ -112,6 +112,7 @@
                             <MenuFlyoutItem Text="上一首" Tag="Previous" Click="MiniTransport_Click"/>
                             <MenuFlyoutItem Text="下一首" Tag="Next" Click="MiniTransport_Click"/>
                             <MenuFlyoutItem Text="下一种视图" Click="CycleMini_Click"/>
+                            <MenuFlyoutItem Text="切回电量并隐藏媒体详情" Click="HideMiniTrack_Click"/>
                             <!-- miniModes -->
                         </MenuFlyout></Button.Flyout>
                     </Button>

@@ -131,4 +131,10 @@ public sealed partial class MainWindow
         _miniMode = _miniMode switch { 0 when Studio.Catalog.Enabled("focus") => 2, 0 or 2 => 3, _ => 0 };
         OpenMini();
     }
+
+    private void HideMiniTrack_Click(object sender, RoutedEventArgs e)
+    {
+        _miniMode = 0;
+        OpenMini();
+    }
 }
