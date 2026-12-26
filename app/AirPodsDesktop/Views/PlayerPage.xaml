@@ -36,6 +36,7 @@
                     <TextBox x:Name="Note" Header="备注" PlaceholderText="这一段讲了什么？" MaxLength="96" />
                     <ListView x:Name="MarkList" MaxHeight="168" AutomationProperties.Name="临时书签" />
                     <Button Content="标记当前位置" Click="Capture_Click" HorizontalAlignment="Stretch"/>
+                    <Button Content="跳到选中书签" Click="Recall_Click" HorizontalAlignment="Stretch"/>
                     <!-- actions -->
                 </StackPanel>
             </Expander>

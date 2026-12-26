@@ -41,4 +41,23 @@ public sealed partial class PlayerPage
     {
         AddMark(_moment);
     }
+
+    private async Task GoToAsync(TimeSpan value)
+    {
+        if (_length <= TimeSpan.Zero) { Message.Text = "当前内容未报告长度"; return; }
+        await Command(async session =>
+        {
+            var line = session.GetTimelineProperties();
+            if (!session.GetPlaybackInfo().Controls.IsPlaybackPositionEnabled || line.MaxSeekTime <= line.MinSeekTime)
+                return false;
+            long ticks = Math.Clamp((line.StartTime + value).Ticks, line.MinSeekTime.Ticks, line.MaxSeekTime.Ticks);
+            _seeking = false;
+            return await session.TryChangePlaybackPositionAsync(ticks);
+        });
+    }
+
+    private async void Recall_Click(object sender, RoutedEventArgs e)
+    {
+        if (MarkList.SelectedItem is Mark m) await GoToAsync(m.At);
+    }
 }
