@@ -15,6 +15,8 @@ internal sealed class BatteryAlerts
         return (Limit(p.LeftThreshold), Limit(p.RightThreshold), p.CaseAlert ? Limit(p.BoxThreshold) : 0);
     }
 
+    public void StopCharging() => _charging = false;
+
     public void Reset()
     {
         Array.Clear(_warned);

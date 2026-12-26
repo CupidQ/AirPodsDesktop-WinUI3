@@ -51,6 +51,12 @@ public sealed partial class MainWindow
         SyncChrome();
         UpdateCaptionInsets();
         PruneHistory();
+        if (!Studio.Catalog.Enabled("notices"))
+        {
+            _alerts.Reset();
+            BatteryNotice.IsOpen = false;
+        }
+        else if (!p.FullAlert) _alerts.StopCharging();
         if (!Studio.Catalog.Enabled("commands")) _recentCommands.Clear();
         VolumeButton.Visibility = Studio.Catalog.Enabled("volume") ? Visibility.Visible : Visibility.Collapsed;
         MiniVolume.Visibility = VolumeButton.Visibility;
