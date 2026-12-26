@@ -209,7 +209,7 @@ public sealed partial class DevicePage : Page
 
     private void ArrangeTiles(double width)
     {
-        var columns = width >= 480 ? 3 : 1;
+        var columns = !App.Options.VerticalTiles && width >= 480 ? 3 : 1;
         Border[] tiles = App.Options.InvertEars ? [RightTile, LeftTile, CaseTile] : [LeftTile, RightTile, CaseTile];
         for (var i = 0; i < tiles.Length; i++)
         {
