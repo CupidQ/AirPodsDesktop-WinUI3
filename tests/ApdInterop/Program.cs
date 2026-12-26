@@ -1092,6 +1092,27 @@ try
             Equal(false, data.Contains(name));
         Equal(true, Encoding.UTF8.GetString(LayoutTransfer.Export(profile, true)).Contains("private-name"));
     });
+    Check("Layout transfer checks the document type, version, shape and exact supported values", () =>
+    {
+        var p = AppearanceProfile.Capture("Work", new() { NoSignal = true, MiniView = 2 });
+        var copy = LayoutTransfer.Import(LayoutTransfer.Export(p));
+        Equal("导入布局", copy.Name);
+        Equal(true, copy.Apply(new()).NoSignal);
+        Equal(2, copy.Apply(new()).MiniView);
+        Equal("Work", LayoutTransfer.Import(LayoutTransfer.Export(p, true)).Name);
+        var body = Encoding.UTF8.GetString(LayoutTransfer.Export(p));
+        void Reject(string text)
+        {
+            try { LayoutTransfer.Import(Encoding.UTF8.GetBytes(text)); throw new Exception("unexpected layout"); }
+            catch (InvalidDataException) { }
+        }
+        Reject("{}");
+        Reject(body.Replace("AirPodsDesktop.Layout", "other"));
+        Reject(body.Replace("\"Version\": 1", "\"Version\": 2"));
+        Reject(body.Replace("\"MiniView\": 2", "\"MiniView\": 40"));
+        Reject(body.Replace("NoSignal", "NoCovers"));
+        Reject(new string(' ', 32769));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

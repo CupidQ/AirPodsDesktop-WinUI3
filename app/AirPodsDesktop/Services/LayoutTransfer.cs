@@ -18,4 +18,25 @@ internal static class LayoutTransfer
         if (!includeName) safe = safe with { Name = "导入布局" };
         return JsonSerializer.SerializeToUtf8Bytes(new Document(Kind, 1, safe), Format);
     }
+
+    private const int MaxBytes = 32 * 1024;
+
+    public static AppearanceProfile Import(ReadOnlySpan<byte> data)
+    {
+        if (data.Length > MaxBytes) throw new InvalidDataException("布局文件超过 32 KB。");
+        if (data.StartsWith(System.Text.Encoding.UTF8.Preamble)) data = data[3..];
+        try
+        {
+            var doc = JsonSerializer.Deserialize<Document>(data, Format);
+            if (doc is not { Kind: Kind, Version: 1, Profile: { } profile })
+                throw new InvalidDataException("请选择受支持的 AirPods Desktop 布局文件。");
+            if (string.IsNullOrWhiteSpace(profile.Name) || profile.Name.Length > 36 || profile.Name.Any(char.IsControl))
+                throw new InvalidDataException("布局名称无效。");
+            var result = profile.Validated();
+            if (result.Values.Count == 0 || result.Values.Count != profile.Values.Count)
+                throw new InvalidDataException("布局包含无效、未知或非外观字段。");
+            return result;
+        }
+        catch (JsonException) { throw new InvalidDataException("布局文件格式错误。"); }
+    }
 }
