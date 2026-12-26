@@ -92,6 +92,8 @@
             <Border Style="{StaticResource SurfaceStyle}">
                 <StackPanel Spacing="12">
                     <TextBlock Text="电量与休息提醒" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock x:Name="AlertDisabled" Text="通知组件已关闭，以下设置将在重新开启后生效。" TextWrapping="Wrap"/>
+                    <HyperlinkButton x:Name="ManageAlerts" Content="管理通知组件" Click="ManageAlerts_Click"/>
                     <TextBlock x:Name="LimitsText" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
                     <ToggleSwitch x:Name="CaseAlert" Header="充电盒低电量" OnContent="提醒盒电量" OffContent="仅提醒耳机" Toggled="Alerts_Toggled" />
                     <Expander x:Name="CellOptions" Header="分别设置低电量线" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">

@@ -9,6 +9,8 @@ public sealed partial class BatteryPage
     private void ShowAlertOptions()
     {
         var limits = BatteryAlerts.Limits(App.Options);
+        AlertDisabled.Visibility = ManageAlerts.Visibility = Studio.Catalog.Enabled("notices") ?
+            Visibility.Collapsed : Visibility.Visible;
         if (_loading)
         {
             LeftLine.SelectedIndex = Array.IndexOf(Lines, App.Options.LeftThreshold);
@@ -65,4 +67,7 @@ public sealed partial class BatteryPage
     {
         if (App.Options.FullAlert) GoalStatus.Text = BatteryAlerts.Progress(info, App.Options.ChargeGoal);
     }
+
+    private void ManageAlerts_Click(object sender, RoutedEventArgs e) =>
+        (App.MainWindow as MainWindow)?.SelectPage("Components");
 }
