@@ -30,6 +30,8 @@
                         <ComboBoxItem Content="佩戴" /><ComboBoxItem Content="盒盖" />
                     </ComboBox>
                     <ToggleSwitch x:Name="Frozen" Header="暂停刷新以选择文字" OnContent="已暂停" OffContent="实时更新" />
+                    <Button Content="复制当前列表" Click="Copy_Click" />
+                    <TextBlock x:Name="CopyResult" Style="{StaticResource SecondaryTextStyle}" />
                     <TextBlock x:Name="Activity" IsTextSelectionEnabled="True" TextWrapping="Wrap" LineHeight="28" />
                 </StackPanel>
             </Border>

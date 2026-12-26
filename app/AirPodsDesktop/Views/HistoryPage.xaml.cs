@@ -53,4 +53,16 @@ public sealed partial class HistoryPage : Page
         _revision = -1;
         UpdateView();
     }
+
+    private void Copy_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
+            data.SetText(Activity.Text);
+            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
+            CopyResult.Text = "已复制当前筛选的记录";
+        }
+        catch { CopyResult.Text = "无法访问剪贴板"; }
+    }
 }
