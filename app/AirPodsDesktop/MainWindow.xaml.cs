@@ -174,10 +174,14 @@ public sealed partial class MainWindow : Window
             };
             if (ContentFrame.CurrentSourcePageType != page)
             {
-                ContentFrame.Navigate(page, null, new Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionInfo
+                Microsoft.UI.Xaml.Media.Animation.NavigationTransitionInfo transition = App.Options.Motion switch
                 {
-                    Effect = Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionEffect.FromBottom
-                });
+                    2 => new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo(),
+                    1 => new Microsoft.UI.Xaml.Media.Animation.EntranceNavigationTransitionInfo(),
+                    _ => new Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionInfo
+                    { Effect = Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionEffect.FromBottom }
+                };
+                ContentFrame.Navigate(page, null, transition);
                 if (ContentFrame.BackStack.Count > 24) ContentFrame.BackStack.RemoveAt(0);
             }
         }

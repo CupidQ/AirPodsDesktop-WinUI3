@@ -22,6 +22,7 @@ public sealed partial class StylePage : Page
         Choice("窗口背景", ["云母", "云母 · 强调", "桌面亚克力", "纯色"], p.Material, value => App.Options with { Material = value });
         Choice("导航位置", ["自动", "紧凑侧栏", "顶部", "仅菜单按钮"], p.Navigation, value => App.Options with { Navigation = value });
         Choice("侧栏宽度", ["标准", "紧凑", "宽松"], p.PaneSize, value => App.Options with { PaneSize = value });
+        Choice("页面切换效果", ["滑入", "淡入", "关闭"], p.Motion, value => App.Options with { Motion = value });
         // More controls
     }
 
