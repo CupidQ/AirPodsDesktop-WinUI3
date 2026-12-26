@@ -116,9 +116,10 @@ public sealed partial class BatteryCell : UserControl
 
     private bool _compact;
 
-    internal void UseCompactLayout()
+    internal void UseCompactLayout(int index)
     {
         _compact = true;
+        SetCompactOrder(index);
         Body.RowSpacing = 3;
         Surface.Padding = new Thickness(5, 7, 5, 7);
         Surface.CornerRadius = new CornerRadius(13);
@@ -155,5 +156,10 @@ public sealed partial class BatteryCell : UserControl
         double size = Math.Clamp(Math.Min((width - 90) / 3, height - (small ? 100 : 119)), 42, limit);
         Gauge.Width = Gauge.Height = Math.Floor(size);
         Caption.FontSize = App.Options.LargeNumbers || size < 65 ? 26 : 22;
+    }
+
+    internal void SetCompactOrder(int position)
+    {
+        if (_compact) Surface.TabIndex = position;
     }
 }

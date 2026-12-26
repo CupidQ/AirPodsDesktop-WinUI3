@@ -115,7 +115,7 @@ public sealed partial class MainWindow
             for (int i = 0; i < _miniCells.Length; i++)
             {
                 var tile = _miniCells[i];
-                tile.UseCompactLayout();
+                tile.UseCompactLayout(i);
                 Grid.SetColumn(tile, i);
                 MiniCells.Children.Add(tile);
             }
@@ -124,7 +124,7 @@ public sealed partial class MainWindow
         Grid.SetColumn(_miniCells[0], left);
         Grid.SetColumn(_miniCells[1], 1 - left);
         for (int i = 0; i < 3; i++)
-            _miniCells[i].TabIndex = Grid.GetColumn(_miniCells[i]);
+            _miniCells[i].SetCompactOrder(Grid.GetColumn(_miniCells[i]));
         bool same = _miniDevice == info.Model;
         _miniDevice = info.Model;
         _miniCells[0].Show(BatteryReading.Left(info), same);
