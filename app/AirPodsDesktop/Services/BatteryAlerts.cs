@@ -3,6 +3,7 @@ namespace AirPodsDesktop.Services;
 internal sealed class BatteryAlerts
 {
     private readonly bool[] _warned = new bool[3];
+    private bool _charging;
     private uint? _model;
 
     public string? Check(DeviceInfo device, DesktopPreferences options)
@@ -10,6 +11,7 @@ internal sealed class BatteryAlerts
         if (_model != device.Model)
         {
             Array.Clear(_warned);
+            _charging = false;
             _model = device.Model;
         }
         var left = Low(0, device.Left.Percent, device.Left.IsCharging, options.LowThreshold);
@@ -25,6 +27,16 @@ internal sealed class BatteryAlerts
         var low = threshold > 0 && !charging && value <= threshold;
         var notify = low && !_warned[index];
         _warned[index] = low;
+        return notify;
+    }
+
+    public bool FullyCharged(DeviceInfo info)
+    {
+        var full = info.Left.Percent == 100 && info.Right.Percent == 100;
+        var notify = full && _charging;
+        if (full) _charging = false;
+        else if (info.Left.IsCharging || info.Right.IsCharging) _charging = true;
+        else if (info.IsAnyInEar) _charging = false;
         return notify;
     }
 }
