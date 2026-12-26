@@ -44,6 +44,7 @@ public sealed partial class DevicePage : Page
             App.Core.StateUpdated += OnState;
             App.Core.Lost += OnLost;
             App.Core.ScannerStatusChanged += OnScannerStatus;
+            App.Core.ScanTransition += ShowTransition;
             App.Core.ScannerFailed += OnScanFailure;
             App.Core.SettingsChanged += OnSettings;
             App.Core.SettingsAvailabilityChanged += UpdateAvailability;
@@ -71,6 +72,7 @@ public sealed partial class DevicePage : Page
             App.Core.StateUpdated -= OnState;
             App.Core.Lost -= OnLost;
             App.Core.ScannerStatusChanged -= OnScannerStatus;
+            App.Core.ScanTransition -= ShowTransition;
             App.Core.ScannerFailed -= OnScanFailure;
             App.Core.SettingsChanged -= OnSettings;
             App.Core.SettingsAvailabilityChanged -= UpdateAvailability;
@@ -273,10 +275,24 @@ public sealed partial class DevicePage : Page
         _pendingRssi = null;
     }
 
+    private void ShowTransition()
+    {
+        if (App.Core.TransitionText is not { } message) return;
+        ScanPanel.Header = message;
+        StartScanButton.IsEnabled = !App.Core.ScanWanted;
+        StopScanButton.IsEnabled = App.Core.ScanWanted;
+        StartScanButton.Content = App.Core.ScanWanted ? "开始扫描" : App.Core.ScanAction;
+        StopScanButton.Content = App.Core.ScanWanted ? App.Core.ScanAction : "暂停扫描";
+        SearchPrimary.IsEnabled = false;
+        Discover.IsEnabled = CheckBroadcasts.IsEnabled = BindDeviceButton.IsEnabled = false;
+    }
+
     private void UpdateActions()
     {
         // A radio can abort within milliseconds of starting. Do not expand and
         // collapse the native Expander during its first layout or steal focus.
+        SearchPrimary.IsEnabled = true;
+        StopScanButton.Content = "暂停扫描";
         StartScanButton.IsEnabled = !App.Core.IsScannerRunning && App.Core.ScanStatus.CanRetry;
         StartScanButton.Content = App.Core.ScanStatus.Code == 0 ? "开始扫描" : "重试扫描";
         ScanPanel.Header = App.Core.IsScannerRunning ? "正在扫描附近的耳机" :
@@ -305,6 +321,7 @@ public sealed partial class DevicePage : Page
         FilterText.Text = $"只接收 ≥ {settings.RssiMin} dBm 的广播。信号强度不能精确代表距离。";
         RangePreset.SelectedItem = RangePreset.Items.OfType<ComboBoxItem>()
             .FirstOrDefault(item => item.Tag?.ToString() == settings.RssiMin.ToString());
+        ShowTransition();
     }
 
     private void DeviceHero_SizeChanged(object sender, SizeChangedEventArgs e)
