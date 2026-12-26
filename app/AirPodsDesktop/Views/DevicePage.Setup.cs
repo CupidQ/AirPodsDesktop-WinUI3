@@ -156,4 +156,10 @@ public sealed partial class DevicePage
         StepJump.SelectedIndex = -1;
         GuideAt(at);
     }
+
+    private void SummaryGuide_Click(object sender, RoutedEventArgs e)
+    {
+        SetupDetail.Text = string.Join(Environment.NewLine, GuideSteps.Select((step, i) =>
+            $"{step.Title}   ·   {_checks[i] ?? "尚未检查"}"));
+    }
 }
