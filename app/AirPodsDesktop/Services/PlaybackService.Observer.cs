@@ -7,6 +7,16 @@ namespace AirPodsDesktop.Services;
 
 internal sealed partial class PlaybackService
 {
+    private int _trackId;
+    public event Action? TrackInvalidated;
+
+    private void TrackUpdated()
+    {
+        _trackId++;
+        InvalidateAutomatic();
+        TrackInvalidated?.Invoke();
+    }
+
     private int _listenerId;
     private Session? _observed;
     private Microsoft.UI.Dispatching.DispatcherQueue? _dispatcher;
@@ -45,7 +55,7 @@ internal sealed partial class PlaybackService
     private void TrackChanged(Session sender, MediaPropertiesChangedEventArgs args)
         => _dispatcher?.TryEnqueue(() =>
         {
-            if (ReferenceEquals(sender, _observed)) InvalidateAutomatic();
+            if (ReferenceEquals(sender, _observed)) TrackUpdated();
         });
 
     private void UpdateIndicator()
@@ -56,7 +66,6 @@ internal sealed partial class PlaybackService
             var session = _manager?.GetCurrentSession();
             if (!ReferenceEquals(_observed, session))
             {
-                InvalidateAutomatic();
                 DetachObserved();
                 if (session != null)
                 {
@@ -69,6 +78,7 @@ internal sealed partial class PlaybackService
                     }
                     _observed = session;
                 }
+                TrackUpdated();
             }
             var status = session?.GetPlaybackInfo()?.PlaybackStatus;
             if (session != null) _ears.ExternalPlayback(session, status == Status.Paused);
