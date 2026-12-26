@@ -39,4 +39,28 @@ public sealed partial class MainWindow
         var screen = DisplayArea.GetFromRect(NativeBounds(saved), DisplayAreaFallback.Nearest);
         Place(saved.Inside(WorkArea(screen)));
     }
+
+    private (WindowRect Bounds, bool Maximized)? _previousLayout;
+    private void ArrangeWindow_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuFlyoutItem { Tag: string layout } || AppWindow.Presenter is not OverlappedPresenter presenter) return;
+        if (_restoreBounds.HasValue) ToggleMini();
+        bool maximized = presenter.State == OverlappedPresenterState.Maximized;
+        if (maximized) presenter.Restore();
+        var before = CurrentBounds;
+        var next = before.Arrange(WorkArea(CurrentScreen), layout, RootGrid.XamlRoot.RasterizationScale);
+        if (next == before && !maximized) return;
+        _previousLayout = (before, maximized);
+        Place(next);
+    }
+
+    private void UndoArrange_Click(object sender, RoutedEventArgs e)
+    {
+        if (_previousLayout is not { } last || AppWindow.Presenter is not OverlappedPresenter presenter) return;
+        if (_restoreBounds.HasValue) ToggleMini();
+        if (presenter.State == OverlappedPresenterState.Maximized) presenter.Restore();
+        RestoreBounds(last.Bounds);
+        if (last.Maximized) presenter.Maximize();
+        _previousLayout = null;
+    }
 }
