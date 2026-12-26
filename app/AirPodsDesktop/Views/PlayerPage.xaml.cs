@@ -78,6 +78,8 @@ public sealed partial class PlayerPage : Page
         Seek.IsEnabled = Position.IsEnabled = controls?.IsPlaybackPositionEnabled == true;
         Rate.IsEnabled = controls?.IsPlaybackRateEnabled == true;
         Rate.Header = $"播放速度 · 当前 {info?.PlaybackRate ?? 1:0.##}×";
+        Shuffle.Content = info?.IsShuffleActive == true ? "关闭随机播放" : "开启随机播放";
+        Shuffle.IsEnabled = controls?.IsShuffleEnabled == true;
         // Capabilities
     }
 
@@ -201,4 +203,7 @@ public sealed partial class PlayerPage : Page
         Rate.SelectedIndex = -1;
         await Command(async s => await s.TryChangePlaybackRateAsync(rate));
     }
+
+    private async void Shuffle_Click(object sender, RoutedEventArgs e) =>
+        await Command(async s => await s.TryChangeShuffleActiveAsync(s.GetPlaybackInfo().IsShuffleActive != true));
 }
