@@ -17,14 +17,16 @@ public sealed partial class PlayerPage : Page
     private Session? _subscribed;
     private Session? Current => (Sources.SelectedItem as Choice)?.Source;
     private int _revision;
+    private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _busy;
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
 
     public PlayerPage()
     {
         InitializeComponent();
-        Loaded += async (_, _) => await RefreshAsync();
-        Unloaded += (_, _) => { _revision++; Subscribe(null); Cover.Source = null; _manager = null; };
+        _clock.Tick += (_, _) => Tick();
+        Loaded += async (_, _) => { _clock.Start(); await RefreshAsync(); };
+        Unloaded += (_, _) => { _clock.Stop(); _revision++; Subscribe(null); Cover.Source = null; _manager = null; };
     }
 
     private async Task RefreshAsync()
@@ -147,4 +149,23 @@ public sealed partial class PlayerPage : Page
 
     private async void Prev_Click(object sender, RoutedEventArgs e) => await Command(async s => await s.TrySkipPreviousAsync());
     private async void Next_Click(object sender, RoutedEventArgs e) => await Command(async s => await s.TrySkipNextAsync());
+
+    private static string Stamp(TimeSpan value) => $"{(int)value.TotalMinutes}:{value.Seconds:D2}";
+    private void Tick()
+    {
+        try
+        {
+            var timeline = Current?.GetTimelineProperties();
+            if (timeline == null || timeline.EndTime <= timeline.StartTime) { Clock.Text = "暂无进度"; Position.Value = 0; return; }
+            var elapsed = timeline.Position - timeline.StartTime;
+            var length = timeline.EndTime - timeline.StartTime;
+            var info = Current?.GetPlaybackInfo();
+            if (info?.PlaybackStatus == Status.Playing && timeline.LastUpdatedTime != default)
+                elapsed += (DateTimeOffset.UtcNow - timeline.LastUpdatedTime) * (info.PlaybackRate ?? 1);
+            elapsed = TimeSpan.FromTicks(Math.Clamp(elapsed.Ticks, 0, length.Ticks));
+            Clock.Text = $"{Stamp(elapsed)}   /   {Stamp(length)}";
+            Position.Value = 100 * elapsed.TotalSeconds / length.TotalSeconds;
+        }
+        catch { Clock.Text = "会话不可用"; }
+    }
 }
