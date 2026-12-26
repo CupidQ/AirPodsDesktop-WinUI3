@@ -90,6 +90,12 @@
             <Style x:Key="LowGauge" TargetType="ProgressRing">
                 <Setter Property="Foreground" Value="{ThemeResource PowerLowBrush}"/>
             </Style>
+            <Style x:Key="PlotPathStyle" TargetType="Path">
+                <Setter Property="Stroke" Value="{ThemeResource BrandBrush}"/>
+            </Style>
+            <Style x:Key="PlotCursorStyle" TargetType="Line">
+                <Setter Property="Stroke" Value="{ThemeResource TextFillColorPrimaryBrush}"/>
+            </Style>
             <Style x:Key="PageHeadingStyle" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="30" />
                 <Setter Property="FontWeight" Value="SemiBold" />

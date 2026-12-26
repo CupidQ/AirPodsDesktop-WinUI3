@@ -21,7 +21,7 @@ internal static class TrendRenderer
     {
         canvas.Children.Clear();
         if (points.Count == 0) return;
-        var brush = (Brush)Application.Current.Resources["BrandBrush"];
+        var plot = (Style)Application.Current.Resources["PlotPathStyle"];
         var lines = new PathGeometry { Figures = new PathFigureCollection() };
         var limits = new PathGeometry { Figures = new PathFigureCollection() };
         var grid = new PathGeometry { Figures = new PathFigureCollection() };
@@ -66,7 +66,7 @@ internal static class TrendRenderer
             if (geometry.Figures.Count == 0) return;
             canvas.Children.Add(new ChartPath
             {
-                Data = geometry, IsHitTestVisible = false, Stroke = brush,
+                Data = geometry, IsHitTestVisible = false, Style = plot,
                 StrokeThickness = stroke, StrokeLineJoin = PenLineJoin.Round, Opacity = opacity
             });
         }

@@ -105,7 +105,7 @@ public sealed partial class HistoryPage
         CompareSelection.Content = _anchor.HasValue ? "取消比较" : "设为比较基准";
         if (_points.Length == 0) { Readout.Text = ""; return; }
         var p = SelectedPoint;
-        _needle.Stroke = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
+        _needle.Style ??= (Style)Application.Current.Resources["PlotCursorStyle"];
         var x = TrendRenderer.Padding + TrendRenderer.Extent(TrendPlot.ActualWidth) * Range.Fraction(p.At);
         _needle.X1 = _needle.X2 = x;
         if (!TrendPlot.Children.Contains(_needle)) TrendPlot.Children.Add(_needle);
