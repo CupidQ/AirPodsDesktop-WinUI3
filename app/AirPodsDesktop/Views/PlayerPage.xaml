@@ -182,25 +182,25 @@
                         <Button x:Name="JumpToMark" IsEnabled="False" Content="跳到选中书签" Click="Recall_Click" HorizontalAlignment="Stretch"/>
                         <Button Content="书签操作" HorizontalAlignment="Stretch">
                             <Button.Flyout>
-                                <MenuFlyout>
-                                    <MenuFlyoutItem Text="编辑备注" Click="EditNote_Click"/>
-                                    <MenuFlyoutItem Text="移除选中书签" Click="RemoveMark_Click"/>
-                                    <MenuFlyoutItem Text="恢复最近删除" Click="UndoRemove_Click"/>
+                                <MenuFlyout Opening="NotesMenu_Opening">
+                                    <MenuFlyoutItem x:Name="MenuEditNote" Text="编辑备注" Click="EditNote_Click"/>
+                                    <MenuFlyoutItem x:Name="MenuRemoveMark" Text="移除选中书签" Click="RemoveMark_Click"/>
+                                    <MenuFlyoutItem x:Name="MenuUndoRemove" Text="恢复最近删除" Click="UndoRemove_Click"/>
                                     <MenuFlyoutSubItem Text="位置与预览">
-                                        <MenuFlyoutItem Text="把进度预览存为书签" Click="FromSlider_Click"/>
-                                        <MenuFlyoutItem Text="移到当前播放位置" Click="MoveMark_Click"/>
-                                        <MenuFlyoutItem Text="移到滑块选择处" Click="MovePreview_Click"/>
-                                        <MenuFlyoutItem Text="撤销位置更改" Click="RestoreMove_Click"/>
-                                        <MenuFlyoutItem Text="预览选中的位置" Click="PreviewMark_Click"/>
+                                        <MenuFlyoutItem x:Name="MenuFromSlider" Text="把进度预览存为书签" Click="FromSlider_Click"/>
+                                        <MenuFlyoutItem x:Name="MenuMoveMark" Text="移到当前播放位置" Click="MoveMark_Click"/>
+                                        <MenuFlyoutItem x:Name="MenuMovePreview" Text="移到滑块选择处" Click="MovePreview_Click"/>
+                                        <MenuFlyoutItem x:Name="MenuRestoreMove" Text="撤销位置更改" Click="RestoreMove_Click"/>
+                                        <MenuFlyoutItem x:Name="MenuPreviewMark" Text="预览选中的位置" Click="PreviewMark_Click"/>
                                     </MenuFlyoutSubItem>
                                     <MenuFlyoutSubItem Text="整理章节">
                                         <MenuFlyoutItem Text="定位当前章节" Click="SelectChapter_Click"/>
-                                        <MenuFlyoutItem Text="书签间距" Click="Range_Click"/>
+                                        <MenuFlyoutItem x:Name="MenuRange" Text="书签间距" Click="Range_Click"/>
                                         <MenuFlyoutItem Text="查看章节目录" Click="Timeline_Click"/>
-                                        <MenuFlyoutItem Text="合并本曲同秒书签" Click="Combine_Click"/>
+                                        <MenuFlyoutItem x:Name="MenuCombine" Text="合并本曲同秒书签" Click="Combine_Click"/>
                                     </MenuFlyoutSubItem>
                                     <MenuFlyoutSeparator/>
-                                    <MenuFlyoutItem Text="复制已筛选的时间笔记" Click="CopyNotes_Click"/>
+                                    <MenuFlyoutItem x:Name="MenuCopyNotes" Text="复制已筛选的时间笔记" Click="CopyNotes_Click"/>
                                 </MenuFlyout>
                             </Button.Flyout>
                         </Button>

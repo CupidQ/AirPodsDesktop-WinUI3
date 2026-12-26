@@ -374,4 +374,18 @@ public sealed partial class PlayerPage
                 break;
         }
     }
+
+    private void NotesMenu_Opening(object sender, object args)
+    {
+        bool selected = MarkList.SelectedItem is Mark;
+        MenuEditNote.IsEnabled = MenuRemoveMark.IsEnabled = MenuRange.IsEnabled = selected;
+        MenuMoveMark.IsEnabled = selected && _length > TimeSpan.Zero;
+        MenuMovePreview.IsEnabled = selected && _seeking;
+        MenuFromSlider.IsEnabled = _seeking && _marks.Count < BookmarkBook.Limit;
+        MenuPreviewMark.IsEnabled = selected && Position.IsEnabled;
+        MenuUndoRemove.IsEnabled = _book.Removed != null && _marks.Count < BookmarkBook.Limit;
+        MenuRestoreMove.IsEnabled = _book.CanRestoreMove;
+        MenuCombine.IsEnabled = _marks.Count > 1;
+        MenuCopyNotes.IsEnabled = !_private && MarkList.Items.Count > 0;
+    }
 }
