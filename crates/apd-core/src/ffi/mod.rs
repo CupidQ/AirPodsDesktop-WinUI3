@@ -139,6 +139,7 @@ pub type ApdEventCallback = Option<
 
 struct AppContext {
     manager: Manager,
+    settings_write: Mutex<()>,
     settings: SettingsStore,
     #[cfg(windows)]
     sessions: crate::ble::session::Sessions,
@@ -164,6 +165,7 @@ fn app() -> &'static AppContext {
 
         AppContext {
             manager,
+            settings_write: Mutex::new(()),
             settings,
             #[cfg(windows)]
             sessions: Default::default(),
@@ -466,6 +468,12 @@ impl From<crate::settings::Settings> for ApdSettings {
     }
 }
 
+/// Negative settings issue, or 0 for a usable live snapshot.
+#[no_mangle]
+pub extern "C" fn apd_settings_issue() -> i32 {
+    app().settings.issue().map_or(0, |issue| issue as i32)
+}
+
 /// Read the current settings into `out`.
 ///
 /// # Safety
@@ -483,8 +491,9 @@ pub unsafe extern "C" fn apd_get_settings(out: *mut ApdSettings) -> i32 {
 #[no_mangle]
 pub extern "C" fn apd_set_settings(settings: ApdSettings) -> i32 {
     let ctx = app();
-    let store = ctx.settings.clone();
-    let manager = ctx.manager.clone();
+    let _transaction = ctx.settings_write.lock();
+    let store = &ctx.settings;
+    let manager = &ctx.manager;
     let saved = store.update(|s| {
         s.rssi_min = settings.rssi_min;
         s.bound_device_address = settings.bound_device_address;
