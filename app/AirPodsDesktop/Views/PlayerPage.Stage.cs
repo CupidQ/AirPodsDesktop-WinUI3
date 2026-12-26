@@ -39,4 +39,19 @@ public sealed partial class PlayerPage
         if (active && IsLoaded) _clock.Start();
         else _clock.Stop();
     }
+
+    private bool _remainingTime;
+    private void DrawDuration(TimeSpan elapsed)
+    {
+        bool hasDuration = _length > TimeSpan.Zero;
+        TimeMode.Visibility = hasDuration ? Visibility.Visible : Visibility.Collapsed;
+        DurationText.Text = hasDuration ? _remainingTime ? "−" + Stamp(_length - elapsed) : Stamp(_length) : "";
+    }
+
+    private void TimeMode_Click(object sender, RoutedEventArgs args)
+    {
+        _remainingTime = !_remainingTime;
+        DrawDuration(_moment);
+        MotionFx.Fade(DurationText);
+    }
 }

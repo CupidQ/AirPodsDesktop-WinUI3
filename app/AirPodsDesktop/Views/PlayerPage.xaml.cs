@@ -268,7 +268,7 @@ public sealed partial class PlayerPage : Page
                 _seeking = false;
                 Chapter.Visibility = ChapterProgress.Visibility = TrackTicks.Visibility = Visibility.Collapsed;
                 Clock.Text = "暂无进度";
-                DurationText.Text = "";
+                DrawDuration(TimeSpan.Zero);
                 Remaining.Text = "";
                 Position.Value = 0;
                 return;
@@ -285,14 +285,14 @@ public sealed partial class PlayerPage : Page
             if (resized) DrawTicks();
             RefreshChapter();
             Clock.Text = Stamp(elapsed);
-            DurationText.Text = Stamp(length);
+            DrawDuration(elapsed);
             Remaining.Text = $"按当前速度还需 {Stamp((length - elapsed) / Math.Max(0.1, info?.PlaybackRate ?? 1))}";
             if (_seeking) { Clock.Text = "目标 " + Stamp(length * (Position.Value / 100)); return; }
             _autoPosition = true;
             Position.Value = 100 * elapsed.TotalSeconds / length.TotalSeconds;
             _autoPosition = false;
         }
-        catch { Clock.Text = "会话不可用"; DurationText.Text = ""; }
+        catch { Clock.Text = "会话不可用"; TimeMode.Visibility = Visibility.Collapsed; }
     }
 
     private bool _autoPosition;

@@ -69,8 +69,11 @@
                     <Slider x:Name="Position" Minimum="0" Maximum="100" IsEnabled="False" AutomationProperties.Name="播放位置" />
                     <Grid Margin="0,-10,0,2" ColumnSpacing="6">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock x:Name="Clock" Style="{StaticResource SecondaryTextStyle}" Typography.NumeralAlignment="Tabular"/>
-                        <TextBlock x:Name="DurationText" Grid.Column="1" Style="{StaticResource SecondaryTextStyle}" Typography.NumeralAlignment="Tabular"/>
+                        <TextBlock x:Name="Clock" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" Typography.NumeralAlignment="Tabular"/>
+                        <Button Grid.Column="1" x:Name="TimeMode" Click="TimeMode_Click" Style="{StaticResource SubtleButtonStyle}" Padding="5,2"
+                                MinHeight="26" Margin="0,-3,-4,0" ToolTipService.ToolTip="切换总时长或剩余时间" AutomationProperties.Name="切换总时长或剩余时间">
+                            <TextBlock x:Name="DurationText" Style="{StaticResource SecondaryTextStyle}" Typography.NumeralAlignment="Tabular"/>
+                        </Button>
                     </Grid>
                     <TextBlock x:Name="Chapter" TextTrimming="CharacterEllipsis" MaxLines="1" FontWeight="SemiBold" TextAlignment="Center" Visibility="Collapsed"/>
                     <ProgressBar x:Name="ChapterProgress" Height="3" Visibility="Collapsed" AutomationProperties.Name="本章节进度" Foreground="{ThemeResource BrandBrush}"/>
