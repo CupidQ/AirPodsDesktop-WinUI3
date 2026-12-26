@@ -1,0 +1,26 @@
+namespace AirPodsDesktop.Services;
+
+/// <summary>Client dimensions in effective pixels. Insets are reserved separately from the content.</summary>
+internal readonly record struct MiniLayout(int Width, int Height)
+{
+    public static MiniLayout For(int mode, DesktopPreferences options, bool customTitle)
+    {
+        int width = options.MiniSize switch { 1 => 332, 2 => 540, _ => 390 };
+        int panel = mode switch
+        {
+            1 => 82,
+            2 => 236,
+            3 => 238,
+            _ => options.LargeNumbers ? 258 : 244
+        };
+        return new(width, panel + (customTitle ? 34 : 0));
+    }
+
+    public (int Width, int Height) AtScale(double scale, int maxWidth, int maxHeight)
+    {
+        if (!double.IsFinite(scale) || scale < .5) scale = 1;
+        int Fit(int dimension, int maximum) =>
+            (int)Math.Clamp(Math.Ceiling(dimension * scale), 1, Math.Max(1, maximum));
+        return (Fit(Width, maxWidth), Fit(Height, maxHeight));
+    }
+}

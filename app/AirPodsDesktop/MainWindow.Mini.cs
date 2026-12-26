@@ -28,7 +28,9 @@ public sealed partial class MainWindow
         MiniCells.Visibility = _miniMode == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (AppWindow.Presenter is OverlappedPresenter p) MiniPin.IsChecked = PinWindow.IsChecked = p.IsAlwaysOnTop;
         var scale = RootGrid.XamlRoot.RasterizationScale;
-        AppWindow.ResizeClient(new SizeInt32((int)((App.Options.MiniSize switch { 1 => 332, 2 => 540, _ => 390 }) * scale), (int)(((_miniMode == 1 ? 96 : 226) + (_customTitle ? 34 : 0)) * scale)));
+        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var size = MiniLayout.For(_miniMode, App.Options, _customTitle).AtScale(scale, area.Width, area.Height);
+        AppWindow.ResizeClient(new SizeInt32(size.Width, size.Height));
         MiniReadings();
         if (!App.Options.StaticMini)
         {
