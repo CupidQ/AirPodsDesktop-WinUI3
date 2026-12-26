@@ -3,6 +3,8 @@ namespace AirPodsDesktop.Services;
 internal sealed class ListeningTimer
 {
     private long _last;
+    public bool Paused { get; private set; }
+    public void Pause(long now) { _last = now; Paused = !Paused; Changed?.Invoke(); }
     public bool Active => Left > 0;
     public long Left { get; private set; }
     public long Duration { get; private set; }
@@ -11,6 +13,7 @@ internal sealed class ListeningTimer
     public void Start(int minutes, long now)
     {
         _last = now;
+        Paused = false;
         Left = Duration = Math.Clamp(minutes, 1, 180) * 60_000L;
         Changed?.Invoke();
     }
@@ -19,6 +22,7 @@ internal sealed class ListeningTimer
     {
         if (!Active) return;
         var delta = Math.Max(0, now - _last);
+        if (Paused) return;
         _last = now;
         Left = Math.Max(0, Left - delta);
         if (!Active) Finished?.Invoke();

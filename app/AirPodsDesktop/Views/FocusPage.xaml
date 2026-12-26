@@ -12,6 +12,7 @@
                     </Grid>
                     <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="8">
                         <Button x:Name="Launch" Content="开始专注" Click="Launch_Click" Style="{StaticResource PrimaryButtonStyle}" />
+                        <Button x:Name="Hold" Click="Hold_Click" />
                     </StackPanel>
                     <!-- timer -->
                 </StackPanel>
