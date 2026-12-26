@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Text;
+using static Verify;
 using AirPodsDesktop.Services;
 using AirPodsDesktop.Studio;
 
@@ -1228,6 +1229,7 @@ try
         Equal("等待双耳电量", BatteryAlerts.Progress(d with { Left = new(-1, false, false) }, 80));
         Equal("双耳已达标", BatteryAlerts.Progress(d, 70));
     });
+    QuietHoursTests.Run(Check);
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
@@ -1328,12 +1330,6 @@ void Check(string name, Action action)
     action();
     ++passed;
     Console.WriteLine("PASS " + name);
-}
-
-static void Equal<T>(T expected, T actual)
-{
-    if (!EqualityComparer<T>.Default.Equals(expected, actual))
-        throw new InvalidOperationException($"Expected {expected}, got {actual}.");
 }
 
 internal sealed class FakePlayer : IPlayer

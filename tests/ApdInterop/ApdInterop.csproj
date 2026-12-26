@@ -36,5 +36,6 @@
     <Compile Include="../../app/AirPodsDesktop/Services/PreferenceStore.cs" Link="PreferenceStore.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/StyleOption.cs" Link="StyleOption.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/LayoutTransfer.cs" Link="LayoutTransfer.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/QuietHours.cs" Link="QuietHours.cs" />
   </ItemGroup>
 </Project>
