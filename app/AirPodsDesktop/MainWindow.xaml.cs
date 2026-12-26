@@ -50,6 +50,7 @@ public sealed partial class MainWindow : Window
         {
             if (change.DidVisibilityChange && _restoreSize.HasValue && _miniMode == 3)
             {
+                _miniMedia.Clear();
                 _miniVersion++;
                 if (AppWindow.IsVisible) _ = RefreshMiniAsync();
                 else { MiniTitle.Text = MiniByline.Text = ""; MiniPosition.Visibility = Visibility.Collapsed; }
@@ -490,6 +491,7 @@ public sealed partial class MainWindow : Window
         if (_restoreSize is { } size)
         {
             _restoreSize = null;
+            _miniMedia.Clear();
             _miniVersion++;
             MiniTitle.Text = MiniByline.Text = "";
             MiniPanel.Visibility = Visibility.Collapsed;

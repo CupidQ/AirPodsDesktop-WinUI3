@@ -20,8 +20,9 @@ public sealed partial class MainWindow
         MiniMedia.Visibility = _miniMode == 3 ? Visibility.Visible : Visibility.Collapsed;
         MiniTitle.Text = MiniByline.Text = "";
         MiniPosition.Visibility = Visibility.Collapsed;
+        _miniMedia.Clear();
         _miniVersion++;
-        if (_miniMode == 3) _ = RefreshMiniAsync();
+        if (_miniMode == 3) { MiniHeading.Text = "播放器"; _ = RefreshMiniAsync(); }
         MiniPanel.Visibility = _miniMode == 1 ? Visibility.Collapsed : Visibility.Visible;
         MiniCells.Visibility = _miniMode == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (AppWindow.Presenter is OverlappedPresenter p) MiniPin.IsChecked = PinWindow.IsChecked = p.IsAlwaysOnTop;
@@ -38,7 +39,7 @@ public sealed partial class MainWindow
     private void MiniReadings()
     {
         if (_restoreSize == null) return;
-        if (_miniMode == 3) { MiniHeading.Text = "正在播放"; return; }
+        if (_miniMode == 3) return;
         if (_miniMode == 2) { MiniFocusTick(); return; }
         MiniHeading.Text = _stripInfo is not { } info ? App.Core.IsScannerRunning ? "正在寻找耳机" : "扫描已暂停"
             : info.IsBothInEar ? "双耳佩戴中" : info.Left.IsInEar ? "左耳佩戴中" : info.Right.IsInEar ? "右耳佩戴中"
@@ -85,6 +86,7 @@ public sealed partial class MainWindow
         else SelectPage("Focus");
     }
 
+    private readonly MediaPreview _miniMedia = new();
     private bool _miniBusy;
     private int _miniVersion;
     private async Task RefreshMiniAsync()
@@ -106,14 +108,13 @@ public sealed partial class MainWindow
             AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized };
         try
         {
-            var progress = await App.Playback.ProgressAsync();
-            if (!Valid()) return;
-            MiniPosition.Visibility = progress.Duration > TimeSpan.Zero ? Visibility.Visible : Visibility.Collapsed;
-            MiniPosition.Value = progress.Duration > TimeSpan.Zero ? Math.Clamp(progress.Position / progress.Duration * 100, 0, 100) : 0;
-            var media = await App.Playback.DescribeAsync();
-            if (!Valid()) return;
-            ChangeReading(MiniTitle, media.Title);
-            ChangeReading(MiniByline, media.Artist);
+            var frame = await App.Playback.PreviewAsync(_miniMedia);
+            if (!Valid() || frame == null) return;
+            MiniPosition.Visibility = Show(frame.Time.Available);
+            MiniPosition.Value = frame.Progress;
+            MiniHeading.Text = frame.State + frame.Rate;
+            ChangeReading(MiniTitle, frame.Caption.Title);
+            ChangeReading(MiniByline, frame.Caption.Artist);
         }
         finally { _miniBusy = false; }
     }

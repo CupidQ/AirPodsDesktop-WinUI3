@@ -12,12 +12,6 @@ internal sealed partial class PlaybackService
         public object Identity => session;
         public bool Playing => session.GetPlaybackInfo()?.PlaybackStatus == Status.Playing;
         public bool Paused => session.GetPlaybackInfo()?.PlaybackStatus == Status.Paused;
-        public (TimeSpan Position, TimeSpan Duration) Progress()
-        {
-            var line = WindowsTimeline.Read(session);
-            return (line.Position, line.Duration);
-        }
-
         private async Task<bool> SeekAsync(int seconds)
         {
             var target = WindowsTimeline.Read(session).SeekBy(TimeSpan.FromSeconds(seconds));
@@ -130,28 +124,6 @@ internal sealed partial class PlaybackService
     {
         _revision++;
         _ears.Reset();
-    }
-
-    public async Task<(string Title, string Artist)> DescribeAsync(bool reveal = false)
-    {
-        int privacy = App.Media.Version;
-        if (!App.Media.CanShow(privacy, reveal)) return ("", "");
-        try
-        {
-            var session = await CurrentAsync();
-            if (session == null) return ("暂无播放内容", "请先打开播放器");
-            if (!App.Media.CanShow(privacy, reveal)) return ("", "");
-            var info = await session.TryGetMediaPropertiesAsync();
-            if (!App.Media.CanShow(privacy, reveal)) return ("", "");
-            return (string.IsNullOrWhiteSpace(info?.Title) ? "未提供标题" : info.Title, info?.Artist ?? "");
-        }
-        catch { return ("无法获取媒体信息", "请检查播放器"); }
-    }
-
-    public async Task<(TimeSpan Position, TimeSpan Duration)> ProgressAsync()
-    {
-        try { return await CurrentAsync() is { } session ? new Player(session).Progress() : default; }
-        catch { return default; }
     }
 
     internal static async Task<bool> ToggleAsync(Session session)
