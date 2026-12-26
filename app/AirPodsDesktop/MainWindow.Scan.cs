@@ -114,7 +114,7 @@ public sealed partial class MainWindow
 
     private void CheckResume()
     {
-        if (!_scanPause.Active) return;
+        if (!_scanPause.Active || _exiting) return;
         long now = Environment.TickCount64;
         if (!_scanPause.TakeDue(now))
         {

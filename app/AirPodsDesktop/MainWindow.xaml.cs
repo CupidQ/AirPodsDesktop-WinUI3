@@ -175,13 +175,25 @@ public sealed partial class MainWindow : Window
         UpdateHistoryButtons();
 
         _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _tickTimer.Tick += (_, _) => { App.Core.Tick(); App.History.Sample(DateTimeOffset.Now, Studio.Catalog.NeedsSamples); CheckResume(); CheckSleep(); if (_miniMode == 3 && _restoreSize.HasValue) _ = RefreshMiniAsync(); App.Timer.Tick(Environment.TickCount64, _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning); ExpireNotice(); };
+        _tickTimer.Tick += OnSecond;
         App.Timer.Finished += TimerFinished;
         App.Timer.Changed += TimerChanged;
         _tickTimer.Start();
 
         UpdateTrayTooltip(App.Core.GetState());
 
+    }
+
+    private void OnSecond(object? sender, object e)
+    {
+        if (_exiting) return;
+        App.Core.Tick();
+        App.History.Sample(DateTimeOffset.Now, Studio.Catalog.NeedsSamples);
+        CheckResume();
+        CheckSleep();
+        if (_miniMode == 3 && _restoreSize.HasValue) _ = RefreshMiniAsync();
+        App.Timer.Tick(Environment.TickCount64, _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning);
+        ExpireNotice();
     }
 
     /// <summary>Forward Win32 tray messages if a message window is used.</summary>
