@@ -345,41 +345,6 @@
                                 <MenuFlyoutItem x:Name="MoreVolume" Icon="Volume" Text="系统音量" Click="MiniVolume_Click"/>
                                 <MenuFlyoutItem x:Name="MoreScan" Text="开始扫描" Click="ToggleScan_Click"/>
                                 <MenuFlyoutItem x:Name="ShowPlayer" Text="打开播放器" Icon="MusicInfo" Click="ShowPlayer_Click"/>
-                                <MenuFlyoutItem Text="隐藏到托盘    Ctrl+H" Click="Hide_Click" />
-                                <MenuFlyoutItem Text="实时电量面板" Click="Battery_Click" />
-                                <MenuFlyoutItem Text="查看设备" Click="Home_Click" />
-                                <MenuFlyoutItem Text="打开蓝牙设置" Click="Bluetooth_Click" />
-                                <MenuFlyoutSubItem Text="暂时停止扫描">
-                                    <MenuFlyoutItem Text="暂停 5 分钟" Tag="5" Click="SnoozeScan_Click"/>
-                                    <MenuFlyoutItem Text="暂停 10 分钟" Tag="10" Click="SnoozeScan_Click"/>
-                                    <MenuFlyoutItem Text="暂停半小时" Tag="30" Click="SnoozeScan_Click"/>
-                                    <MenuFlyoutItem Text="暂停 1 小时" Tag="60" Click="SnoozeScan_Click"/>
-                                </MenuFlyoutSubItem>
-                                <MenuFlyoutItem x:Name="CancelResume" Text="取消自动恢复" Visibility="Collapsed" Click="CancelResume_Click"/>
-                                <ToggleMenuFlyoutItem x:Name="PinWindow" Text="窗口置顶" Click="Pin_Click" />
-                                <MenuFlyoutSubItem Text="选择迷你视图">
-                                    <MenuFlyoutItem Text="正在播放" Tag="3" Click="MiniView_Click"/>
-                                    <MenuFlyoutItem Text="专注倒计时" Tag="2" Click="MiniView_Click"/>
-                                    <MenuFlyoutItem Text="仅播放栏" Tag="1" Click="MiniView_Click"/>
-                                <MenuFlyoutItem Text="迷你电量速览" Tag="0" Click="MiniView_Click"/>
-                                </MenuFlyoutSubItem>
-                                <MenuFlyoutItem Text="切换迷你窗口    Ctrl+M" Click="Compact_Click" />
-                                <MenuFlyoutSubItem Text="窗口布局">
-                                    <MenuFlyoutItem Text="居中显示" Tag="Center" Click="ArrangeWindow_Click"/>
-                                    <MenuFlyoutItem Text="左半屏" Tag="Left" Click="ArrangeWindow_Click"/>
-                                    <MenuFlyoutItem Text="右半屏" Tag="Right" Click="ArrangeWindow_Click"/>
-                                    <MenuFlyoutItem Text="靠右窄栏" Tag="Sidebar" Click="ArrangeWindow_Click"/>
-                                    <MenuFlyoutItem Text="恢复上次窗口布局" Click="UndoArrange_Click"/>
-                                    <!-- arrange -->
-                                </MenuFlyoutSubItem>
-                                <MenuFlyoutItem Text="快速命令    Ctrl+Shift+P" Click="Commands_Click"/>
-                                <MenuFlyoutItem Text="键盘快捷键    F1" Click="Help_Click" />
-                                <MenuFlyoutSubItem Text="外观">
-                                    <MenuFlyoutItem Text="跟随系统" Tag="system" Click="Theme_Click" />
-                                    <MenuFlyoutItem Text="浅色" Tag="light" Click="Theme_Click" />
-                                    <MenuFlyoutItem Text="深色" Tag="dark" Click="Theme_Click" />
-                                </MenuFlyoutSubItem>
-                                <MenuFlyoutItem Text="复制电量摘要" Click="Copy_Click" />
                                 <MenuFlyoutSubItem Text="定时停止播放">
                                     <MenuFlyoutItem Text="15 分钟后" Tag="15" Click="Sleep_Click"/>
                                     <MenuFlyoutItem Text="30 分钟后" Tag="30" Click="Sleep_Click"/>
@@ -393,6 +358,46 @@
                                     <MenuFlyoutItem Text="4 小时" Tag="240" Click="Mute_Click"/>
                                     <MenuFlyoutItem x:Name="CancelMute" Text="取消临时免打扰" Tag="0" Click="Mute_Click" IsEnabled="False"/>
                                 </MenuFlyoutSubItem>
+                                <MenuFlyoutSeparator/>
+                                <MenuFlyoutSubItem Text="设备与电量">
+                                    <MenuFlyoutItem Text="查看设备" Click="Home_Click" />
+                                    <MenuFlyoutItem Text="实时电量面板" Click="Battery_Click" />
+                                    <MenuFlyoutItem Text="复制电量摘要" Click="Copy_Click" />
+                                    <MenuFlyoutItem Text="打开蓝牙设置" Click="Bluetooth_Click" />
+                                </MenuFlyoutSubItem>
+                                <MenuFlyoutSubItem Text="暂时停止扫描">
+                                    <MenuFlyoutItem Text="暂停 5 分钟" Tag="5" Click="SnoozeScan_Click"/>
+                                    <MenuFlyoutItem Text="暂停 10 分钟" Tag="10" Click="SnoozeScan_Click"/>
+                                    <MenuFlyoutItem Text="暂停半小时" Tag="30" Click="SnoozeScan_Click"/>
+                                    <MenuFlyoutItem Text="暂停 1 小时" Tag="60" Click="SnoozeScan_Click"/>
+                                </MenuFlyoutSubItem>
+                                <MenuFlyoutItem x:Name="CancelResume" Text="取消自动恢复" Visibility="Collapsed" Click="CancelResume_Click"/>
+                                <MenuFlyoutSeparator/>
+                                <MenuFlyoutItem Text="切换迷你窗口    Ctrl+M" Click="Compact_Click" />
+                                <MenuFlyoutSubItem Text="选择迷你视图">
+                                    <MenuFlyoutItem Text="正在播放" Tag="3" Click="MiniView_Click"/>
+                                    <MenuFlyoutItem Text="专注倒计时" Tag="2" Click="MiniView_Click"/>
+                                    <MenuFlyoutItem Text="仅播放栏" Tag="1" Click="MiniView_Click"/>
+                                    <MenuFlyoutItem Text="迷你电量速览" Tag="0" Click="MiniView_Click"/>
+                                </MenuFlyoutSubItem>
+                                <MenuFlyoutSubItem Text="窗口布局">
+                                    <ToggleMenuFlyoutItem x:Name="PinWindow" Text="窗口置顶" Click="Pin_Click" />
+                                    <MenuFlyoutItem Text="居中显示" Tag="Center" Click="ArrangeWindow_Click"/>
+                                    <MenuFlyoutItem Text="左半屏" Tag="Left" Click="ArrangeWindow_Click"/>
+                                    <MenuFlyoutItem Text="右半屏" Tag="Right" Click="ArrangeWindow_Click"/>
+                                    <MenuFlyoutItem Text="靠右窄栏" Tag="Sidebar" Click="ArrangeWindow_Click"/>
+                                    <MenuFlyoutItem Text="恢复上次窗口布局" Click="UndoArrange_Click"/>
+                                    <!-- arrange -->
+                                </MenuFlyoutSubItem>
+                                <MenuFlyoutSubItem Text="外观">
+                                    <MenuFlyoutItem Text="跟随系统" Tag="system" Click="Theme_Click" />
+                                    <MenuFlyoutItem Text="浅色" Tag="light" Click="Theme_Click" />
+                                    <MenuFlyoutItem Text="深色" Tag="dark" Click="Theme_Click" />
+                                </MenuFlyoutSubItem>
+                                <MenuFlyoutSeparator/>
+                                <MenuFlyoutItem Text="快速命令    Ctrl+Shift+P" Click="Commands_Click"/>
+                                <MenuFlyoutItem Text="键盘快捷键    F1" Click="Help_Click" />
+                                <MenuFlyoutItem Text="隐藏到托盘    Ctrl+H" Click="Hide_Click" />
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
