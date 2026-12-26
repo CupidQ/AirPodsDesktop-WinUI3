@@ -25,6 +25,7 @@ public sealed partial class MainWindow
             UpdateTrayTooltip(null, force: true);
             var issue = App.Core.ScanStatus;
             ScanRepair.Content = issue.Code == 8 ? "检查权限" : issue.SettingsPage != null ? "蓝牙设置" : "重试";
+            if (_retry.Waiting) ScanRepair.Content = "立即重试";
             ScanRepair.Visibility = issue.CanRetry ? Visibility.Visible : Visibility.Collapsed;
             ScanProblem.Visibility = Visibility.Visible;
         };
@@ -82,6 +83,7 @@ public sealed partial class MainWindow
 
     private async void Retry_Click(object sender, RoutedEventArgs e)
     {
+        if (_retry.Waiting) { App.Core.StartScanner(); return; }
         if (App.Core.ScanStatus.SettingsPage is not { } settings)
         {
             App.Core.StartScanner();

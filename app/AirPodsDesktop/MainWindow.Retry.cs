@@ -36,6 +36,9 @@ public sealed partial class MainWindow
     private void ShowRetry()
     {
         _tray.WaitingToRetry = _retry.Waiting;
+        string action = _retry.Waiting ? "取消自动重试并关闭提示" : "关闭蓝牙提示";
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(CloseScanProblem, action);
+        ToolTipService.SetToolTip(CloseScanProblem, action);
         var description = _retry.Describe(Environment.TickCount64);
         if (RetrySchedule.Text != description) RetrySchedule.Text = description;
         RetrySchedule.Visibility = description.Length > 0 ? Visibility.Visible : Visibility.Collapsed;

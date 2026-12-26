@@ -58,7 +58,7 @@
                     <TextBlock x:Name="RetrySchedule" Style="{StaticResource SecondaryTextStyle}" Visibility="Collapsed"/>
                 </StackPanel>
                 <Button Grid.Column="2" x:Name="ScanRepair" Content="重试" Click="Retry_Click"/>
-                <Button Grid.Column="3" Style="{StaticResource SubtleButtonStyle}" Click="DismissScanner_Click"
+                <Button Grid.Column="3" x:Name="CloseScanProblem" Style="{StaticResource SubtleButtonStyle}" Click="DismissScanner_Click"
                         AutomationProperties.Name="关闭蓝牙提示" ToolTipService.ToolTip="关闭蓝牙提示">
                     <FontIcon Glyph="&#xE711;" FontSize="12"/>
                 </Button>
