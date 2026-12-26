@@ -78,5 +78,11 @@ internal static partial class Catalog
                 return "选择更长区间，需至少 20 分钟、下降两档且没有回弹或突降。";
             return $"较低一侧电量每小时下降约 {drop/hours:0} 个百分点。粗粒度估算，不代表电池健康度。";
         }));
+        yield return new(group, "补电优先级", "综合三路余量、充电状态与左右差距排序", () => Measure(rows => {
+            var r = rows[^1];
+            var list = new[] { ("左耳",r.L,r.Device.Left.IsCharging), ("右耳",r.R,r.Device.Right.IsCharging),
+                ("充电盒",r.C,r.Device.Case.IsCharging) }.Where(x=>x.Item2 is >= 0 and < 100 && !x.Item3).OrderBy(x=>x.Item2);
+            return list.Any() ? string.Join(" → ", list.Select(x=>$"{x.Item1} {x.Item2}%")) : "没有可排序的待充设备";
+        }));
     }
 }
