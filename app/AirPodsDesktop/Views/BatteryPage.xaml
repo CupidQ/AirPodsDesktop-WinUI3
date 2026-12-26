@@ -32,7 +32,7 @@
                                 </Grid.RowDefinitions>
                                 <StackPanel Spacing="5">
                                     <TextBlock Text="入耳检测" FontWeight="SemiBold"/>
-                                    <TextBlock Text="摘下时暂停正在播放的内容。两分钟内戴回时仅恢复本应用暂停的同一会话，短暂调整耳机不会触发。" Style="{StaticResource SecondaryTextStyle}"/>
+                                    <TextBlock Text="根据耳机佩戴状态控制当前播放会话。" Style="{StaticResource SecondaryTextStyle}"/>
                                 </StackPanel>
                                 <StackPanel x:Name="PreferenceControl0" Grid.Column="1" VerticalAlignment="Center">
                                     <ToggleSwitch x:Name="EarDetectionSwitch" Toggled="EarDetection_Toggled" AutomationProperties.Name="入耳检测" OnContent="开启" OffContent="关闭"/>
@@ -87,7 +87,7 @@
                                 </Grid.RowDefinitions>
                                 <StackPanel Spacing="5">
                                     <TextBlock Text="开盖电量提醒" FontWeight="SemiBold"/>
-                                    <TextBlock Text="打开充电盒时，显示电量弹窗。" Style="{StaticResource SecondaryTextStyle}"/>
+                                    <TextBlock Text="开盖时显示三路电量，免打扰期间保持静默。" Style="{StaticResource SecondaryTextStyle}"/>
                                 </StackPanel>
                                 <StackPanel x:Name="PreferenceControl1" Grid.Column="1" VerticalAlignment="Center">
                                     <ToggleSwitch x:Name="PopupSwitch" Toggled="Popup_Toggled" AutomationProperties.Name="开盖电量提醒" OnContent="开启" OffContent="关闭"/>
@@ -183,13 +183,14 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <StackPanel Spacing="5">
-                                    <TextBlock Text="开机自启" FontWeight="SemiBold"/>
+                                    <TextBlock Text="登录后启动" FontWeight="SemiBold"/>
                                     <TextBlock Text="登录 Windows 后自动启动。" Style="{StaticResource SecondaryTextStyle}"/>
                                 </StackPanel>
                                 <StackPanel x:Name="PreferenceControl2" Grid.Column="1" VerticalAlignment="Center">
-                                    <ToggleSwitch x:Name="AutoStartSwitch" Toggled="AutoStart_Toggled" AutomationProperties.Name="开机自启" OnContent="开启" OffContent="关闭"/>
+                                    <ToggleSwitch x:Name="AutoStartSwitch" Toggled="AutoStart_Toggled" AutomationProperties.Name="登录后启动" OnContent="开启" OffContent="关闭"/>
                                 </StackPanel>
                             </Grid>
+                            <TextBlock x:Name="StartupSummary" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap"/>
                             <ToggleSwitch x:Name="KeepRunning" Header="关闭窗口后保留托盘" OnContent="从托盘菜单退出应用" OffContent="关闭时退出" Toggled="Tray_Toggled"/>
                             <ToggleSwitch x:Name="QuietLogin" Header="登录自启动时隐藏到托盘" OnContent="仅登录时隐藏" OffContent="显示主窗口" Toggled="Tray_Toggled"/>
                         </StackPanel>
@@ -207,7 +208,7 @@
                                 </Grid.RowDefinitions>
                                 <StackPanel Spacing="5">
                                     <TextBlock Text="扫描范围" FontWeight="SemiBold"/>
-                                    <TextBlock Text="只接收高于此信号强度的广播（dBm）。" Style="{StaticResource SecondaryTextStyle}"/>
+                                    <TextBlock Text="低于此值的蓝牙广播会被忽略。数值越接近零，可接收的范围通常越小。" Style="{StaticResource SecondaryTextStyle}"/>
                                 </StackPanel>
                                 <StackPanel x:Name="PreferenceControl4" Grid.Column="1" VerticalAlignment="Center">
                                     <NumberBox x:Name="RssiMinBox" Width="130" HorizontalAlignment="Left" Minimum="-100" Maximum="0" SmallChange="5" Value="-80" SpinButtonPlacementMode="Compact" ValueChanged="RssiMin_Changed" AutomationProperties.Name="最低信号强度 dBm"/>

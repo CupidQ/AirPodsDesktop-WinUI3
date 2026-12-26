@@ -45,6 +45,9 @@ public sealed partial class BatteryPage
 
     private void ShowPlaybackPolicy()
     {
+        StartupSummary.Text = !AutoStartSwitch.IsOn ? "Windows 登录时不启动，仍可手动打开。" :
+            App.Options.StartHidden ? "登录后从系统托盘访问，手动启动仍会打开窗口。" :
+            "Windows 登录后显示主窗口。";
         if (!EarDetectionSwitch.IsOn)
         {
             PlaybackRule.Text = "入耳检测已关闭，下面的选择会保留到下次开启。";
