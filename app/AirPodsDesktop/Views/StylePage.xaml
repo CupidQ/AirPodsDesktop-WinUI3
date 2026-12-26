@@ -26,6 +26,7 @@
                     <Button Content="移除所选布局" Click="DeleteLayout_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="恢复上次移除" Click="RecoverLayout_Click" HorizontalAlignment="Stretch"/>
                     <TextBlock x:Name="Differences" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                    <Button Content="置顶所选布局" Click="PromoteLayout_Click" HorizontalAlignment="Stretch"/>
                     <!-- Presets -->
                 </StackPanel>
             </Expander>

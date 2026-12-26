@@ -109,4 +109,10 @@ public sealed partial class StylePage
         Differences.Text = delta.Length == 0 ? "与当前布局一致" : $"{delta.Length} 处不同   ·   " + string.Join("、", delta);
     }
     private void Scope_Click(object sender, RoutedEventArgs e) => PreviewLayout();
+
+    private void PromoteLayout_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectedProfile is not { } selected) { PresetStatus.Text = "请先选择布局"; return; }
+        Store([selected, .. App.Options.Profiles.Where(p => p != selected)], selected.Name, "已置顶，打开本页时优先选中");
+    }
 }
