@@ -37,6 +37,7 @@
                     <ListView x:Name="MarkList" MaxHeight="168" AutomationProperties.Name="临时书签" />
                     <Button Content="标记当前位置" Click="Capture_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="跳到选中书签" Click="Recall_Click" HorizontalAlignment="Stretch"/>
+                    <Button Content="把进度预览存为书签" Click="FromSlider_Click" HorizontalAlignment="Stretch"/>
                     <!-- actions -->
                 </StackPanel>
             </Expander>

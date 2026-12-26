@@ -60,4 +60,9 @@ public sealed partial class PlayerPage
     {
         if (MarkList.SelectedItem is Mark m) await GoToAsync(m.At);
     }
+
+    private void FromSlider_Click(object sender, RoutedEventArgs e)
+    {
+        AddMark(_length * (Position.Value / 100));
+    }
 }
