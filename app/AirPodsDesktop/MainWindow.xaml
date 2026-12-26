@@ -220,7 +220,12 @@
                                 <MenuFlyoutItem Text="打开蓝牙设置" Click="Bluetooth_Click" />
                                 <MenuFlyoutItem Text="暂停扫描 10 分钟" Click="SnoozeScan_Click" />
                                 <ToggleMenuFlyoutItem x:Name="PinWindow" Text="窗口置顶" Click="Pin_Click" />
+                                <MenuFlyoutSubItem Text="选择迷你视图">
+                                    <MenuFlyoutItem Text="正在播放" Tag="3" Click="MiniView_Click"/>
+                                    <MenuFlyoutItem Text="专注倒计时" Tag="2" Click="MiniView_Click"/>
+                                    <MenuFlyoutItem Text="仅播放栏" Tag="1" Click="MiniView_Click"/>
                                 <MenuFlyoutItem Text="迷你电量速览" Tag="0" Click="MiniView_Click"/>
+                                </MenuFlyoutSubItem>
                                 <MenuFlyoutItem Text="切换迷你窗口    Ctrl+M" Click="Compact_Click" />
                                 <MenuFlyoutItem Text="键盘快捷键    F1" Click="Help_Click" />
                                 <MenuFlyoutSubItem Text="外观">
