@@ -399,19 +399,26 @@ public sealed partial class MainWindow : Window
         ["控制 · 对话感知"] = "Control", ["诊断 · 运行日志"] = "Logs"
     };
 
-    private IEnumerable<string> Targets() => _destinations.Keys.Concat(Studio.Catalog.Items.Select(t => t.Key));
+    private IEnumerable<string> Targets(string input)
+    {
+        var query = input.Trim();
+        if (query.Length == 0) return [];
+        var pages = _destinations.Keys.Where(k => k.Contains(query, StringComparison.OrdinalIgnoreCase));
+        var tools = Studio.ToolIndex.Filter(Studio.Catalog.Items, Studio.ToolIndex.All, query,
+            App.Options.PinnedTools, [], false, false);
+        return pages.Concat(tools.Select(t => t.Key));
+    }
 
     private void Search_Changed(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
         if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
-            sender.ItemsSource = Targets().Where(k => k.Contains(sender.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+            sender.ItemsSource = Targets(sender.Text).Take(12).ToArray();
     }
 
     private void Search_Submitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
         if (string.IsNullOrWhiteSpace(args.QueryText)) return;
-        var match = args.ChosenSuggestion as string ?? Targets().FirstOrDefault(k =>
-            k.Contains(args.QueryText.Trim(), StringComparison.OrdinalIgnoreCase));
+        var match = args.ChosenSuggestion as string ?? Targets(args.QueryText).FirstOrDefault();
         if (match == null) return;
         sender.Text = "";
         if (!_destinations.TryGetValue(match, out var tag))
