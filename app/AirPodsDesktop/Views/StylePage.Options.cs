@@ -92,7 +92,12 @@ public sealed partial class StylePage
             reset.Click += (_, _) =>
             {
                 Change(option, option.DefaultValue);
-                Build();
+                if (ModifiedOnly.IsChecked != true && !Problem.IsOpen)
+                {
+                    if (editor is ComboBox box) box.SelectedIndex = option.DefaultValue;
+                    if (editor is ToggleSwitch toggle) toggle.IsOn = option.DefaultValue == 1;
+                    editor.Focus(FocusState.Keyboard);
+                }
             };
             Grid.SetColumn(reset, 2);
             row.Children.Add(reset);
@@ -121,7 +126,15 @@ public sealed partial class StylePage
         StyleNotice.Visibility = Visibility.Visible;
         StyleNotice.Text = $"{option.Title}  ·  {option.Label(App.Options)}" +
             (option.Section == "启动" ? "，下次打开应用时生效" : "");
-        if (ModifiedOnly.IsChecked == true) DispatcherQueue.TryEnqueue(Build);
+        if (ModifiedOnly.IsChecked == true && !option.Modified(App.Options))
+        {
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                if (!IsLoaded) return;
+                Build();
+                ModifiedOnly.Focus(FocusState.Keyboard);
+            });
+        }
     }
 
     private static FrameworkElement Header(string name, StyleOption[] items)
