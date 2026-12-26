@@ -176,20 +176,20 @@ public sealed partial class DevicePage : Page
         }
         if (previous?.ModelName != info.ModelName) ModelText.Text = info.ModelName;
 
-        if (previous?.Left.Percent != info.Left.Percent)
+        if (previous?.Left.Percent != info.Left.Percent || previous?.Left.IsCharging != info.Left.IsCharging)
         {
             LeftBatteryBar.Value = info.Left.IsAvailable ? info.Left.Percent : 0;
-            DrawMeter(LeftMeter, LeftBatteryBar, info.Left.Percent, "左耳");
+            DrawMeter(LeftMeter, LeftBatteryBar, info.Left.Percent, "左耳", info.Left.IsCharging);
         }
-        if (previous?.Right.Percent != info.Right.Percent)
+        if (previous?.Right.Percent != info.Right.Percent || previous?.Right.IsCharging != info.Right.IsCharging)
         {
             RightBatteryBar.Value = info.Right.IsAvailable ? info.Right.Percent : 0;
-            DrawMeter(RightMeter, RightBatteryBar, info.Right.Percent, "右耳");
+            DrawMeter(RightMeter, RightBatteryBar, info.Right.Percent, "右耳", info.Right.IsCharging);
         }
-        if (previous?.Case.Percent != info.Case.Percent)
+        if (previous?.Case.Percent != info.Case.Percent || previous?.Case.IsCharging != info.Case.IsCharging)
         {
             CaseBatteryBar.Value = info.Case.IsAvailable ? info.Case.Percent : 0;
-            DrawMeter(CaseMeter, CaseBatteryBar, info.Case.Percent, "充电盒");
+            DrawMeter(CaseMeter, CaseBatteryBar, info.Case.Percent, "充电盒", info.Case.IsCharging);
         }
 
         if (previous?.Left.Percent != info.Left.Percent || previous?.Left.IsCharging != info.Left.IsCharging)

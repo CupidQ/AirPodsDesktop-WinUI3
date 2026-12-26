@@ -9,7 +9,7 @@ namespace AirPodsDesktop.Views;
 public sealed partial class DevicePage
 {
 
-    private static void DrawMeter(Ellipse meter, ProgressRing system, int percent, string label)
+    private static void DrawMeter(Ellipse meter, ProgressRing system, int percent, string label, bool charging)
     {
         var value = Math.Clamp(percent, 0, 100);
         if (App.Options.NativeMeter)
@@ -21,7 +21,8 @@ public sealed partial class DevicePage
         system.Visibility = Visibility.Collapsed;
         meter.Visibility = value == 0 ? Visibility.Collapsed : Visibility.Visible;
         if (value <= 0) return;
-        meter.Stroke = (Brush)Application.Current.Resources[value == 100 ? "PowerOkBrush" : value <= 20 ? "PowerLowBrush" : "BrandBrush"];
+        if (charging) MotionFx.Fade(meter, .6f);
+        meter.Stroke = (Brush)Application.Current.Resources[charging || value == 100 ? "PowerOkBrush" : value <= 20 ? "PowerLowBrush" : "BrandBrush"];
         const double circumference = Math.PI * 86 / 6;
         meter.StrokeDashArray = new DoubleCollection { circumference * value / 100d, circumference + 1 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(meter, $"{label}电量 {value}%");
