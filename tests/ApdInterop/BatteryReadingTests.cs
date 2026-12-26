@@ -23,5 +23,16 @@ internal static class BatteryReadingTests
             Equal("右耳，电量 70%，充电中", BatteryReading.Right(d).AccessibleLabel);
             Equal("充电盒，尚未报告电量，已开盖", BatteryReading.Case(d).AccessibleLabel);
         });
+        check("The dashboard and warning gate agree for customized thresholds and wear-only mode", () =>
+        {
+            var p = new DesktopPreferences { LeftThreshold = 40, RightThreshold = 0, BoxThreshold = 30, WornAlertsOnly = true };
+            var d = new DeviceInfo(1, "test", new(30, false, true), new(10, false, true), new(20, false, false, true), -55);
+            Equal(true, BatteryReading.Left(d).Low(p));
+            Equal(false, BatteryReading.Right(d).Low(p));
+            Equal(true, BatteryReading.Case(d).Low(p));
+            Equal(false, (BatteryReading.Left(d) with { Worn = false }).Low(p));
+            Equal(false, (BatteryReading.Left(d) with { Charging = true }).Low(p));
+            Equal(false, BatteryReading.Case(d).Low(p with { CaseAlert = false }));
+        });
     }
 }

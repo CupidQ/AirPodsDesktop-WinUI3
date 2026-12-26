@@ -221,12 +221,13 @@ public sealed partial class DevicePage : Page
             if (BalanceTip.IsOpen) BalanceTip.Title = $"{(gap > 0 ? "右耳" : "左耳")}电量低 {Math.Abs(gap)} 个百分点，可先放回盒中充电";
         }
 
-        if (previous?.Case != info.Case || previous?.HasLowBattery != info.HasLowBattery)
+        if (previous?.Left != info.Left || previous?.Right != info.Right || previous?.Case != info.Case)
         {
-            var lowCase = info.Case.Percent is >= 0 and <= 20 && !info.Case.IsCharging;
-            if (!ChargeTip.IsOpen && (info.HasLowBattery || lowCase)) BringNotice(ChargeTip);
-            SetNotice(ChargeTip, info.HasLowBattery || lowCase);
-            ChargeTip.Title = lowCase ? (info.HasLowBattery ? "耳机和充电盒电量偏低" : "记得为充电盒充电") : "耳机电量偏低";
+            bool lowCase = BatteryReading.Case(info).Low(App.Options);
+            bool lowBuds = BatteryReading.Left(info).Low(App.Options) || BatteryReading.Right(info).Low(App.Options);
+            if (!ChargeTip.IsOpen && (lowBuds || lowCase)) BringNotice(ChargeTip);
+            SetNotice(ChargeTip, lowBuds || lowCase);
+            ChargeTip.Title = lowCase ? (lowBuds ? "耳机和充电盒电量偏低" : "记得为充电盒充电") : "耳机电量偏低";
         }
 
         // Only RSSI display is throttled; battery, lid and ear state stay immediate.

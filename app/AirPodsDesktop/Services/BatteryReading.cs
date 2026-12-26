@@ -29,4 +29,17 @@ internal readonly record struct BatteryReading(
             return $"{Name}，{power}，{State}{charging}";
         }
     }
+
+    public int Threshold(DesktopPreferences p)
+    {
+        var limits = BatteryAlerts.Limits(p);
+        return Kind switch { MetricKind.Left => limits.Left, MetricKind.Right => limits.Right, _ => limits.Case };
+    }
+
+    public bool Low(DesktopPreferences p)
+    {
+        int threshold = Threshold(p);
+        return threshold > 0 && Known && !Charging && Percent <= threshold &&
+            (!p.WornAlertsOnly || Kind == MetricKind.Case || Worn);
+    }
 }

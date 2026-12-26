@@ -41,13 +41,13 @@ public sealed partial class BatteryCell : UserControl
         Caption.FontSize = App.Options.LargeNumbers ? 26 : 20;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Surface, value.AccessibleLabel);
         ToolTipService.SetToolTip(Surface, value.AccessibleLabel);
+        UpdateColors(value);
         if (before?.Charging != value.Charging) Charging(Bolt, value.Charging);
         if (before?.Percent != value.Percent || before?.Charging != value.Charging)
         {
             Track.Visibility = App.Options.NativeMeter && value.Known ? Visibility.Collapsed : Visibility.Visible;
             NativeGauge.IsActive = value.Known && App.Options.NativeMeter;
             NativeGauge.Value = value.Known ? value.Percent : 0;
-            UpdateColors(value);
             DrawMeter(Meter, NativeGauge, value.Percent, value.Name, value.Charging);
         }
         if (before is not { } old) return;
@@ -99,7 +99,7 @@ public sealed partial class BatteryCell : UserControl
     private void UpdateColors(BatteryReading value)
     {
         var key = value.Charging || value.Percent == 100 ? "PowerOkBrush" :
-            value.Known && value.Percent <= 20 ? "PowerLowBrush" : "BrandBrush";
+            value.Low(App.Options) ? "PowerLowBrush" : "BrandBrush";
         Meter.Stroke = NativeGauge.Foreground = (Brush)Application.Current.Resources[key];
     }
 }
