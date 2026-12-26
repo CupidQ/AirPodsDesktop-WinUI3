@@ -29,6 +29,10 @@ public sealed partial class MainWindow
             3 => NavigationViewPaneDisplayMode.LeftMinimal, _ => NavigationViewPaneDisplayMode.Auto
         };
         NavView.OpenPaneLength = p.PaneSize switch { 1 => 190, 2 => 260, _ => 208 };
+        BottomBar.Padding = p.BarDensity switch
+        {
+            1 => new Thickness(8, 2, 8, 2), 2 => new Thickness(16, 14, 16, 14), _ => new Thickness(12, 8, 12, 8)
+        };
         // Apply more
     }
 }

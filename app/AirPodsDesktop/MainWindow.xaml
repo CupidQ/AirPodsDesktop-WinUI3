@@ -78,7 +78,7 @@
             </Frame>
             </Border>
         </NavigationView>
-        <Border Grid.Row="2" Background="{ThemeResource LayerFillColorDefaultBrush}"
+        <Border x:Name="BottomBar" Grid.Row="2" Background="{ThemeResource LayerFillColorDefaultBrush}"
                 BorderThickness="0,1,0,0" BorderBrush="{ThemeResource SoftStrokeBrush}" Padding="12,8">
             <Grid ColumnSpacing="8">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
