@@ -16,5 +16,16 @@ internal static class BookmarkTests
             Equal(a, b.Rows[1]);
             Equal(c, b.Rows[2]);
         });
+        check("Editing the second duplicate never changes the first", () =>
+        {
+            var b = new BookmarkBook();
+            var a = b.Add(default, "same")!;
+            var c = b.Add(default, "same")!;
+            var next = b.Rename(c, "  new  ")!;
+            Equal(a, b.Rows[0]);
+            Equal("new", b.Rows[1].Note);
+            Equal(c.Id, next.Id);
+            Equal(true, b.Rename(c, "stale") == null);
+        });
     }
 }

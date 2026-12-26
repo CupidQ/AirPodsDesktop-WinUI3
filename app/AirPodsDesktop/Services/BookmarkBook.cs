@@ -22,4 +22,14 @@ internal sealed class BookmarkBook
     }
 
     private void Set(IEnumerable<Mark> rows) => _rows = rows.OrderBy(x => x.At).ThenBy(x => x.Id).ToArray();
+
+    public Mark? Rename(Mark row, string note) => Update(row, row with { Note = note.Trim() });
+
+    private Mark? Update(Mark selected, Mark replacement)
+    {
+        if (!_rows.Contains(selected)) return null;
+        if (selected == replacement) return selected;
+        Set(_rows.Select(r => r == selected ? replacement : r));
+        return replacement;
+    }
 }
