@@ -21,6 +21,9 @@
                     <SolidColorBrush x:Key="AccentButtonBackground" Color="#BD1745" />
                     <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#BD1745" />
                     <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#BD1745" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#A4113B" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#891137" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#A4113B" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Default">
                     <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#FF809B" />
@@ -34,6 +37,9 @@
                     <SolidColorBrush x:Key="AccentButtonBackground" Color="#FF809B" />
                     <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#FF809B" />
                     <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#FF809B" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FF99AF" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#E96E88" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#FF99AF" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
                     <SolidColorBrush x:Key="PageBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
@@ -44,6 +50,9 @@
                     <SolidColorBrush x:Key="AccentButtonBackground" Color="{ThemeResource SystemColorHotlightColor}" />
                     <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="{ThemeResource SystemColorHotlightColor}" />
                     <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="{ThemeResource SystemColorHotlightColor}" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <Style x:Key="PageHeadingStyle" TargetType="TextBlock">
