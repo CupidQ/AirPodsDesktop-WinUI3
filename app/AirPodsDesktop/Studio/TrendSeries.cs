@@ -22,6 +22,7 @@ internal static class TrendSeries
                 1 => row.R >= 0 ? row.R : null,
                 2 => row.C >= 0 ? row.C : null,
                 3 => row.Known ? row.Gap : null,
+                4 => row.Known ? row.Weak : null,
                 _ => row.L >= 0 ? row.L : null
             };
             if (!value.HasValue) { previous = null; continue; }
