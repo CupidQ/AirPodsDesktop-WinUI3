@@ -62,4 +62,11 @@ public sealed partial class StylePage
         if (_previous != null) ApplyProfile(_previous);
         else PresetStatus.Text = "本页还没有切换布局";
     }
+
+    private void RenameLayout_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectedProfile is not { } selected) { PresetStatus.Text = "请先选择布局"; return; }
+        var name = PresetName.Text.Trim();
+        Store(App.Options.Profiles.Select(x => x == selected ? x with { Name = name } : x).ToArray(), name, "已更名");
+    }
 }
