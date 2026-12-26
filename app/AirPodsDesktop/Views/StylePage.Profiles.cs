@@ -126,4 +126,7 @@ public sealed partial class StylePage
 
     private void BuiltIn19_Click(object sender, RoutedEventArgs e) =>
         ApplyProfile(AppearanceProfile.Capture("安静阅读", new DesktopPreferences { Motion = 2, Material = 3, NoArt = true, NoSignal = true, HideScan = true, HideTracks = true, NoImbalance = true }));
+
+    private void BuiltIn20_Click(object sender, RoutedEventArgs e) =>
+        ApplyProfile(AppearanceProfile.Capture("单手触控", new DesktopPreferences { Navigation = 3, BarDensity = 2, VerticalTiles = true, MiniSize = 2, LargeNumbers = true }));
 }

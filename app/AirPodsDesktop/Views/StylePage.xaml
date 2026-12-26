@@ -22,6 +22,7 @@
                             <MenuFlyoutItem Text="小屏工作" Click="BuiltIn17_Click"/>
                             <MenuFlyoutItem Text="客厅远看" Click="BuiltIn18_Click"/>
                             <MenuFlyoutItem Text="安静阅读" Click="BuiltIn19_Click"/>
+                            <MenuFlyoutItem Text="单手触控" Click="BuiltIn20_Click"/>
                             <!-- quick -->
                         </MenuFlyout></Button.Flyout>
                     </Button>

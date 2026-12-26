@@ -190,6 +190,21 @@ try
         timer.ResetTotals();
         Equal(0, timer.CompletedRounds);
     });
+    Check("Layout scopes keep privacy and login preferences", () =>
+    {
+        var target = new DesktopPreferences { Material = 3, NoArt = true, StartPage = 2, MiniSize = 2 };
+        var current = new DesktopPreferences { StartHidden = true, CloseToTray = true, DisabledModules = ["indicator"] };
+        var snapshot = AppearanceProfile.Capture("layout", target);
+        var subset = snapshot.Apply(current, useLaunch: false, useBar: false);
+        Equal(3, subset.Material);
+        Equal(true, subset.NoArt);
+        Equal(0, subset.StartPage);
+        Equal(0, subset.MiniSize);
+        Equal(true, subset.StartHidden);
+        Equal(true, subset.CloseToTray);
+        Equal("indicator", subset.DisabledModules.Single());
+        Equal(2, snapshot.Differences(subset).Count());
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
