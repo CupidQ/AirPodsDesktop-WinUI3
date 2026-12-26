@@ -61,7 +61,7 @@ public sealed partial class PlayerPage
             var first = group.Items[0];
             bool multiple = group.Items.Count > 1;
             button.Content = multiple ? group.Items.Count.ToString() : new FontIcon { Glyph = "\uE840", FontSize = 13 };
-            string description = multiple ? $"{group.Items.Count} 条书签，起于 {Stamp(first.At)}" : first.ToString();
+            string description = multiple ? $"{group.Items.Count} 条书签  ·  {RangeLabel(group.Items)}" : first.ToString();
             ToolTipService.SetToolTip(button, description);
             AutomationProperties.SetName(button, description);
             AutomationProperties.SetHelpText(button, multiple ? "打开这一组，再选择书签" :
@@ -75,6 +75,13 @@ public sealed partial class PlayerPage
         if (_private || sender is not Button { Tag: ChapterGroup group } button) return;
         if (group.Items.Count == 1) await ActivateMarkAsync(group.Items[0]);
         else ShowGroup(button, group.Items);
+    }
+
+    private static string RangeLabel(IReadOnlyList<Mark> items)
+    {
+        var first = Stamp(items[0].At);
+        var last = Stamp(items[^1].At);
+        return first == last ? first : $"{first} – {last}";
     }
 
     private Flyout? _chapterMenu;
@@ -95,7 +102,9 @@ public sealed partial class PlayerPage
             ItemsSource = items, SelectionMode = ListViewSelectionMode.None, IsItemClickEnabled = true,
             MaxHeight = 252, Width = Math.Clamp(ActualWidth - 104, 192, 330)
         };
-        AutomationProperties.SetName(choices, "选择要前往的书签");
+        var label = $"{items.Count} 条书签  ·  {RangeLabel(items)}";
+        choices.Header = new TextBlock { Text = label, Style = (Style)Application.Current.Resources["SecondaryTextStyle"] };
+        AutomationProperties.SetName(choices, "选择书签 " + label);
         var menu = _chapterMenu = new Flyout { Content = choices };
         choices.ItemClick += async (_, args) =>
         {
