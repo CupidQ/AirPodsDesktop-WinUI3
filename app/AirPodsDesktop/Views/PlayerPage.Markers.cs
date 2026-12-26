@@ -320,4 +320,11 @@ public sealed partial class PlayerPage
     }
 
     private void FillTime_Click(object sender, RoutedEventArgs e) { TimeInput.Text = Stamp(_moment); TimeInput.Focus(FocusState.Keyboard); }
+
+    private void TimeInput_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
+    {
+        if (e.Key != Windows.System.VirtualKey.Enter) return;
+        e.Handled = true;
+        TimeInputGo_Click(sender, e);
+    }
 }
