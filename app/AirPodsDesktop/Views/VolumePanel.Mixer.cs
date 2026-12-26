@@ -13,6 +13,7 @@ public sealed partial class VolumePanel
 
     private void ClearMixer()
     {
+        ToolTipService.SetToolTip(Destination, null);
         _choices = [];
         _master = null;
         ActiveOnly.Visibility = Visibility.Collapsed;
@@ -82,6 +83,7 @@ public sealed partial class VolumePanel
 
     private void Choose(MixerChoice? item)
     {
+        if (item == null) ToolTipService.SetToolTip(Destination, null);
         _device = item?.Device;
         _undo = null;
         UndoLevel.Visibility = Visibility.Collapsed;

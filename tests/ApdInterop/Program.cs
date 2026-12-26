@@ -781,6 +781,13 @@ try
         Equal(true, SessionMixer.MasterNotice(new("speakers", .9f, false), app).Contains("核对"));
         Equal(true, SessionMixer.MasterNotice(new("headset", .5f, false), app).Contains("50%"));
     });
+    Check("Application undo cannot cross-session even with identical endpoint, mute and level", () =>
+    {
+        var a = new OutputStamp("endpoint", .52f, false, "a");
+        var undo = new VolumeUndo(0, a, 64);
+        Equal(false, undo.ValidFor(0, a with { Session = "b" }));
+        Equal(false, undo.ValidFor(0, a with { Session = null }));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

@@ -19,11 +19,8 @@ public sealed partial class VolumePanel : UserControl
     {
         if (mixer && Studio.Catalog.Enabled("mixer"))
         {
-            _perApplication = true;
             Role.SelectedIndex = 2;
-            MixerPicker.Visibility = MixerSettings.Visibility = ReturnMaster.Visibility = Visibility.Visible;
-            Refresh.Content = "刷新应用列表";
-            VolumeTitle.Text = "应用混音器";
+            SelectScope(2);
         }
     }
 
@@ -47,6 +44,7 @@ public sealed partial class VolumePanel : UserControl
             _lifetime?.Cancel();
             _lifetime?.Dispose();
             _lifetime = null;
+            Destination.Text = MixerInfo.Text = Level.Text = Status.Text = "";
             ClearMixer();
             _undo = null;
             _device = null;
@@ -60,6 +58,7 @@ public sealed partial class VolumePanel : UserControl
         if (edit != null && !IsLoaded) return;
         if (edit != null && edit.Application != _perApplication) return;
         if (_perApplication && !Studio.Catalog.Enabled("mixer")) return;
+        if (edit?.Application == true && _device?.Stamp != edit.Expected) return;
         if (_busy || _lifetime == null || !Studio.Catalog.Enabled("volume")) return;
         var token = _lifetime.Token;
         _busy = true;
@@ -141,8 +140,14 @@ public sealed partial class VolumePanel : UserControl
     {
         if (!IsLoaded || Role.SelectedIndex < 0 || _busy) return;
         _undo = null;
-        _role = Role.SelectedIndex % 2;
-        _perApplication = Role.SelectedIndex >= 2;
+        SelectScope(Role.SelectedIndex);
+        await UpdateAsync();
+    }
+
+    private void SelectScope(int index)
+    {
+        _role = index % 2;
+        _perApplication = index >= 2;
         Refresh.Content = _perApplication ? "刷新应用列表" : "刷新输出";
         VolumeTitle.Text = _perApplication ? "应用混音器" : "系统音量";
         MixerPicker.Visibility = _perApplication ? Visibility.Visible : Visibility.Collapsed;
@@ -153,7 +158,6 @@ public sealed partial class VolumePanel : UserControl
         Controls.Visibility = Visibility.Collapsed;
         Capabilities.Visibility = Visibility.Collapsed;
         Destination.Text = Status.Text = Level.Text = "";
-        await UpdateAsync();
     }
 
     private async void Mute_Click(object sender, RoutedEventArgs e)
