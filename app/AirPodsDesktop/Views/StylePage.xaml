@@ -12,10 +12,10 @@
                     <Button Content="保存当前布局" Click="CaptureLayout_Click"/>
                     <ComboBox x:Name="PresetBox" SelectionChanged="Layout_Changed" Header="已保存的布局" HorizontalAlignment="Stretch" PlaceholderText="暂无方案"/>
                     <TextBlock x:Name="PresetStatus" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
-                    <CheckBox x:Name="UseWindow" Content="包含窗口" IsChecked="True"/>
-                    <CheckBox x:Name="UseLaunch" Content="包含启动" IsChecked="True"/>
-                    <CheckBox x:Name="UseBar" Content="包含播放栏" IsChecked="True"/>
-                    <CheckBox x:Name="UseDevice" Content="包含设备面板" IsChecked="True"/>
+                    <CheckBox x:Name="UseWindow" Click="Scope_Click" Content="包含窗口" IsChecked="True"/>
+                    <CheckBox x:Name="UseLaunch" Click="Scope_Click" Content="包含启动" IsChecked="True"/>
+                    <CheckBox x:Name="UseBar" Click="Scope_Click" Content="包含播放栏" IsChecked="True"/>
+                    <CheckBox x:Name="UseDevice" Click="Scope_Click" Content="包含设备面板" IsChecked="True"/>
                     <Button Content="应用所选布局" Click="ApplyLayout_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="撤销布局切换" Click="UndoLayout_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="用上方名称重命名" Click="RenameLayout_Click" HorizontalAlignment="Stretch"/>

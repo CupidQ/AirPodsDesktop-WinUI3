@@ -104,7 +104,9 @@ public sealed partial class StylePage
     {
         if (Differences == null) return;
         if (SelectedProfile is not { } selected) { Differences.Text = ""; return; }
-        var delta = selected.Differences(App.Options).ToArray();
+        var scoped = selected.Apply(App.Options, useDevice: UseDevice.IsChecked == true, useBar: UseBar.IsChecked == true, useLaunch: UseLaunch.IsChecked == true, useWindow: UseWindow.IsChecked == true);
+        var delta = AppearanceProfile.Capture(selected.Name, scoped).Differences(App.Options).ToArray();
         Differences.Text = delta.Length == 0 ? "与当前布局一致" : $"{delta.Length} 处不同   ·   " + string.Join("、", delta);
     }
+    private void Scope_Click(object sender, RoutedEventArgs e) => PreviewLayout();
 }
