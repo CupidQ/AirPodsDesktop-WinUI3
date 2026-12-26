@@ -47,6 +47,7 @@ public sealed partial class FocusPage : Page
         RenderJournal();
         Phase.Text = Timer.Active ? "正在专注" : Timer.Duration > 0 ? "专注完成" : "准备好了";
         Time.Text = Timer.Duration > 0 ? Timer.Clock : Work == 0 ? "—" : $"{Work:00}:00";
+        Time.FontSize = Time.Text.Length > 5 ? 30 : 36;
         Launch.IsEnabled = !Timer.Active && ReadPlan(out _);
         Launch.Visibility = Timer.Active ? Visibility.Collapsed : Visibility.Visible;
         Finish.Visibility = Hold.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;

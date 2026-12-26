@@ -14,6 +14,7 @@ public sealed partial class FocusPage
     private void Stage_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         bool stack = e.NewSize.Width < 550;
+        Dial.Width = Dial.Height = Math.Clamp(e.NewSize.Width - 32, 120, stack ? 164 : 176);
         MiniLabel.Visibility = e.NewSize.Width < 390 ? Visibility.Collapsed : Visibility.Visible;
         Grid.SetColumnSpan(Dial, stack ? 2 : 1);
         Grid.SetColumn(Session, stack ? 0 : 1);
