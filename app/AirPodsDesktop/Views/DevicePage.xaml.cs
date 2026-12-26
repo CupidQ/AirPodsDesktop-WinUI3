@@ -85,9 +85,14 @@ public sealed partial class DevicePage : Page
     {
         UpdateActions();
         StatusText.Text = App.Core.ScanStatus.Message;
+        Render(null);
     }
 
-    private void OnSettings(object? sender, AppSettings settings) => UpdateActions();
+    private void OnSettings(object? sender, AppSettings settings)
+    {
+        UpdateActions();
+        if (_renderedState == null) ShowReadings(false);
+    }
 
     private void ClearRenderedState()
     {

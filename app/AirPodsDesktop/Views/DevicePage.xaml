@@ -80,6 +80,20 @@
                     </Viewbox>
                 </Grid>
             </Border>
+            <Border x:Name="SearchCard" Style="{StaticResource SurfaceStyle}">
+                <StackPanel Spacing="12">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border CornerRadius="16" Background="{ThemeResource HeroBrush}" Width="44" Height="44" VerticalAlignment="Top">
+                            <FontIcon x:Name="SearchIcon" Glyph="&#xE702;" Foreground="{ThemeResource BrandBrush}"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="5">
+                            <TextBlock x:Name="SearchHeadline" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                            <TextBlock x:Name="SearchHint" Style="{StaticResource SecondaryTextStyle}"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
             <HyperlinkButton x:Name="SetupLink" Content="第一次连接？查看引导" Click="OpenGuide_Click" Padding="0" Visibility="Collapsed"/>
             <Grid x:Name="PowerHeading" ColumnSpacing="12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
