@@ -19,20 +19,8 @@ public sealed partial class StylePage
         if (store.Status != PreferenceStore.State.Ready) Recovery.IsExpanded = true;
     }
 
-    private async Task<bool> ConfirmSettings(string title, string details)
-    {
-        var dialog = new ContentDialog
-        {
-            XamlRoot = XamlRoot, Title = title,
-            Content = new ScrollViewer
-            {
-                MaxHeight = 320,
-                Content = new TextBlock { Text = details, TextWrapping = TextWrapping.Wrap }
-            },
-            PrimaryButtonText = "继续", CloseButtonText = "取消", DefaultButton = ContentDialogButton.Close
-        };
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
-    }
+    private Task<bool> ConfirmSettings(string title, string details) =>
+        Dialogs.Confirm(this, title, details, "继续");
 
     private void SettingsLoaded()
     {
