@@ -14,6 +14,8 @@ public sealed partial class FocusPage
         if (!Timer.Journal || (!force && _newest == Timer.Log.LastOrDefault())) return;
         _newest = Timer.Log.LastOrDefault();
         IEnumerable<Entry> entries = Timer.Log.Reverse();
+        entries = entries.Where(r => r.Subject.Contains(Query.Text.Trim(), StringComparison.OrdinalIgnoreCase));
         RoundList.ItemsSource = entries.ToArray();
     }
+    private void Query_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) RenderJournal(true); }
 }
