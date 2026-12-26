@@ -9,6 +9,17 @@ public sealed partial class ComponentsPage : Page
     public ComponentsPage()
     {
         InitializeComponent();
+        var search = new Microsoft.UI.Xaml.Input.KeyboardAccelerator
+        {
+            Key = Windows.System.VirtualKey.F, Modifiers = Windows.System.VirtualKeyModifiers.Control
+        };
+        search.Invoked += (_, e) =>
+        {
+            e.Handled = true;
+            Find.Focus(FocusState.Keyboard);
+            Find.SelectAll();
+        };
+        KeyboardAccelerators.Add(search);
         Loaded += (_, _) => Render();
     }
 
@@ -19,6 +30,7 @@ public sealed partial class ComponentsPage : Page
         Scope.Text = paused == 0 ? "关闭组件会隐藏入口并停用相应任务。" :
             $"{paused} 个组件因依赖项暂停，启用所需组件后自动恢复。";
         Total.Text = $"已启用 {Catalog.Modules.Count(m => m.Enabled)} / {Catalog.Modules.Count}";
+        ResetFilters.Visibility = Filtering ? Visibility.Visible : Visibility.Collapsed;
         Cards.Children.Clear();
         var modules = Catalog.Modules.AsEnumerable();
         var terms = Find.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
@@ -70,4 +82,11 @@ public sealed partial class ComponentsPage : Page
     }
 
     private void CoreOnly_Click(object sender, RoutedEventArgs e) => Apply(Catalog.Modules.Select(m => m.Id));
+
+    private void ResetFilters_Click(object sender, RoutedEventArgs e)
+    {
+        Find.Text = "";
+        StateFilter.SelectedIndex = 0;
+        Find.Focus(FocusState.Keyboard);
+    }
 }
