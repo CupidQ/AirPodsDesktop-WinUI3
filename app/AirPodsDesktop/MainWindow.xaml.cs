@@ -249,7 +249,11 @@ public sealed partial class MainWindow : Window
 
     private void OnStateUpdated(object? sender, DeviceInfo? info)
     {
-        if (info != null) CancelNotice(NoticeKind.Lost);
+        if (info != null)
+        {
+            CancelNotice(NoticeKind.Lost);
+            if (!info.IsAnyInEar) CancelNotice(NoticeKind.Break);
+        }
         else
         {
             CancelNotice(NoticeKind.LowBattery);

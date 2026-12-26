@@ -57,7 +57,17 @@ public sealed partial class MainWindow
             _alerts.Reset();
             ClearNotices();
         }
-        else if (!p.FullAlert) _alerts.StopCharging();
+        else
+        {
+            if (!p.FullAlert)
+            {
+                _alerts.StopCharging();
+                CancelNotice(Services.NoticeKind.Charge);
+            }
+            if (!p.LostAlert) CancelNotice(Services.NoticeKind.Lost);
+            if (!p.BreakReminder) CancelNotice(Services.NoticeKind.Break);
+            if (!Studio.Catalog.Enabled("focus")) CancelNotice(Services.NoticeKind.Focus);
+        }
         if (!Studio.Catalog.Enabled("commands")) _recentCommands.Clear();
         VolumeButton.Visibility = Studio.Catalog.Enabled("volume") ? Visibility.Visible : Visibility.Collapsed;
         MiniVolume.Visibility = VolumeButton.Visibility;
