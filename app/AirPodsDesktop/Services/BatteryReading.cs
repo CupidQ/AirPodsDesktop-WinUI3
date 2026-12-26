@@ -42,4 +42,15 @@ internal readonly record struct BatteryReading(
         return threshold > 0 && Known && !Charging && Percent <= threshold &&
             (!p.WornAlertsOnly || Kind == MetricKind.Case || Worn);
     }
+
+    public string WarningRule(DesktopPreferences p)
+    {
+        int limit = Threshold(p);
+        if (limit <= 0) return "本项低电量提醒已关闭";
+        string scope = p.WornAlertsOnly && Kind != MetricKind.Case ? "仅佩戴时" : "未充电时";
+        if (!Known) return $"低电量线 {limit}%  ·  等待有效读数";
+        if (Charging) return $"低电量线 {limit}%  ·  充电期间不提醒";
+        if (Percent <= limit) return $"已到达 {limit}% 提醒线  ·  {scope}";
+        return $"距 {limit}% 提醒线还有 {Percent - limit} 个百分点  ·  {scope}";
+    }
 }

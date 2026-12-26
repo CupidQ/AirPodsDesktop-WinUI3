@@ -34,5 +34,13 @@ internal static class BatteryReadingTests
             Equal(false, (BatteryReading.Left(d) with { Charging = true }).Low(p));
             Equal(false, BatteryReading.Case(d).Low(p with { CaseAlert = false }));
         });
+        check("Cell rules expose percentage points and never turn unavailable values into a low warning", () =>
+        {
+            var d = new DeviceInfo(1, "test", new(30, false, true), new(0, true, false), new(-1, false, false, true), -55);
+            Equal(true, BatteryReading.Left(d).WarningRule(new()).Contains("10 个百分点"));
+            Equal(true, BatteryReading.Right(d).WarningRule(new()).Contains("充电期间"));
+            Equal(true, BatteryReading.Case(d).WarningRule(new()).Contains("等"));
+            Equal(true, BatteryReading.Left(d).WarningRule(new() { LeftThreshold = 0 }).Contains("已关闭"));
+        });
     }
 }

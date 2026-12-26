@@ -40,7 +40,7 @@ public sealed partial class BatteryCell : UserControl
         StateText.Text = value.State;
         Caption.FontSize = App.Options.LargeNumbers ? 26 : 20;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Surface, value.AccessibleLabel);
-        ToolTipService.SetToolTip(Surface, value.AccessibleLabel);
+        ToolTipService.SetToolTip(Surface, value.AccessibleLabel + "\n" + value.WarningRule(App.Options));
         UpdateColors(value);
         if (before?.Charging != value.Charging) Charging(Bolt, value.Charging);
         if (before?.Percent != value.Percent || before?.Charging != value.Charging)
