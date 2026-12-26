@@ -50,6 +50,11 @@ internal static partial class MotionFx
     public static void Arrive(FrameworkElement target, int delay = 0, float y = 10, float x = 0, float alpha = .3f)
     {
         if (!Ready(target)) return;
+        StartEntry(target, delay, y, x, alpha);
+    }
+
+    private static void StartEntry(FrameworkElement target, int delay, float y, float x, float alpha)
+    {
         float travel = new MotionPlan(App.Options).Travel;
         if (travel == 0f) { StartFade(target, alpha, delay); return; }
         x *= travel;
@@ -116,12 +121,23 @@ internal static partial class MotionFx
         visual.StartAnimation("Scale", pop);
     }
 
+    private static long _lastPage;
     public static void PageEntry(FrameworkElement target, bool back)
     {
         if (!Ready(target)) return;
         var plan = new MotionPlan(App.Options);
+        long now = Environment.TickCount64;
+        bool rapid = now - _lastPage < 200;
+        _lastPage = now;
+        if (rapid)
+        {
+            var visual = ElementCompositionPreview.GetElementVisual(target);
+            visual.StopAnimation("Translation");
+            StartFade(target, .83f, 0);
+            return;
+        }
         var (x, y) = plan.PageEntry(back, target.FlowDirection == FlowDirection.RightToLeft);
         if (x == 0 && y == 0) StartFade(target, .45f, 0);
-        else Arrive(target, y: y, x: x, alpha: .62f);
+        else StartEntry(target, 0, y, x, .62f);
     }
 }
