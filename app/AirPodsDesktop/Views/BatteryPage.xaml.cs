@@ -61,6 +61,7 @@ public sealed partial class BatteryPage : Page
         ShowAlertOptions();
         SingleEar.IsOn = App.Options.SingleEar;
         EarDetectionSwitch.IsOn = s.AutomaticEarDetection;
+        SingleEar.IsEnabled = PauseOnly.IsEnabled = Sensitivity.IsEnabled = s.AutomaticEarDetection;
         AutoStartSwitch.IsOn = s.AutoStart;
         PopupSwitch.IsOn = s.ShowPopupOnConnect;
         RssiMinBox.Value = s.RssiMin;
@@ -75,6 +76,7 @@ public sealed partial class BatteryPage : Page
             }
         }
         _loading = false;
+        ShowPlaybackPolicy();
     }
 
     private void SaveSettings(AppSettings settings)
@@ -181,6 +183,7 @@ public sealed partial class BatteryPage : Page
         try
         {
             App.SaveOptions(options);
+            ShowPlaybackPolicy();
             ShowAlertOptions();
             SettingsStatus.Text = "已保存";
         }

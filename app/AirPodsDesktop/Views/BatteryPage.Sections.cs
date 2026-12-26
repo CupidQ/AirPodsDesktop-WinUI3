@@ -42,4 +42,17 @@ public sealed partial class BatteryPage
             MotionFx.Arrive(_sections[index], y: 7, alpha: .65f);
         });
     }
+
+    private void ShowPlaybackPolicy()
+    {
+        if (!EarDetectionSwitch.IsOn)
+        {
+            PlaybackRule.Text = "入耳检测已关闭，下面的选择会保留到下次开启。";
+            return;
+        }
+        var p = App.Options;
+        string trigger = p.SingleEar ? "摘下最后一只" : "摘下任意一只";
+        string resume = p.PauseOnly ? "戴回后手动播放" : "两分钟内戴回可恢复原会话";
+        PlaybackRule.Text = $"{trigger} {p.DelayMs} 毫秒后暂停。{resume}。";
+    }
 }
