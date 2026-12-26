@@ -17,6 +17,8 @@ internal sealed class ThemeTrial
         return true;
     }
 
+    public bool IsOutdated(string current) => Active && _saved != current;
+
     public int Remaining(long now)
     {
         if (!Active || now < _start) return 0;

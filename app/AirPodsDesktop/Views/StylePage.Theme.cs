@@ -131,7 +131,7 @@ public sealed partial class StylePage
 
     private void ThemeSettingsChanged(object? sender, AppSettings settings)
     {
-        CompleteTheme(false);
+        if (_trial.IsOutdated(App.Core.GetTheme())) CompleteTheme(false);
         UpdateThemeChoices();
     }
 }

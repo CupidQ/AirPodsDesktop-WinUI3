@@ -33,5 +33,13 @@ internal static class AppearanceTests
             t.Preview("light", "light", 11);
             Equal(false, t.Active);
         });
+        check("Unrelated preferences cannot terminate a theme trial", () =>
+        {
+            var t = new ThemeTrial();
+            t.Preview("system", "light", 100);
+            Equal(false, t.IsOutdated("system"));
+            Equal(true, t.IsOutdated("dark"));
+            Equal(null, t.Finish("dark", 1100, true));
+        });
     }
 }
