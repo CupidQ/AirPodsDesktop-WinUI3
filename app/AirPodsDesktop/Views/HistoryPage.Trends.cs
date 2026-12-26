@@ -43,6 +43,12 @@ public sealed partial class HistoryPage
             $"{_points[0].At:HH:mm:ss} — {_points[^1].At:HH:mm:ss}  ·  {_points.Sum(p => p.Count)} 个采样";
         if (_points.Length == 0) return;
         var (low, high, unit) = Domain;
+        if (ScaleTrend.IsChecked == true)
+        {
+            int min = _points.Min(p => p.Low), max = _points.Max(p => p.High);
+            low = Math.Max(low, min - 1);
+            high = Math.Max(low + 1, Math.Min(high, max + 1));
+        }
         TrendInfo.Text += $"  ·  最低 {_points.Min(p => p.Low)}{unit}  ·  最高 {_points.Max(p => p.High)}{unit}";
         TrendInfo.Text += $"  ·  纵轴 {low} 至 {high}{unit}";
         var end = _rows[^1].At;
@@ -71,4 +77,5 @@ public sealed partial class HistoryPage
             TrendPlot.Children.Add(line);
         }
     }
+    private void ScaleTrend_Click(object sender, RoutedEventArgs e) => PlotTrend();
 }
