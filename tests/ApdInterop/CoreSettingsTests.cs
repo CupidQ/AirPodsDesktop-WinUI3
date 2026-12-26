@@ -67,5 +67,18 @@ internal static class CoreSettingsTests
             }
             Equal(-12, Native.apd_decide_settings(0, 0));
         });
+        check("Unreadable filters pause discovery without directing to radio permissions", () =>
+        {
+            foreach (int code in new[] { -10, -11, -12, -14, -15 })
+            {
+                var status = new ScanStatus(code);
+                Equal(false, status.CanRetry);
+                Equal(true, status.SettingsBlocked);
+                Equal(SearchAction.Settings, ScanPrompt.For(false, status).Action);
+                Equal(CoreSettings.Message(code), status.Message);
+            }
+            Equal(false, new ScanStatus(-100).SettingsBlocked);
+            Equal(false, new ScanStatus(-2).SettingsBlocked);
+        });
     }
 }
