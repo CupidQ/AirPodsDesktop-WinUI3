@@ -17,6 +17,7 @@ public sealed partial class DevicePage : Page
     public DevicePage()
     {
         InitializeComponent();
+        InitializeSearch();
         StepJump.ItemsSource = GuideSteps.Select(x => x.Title).ToArray();
         Guide.Visibility = Studio.Catalog.Enabled("setup") ? Visibility.Visible : Visibility.Collapsed;
         Guide.Expanding += (_, _) => GuideAt(_guideStep);
@@ -60,6 +61,7 @@ public sealed partial class DevicePage : Page
         {
             _guideEpoch++;
             Array.Clear(_checks);
+            _waitTimer.Stop();
             App.Core.StateUpdated -= OnState;
             App.Core.Lost -= OnLost;
             App.Core.ScannerStatusChanged -= OnScannerStatus;

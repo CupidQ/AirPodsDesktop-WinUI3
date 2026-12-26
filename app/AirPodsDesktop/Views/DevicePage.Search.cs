@@ -10,6 +10,12 @@ public sealed partial class DevicePage
     {
         PowerHeading.Visibility = BatteryTiles.Visibility = found ? Visibility.Visible : Visibility.Collapsed;
         SearchCard.Visibility = found ? Visibility.Collapsed : Visibility.Visible;
+        if (found || !App.Core.IsScannerRunning)
+        {
+            _waitTimer.Stop();
+            SearchWait.Visibility = Visibility.Collapsed;
+        }
+        else if (!_waitTimer.IsEnabled && SearchWait.Visibility != Visibility.Visible) _waitTimer.Start();
         if (!found)
         {
             var settings = App.Core.GetSettings();
@@ -88,5 +94,19 @@ public sealed partial class DevicePage
     internal void RefreshPrompt()
     {
         if (_renderedState == null) ShowReadings(false);
+    }
+
+    private readonly DispatcherTimer _waitTimer = new() { Interval = TimeSpan.FromSeconds(15) };
+
+    private void InitializeSearch()
+    {
+        _waitTimer.Tick += (_, _) =>
+        {
+            _waitTimer.Stop();
+            if (!IsLoaded || _renderedState != null || !App.Core.IsScannerRunning) return;
+            SearchWait.Text = "还没有收到广播。若耳机已经配对，请尝试合盖后重新打开，或暂时断开其他正在使用它的设备。";
+            SearchWait.Visibility = Visibility.Visible;
+            MotionFx.Arrive(SearchWait, y: 5);
+        };
     }
 }
