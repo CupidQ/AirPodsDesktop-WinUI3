@@ -14,6 +14,7 @@ public sealed partial class PlayerPage : Page
         public override string ToString() => Name;
     }
 
+    private Session? _subscribed;
     private Session? Current => (Sources.SelectedItem as Choice)?.Source;
     private int _revision;
     private bool _busy;
@@ -23,7 +24,7 @@ public sealed partial class PlayerPage : Page
     {
         InitializeComponent();
         Loaded += async (_, _) => await RefreshAsync();
-        Unloaded += (_, _) => { _revision++; _manager = null; };
+        Unloaded += (_, _) => { _revision++; Subscribe(null); Cover.Source = null; _manager = null; };
     }
 
     private async Task RefreshAsync()
@@ -52,6 +53,7 @@ public sealed partial class PlayerPage : Page
         TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
         Cover.Source = null;
         Artist.Text = "";
+        Subscribe(Current);
         if (Current is { } s) _ = MetadataAsync(s, _revision);
         UpdateActions();
     }
@@ -106,4 +108,38 @@ public sealed partial class PlayerPage : Page
         }
         catch { if (revision == _revision) Message.Text = "当前播放器未提供媒体信息"; }
     }
+
+    private void Subscribe(Session? target)
+    {
+        try
+        {
+            if (_subscribed is { } old)
+            {
+                old.MediaPropertiesChanged -= MediaChanged;
+                old.PlaybackInfoChanged -= StatusChanged;
+            }
+        }
+        catch { /* the playback process has exited */ }
+        _subscribed = target;
+        if (target == null) return;
+        try
+        {
+            target.MediaPropertiesChanged += MediaChanged;
+            target.PlaybackInfoChanged += StatusChanged;
+        }
+        catch { Message.Text = "无法监听更新，可以手动刷新。"; }
+    }
+
+    private void MediaChanged(Session s, MediaPropertiesChangedEventArgs args) =>
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!IsLoaded || !ReferenceEquals(Current, s)) return;
+            TrackName.Text = s.SourceAppUserModelId;
+            Artist.Text = "";
+            Cover.Source = null;
+            _ = MetadataAsync(s, ++_revision);
+        });
+
+    private void StatusChanged(Session s, PlaybackInfoChangedEventArgs args) =>
+        DispatcherQueue.TryEnqueue(() => { if (IsLoaded && ReferenceEquals(Current,s)) UpdateActions(); });
 }
