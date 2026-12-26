@@ -35,6 +35,20 @@ namespace AirPodsDesktop
                 UpdateTrayTooltip(fake);
                 await Task.Delay(850);
                 await RenderPreview("device");
+                int writes = 0;
+                var output = new OutputVolume(request =>
+                {
+                    if (request.Level.HasValue || request.Mute.HasValue)
+                        Interlocked.Increment(ref writes);
+                    return new(new(new("mock", .35f, false), "测试输出", 2, 101), null);
+                });
+                var volume = new Views.VolumePanel(output);
+                var flyout = new Flyout { Content = volume };
+                flyout.ShowAt(VolumeButton);
+                await volume.ProbePreview();
+                flyout.Hide();
+                if (writes != 0) throw new InvalidOperationException("Preview submitted a volume change");
+                Note("APD_UI volume_preview");
                 App.Core.SimulateScan(false);
                 foreach (var item in NavView.MenuItems.Concat(NavView.FooterMenuItems).OfType<NavigationViewItem>())
                 {
@@ -153,6 +167,24 @@ namespace AirPodsDesktop.Views
             ReadTrend();
             if (_points.Length > 0 || Readout.Text.Length > 0) throw new InvalidOperationException("Chart not cleared");
             TrendCard.IsExpanded = false;
+        }
+    }
+}
+
+namespace AirPodsDesktop.Views
+{
+    public sealed partial class VolumePanel
+    {
+        internal async Task ProbePreview()
+        {
+            for (int i = 0; i < 40 && (!IsLoaded || _device == null || _busy); i++) await Task.Delay(50);
+            if (_device?.Stamp.Level != 35) throw new InvalidOperationException("Volume panel failed to load");
+            Preview.Value = 90;
+            if (!Apply.IsEnabled || ConfirmLouder.Visibility != Visibility.Visible)
+                throw new InvalidOperationException("Missing large increase warning");
+            Reset_Click(this, new RoutedEventArgs());
+            if (Apply.IsEnabled || Preview.Value != 35)
+                throw new InvalidOperationException("Reset did not restore the preview");
         }
     }
 }
