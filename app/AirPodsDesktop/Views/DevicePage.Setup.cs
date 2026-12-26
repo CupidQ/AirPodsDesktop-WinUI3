@@ -76,4 +76,14 @@ public sealed partial class DevicePage
         }
         return "请根据提示手动核对本步骤。";
     }
+
+    private async void JumpSetting_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (!await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:bluetooth")))
+                SetupDetail.Text = "请在 Windows 设置中打开蓝牙与设备。";
+        }
+        catch { SetupDetail.Text = "系统暂时无法打开设置，请手动进入。"; }
+    }
 }
