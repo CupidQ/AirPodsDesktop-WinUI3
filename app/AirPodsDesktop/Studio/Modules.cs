@@ -3,6 +3,10 @@ namespace AirPodsDesktop.Studio;
 internal sealed record Module(string Id, string Name, string Detail, Func<IEnumerable<Tool>>? Tools = null, bool Samples = false)
 {
     public bool Enabled => Catalog.Enabled(Id);
+    public bool Suspended => !Enabled && !App.Options.DisabledModules.Contains(Id);
+    public string[] Missing => ModulePolicy.Parents(Id).Where(parent => !Catalog.Enabled(parent)).ToArray();
+    public bool ContainsTool(string key) => Tools != null && key.StartsWith(Name + " · ", StringComparison.Ordinal);
+    public int Pins => App.Options.PinnedTools.Count(ContainsTool);
 }
 
 internal static partial class Catalog
