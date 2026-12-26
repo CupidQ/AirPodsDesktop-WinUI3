@@ -58,8 +58,8 @@ public sealed partial class FocusPage : Page
         Launch.Visibility = Timer.Active ? Visibility.Collapsed : Visibility.Visible;
         Finish.Visibility = Hold.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
         Reapply.IsEnabled = !Timer.Active;
-        foreach (var field in Plan.Children.OfType<Control>()) field.IsEnabled = !Timer.Active;
-        WearOnly.IsEnabled = true;
+        GoalName.IsEnabled = SavePlan.IsEnabled = Reload.IsEnabled = !Timer.Active;
+        Quiet.IsEnabled = PauseMedia.IsEnabled = !Timer.Active;
         if (Timer.Active) WearOnly.IsChecked = Timer.WearOnly;
         if (_lastShownClock != Time.Text)
         {

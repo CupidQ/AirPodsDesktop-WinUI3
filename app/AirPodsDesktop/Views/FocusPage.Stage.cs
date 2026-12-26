@@ -15,6 +15,7 @@ public sealed partial class FocusPage
     {
         bool stack = e.NewSize.Width < 550;
         bool narrow = e.NewSize.Width < 480;
+        Defaults.Orientation = e.NewSize.Width < 300 ? Orientation.Vertical : Orientation.Horizontal;
         Parameters.ColumnSpacing = narrow ? 0 : 12;
         Parameters.RowSpacing = narrow ? 10 : 0;
         var boxes = new[] { Minutes, Cycles, Rest };

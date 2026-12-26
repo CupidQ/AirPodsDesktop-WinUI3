@@ -100,6 +100,7 @@ public sealed partial class FocusPage
 
     private void SavePlan_Click(object sender, RoutedEventArgs e)
     {
+        PlanStatus.Visibility = Visibility.Visible;
         if (!ReadPlan(out var plan)) { PlanStatus.Text = "请填写整数时长和轮数。"; return; }
         try
         {
@@ -116,6 +117,7 @@ public sealed partial class FocusPage
 
     private void Reload_Click(object sender, RoutedEventArgs e)
     {
+        PlanStatus.Visibility = Visibility.Visible;
         Minutes.Value = App.Options.FocusWork;
         Cycles.Value = App.Options.FocusCycles;
         Rest.Value = App.Options.FocusRest;

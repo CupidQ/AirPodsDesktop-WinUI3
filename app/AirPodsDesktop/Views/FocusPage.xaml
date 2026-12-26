@@ -80,7 +80,7 @@
                     <ComboBoxItem Content="深度聆听 · 2 × 50 分钟"/>
                 </ComboBox>
             </Grid>
-            <StackPanel x:Name="Plan" Spacing="12">
+            <StackPanel x:Name="Plan" Spacing="14">
                 <Grid x:Name="Parameters" ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -97,15 +97,21 @@
                     <NumberBox x:Name="Rest" Header="轮间休息（分钟）" Minimum="0" Maximum="60" Value="5"
                                ToolTipService.ToolTip="设为 0 可连续专注" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed"/>
                 </Grid>
-                <CheckBox x:Name="WearOnly" Click="WearOnly_Click" Content="仅在佩戴耳机时累计专注时间"/>
-                <CheckBox x:Name="PauseMedia" Content="每轮专注结束时暂停系统当前播放器"/>
-                <CheckBox x:Name="Quiet" Content="只显示倒计时，不发送专注通知"/>
-                <TextBlock Text="系统挂起或超过 10 秒无响应后自动暂停。退出应用将结束计时。" Style="{StaticResource SecondaryTextStyle}"/>
-                <TextBlock x:Name="Estimate" FontWeight="SemiBold"/>
-                <TextBox x:Name="GoalName" Header="本轮任务（选填，仅留在本次回顾）" MaxLength="48"/>
-                <Button Content="设为默认计划" Click="SavePlan_Click"/>
-                <TextBlock x:Name="PlanStatus" Style="{StaticResource SecondaryTextStyle}"/>
-                <Button Content="恢复已保存的计划" Click="Reload_Click"/>
+                <TextBlock x:Name="Estimate" Style="{StaticResource SecondaryTextStyle}"/>
+                <TextBox x:Name="GoalName" PlaceholderText="本次任务（选填，仅在本次运行中保留）" MaxLength="48" AutomationProperties.Name="本次任务"/>
+                <Expander x:Name="Options" Header="佩戴、播放与提醒" HorizontalAlignment="Stretch">
+                    <StackPanel Spacing="6">
+                        <CheckBox x:Name="WearOnly" Click="WearOnly_Click" Content="仅在佩戴耳机时累计专注时间"/>
+                        <CheckBox x:Name="PauseMedia" Content="每轮结束时暂停系统当前播放器"/>
+                        <CheckBox x:Name="Quiet" Content="仅显示计时，不发送专注通知"/>
+                        <TextBlock Text="系统挂起或超过 10 秒无响应后自动暂停。退出应用会结束本次计划。" Style="{StaticResource SecondaryTextStyle}"/>
+                    </StackPanel>
+                </Expander>
+                <StackPanel x:Name="Defaults" Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="SavePlan" Content="设为默认计划" Click="SavePlan_Click"/>
+                    <Button x:Name="Reload" Content="恢复默认值" Click="Reload_Click"/>
+                </StackPanel>
+                <TextBlock x:Name="PlanStatus" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
                 <Expander Header="预计时间表" HorizontalAlignment="Stretch">
                     <TextBlock x:Name="Schedule" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
                 </Expander>
