@@ -5,6 +5,16 @@
         <StackPanel MaxWidth="760" Spacing="16">
             <TextBlock Text="个性化" Style="{StaticResource PageHeadingStyle}" />
             <InfoBar x:Name="Problem" Severity="Error" />
+            <Button Content="恢复默认外观">
+                <Button.Flyout>
+                    <Flyout x:Name="ResetFlyout">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="保留播放、提醒和收藏设置。"/>
+                            <Button Content="确认恢复" Click="Reset_Click"/>
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
             <StackPanel x:Name="Sections" Spacing="12"/>
         </StackPanel>
     </ScrollViewer>
