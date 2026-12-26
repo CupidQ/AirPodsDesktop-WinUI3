@@ -14,6 +14,7 @@ public sealed partial class BatteryPage : Page
     public BatteryPage()
     {
         InitializeComponent();
+        SetupThresholds();
         Loaded += (_, _) =>
         {
             App.Core.StateUpdated += OnState;

@@ -94,6 +94,14 @@
                     <TextBlock Text="电量与休息提醒" FontSize="18" FontWeight="SemiBold" />
                     <TextBlock x:Name="LimitsText" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
                     <ToggleSwitch x:Name="CaseAlert" Header="充电盒低电量" OnContent="提醒盒电量" OffContent="仅提醒耳机" Toggled="Alerts_Toggled" />
+                    <Expander x:Name="CellOptions" Header="分别设置低电量线" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <StackPanel Spacing="10">
+                            <ComboBox x:Name="LeftLine" Header="左耳" HorizontalAlignment="Stretch"/>
+                            <ComboBox x:Name="RightLine" Header="右耳" HorizontalAlignment="Stretch"/>
+                            <ComboBox x:Name="BoxLine" Header="充电盒" HorizontalAlignment="Stretch"/>
+                            <TextBlock Text="单独的提醒线会覆盖默认值。电量通常按 10% 一档上报。" Style="{StaticResource SecondaryTextStyle}"/>
+                        </StackPanel>
+                    </Expander>
                     <ToggleSwitch x:Name="FullAlert" Header="耳机充满通知" OnContent="从充电到双耳满电时提醒" OffContent="不通知" Toggled="Alerts_Toggled" />
                     <ToggleSwitch x:Name="QuietNight" Header="夜间免打扰" OnContent="22:00 至次日 08:00 静音" OffContent="全天允许通知" Toggled="Alerts_Toggled" />
                     <ToggleSwitch x:Name="BreakReminder" Header="连续佩戴一小时提醒" OnContent="提醒摘下耳机休息" OffContent="不提醒" Toggled="Alerts_Toggled" />
