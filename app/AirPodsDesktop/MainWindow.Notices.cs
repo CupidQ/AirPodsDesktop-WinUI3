@@ -45,12 +45,16 @@ public sealed partial class MainWindow
         PresentNext();
     }
 
+    private long _trayReady;
+
     private void PresentNext()
     {
+        if (Environment.TickCount64 < _trayReady) return;
         if (_notices.Take(Environment.TickCount64) is not { } item) return;
-        if ((!AppWindow.IsVisible || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
+        if ((_restoreSize != null || !AppWindow.IsVisible || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
             && _tray.Notify(item.Title, item.Detail))
         {
+            _trayReady = Environment.TickCount64 + 5000;
             _notices.Dismiss();
             return;
         }
