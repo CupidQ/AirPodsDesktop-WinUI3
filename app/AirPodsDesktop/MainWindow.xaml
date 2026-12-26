@@ -225,6 +225,22 @@
                     </Button>
                 </StackPanel>
             </Grid>
+            <Border Grid.Row="1" x:Name="MiniDiscovery" Background="{ThemeResource SurfaceBrush}" CornerRadius="14"
+                    BorderBrush="{ThemeResource SoftStrokeBrush}" BorderThickness="1" Padding="14,8" Visibility="Collapsed">
+                <Grid VerticalAlignment="Center" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="44" Height="44" CornerRadius="22" Background="{ThemeResource HeroBrush}" VerticalAlignment="Center">
+                        <FontIcon x:Name="MiniRadio" Glyph="&#xE702;" FontSize="21" Foreground="{ThemeResource BrandBrush}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
+                        <TextBlock x:Name="MiniAdvice" Style="{StaticResource SecondaryTextStyle}" MaxLines="2" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
+                        <HyperlinkButton x:Name="MiniDiscover" Content="查看设备" Padding="0,2" Click="MiniDiscover_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
             <Grid Grid.Row="1" x:Name="MiniCells" ColumnSpacing="6">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             </Grid>
