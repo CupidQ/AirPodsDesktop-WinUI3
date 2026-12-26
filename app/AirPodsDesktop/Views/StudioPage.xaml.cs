@@ -47,6 +47,7 @@ public sealed partial class StudioPage : Page
     {
         _revision++;
         var item = Library.SelectedItem as Tool;
+        GroupBadge.Text = item?.Group ?? "";
         Heading.Text = item?.Name ?? "未找到工具";
         Interval.Visibility = item?.Group == "信号分析" || item?.Group == "充电检查" || item?.Group == "佩戴节奏" || item?.Group == "续航分析" ? Visibility.Visible : Visibility.Collapsed;
         Interval.SelectedIndex = Catalog.WindowSeconds switch { 30 => 0, 1800 => 2, 7200 => 3, _ => 1 };
@@ -179,6 +180,11 @@ public sealed partial class StudioPage : Page
     private async void Batch_Click(object sender, RoutedEventArgs args)
     {
         Live.IsOn = false;
+        _showList = false;
+        LayoutTools();
+        Chart.Visibility = Changes.Visibility = ResultTime.Visibility = Visibility.Collapsed;
+        _last = null;
+        KeepBaseline.IsChecked = false;
         var items = Library.Items.OfType<Tool>().Where(t => t.ReadOnly).Take(8).ToArray();
         Batch.IsEnabled = false;
         var revision = ++_revision;
@@ -195,6 +201,7 @@ public sealed partial class StudioPage : Page
             if (revision != _revision) return;
             Result.Text = report.Count == 0 ? "没有可批量检查的项目" : string.Join("\n\n", report);
             Heading.Text = "批量检查";
+            GroupBadge.Text = $"{items.Length} 项只读检查";
             Scroller.ChangeView(null, 0, null, true);
         }
         finally

@@ -10,9 +10,17 @@
             <StackPanel Spacing="10">
             <ComboBox x:Name="Section" HorizontalAlignment="Stretch" SelectionChanged="Section_Changed" AutomationProperties.Name="工具类别" />
             <TextBox x:Name="Keyword" PlaceholderText="查找工具或功能" AutomationProperties.Name="工具关键词" TextChanged="Keyword_Changed" />
-            <Button Content="清除本次工具记录" Click="Forget_Click" />
+            <Grid>
+                <Button Content="批量检查" x:Name="Batch" Click="Batch_Click" ToolTipService.ToolTip="最多检查前八个只读工具" />
+                <Button Content="更多" HorizontalAlignment="Right">
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem Text="清除本次工具记录" Click="Forget_Click" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+            </Grid>
             <TextBlock x:Name="ListLabel" Style="{StaticResource SecondaryTextStyle}" />
-            <Button x:Name="Batch" Click="Batch_Click" Content="检查当前列表的前 8 个只读工具" />
             <ListView x:Name="Library" KeyDown="Library_KeyDown" SelectionChanged="Selected" AutomationProperties.Name="所有工具" MaxHeight="440" IsItemClickEnabled="True" ItemClick="Library_Click">
                     <ListView.ItemTemplate>
                         <DataTemplate>
@@ -28,6 +36,7 @@
         <ScrollViewer x:Name="Scroller" Grid.Row="1" Grid.Column="1" HorizontalContentAlignment="Stretch">
             <Border Background="{ThemeResource HeroBrush}" CornerRadius="18" Padding="20">
                 <StackPanel Spacing="12">
+                    <TextBlock x:Name="GroupBadge" FontWeight="SemiBold" Foreground="{ThemeResource BrandBrush}"/>
                     <TextBlock x:Name="Heading" FontWeight="SemiBold" FontSize="22" TextWrapping="Wrap" />
                     <TextBlock x:Name="ResultTime" Style="{StaticResource SecondaryTextStyle}" Visibility="Collapsed" />
                     <TextBlock x:Name="Hint" Style="{StaticResource SecondaryTextStyle}" />
