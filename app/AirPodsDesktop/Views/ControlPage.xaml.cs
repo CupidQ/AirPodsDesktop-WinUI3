@@ -67,6 +67,7 @@ public sealed partial class ControlPage : Page
         if (state.Phase != "connected" || _snapshot?.Device?.Path != state.Device?.Path) _previousMode = null;
         else if (state.ListeningMode != null && _snapshot?.ListeningMode is int previous && previous != state.ListeningMode)
             _previousMode = previous;
+        UpdateModeCard(_snapshot, state);
         _snapshot = state;
         if (state.Phase == "connected" && state.Device != null) _lastDevice = state.Device;
         _rendering = true;
