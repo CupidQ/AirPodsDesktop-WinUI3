@@ -47,5 +47,17 @@ internal static class ChapterTests
             Equal(0, ChapterLayout.Arrange(notes.Rows, default, 600).Count);
             Equal(0, ChapterLayout.Arrange(notes.Rows, TimeSpan.FromHours(1), double.NaN).Count);
         });
+        check("Very close future marks are not skipped; reverse ignores current playback jitter", () =>
+        {
+            var b = new BookmarkBook();
+            var a = b.Add(TimeSpan.FromSeconds(3), "a")!;
+            b.Add(TimeSpan.FromSeconds(3.9), "b");
+            var c = b.Add(TimeSpan.FromSeconds(4.1), "c")!;
+            var at = TimeSpan.FromSeconds(4);
+            Equal(a, ChapterLayout.Adjacent(b.Rows, at, false)!);
+            Equal(c, ChapterLayout.Adjacent(b.Rows, at, true)!);
+            Equal(true, ChapterLayout.Adjacent(b.Filter("b"), at, true) == null);
+            Equal(true, ChapterLayout.Adjacent(b.Rows, TimeSpan.MaxValue, true) == null);
+        });
     }
 }

@@ -53,4 +53,15 @@ internal static class ChapterLayout
         }
         return new(start, end);
     }
+
+    public static Mark? Adjacent(IEnumerable<Mark> visible, TimeSpan position, bool forward)
+    {
+        Mark? before = null;
+        foreach (var mark in visible)
+        {
+            if (mark.At > position) return forward ? mark : before;
+            if (mark.At < position && position - mark.At >= TimeSpan.FromSeconds(1)) before = mark;
+        }
+        return forward ? null : before;
+    }
 }

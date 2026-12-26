@@ -126,6 +126,14 @@ public sealed partial class PlayerPage
         menu.ShowAt(button);
     }
 
+    private async Task StepChapterAsync(bool forward)
+    {
+        var rows = MarkList.Items.OfType<Mark>();
+        var target = ChapterLayout.Adjacent(rows, _moment, forward);
+        if (target != null) await ActivateMarkAsync(target);
+        else Message.Text = forward ? "后面没有标记" : "前面没有标记";
+    }
+
     private async Task ActivateMarkAsync(Mark mark)
     {
         if (!IsLoaded || !_surfaceVisible || _private || !App.Media.CanReveal || !_marks.Contains(mark)) return;
