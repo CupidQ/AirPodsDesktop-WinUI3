@@ -83,6 +83,7 @@ public sealed partial class MainWindow : Window
         UpdateScanButton();
         Shortcut(Windows.System.VirtualKey.B, ToggleScanning);
         Shortcut(Windows.System.VirtualKey.M, ToggleMini);
+        Shortcut(Windows.System.VirtualKey.P, () => _ = App.Playback.SendAsync(PlayerCommand.Toggle));
         Shortcut(Windows.System.VirtualKey.F1, ShowHelp, Windows.System.VirtualKeyModifiers.None);
         NavView.SelectedItem = NavView.MenuItems[0];
         ContentFrame.Navigated += (_, _) => NavView.IsBackEnabled = ContentFrame.CanGoBack;
@@ -347,7 +348,7 @@ public sealed partial class MainWindow : Window
                 XamlRoot = RootGrid.XamlRoot,
                 RequestedTheme = RootGrid.ActualTheme,
                 Title = "键盘快捷键",
-                Content = "Ctrl+K    搜索功能\nCtrl+1    我的设备\nCtrl+2    电量与偏好\nCtrl+3    耳机控制\nCtrl+4    诊断日志\nCtrl+5    本次使用\nAlt+←    返回上一页\nCtrl+B    切换扫描\nCtrl+M    迷你窗口\nF1           显示此帮助",
+                Content = "Ctrl+K    搜索功能\nCtrl+1    我的设备\nCtrl+2    电量与偏好\nCtrl+3    耳机控制\nCtrl+4    诊断日志\nCtrl+5    本次使用\nAlt+←    返回上一页\nCtrl+B    切换扫描\nCtrl+M    迷你窗口\nCtrl+P    播放或暂停\nF1           显示此帮助",
                 CloseButtonText = "关闭"
             }.ShowAsync();
         }
@@ -378,5 +379,11 @@ public sealed partial class MainWindow : Window
         tip.ShowAt(MoreButton);
         await Task.Delay(1800);
         tip.Hide();
+    }
+
+    private void Transport_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement element && Enum.TryParse<PlayerCommand>(element.Tag?.ToString(), out var command))
+            _ = App.Playback.SendAsync(command);
     }
 }

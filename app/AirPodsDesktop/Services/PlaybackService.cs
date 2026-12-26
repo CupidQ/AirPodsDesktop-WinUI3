@@ -16,6 +16,7 @@ internal sealed class PlaybackService
         {
             PlayerCommand.Play => await session.TryPlayAsync(),
             PlayerCommand.Pause => await session.TryPauseAsync(),
+            PlayerCommand.Toggle => await session.TryTogglePlayPauseAsync(),
             _ => false
         };
     }
