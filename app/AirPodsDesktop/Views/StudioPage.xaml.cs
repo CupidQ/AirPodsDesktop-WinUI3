@@ -32,6 +32,7 @@ public sealed partial class StudioPage : Page
         if (Section.SelectedIndex == 1) tools = tools.Where(t => App.Options.PinnedTools.Contains(t.Key));
         if (Section.SelectedIndex == 2) tools = tools.Where(t => Recent.Contains(t.Key)).OrderBy(t => Recent.IndexOf(t.Key));
         if (Section.SelectedIndex > 2) tools = tools.Where(t => t.Group == (string)Section.SelectedItem);
+        if (SafeOnly.IsChecked) tools = tools.Where(t => t.ReadOnly);
         foreach (var token in Keyword.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             tools = tools.Where(t => t.Key.Contains(token, StringComparison.OrdinalIgnoreCase) || t.Hint.Contains(token, StringComparison.OrdinalIgnoreCase));
         if (Section.SelectedIndex != 2) tools = tools.OrderByDescending(t => App.Options.PinnedTools.Contains(t.Key));
@@ -127,9 +128,11 @@ public sealed partial class StudioPage : Page
     internal void OpenRequested()
     {
         if (Requested is not { } key) return;
+        SafeOnly.IsChecked = false;
         Requested = null;
         Section.SelectedIndex = 0;
         Keyword.Text = "";
+        Populate();
         Library.SelectedItem = Catalog.Items.FirstOrDefault(t => t.Key == key);
         if (Library.SelectedItem != null) Library.ScrollIntoView(Library.SelectedItem);
         Scroller.ChangeView(null, 0, null, true);
@@ -290,4 +293,6 @@ public sealed partial class StudioPage : Page
         if (_compact) { _showList = false; LayoutTools(); }
         Scroller.ChangeView(null, 0, null, true);
     }
+
+    private void Filter_Click(object sender, RoutedEventArgs e) => Populate();
 }

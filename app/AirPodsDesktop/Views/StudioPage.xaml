@@ -15,6 +15,7 @@
                 <Button Content="更多" HorizontalAlignment="Right">
                     <Button.Flyout>
                         <MenuFlyout>
+                            <ToggleMenuFlyoutItem Text="只看只读检查" x:Name="SafeOnly" Click="Filter_Click" />
                             <MenuFlyoutItem Text="清除本次工具记录" Click="Forget_Click" />
                         </MenuFlyout>
                     </Button.Flyout>
