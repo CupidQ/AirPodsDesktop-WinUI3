@@ -17,6 +17,7 @@ public sealed partial class MainWindow
         if (ContentFrame.Content is Views.StylePage style) style.CancelThemePreview();
         UpdateCaptionInsets();
         if (_miniMode == 2 && !Studio.Catalog.Enabled("focus")) _miniMode = 0;
+        if (_miniMode != 0) ClearMiniCells();
         MiniDiscovery.Visibility = Visibility.Collapsed;
         MiniFocus.Visibility = _miniMode == 2 ? Visibility.Visible : Visibility.Collapsed;
         MiniMedia.Visibility = _miniMode == 3 ? Visibility.Visible : Visibility.Collapsed;
@@ -56,6 +57,13 @@ public sealed partial class MainWindow
     private BatteryCell[]? _miniCells;
     private uint? _miniDevice;
 
+    private void ClearMiniCells()
+    {
+        if (_miniCells == null || _miniDevice == null) return;
+        foreach (var tile in _miniCells) tile.Clear();
+        _miniDevice = null;
+    }
+
     private void RenderMiniCells()
     {
         if (_miniMode != 0 || !_restoreSize.HasValue) return;
@@ -63,7 +71,7 @@ public sealed partial class MainWindow
         MiniDiscovery.Visibility = Show(_stripInfo == null);
         if (_stripInfo is not { } info)
         {
-            if (_miniCells != null) foreach (var tile in _miniCells) tile.Clear();
+            ClearMiniCells();
             MiniAdvice.Text = App.Core.IsScannerRunning ? "打开充电盒或戴上耳机，靠近这台电脑。" : "扫描已暂停，不再显示上次的电量。";
             MiniDiscover.Content = App.Core.IsScannerRunning ? "查看查找进度" : "开始扫描";
             MiniRadio.Glyph = App.Core.IsScannerRunning ? "\uE702" : "\uE769";
@@ -87,7 +95,6 @@ public sealed partial class MainWindow
                 MiniDiscover.Content = "取消重试";
             }
             ToolTipService.SetToolTip(MiniAdvice, MiniAdvice.Text);
-            _miniDevice = null;
             return;
         }
         if (_miniCells == null)
@@ -111,6 +118,12 @@ public sealed partial class MainWindow
         _miniCells[0].Show(BatteryReading.Left(info), same);
         _miniCells[1].Show(BatteryReading.Right(info), same);
         _miniCells[2].Show(BatteryReading.Case(info), same);
+        if (!same && !App.Options.StaticMini && !App.Options.StaticBattery)
+        {
+            MotionFx.Arrive(_miniCells[0], left * 35, y: 6);
+            MotionFx.Arrive(_miniCells[1], (1 - left) * 35, y: 6);
+            MotionFx.Arrive(_miniCells[2], 70, y: 6);
+        }
     }
 
     private static void ChangeReading(TextBlock text, string next)

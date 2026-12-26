@@ -503,6 +503,7 @@ public sealed partial class MainWindow : Window
             _miniMedia.Clear();
             _miniVersion++;
             MiniTitle.Text = MiniByline.Text = "";
+            ClearMiniCells();
             MiniPanel.Visibility = Visibility.Collapsed;
             NavView.Visibility = Visibility.Visible;
             if (ContentFrame.Content is PlayerPage page) page.SetPlayerVisible(true);
