@@ -106,9 +106,15 @@ public sealed partial class PlayerPage
         choices.Header = new TextBlock { Text = label, Style = (Style)Application.Current.Resources["SecondaryTextStyle"] };
         AutomationProperties.SetName(choices, "选择书签 " + label);
         var menu = _chapterMenu = new Flyout { Content = choices };
+        menu.Opened += (_, _) =>
+        {
+            if (_private || !ReferenceEquals(_chapterMenu, menu)) return;
+            if (MarkList.SelectedItem is Mark selected && items.Contains(selected)) choices.ScrollIntoView(selected);
+            if (button.FocusState == FocusState.Keyboard) choices.Focus(FocusState.Keyboard);
+        };
         choices.ItemClick += async (_, args) =>
         {
-            if (!ReferenceEquals(_chapterMenu, menu) || args.ClickedItem is not Mark mark) return;
+            if (!ReferenceEquals(_chapterMenu, menu) || args.ClickedItem is not Mark mark || !items.Contains(mark)) return;
             menu.Hide();
             await ActivateMarkAsync(mark);
         };
