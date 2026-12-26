@@ -53,7 +53,7 @@ internal sealed class PlaybackService
 
     private async Task ChangeAsync(bool worn, int revision)
     {
-        await Task.Delay(650);
+        await Task.Delay(Math.Clamp(App.Options.DelayMs, 250, 1500));
         if (revision != _revision) return;
         await _gate.WaitAsync();
         try

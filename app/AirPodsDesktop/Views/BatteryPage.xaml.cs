@@ -39,6 +39,7 @@ public sealed partial class BatteryPage : Page
         _loading = true;
         var s = App.Core.GetSettings();
         PauseOnly.IsOn = App.Options.PauseOnly;
+        Sensitivity.SelectedIndex = App.Options.DelayMs switch { 250 => 0, 1500 => 2, _ => 1 };
         SingleEar.IsOn = App.Options.SingleEar;
         EarDetectionSwitch.IsOn = s.AutomaticEarDetection;
         LowLatencySwitch.IsOn = false;
@@ -167,5 +168,11 @@ public sealed partial class BatteryPage : Page
             LoadSettings();
             SettingsStatus.Text = $"设置未保存：{error.Message}";
         }
+    }
+
+    private void Delay_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loading && Sensitivity.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out var delay))
+            SaveDesktop(App.Options with { DelayMs = delay });
     }
 }

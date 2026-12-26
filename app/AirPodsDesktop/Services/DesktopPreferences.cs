@@ -6,6 +6,7 @@ internal sealed record DesktopPreferences
 {
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
+    public int DelayMs { get; init; } = 650;
 
     private static string FilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AirPodsDesktop", "desktop.json");

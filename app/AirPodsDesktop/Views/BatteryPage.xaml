@@ -75,6 +75,11 @@
                     <TextBlock Text="智能播放" FontSize="18" FontWeight="SemiBold"/>
                     <ToggleSwitch x:Name="SingleEar" Header="单耳模式" OnContent="摘下最后一只时暂停" OffContent="摘下任意一只时暂停" Toggled="Playback_Toggled" />
                     <ToggleSwitch x:Name="PauseOnly" Header="仅自动暂停" OnContent="戴回后手动播放" OffContent="允许自动恢复" Toggled="Playback_Toggled" />
+                    <ComboBox x:Name="Sensitivity" Header="摘戴稳定时间" HorizontalAlignment="Stretch" SelectionChanged="Delay_Changed">
+                        <ComboBoxItem Content="灵敏 · 250 毫秒" Tag="250" />
+                        <ComboBoxItem Content="均衡 · 650 毫秒" Tag="650" />
+                        <ComboBoxItem Content="防误触 · 1.5 秒" Tag="1500" />
+                    </ComboBox>
                 </StackPanel>
             </Border>
             <Expander Header="实验性功能" HorizontalAlignment="Stretch">
