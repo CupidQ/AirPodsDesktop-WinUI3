@@ -144,5 +144,24 @@ internal static class ScanTests
             policy.Stopped(0, new(2), true, false);
             Equal(false, policy.Waiting);
         });
+        check("One attempt per deadline, increasing delays, finite end", () =>
+        {
+            var policy = new ScanRetry();
+            policy.Started(0);
+            long now = 10;
+            foreach (var delay in new[] { 3000, 10000, 30000 })
+            {
+                policy.Stopped(now, new(2), true, false);
+                policy.Stopped(now+500, new(2), true, false);
+                now += delay;
+                Equal(false, policy.TakeDue(now - 1));
+                Equal(true, policy.TakeDue(now));
+                Equal(false, policy.TakeDue(now));
+            }
+            policy.Stopped(now, new(-3), true, false);
+            Equal(3, policy.Attempts);
+            Equal(true, policy.Exhausted);
+            Equal(false, policy.TakeDue(now + 100000));
+        });
     }
 }
