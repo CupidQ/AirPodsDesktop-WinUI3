@@ -43,6 +43,7 @@ public sealed partial class MainWindow
         if (reason != QuietHours.Reason.None && !(kind == NoticeKind.Focus && reason == QuietHours.Reason.Focusing)) return;
         _notices.Offer(new(kind, title, detail, Environment.TickCount64));
         PresentNext();
+        UpdatePending();
     }
 
     private long _trayReady;
@@ -70,6 +71,7 @@ public sealed partial class MainWindow
             _ => "\uE823"
         };
         BatteryNotice.Visibility = Visibility.Visible;
+        UpdatePending();
         _hideNotice = App.Options.NoticeSeconds == 0 ? long.MaxValue :
             Environment.TickCount64 + App.Options.NoticeSeconds * 1000L;
     }
@@ -111,6 +113,7 @@ public sealed partial class MainWindow
         if (_notices.Count == 0 && _notices.Current == null) return;
         bool visible = _notices.Current?.Kind == kind;
         _notices.Cancel(kind);
+        UpdatePending();
         if (visible) HideNotice();
     }
 
@@ -125,5 +128,11 @@ public sealed partial class MainWindow
         HideNotice();
         _notices.Dismiss();
         PresentNext();
+    }
+
+    private void UpdatePending()
+    {
+        PendingNotices.Text = _notices.Count == 0 ? "" : $"+{_notices.Count}";
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PendingNotices, $"另有 {_notices.Count} 条待处理提醒");
     }
 }
