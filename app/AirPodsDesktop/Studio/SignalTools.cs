@@ -59,5 +59,19 @@ internal static partial class Catalog
             $"{(g.Key ? "佩戴" : "未佩戴")}   {g.Average(r => r.Signal):0.0} dBm · {g.Count()} 点"))));
         yield return new(group, "开盖信号对照", "查看开盖与合盖条件下信号的差别", () => Measure(rows => string.Join("\n", rows.GroupBy(r => r.Device.Case.IsLidOpened).Select(g =>
             $"{(g.Key ? "开盖" : "合盖")}   {g.Min(r => r.Signal)} 至 {g.Max(r => r.Signal)} dBm · 中位 {g.Select(r => r.Signal).Order().ElementAt(g.Count()/2)} dBm"))));
+        yield return new(group, "实测恢复速度", "统计从低于 −75 到回升至 −65 dBm 的采样跨度", () => Measure(rows => {
+            DateTimeOffset? since = null;
+            var times = new List<double>();
+            foreach (var row in rows)
+            {
+                if (row.Signal < -75) since ??= row.At;
+                if (row.Signal >= -65 && since is { } low)
+                {
+                    times.Add((row.At - low).TotalSeconds);
+                    since = null;
+                }
+            }
+            return $"完整恢复 {times.Count} 次 · " + (times.Count == 0 ? "暂无用时" : $"平均 {times.Average():0.0} 秒");
+        }));
     }
 }
