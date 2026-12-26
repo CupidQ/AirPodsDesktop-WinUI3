@@ -25,6 +25,12 @@ public sealed partial class MainWindow
         MiniPickFocus.Visibility = MoreMiniFocus.Visibility;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(Transport,
             Studio.Catalog.Enabled("mediaInfo") ? "Ctrl+P 播放或暂停，右键或 Ctrl+I 查看正在播放" : "Ctrl+P 播放或暂停");
+        // A disappearing tab stop should land on the menu that now contains its action.
+        bool restoreFocus = (!plan.Tracks && (PreviousTrack.FocusState == FocusState.Keyboard ||
+            NextTrack.FocusState == FocusState.Keyboard)) ||
+            (!plan.Volume && VolumeButton.FocusState == FocusState.Keyboard) ||
+            (!plan.Scan && ScanToggle.FocusState == FocusState.Keyboard) ||
+            (!plan.NowPlaying && QuickPlaying.FocusState == FocusState.Keyboard);
         if (_bar == plan) return;
         _bar = plan;
         TransportGrid.ColumnDefinitions[2].Width = plan.Center ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
@@ -38,6 +44,7 @@ public sealed partial class MainWindow
         StripDevice.Visibility = Show(plan.Name);
         StripIcon.Visibility = Show(plan.DeviceIcon);
         QuickPlaying.Visibility = Show(plan.NowPlaying);
+        if (restoreFocus) MoreButton.Focus(FocusState.Keyboard);
     }
 
     private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
