@@ -1070,6 +1070,16 @@ try
         store.Save(p);
         Equal(true, store.Load().Profiles.Single().Apply(existing) == (existing with { NoArt = true, Motion = 2 }));
     });
+    Check("Separate motion and mini scopes can be applied without altering the window or transport", () =>
+    {
+        var layout = AppearanceProfile.Capture("fine", new()
+            { NoPulse = true, Material = 2, HideScan = true, MiniSize = 2 });
+        var result = layout.Apply(new(), useWindow: false, useBar: false, useMotion: true, useMini: true);
+        Equal(true, result.NoPulse);
+        Equal(2, result.MiniSize);
+        Equal(0, result.Material);
+        Equal(false, result.HideScan);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

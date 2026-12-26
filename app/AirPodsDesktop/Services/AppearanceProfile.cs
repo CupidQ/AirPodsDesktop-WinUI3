@@ -43,16 +43,18 @@ internal sealed record AppearanceProfile(string Name)
     }
 
     public DesktopPreferences Apply(DesktopPreferences current, bool useDevice = true, bool useBar = true,
-        bool useLaunch = true, bool useWindow = true)
+        bool useLaunch = true, bool useWindow = true, bool? useMotion = null, bool? useMini = null)
     {
         foreach (var option in StyleOption.All)
         {
             bool include = option.Section switch
             {
                 "设备面板" => useDevice,
-                "播放栏" or "迷你视图" => useBar,
+                "播放栏" => useBar,
+                "迷你视图" => useMini ?? useBar,
                 "启动" => useLaunch,
-                "窗口" or "动画" => useWindow,
+                "窗口" => useWindow,
+                "动画" => useMotion ?? useWindow,
                 _ => false
             };
             if (include && Read(option) is { } value && option.Read(current) != value) current = option.Change(current, value);

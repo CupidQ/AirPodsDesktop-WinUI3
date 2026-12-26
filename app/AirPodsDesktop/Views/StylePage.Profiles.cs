@@ -45,7 +45,7 @@ public sealed partial class StylePage
     private void ApplyProfile(AppearanceProfile profile, bool restore = false)
     {
         var previous = App.Options;
-        Save(restore ? profile.Apply(previous) : profile.Apply(previous, useDevice: UseDevice.IsChecked == true, useBar: UseBar.IsChecked == true, useLaunch: UseLaunch.IsChecked == true, useWindow: UseWindow.IsChecked == true));
+        Save(restore ? profile.Apply(previous) : Scoped(profile));
         if (Problem.IsOpen) return;
         _previous = AppearanceProfile.Capture("上次布局", previous);
         Build();
@@ -105,7 +105,7 @@ public sealed partial class StylePage
     {
         if (Differences == null) return;
         if (SelectedProfile is not { } selected) { Differences.Text = ""; return; }
-        var scoped = selected.Apply(App.Options, useDevice: UseDevice.IsChecked == true, useBar: UseBar.IsChecked == true, useLaunch: UseLaunch.IsChecked == true, useWindow: UseWindow.IsChecked == true);
+        var scoped = Scoped(selected);
         var delta = AppearanceProfile.Capture(selected.Name, scoped).Differences(App.Options).ToArray();
         Differences.Text = delta.Length == 0 ? "与当前布局一致" : $"{delta.Length} 处不同   ·   " + string.Join("、", delta);
     }
@@ -129,4 +129,9 @@ public sealed partial class StylePage
 
     private void BuiltIn20_Click(object sender, RoutedEventArgs e) =>
         ApplyProfile(AppearanceProfile.Capture("单手触控", new DesktopPreferences { Navigation = 3, BarDensity = 2, VerticalTiles = true, MiniSize = 2, LargeNumbers = true }));
+
+    private DesktopPreferences Scoped(AppearanceProfile profile) =>
+        profile.Apply(App.Options, useDevice: UseDevice.IsChecked == true, useBar: UseBar.IsChecked == true,
+            useLaunch: UseLaunch.IsChecked == true, useWindow: UseWindow.IsChecked == true,
+            useMotion: UseMotion.IsChecked == true, useMini: UseMini.IsChecked == true);
 }
