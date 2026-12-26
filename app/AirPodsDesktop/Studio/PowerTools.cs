@@ -84,5 +84,13 @@ internal static partial class Catalog
                 ("充电盒",r.C,r.Device.Case.IsCharging) }.Where(x=>x.Item2 is >= 0 and < 100 && !x.Item3).OrderBy(x=>x.Item2);
             return list.Any() ? string.Join(" → ", list.Select(x=>$"{x.Item1} {x.Item2}%")) : "没有可排序的待充设备";
         }));
+        yield return new(group, "单耳接力建议", "按剩余电量和当前充电状态推荐可用一侧", () => Measure(rows => {
+            var r=rows[^1];
+            if (!r.Known) return "等待双耳电量";
+            if (r.Device.Left.IsCharging && r.Device.Right.IsCharging) return "双耳均在充电";
+            if (r.Gap == 0 && !r.Charging) return "双耳均衡，可以任选一侧";
+            bool left = !r.Device.Left.IsCharging && (r.Device.Right.IsCharging || r.L > r.R);
+            return (left ? r.L : r.R) == 0 ? "请先补电" : left ? $"可使用左耳 {r.L}%" : $"可使用右耳 {r.R}%";
+        }));
     }
 }
