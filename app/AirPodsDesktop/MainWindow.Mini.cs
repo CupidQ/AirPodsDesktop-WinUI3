@@ -74,6 +74,18 @@ public sealed partial class MainWindow
                 MiniAdvice.Text = App.Core.ScanStatus.Message;
                 MiniDiscover.Content = "查看解决方法";
             }
+            if (_scanPause.Active)
+            {
+                MiniHeading.Text = "定时暂停";
+                MiniAdvice.Text = $"预计在 {DateTimeOffset.Now.Add(_scanPause.Remaining(Environment.TickCount64)):HH:mm} 恢复扫描";
+                MiniDiscover.Content = "立即恢复";
+            }
+            else if (_retry.Waiting)
+            {
+                MiniHeading.Text = "等待自动重试";
+                MiniAdvice.Text = RetrySchedule.Text;
+                MiniDiscover.Content = "取消重试";
+            }
             ToolTipService.SetToolTip(MiniAdvice, MiniAdvice.Text);
             _miniDevice = null;
             return;
@@ -208,6 +220,7 @@ public sealed partial class MainWindow
 
     private void MiniDiscover_Click(object sender, RoutedEventArgs e)
     {
+        if (_retry.Waiting) { CancelRetry(); MiniReadings(); return; }
         if (App.Core.IsScannerRunning || App.Core.ScanStatus.Code != 0) SelectPage("Device");
         else ToggleScanning();
     }
