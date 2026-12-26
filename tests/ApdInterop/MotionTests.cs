@@ -50,5 +50,14 @@ internal static class MotionTests
                 Equal(true, Math.Abs(amplitude - (peak - 1)) < .0001);
             }
         });
+        check("Page navigation reverses correctly for history and alternate reading directions", () =>
+        {
+            var p = new MotionPlan(new() { Motion = 3 });
+            Equal((18f, 0f), p.PageEntry(false, false));
+            Equal((-18f, 0f), p.PageEntry(true, false));
+            Equal((-18f, 0f), p.PageEntry(false, true));
+            Equal((0f, -12f), new MotionPlan(new()).PageEntry(true, false));
+            Equal((0f, 0f), new MotionPlan(new() { Motion = 1 }).PageEntry(false, true));
+        });
     }
 }

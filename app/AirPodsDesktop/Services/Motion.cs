@@ -115,4 +115,13 @@ internal static partial class MotionFx
         Timing(pop, 390, delay);
         visual.StartAnimation("Scale", pop);
     }
+
+    public static void PageEntry(FrameworkElement target, bool back)
+    {
+        if (!Ready(target)) return;
+        var plan = new MotionPlan(App.Options);
+        var (x, y) = plan.PageEntry(back, target.FlowDirection == FlowDirection.RightToLeft);
+        if (x == 0 && y == 0) StartFade(target, .45f, 0);
+        else Arrive(target, y: y, x: x, alpha: .62f);
+    }
 }

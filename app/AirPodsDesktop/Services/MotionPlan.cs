@@ -35,4 +35,15 @@ internal readonly record struct MotionPlan(DesktopPreferences Options)
         double first = Math.Acos(Damping) / Math.Sqrt(1 - Damping * Damping);
         return (float)((peak - 1) * w * Math.Exp(first * Damping));
     }
+
+    public (float X, float Y) PageEntry(bool back, bool rtl)
+    {
+        float direction = back ? -1 : 1;
+        return Options.Motion switch
+        {
+            3 => (direction * (rtl ? -18 : 18), 0),
+            0 => (0, direction * 12),
+            _ => (0, 0)
+        };
+    }
 }

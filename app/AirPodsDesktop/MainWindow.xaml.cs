@@ -154,7 +154,11 @@ public sealed partial class MainWindow : Window
         {
             1 => "Battery", 2 => "Control", 3 => "History", 4 => "Studio", 5 => "Logs", _ => "Device"
         });
-        ContentFrame.Navigated += (_, _) => UpdateHistoryButtons();
+        ContentFrame.Navigated += (_, args) =>
+        {
+            UpdateHistoryButtons();
+            MotionFx.PageEntry(ContentFrame, args.NavigationMode == Microsoft.UI.Xaml.Navigation.NavigationMode.Back);
+        };
         UpdateHistoryButtons();
 
         _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -223,17 +227,7 @@ public sealed partial class MainWindow : Window
             };
             if (ContentFrame.CurrentSourcePageType != page)
             {
-                Microsoft.UI.Xaml.Media.Animation.NavigationTransitionInfo transition = App.Options.Motion switch
-                {
-                    3 => new Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionInfo
-                    { Effect = Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionEffect.FromRight },
-                    2 => new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo(),
-                    1 => new Microsoft.UI.Xaml.Media.Animation.EntranceNavigationTransitionInfo(),
-                    _ => new Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionInfo
-                    { Effect = Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionEffect.FromBottom }
-                };
-                if (!MotionFx.Enabled) transition = new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo();
-                ContentFrame.Navigate(page, null, transition);
+                ContentFrame.Navigate(page, null, new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
                 if (ContentFrame.BackStack.Count > 24) ContentFrame.BackStack.RemoveAt(0);
             }
         }
@@ -352,8 +346,7 @@ public sealed partial class MainWindow : Window
     private void GoBack()
     {
         if (!ContentFrame.CanGoBack) return;
-        if (MotionFx.Enabled) ContentFrame.GoBack();
-        else ContentFrame.GoBack(new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
+        ContentFrame.GoBack(new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
         SelectPage(ContentFrame.CurrentSourcePageType.Name.Replace("Page", ""));
     }
 
