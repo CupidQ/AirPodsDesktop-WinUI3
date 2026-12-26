@@ -127,6 +127,10 @@ impl SettingsStore {
         self.inner.lock().preview()
     }
 
+    pub fn decide(&self, token: u64, apply: bool) -> Result<Option<Settings>, Issue> {
+        self.inner.lock().decide(token, apply)
+    }
+
     pub fn replace(&self, settings: Settings) -> Result<Settings, Issue> {
         self.inner.lock().save(settings)
     }

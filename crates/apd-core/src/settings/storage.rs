@@ -156,7 +156,35 @@ impl Store {
         Ok(info)
     }
 
+    pub fn decide(&mut self, token: u64, apply: bool) -> Result<Option<Settings>, Issue> {
+        if self.pending.as_ref().is_none_or(|p| p.token != token) {
+            return Err(Issue::Changed);
+        }
+        let Some(pending) = self.pending.take() else {
+            return Err(Issue::Changed);
+        };
+        if !apply {
+            return Ok(None);
+        }
+        let path = self.path.as_deref().ok_or(Issue::Unavailable)?;
+        if let Some(directory) = path.parent() {
+            fs::create_dir_all(directory)?;
+        }
+        let _guard = lock(path)?;
+        if read(path)? != pending.original {
+            return Err(Issue::Changed);
+        }
+        if pending.repair {
+            return Err(Issue::Invalid);
+        }
+        self.bytes = pending.original;
+        self.value = pending.next;
+        self.issue = None;
+        Ok(Some(self.value.clone()))
+    }
+
     pub fn save(&mut self, next: Settings) -> Result<Settings, Issue> {
+        self.pending = None;
         if let Some(problem) = self.issue {
             return Err(problem);
         }
