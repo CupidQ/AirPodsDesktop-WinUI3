@@ -39,3 +39,26 @@ pub(super) fn decode(bytes: &[u8]) -> Result<Settings, Issue> {
     serde_json::from_slice(bytes.strip_prefix(&[239, 187, 191]).unwrap_or(bytes))
         .map_err(|_| Issue::Invalid)
 }
+
+pub(super) fn write(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    if bytes.len() > LIMIT {
+        return Err(io::ErrorKind::InvalidData.into());
+    }
+    if let Some(directory) = path.parent() {
+        fs::create_dir_all(directory)?;
+    }
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let id = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let temp = path.with_extension(format!("{}.{id}.tmp", std::process::id()));
+    let mut file = File::create_new(&temp)?;
+    let result = (|| {
+        file.write_all(bytes)?;
+        file.sync_all()?;
+        drop(file);
+        fs::rename(&temp, path)
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(temp);
+    }
+    result
+}

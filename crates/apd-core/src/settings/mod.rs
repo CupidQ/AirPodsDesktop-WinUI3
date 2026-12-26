@@ -4,7 +4,6 @@
 //! spirit of the original `Core::Settings` module.
 
 mod storage;
-use std::fs;
 use std::path::PathBuf;
 pub use storage::Issue;
 
@@ -72,12 +71,8 @@ impl Settings {
         let path = Self::config_path().ok_or_else(|| {
             std::io::Error::new(std::io::ErrorKind::NotFound, "APPDATA not available")
         })?;
-        if let Some(dir) = path.parent() {
-            fs::create_dir_all(dir)?;
-        }
-        let json = serde_json::to_string_pretty(self)
-            .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
-        fs::write(path, json)
+        let json = serde_json::to_vec_pretty(self).map_err(std::io::Error::other)?;
+        storage::write(&path, &json)
     }
 }
 
