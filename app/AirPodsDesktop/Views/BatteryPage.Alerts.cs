@@ -9,6 +9,7 @@ public sealed partial class BatteryPage
     private void ShowAlertOptions()
     {
         var limits = BatteryAlerts.Limits(App.Options);
+        ShowQuietState();
         AlertSample.Text = "";
         AlertDisabled.Visibility = ManageAlerts.Visibility = Studio.Catalog.Enabled("notices") ?
             Visibility.Collapsed : Visibility.Visible;
