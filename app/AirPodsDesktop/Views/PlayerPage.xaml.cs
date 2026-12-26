@@ -185,6 +185,7 @@ public sealed partial class PlayerPage : Page
             if (!IsLoaded || !ReferenceEquals(Current, s)) return;
             _seeking = false;
             ResetMarks();
+            ClearProgress("正在读取进度");
             TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "播放器";
             Artist.Text = "";
             LastCover.Source = !App.Options.StaticCover && MotionFx.Enabled && !_private ? Cover.Source : null;

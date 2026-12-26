@@ -13,18 +13,7 @@ public sealed partial class PlayerPage
         try
         {
             _timeline = WindowsTimeline.Read(Current);
-            if (!_timeline.Available)
-            {
-                _length = _moment = TimeSpan.Zero;
-                SyncSeeking(false);
-                _seeking = false;
-                Chapter.Visibility = ChapterProgress.Visibility = TrackTicks.Visibility = Visibility.Collapsed;
-                Clock.Text = "暂无进度";
-                DrawDuration(TimeSpan.Zero);
-                Remaining.Text = "";
-                Position.Value = 0;
-                return;
-            }
+            if (!_timeline.Available) { ClearProgress("暂无进度"); return; }
             var elapsed = _timeline.Position;
             var length = _timeline.Duration;
             _moment = elapsed;
@@ -41,7 +30,8 @@ public sealed partial class PlayerPage
             Position.Value = 100 * elapsed.TotalSeconds / length.TotalSeconds;
             _autoPosition = false;
         }
-        catch { Clock.Text = "会话不可用"; SyncSeeking(false); TimeMode.Visibility = Visibility.Collapsed; }
+        catch { ClearProgress("会话不可用"); }
+        finally { _autoPosition = false; }
     }
 
     private bool _autoPosition;
@@ -85,4 +75,17 @@ public sealed partial class PlayerPage
         DrawDuration(selected);
     }
 
+
+    private void ClearProgress(string status)
+    {
+        _timeline = default;
+        _length = _moment = TimeSpan.Zero;
+        SyncSeeking(false);
+        _seeking = false;
+        Chapter.Visibility = ChapterProgress.Visibility = TrackTicks.Visibility = Visibility.Collapsed;
+        Clock.Text = status;
+        DrawDuration(TimeSpan.Zero);
+        Remaining.Text = "";
+        Position.Value = 0;
+    }
 }
