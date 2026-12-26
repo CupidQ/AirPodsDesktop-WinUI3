@@ -19,6 +19,9 @@
                     </StackPanel>
                     <ProgressBar x:Name="Running" IsIndeterminate="True" Visibility="Collapsed"/>
                     <ToggleSwitch x:Name="Live" Header="实时检查" OnContent="每 5 秒更新" OffContent="手动运行" Toggled="Live_Toggled" />
+                    <Border x:Name="Changes" Visibility="Collapsed" Background="{ThemeResource SurfaceBrush}" CornerRadius="10" Padding="12">
+                        <TextBlock x:Name="Delta" TextWrapping="Wrap" />
+                    </Border>
                     <TextBlock x:Name="Result" TextWrapping="Wrap" IsTextSelectionEnabled="True" LineHeight="24" AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
             </Border>

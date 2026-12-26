@@ -9,6 +9,7 @@ public sealed partial class StudioPage : Page
     internal static string? Requested;
     private static readonly List<string> Recent = [];
     private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromSeconds(5) };
+    private string? _last;
     private int _revision;
 
     public StudioPage()
@@ -51,6 +52,8 @@ public sealed partial class StudioPage : Page
         Run.IsEnabled = item != null;
         Running.Visibility = Visibility.Collapsed;
         Pin.IsEnabled = item != null;
+        _last = null;
+        Changes.Visibility = Visibility.Collapsed;
         Live.IsOn = false;
         Live.IsEnabled = item?.ReadOnly == true;
         Pin.Content = item != null && App.Options.PinnedTools.Contains(item.Key) ? "取消收藏" : "收藏";
@@ -70,7 +73,16 @@ public sealed partial class StudioPage : Page
             Recent.Remove(item.Key);
             Recent.Insert(0, item.Key);
             if (Recent.Count > 12) Recent.RemoveAt(12);
-            if (revision == _revision) Result.Text = result;
+            if (revision != _revision) return;
+            Result.Text = result;
+            if (_last != null)
+            {
+                Changes.Visibility = Visibility.Visible;
+                var diff = result.Split('\n').Except(_last.Split('\n')).ToArray();
+                Delta.Text = _last == result ? "与上次一致" : diff.Length == 0 ? "部分内容已移除或调整顺序" :
+                    "新变化\n" + string.Join(Environment.NewLine, diff.Take(5));
+            }
+            _last = result;
         }
         catch (Exception ex)
         {
