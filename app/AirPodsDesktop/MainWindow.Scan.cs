@@ -9,6 +9,7 @@ public sealed partial class MainWindow
 {
     private void WireScanner()
     {
+        App.Core.ScanTransition += UpdateScanButton;
         App.Core.ScanRequested += () =>
         {
             _scanPause.Cancel();
@@ -49,10 +50,11 @@ public sealed partial class MainWindow
 
     private void UpdateScanButton()
     {
-        var running = App.Core.IsScannerRunning;
+        var running = App.Core.ScanWanted;
         _tray.Scanning = running;
         if (_scanPause.Active) _tray.SetTooltip($"AirPodsDesktop — 将在 {DateTimeOffset.Now.Add(_scanPause.Remaining(Environment.TickCount64)):HH:mm} 恢复扫描");
         var label = running ? "暂停扫描" : _scanPause.Active ? "提前恢复扫描" : "开始扫描";
+        if (App.Core.ScanBusy) label = running ? "取消待执行的扫描" : "停止后恢复扫描";
         ScanGlyph.Glyph = running ? "\uE769" : "\uE768";
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ScanToggle, label);
         ToolTipService.SetToolTip(ScanToggle, label + "  Ctrl+B");
@@ -62,7 +64,7 @@ public sealed partial class MainWindow
 
     private void ToggleScanning()
     {
-        if (App.Core.IsScannerRunning) App.Core.StopScanner();
+        if (App.Core.ScanWanted) App.Core.StopScanner();
         else App.Core.StartScanner();
     }
 
@@ -91,7 +93,7 @@ public sealed partial class MainWindow
             !int.TryParse(value, out int minutes) || minutes is < 1 or > 60) return;
         _scanPause.Schedule(Environment.TickCount64, minutes);
         if (!App.Core.IsScannerRunning && ContentFrame.Content is Views.DevicePage home) home.RefreshPrompt();
-        if (App.Core.IsScannerRunning) App.Core.StopScanner();
+        if (App.Core.ScanWanted) App.Core.StopScanner();
         UpdateTrayTooltip(null, force: true);
     }
 
