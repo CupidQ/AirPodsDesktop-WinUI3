@@ -90,7 +90,7 @@ public sealed partial class MainWindow
     {
         if (_miniBusy || _restoreSize == null || _miniMode != 3 || !AppWindow.IsVisible ||
             AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized }) return;
-        if (App.Options.ConcealTracks || !Studio.Catalog.Enabled("mediaInfo"))
+        if (!App.Media.ShowByDefault)
         {
             MiniTitle.Text = "媒体信息已隐藏";
             MiniByline.Text = "仍可在下方控制播放";

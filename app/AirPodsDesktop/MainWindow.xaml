@@ -344,6 +344,7 @@
                                 <MenuFlyoutItem x:Name="MoreNext" Icon="Next" Text="下一首" Tag="Next" Click="Transport_Click"/>
                                 <MenuFlyoutItem x:Name="MoreVolume" Icon="Volume" Text="系统音量" Click="MiniVolume_Click"/>
                                 <MenuFlyoutItem x:Name="MoreScan" Text="开始扫描" Click="ToggleScan_Click"/>
+                                <ToggleMenuFlyoutItem x:Name="ShieldMedia" Text="本次隐藏所有曲目" Click="ShieldMedia_Click"/>
                                 <MenuFlyoutItem x:Name="ShowPlayer" Text="打开播放器" Icon="MusicInfo" Click="ShowPlayer_Click"/>
                                 <MenuFlyoutSubItem x:Name="SleepMenu" Text="定时停止播放">
                                     <MenuFlyoutItem Text="15 分钟后" Tag="15" Click="Sleep_Click"/>

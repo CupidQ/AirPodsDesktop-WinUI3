@@ -84,7 +84,7 @@ public sealed partial class MainWindow
     private async void NowPlaying_Click(object sender, RoutedEventArgs e)
     {
         if (!Studio.Catalog.Enabled("mediaInfo")) { SelectPage("Components"); return; }
-        MediaTitle.Text = "正在读取…";
+        MediaTitle.Text = App.Media.ShowByDefault ? "正在读取…" : "曲目信息已隐藏";
         MediaArtist.Text = "";
         NowPlayingPanel.ShowAt(sender is Button anchor ? anchor : Transport);
         _mediaClock.Start();
@@ -95,6 +95,7 @@ public sealed partial class MainWindow
     private bool _readingMedia;
     private async Task RefreshMediaAsync()
     {
+        if (!App.Media.ShowByDefault) return;
         if (_readingMedia) return;
         _readingMedia = true;
         try
