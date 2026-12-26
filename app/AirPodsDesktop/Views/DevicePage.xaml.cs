@@ -46,6 +46,7 @@ public sealed partial class DevicePage : Page
             App.Core.StateUpdated += OnState;
             App.Core.Lost += OnLost;
             App.Core.ScannerStatusChanged += OnScannerStatus;
+            App.Core.ScannerFailed += OnScanFailure;
             App.Core.SettingsChanged += OnSettings;
             UpdateActions();
             Render(App.Core.GetState());
@@ -63,6 +64,7 @@ public sealed partial class DevicePage : Page
             App.Core.StateUpdated -= OnState;
             App.Core.Lost -= OnLost;
             App.Core.ScannerStatusChanged -= OnScannerStatus;
+            App.Core.ScannerFailed -= OnScanFailure;
             App.Core.SettingsChanged -= OnSettings;
             ClearRenderedState();
         };
@@ -78,6 +80,12 @@ public sealed partial class DevicePage : Page
         UpdateActions();
         Render(App.Core.GetState());
     }
+    private void OnScanFailure(object? sender, EventArgs e)
+    {
+        UpdateActions();
+        StatusText.Text = App.Core.ScanStatus.Message;
+    }
+
     private void OnSettings(object? sender, AppSettings settings) => UpdateActions();
 
     private void ClearRenderedState()
@@ -122,7 +130,7 @@ public sealed partial class DevicePage : Page
             RssiText.Text = "尚未收到设备信号";
             StatusText.Text = App.Core.IsScannerRunning
                 ? "正在接收附近的广播，发现设备后会自动更新。"
-                : "开始扫描，查看附近 AirPods 的电量。";
+                : App.Core.ScanStatus.Code == 0 ? "开始扫描，查看附近 AirPods 的电量。" : App.Core.ScanStatus.Message;
             LeftBatteryBar.Value = RightBatteryBar.Value = CaseBatteryBar.Value = 0;
             LeftBatteryText.Text = RightBatteryText.Text = CaseBatteryText.Text = "—";
             LeftInEarText.Text = RightInEarText.Text = LidText.Text = "等待电量";
@@ -293,7 +301,8 @@ public sealed partial class DevicePage : Page
         ScanPanel.Header = App.Core.IsScannerRunning ? "正在扫描附近的耳机" : "扫描已暂停";
         StopScanButton.IsEnabled = App.Core.IsScannerRunning;
         var settings = App.Core.GetSettings();
-        Advice.Text = !App.Core.IsScannerRunning ? "扫描已暂停，请先开始扫描。" :
+        Advice.Text = !App.Core.IsScannerRunning
+            ? App.Core.ScanStatus.Code != 0 ? App.Core.ScanStatus.Message : "扫描已暂停，请先开始扫描。" :
             settings.BoundDeviceAddress != 0 ? "耳机地址可能已更换。解除锁定后重新打开充电盒。" :
             settings.RssiMin > -80 ? "当前只接收较强信号，可以调低门槛或靠近电脑。" :
             "请在 Windows 蓝牙设置中完成配对，再打开充电盒。附近有其他耳机时请先移开。";
