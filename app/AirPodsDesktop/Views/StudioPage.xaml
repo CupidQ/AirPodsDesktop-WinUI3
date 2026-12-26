@@ -10,7 +10,10 @@
                 <StackPanel Spacing="12">
                     <TextBlock x:Name="Heading" FontWeight="SemiBold" FontSize="22" TextWrapping="Wrap" />
                     <TextBlock x:Name="Hint" Style="{StaticResource SecondaryTextStyle}" />
-                    <Button x:Name="Run" Content="运行" Style="{StaticResource PrimaryButtonStyle}" Click="Run_Click" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="Run" Content="运行" Style="{StaticResource PrimaryButtonStyle}" Click="Run_Click" />
+                        <Button x:Name="Pin" Content="收藏" Click="Pin_Click" />
+                    </StackPanel>
                     <TextBlock x:Name="Result" TextWrapping="Wrap" IsTextSelectionEnabled="True" LineHeight="24" AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
             </Border>

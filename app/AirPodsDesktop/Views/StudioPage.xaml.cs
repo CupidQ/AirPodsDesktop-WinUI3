@@ -28,6 +28,7 @@ public sealed partial class StudioPage : Page
         if (Section.SelectedIndex > 0) tools = tools.Where(t => t.Group == (string)Section.SelectedItem);
         foreach (var token in Keyword.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             tools = tools.Where(t => t.Key.Contains(token, StringComparison.OrdinalIgnoreCase) || t.Hint.Contains(token, StringComparison.OrdinalIgnoreCase));
+        tools = tools.OrderByDescending(t => App.Options.PinnedTools.Contains(t.Key));
         Library.ItemsSource = tools.ToArray();
         Library.SelectedIndex = Library.Items.Count == 0 ? -1 : 0;
         Describe();
@@ -42,6 +43,8 @@ public sealed partial class StudioPage : Page
         Heading.Text = item?.Name ?? "未找到工具";
         Hint.Text = item?.Hint ?? "请尝试其他关键词。";
         Run.IsEnabled = item != null;
+        Pin.IsEnabled = item != null;
+        Pin.Content = item != null && App.Options.PinnedTools.Contains(item.Key) ? "取消收藏" : "收藏";
         Result.Text = "";
     }
 
@@ -81,5 +84,19 @@ public sealed partial class StudioPage : Page
         Library.SelectedItem = Catalog.Items.FirstOrDefault(t => t.Key == key);
         if (Library.SelectedItem != null) Library.ScrollIntoView(Library.SelectedItem);
         Scroller.ChangeView(null, 0, null, true);
+    }
+
+    private void Pin_Click(object sender, RoutedEventArgs e)
+    {
+        if (Library.SelectedItem is not Tool item) return;
+        var pins = App.Options.PinnedTools.ToList();
+        if (!pins.Remove(item.Key)) pins.Insert(0, item.Key);
+        try
+        {
+            App.SaveOptions(App.Options with { PinnedTools = pins.ToArray() });
+            Populate();
+            Library.SelectedItem = item;
+        }
+        catch { Result.Text = "无法保存收藏，请检查配置目录权限。"; }
     }
 }
