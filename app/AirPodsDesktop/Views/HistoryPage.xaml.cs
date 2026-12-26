@@ -34,7 +34,7 @@ public sealed partial class HistoryPage : Page
 
     private void DrawSignal(IReadOnlyCollection<short> signal)
     {
-        SignalCaption.Text = signal.Count == 0 ? "等待信号采样" : $"最近 {signal.Count} 个采样点，每秒一次";
+        SignalCaption.Text = signal.Count == 0 ? "等待信号采样" : $"{(App.History.Current == null ? "已断开，最后记录" : "每秒采样")} · {signal.Count} 点 · 最弱 {signal.Min()} / 平均 {signal.Average(v => (double)v):0} / 最强 {signal.Max()} dBm";
         var points = new Microsoft.UI.Xaml.Media.PointCollection();
         var width = Math.Max(0, Plot.ActualWidth - 16);
         var index = 0;
