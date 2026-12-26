@@ -115,6 +115,7 @@ public sealed unsafe class CoreBridge : IDisposable
     {
         Native.SetTheme(theme);
         App.ApplyTheme(theme);
+        SettingsChanged?.Invoke(this, GetSettings());
     }
 
     public void MediaPause() => QueueMediaCommand(false);

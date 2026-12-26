@@ -91,6 +91,11 @@
                                 <ToggleMenuFlyoutItem x:Name="PinWindow" Text="窗口置顶" Click="Pin_Click" />
                                 <MenuFlyoutItem Text="切换迷你窗口    Ctrl+M" Click="Compact_Click" />
                                 <MenuFlyoutItem Text="键盘快捷键    F1" Click="Help_Click" />
+                                <MenuFlyoutSubItem Text="外观">
+                                    <MenuFlyoutItem Text="跟随系统" Tag="system" Click="Theme_Click" />
+                                    <MenuFlyoutItem Text="浅色" Tag="light" Click="Theme_Click" />
+                                    <MenuFlyoutItem Text="深色" Tag="dark" Click="Theme_Click" />
+                                </MenuFlyoutSubItem>
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>

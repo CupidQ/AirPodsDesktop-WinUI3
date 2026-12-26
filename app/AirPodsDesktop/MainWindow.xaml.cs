@@ -350,4 +350,9 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex) { Log.Warning(ex, "Shortcut dialog unavailable"); }
     }
+
+    private void Theme_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuFlyoutItem { Tag: string theme }) App.Core.SetTheme(theme);
+    }
 }
