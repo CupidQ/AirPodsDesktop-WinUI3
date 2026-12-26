@@ -105,6 +105,12 @@ public sealed partial class DevicePage
             return output == null ? "未找到默认输出。" : $"默认播放设备  ·  {output.Name}  " +
                 (Headset(output.Name) ? "名称匹配，仍请确认实际声音。" : "请手动确认是否为目标耳机。") + roles;
         }
+        if (step == 4)
+        {
+            var list = await App.Controls.ListDevicesAsync();
+            return list.Devices.Length > 0 ? $"发现 {list.Devices.Length} 个 MagicAAP 接口，可前往耳机控制。" :
+                "未发现可用的控制接口，不影响查看电量与使用系统播放器。";
+        }
         return "请根据提示手动核对本步骤。";
     }
 
