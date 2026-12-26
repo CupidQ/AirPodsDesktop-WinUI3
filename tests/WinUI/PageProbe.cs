@@ -326,6 +326,7 @@ namespace AirPodsDesktop.Views
             CellOptions.IsExpanded = true;
             await Task.Delay(150);
             var before = App.Options;
+            SelectArea(2);
             if (CustomDays.Children.Count != 7 || QuietStart.Time.TotalMinutes != before.QuietFrom ||
                 QuietEnd.Time.TotalMinutes != before.QuietUntil || QuietState.Text.Length == 0)
                 throw new InvalidOperationException("Invalid quiet hours UI");

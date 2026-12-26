@@ -17,7 +17,7 @@ public sealed partial class MainWindow
         App.Quiet.Snooze(minutes, Environment.TickCount64);
         RefreshMute();
         if (minutes > 0) ClearNotices();
-        if (ContentFrame.Content is Views.BatteryPage page) page.RefreshQuietStatus();
+        if (ContentFrame.Content is Views.BatteryPage { ShowingQuiet: true } page) page.RefreshQuietStatus();
     }
 
     private int _muteMinutes;
@@ -97,7 +97,7 @@ public sealed partial class MainWindow
     private void ExpireNotice()
     {
         RefreshMute();
-        if (ContentFrame.Content is Views.BatteryPage page) page.RefreshQuietStatus();
+        if (ContentFrame.Content is Views.BatteryPage { ShowingQuiet: true } page) page.RefreshQuietStatus();
         if (!Studio.Catalog.Enabled("notices")) return;
         if (_alerts.RestDue(App.Options.BreakReminder && App.Core.IsScannerRunning && _stripInfo?.IsAnyInEar == true, Environment.TickCount64))
             Notify(NoticeKind.Break, "休息一下", "已连续佩戴约一小时，可以摘下耳机休息片刻。");

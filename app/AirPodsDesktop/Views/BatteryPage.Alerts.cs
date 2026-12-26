@@ -67,7 +67,9 @@ public sealed partial class BatteryPage
 
     private void ShowGoal(DeviceInfo? info)
     {
-        if (App.Options.FullAlert) GoalStatus.Text = BatteryAlerts.Progress(info, App.Options.ChargeGoal);
+        if (!App.Options.FullAlert) return;
+        var next = BatteryAlerts.Progress(info, App.Options.ChargeGoal);
+        if (GoalStatus.Text != next) GoalStatus.Text = next;
     }
 
     private void ManageAlerts_Click(object sender, RoutedEventArgs e) =>

@@ -7,6 +7,7 @@ namespace AirPodsDesktop.Views;
 public sealed partial class BatteryPage
 {
     private StackPanel[] _sections = [];
+    internal bool ShowingQuiet => _selected == 2;
     private int _selected = -1;
     private readonly double[] _offsets = new double[4];
 
@@ -34,6 +35,9 @@ public sealed partial class BatteryPage
         AreaTabs.SelectedItem = AreaTabs.Items[index];
         SmallTabs.SelectedIndex = index;
         _sections[index].Visibility = Visibility.Visible;
+        if (IsLoaded && _selected == 1) ShowGoal(App.Core.GetState());
+        if (IsLoaded && ShowingQuiet) RefreshQuietStatus();
+        if (IsLoaded && _selected == 3) ShowSignal(App.Core.GetState());
         if (!IsLoaded) return;
         DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
