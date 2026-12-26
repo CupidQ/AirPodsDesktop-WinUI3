@@ -22,6 +22,7 @@ public sealed partial class MainWindow
         MiniPosition.Visibility = Visibility.Collapsed;
         _miniMedia.Clear();
         _miniVersion++;
+        _miniExposed = MiniExposed;
         if (_miniMode == 3) { MiniHeading.Text = "播放器"; _ = RefreshMiniAsync(); }
         MiniPanel.Visibility = _miniMode == 1 ? Visibility.Collapsed : Visibility.Visible;
         MiniCells.Visibility = _miniMode == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -87,12 +88,14 @@ public sealed partial class MainWindow
     }
 
     private readonly MediaPreview _miniMedia = new();
+    private bool _miniExposed;
+    private bool MiniExposed => _restoreSize.HasValue && _miniMode == 3 && AppWindow.IsVisible &&
+        AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized };
     private bool _miniBusy;
     private int _miniVersion;
     private async Task RefreshMiniAsync()
     {
-        if (_miniBusy || _restoreSize == null || _miniMode != 3 || !AppWindow.IsVisible ||
-            AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized }) return;
+        if (_miniBusy || !MiniExposed) return;
         if (!App.Media.ShowByDefault)
         {
             MiniPosition.Visibility = Visibility.Collapsed;
@@ -104,9 +107,7 @@ public sealed partial class MainWindow
         _miniBusy = true;
         var revision = _miniVersion;
         int privacy = App.Media.Version;
-        bool Valid() => revision == _miniVersion && App.Media.CanShow(privacy) && _restoreSize.HasValue &&
-            _miniMode == 3 && AppWindow.IsVisible &&
-            AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized };
+        bool Valid() => revision == _miniVersion && App.Media.CanShow(privacy) && MiniExposed;
         try
         {
             var frame = await App.Playback.PreviewAsync(_miniMedia);

@@ -48,11 +48,13 @@ public sealed partial class MainWindow : Window
         RootGrid.Loaded += RootGrid_Loaded;
         AppWindow.Changed += (window, change) =>
         {
-            if (change.DidVisibilityChange && _restoreSize.HasValue && _miniMode == 3)
+            if ((change.DidVisibilityChange || change.DidPresenterChange || change.DidSizeChange) &&
+                _restoreSize.HasValue && _miniMode == 3 && _miniExposed != MiniExposed)
             {
+                _miniExposed = MiniExposed;
                 _miniMedia.Clear();
                 _miniVersion++;
-                if (AppWindow.IsVisible) _ = RefreshMiniAsync();
+                if (_miniExposed) _ = RefreshMiniAsync();
                 else { MiniTitle.Text = MiniByline.Text = ""; MiniPosition.Visibility = Visibility.Collapsed; }
             }
         };
