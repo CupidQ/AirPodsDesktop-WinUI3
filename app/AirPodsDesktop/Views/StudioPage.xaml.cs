@@ -16,6 +16,14 @@ public sealed partial class StudioPage : Page
     public StudioPage()
     {
         InitializeComponent();
+        Graph.SizeChanged += (_, _) =>
+        {
+            if (_chartRows.Length < 2 || Chart.Visibility != Visibility.Visible) return;
+            var index = CursorPoint.Value;
+            DrawChart(_chartRows);
+            CursorPoint.Value = index;
+            ShowPoint();
+        };
         var find = new Microsoft.UI.Xaml.Input.KeyboardAccelerator
         {
             Key = Windows.System.VirtualKey.F, Modifiers = Windows.System.VirtualKeyModifiers.Control
@@ -354,6 +362,7 @@ public sealed partial class StudioPage : Page
     {
         if (_chartRows.Length == 0) return;
         var row = _chartRows[Math.Clamp((int)CursorPoint.Value, 0, _chartRows.Length - 1)];
+        Crosshair.Margin = new Thickness(8 + Math.Max(0, Graph.ActualWidth - 16) * CursorPoint.Value / Math.Max(1, CursorPoint.Maximum), 0, 0, 0);
         PointLabel.Text = $"{row.At:HH:mm:ss}  ·  {row.Signal} dBm  ·  {row.Side}\n左 {row.Device.Left.Display}    右 {row.Device.Right.Display}    盒 {row.Device.Case.Display}";
     }
 
