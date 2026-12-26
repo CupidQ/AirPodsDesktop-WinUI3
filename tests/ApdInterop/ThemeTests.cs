@@ -1,0 +1,57 @@
+using System.Xml.Linq;
+using AirPodsDesktop.Services;
+using AirPodsDesktop.Studio;
+using static Verify;
+
+internal static class ThemeTests
+{
+    public static void Run(Action<string, Action> check)
+    {
+        check("Normal, pressed and hover button text meets 4.5 to 1 in both themes", () =>
+        {
+            foreach (var colors in Palettes())
+            {
+                Contrast(colors, "ActionBackgroundBrush", "OnBrandBrush", 4.5);
+                foreach (var phase in new[] { "", "Pressed", "PointerOver" })
+                    Contrast(colors, "AccentButtonBackground" + phase, "AccentButtonForeground" + phase, 4.5);
+            }
+        });
+    }
+
+    private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+    private static XDocument Document()
+    {
+        using var stream = typeof(ThemeTests).Assembly.GetManifestResourceStream("Theme.xaml");
+        return XDocument.Load(stream!);
+    }
+
+    private static IEnumerable<Dictionary<string, double>> Palettes()
+    {
+        var document = Document();
+        foreach (var theme in new[] { "Light", "Default" })
+        {
+            var palette = document.Descendants().Single(e => (string?)e.Attribute(X + "Key") == theme);
+            yield return palette.Elements().Where(e => e.Attribute("Color")?.Value.StartsWith('#') == true)
+                .ToDictionary(e => e.Attribute(X + "Key")!.Value, e => Luminance(e.Attribute("Color")!.Value));
+        }
+    }
+
+    private static double Luminance(string hex)
+    {
+        double Linear(int start)
+        {
+            var c = Convert.ToByte(hex.Substring(start, 2), 16) / 255d;
+            return c <= .04045 ? c / 12.92 : Math.Pow((c + .055) / 1.055, 2.4);
+        }
+        return .2126 * Linear(1) + .7152 * Linear(3) + .0722 * Linear(5);
+    }
+
+    private static void Contrast(Dictionary<string, double> colors, string background, string foreground, double minimum)
+    {
+        var a = colors[background];
+        var b = colors[foreground];
+        double ratio = (Math.Max(a, b) + .05) / (Math.Min(a, b) + .05);
+        if (ratio < minimum) throw new InvalidOperationException($"{background}/{foreground} = {ratio:F2}");
+    }
+}

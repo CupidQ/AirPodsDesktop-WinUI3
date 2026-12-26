@@ -7,6 +7,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../app/AirPodsDesktop/App.xaml" LogicalName="Theme.xaml"/>
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="../../app/AirPodsDesktop/Services/Native.cs" Link="Native.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/NativeControl.cs" Link="NativeControl.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/SessionHistory.cs" Link="SessionHistory.cs" />
