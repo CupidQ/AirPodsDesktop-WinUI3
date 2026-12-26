@@ -54,11 +54,15 @@ public sealed partial class StudioPage : Page
         _refresh.Tick += (_, _) => { if (Run.IsEnabled && IsLoaded) Run_Click(this, new RoutedEventArgs()); };
     }
 
+    private bool _reloading;
+    private string? _selectedKey;
+
     private void Populate()
     {
         var tools = ToolIndex.Filter(Catalog.Items, Section.SelectedItem as string, Keyword.Text,
             App.Options.PinnedTools, Recent, SafeOnly.IsChecked, Alphabetical.IsChecked);
-        var selected = Library.SelectedItem as Tool;
+        var selected = (Library.SelectedItem as Tool)?.Key;
+        _reloading = true;
         Library.ItemsSource = tools;
         NoMatches.Visibility = tools.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         BrowseAll.Visibility = Section.SelectedItem as string == ToolIndex.Common && string.IsNullOrWhiteSpace(Keyword.Text) ? Visibility.Visible : Visibility.Collapsed;
@@ -67,8 +71,8 @@ public sealed partial class StudioPage : Page
                 ? $"常用 {tools.Length} 项 · 搜索全部 {Catalog.Items.Count} 项"
                 : $"全部工具中找到 {tools.Length} 项"
             : $"共 {tools.Length} 项 · 选中后按 Enter 运行";
-        if (selected != null && Library.Items.Contains(selected)) Library.SelectedItem = selected;
-        else Library.SelectedIndex = Library.Items.Count == 0 ? -1 : 0;
+        Library.SelectedItem = tools.FirstOrDefault(t => t.Key == selected) ?? tools.FirstOrDefault();
+        _reloading = false;
         if (Library.SelectedItem != null) Library.ScrollIntoView(Library.SelectedItem);
         Describe();
     }
@@ -79,12 +83,18 @@ public sealed partial class StudioPage : Page
         Library.Focus(FocusState.Keyboard);
     }
 
-    private void Selected(object sender, SelectionChangedEventArgs args) => Describe();
-
-    private void Describe()
+    private void Selected(object sender, SelectionChangedEventArgs args)
     {
-        _revision++;
+        if (!_reloading) Describe();
+    }
+
+    private void Describe(bool reset = false)
+    {
         var item = Library.SelectedItem as Tool;
+        Pin.Content = item != null && App.Options.PinnedTools.Contains(item.Key) ? "取消收藏" : "收藏";
+        if (!reset && item != null && item.Key == _selectedKey) return;
+        _selectedKey = item?.Key;
+        _revision++;
         if (item != null) _lastKey = item.Key;
         GroupBadge.Text = item?.Group ?? "";
         Heading.Text = item?.Name ?? "未找到工具";
@@ -108,7 +118,6 @@ public sealed partial class StudioPage : Page
         Changes.Visibility = Visibility.Collapsed;
         Live.IsOn = false;
         Live.IsEnabled = item?.ReadOnly == true;
-        Pin.Content = item != null && App.Options.PinnedTools.Contains(item.Key) ? "取消收藏" : "收藏";
         Result.Text = "";
     }
 
@@ -295,7 +304,7 @@ public sealed partial class StudioPage : Page
             Catalog.WindowSeconds != seconds)
         {
             Catalog.WindowSeconds = seconds;
-            Describe();
+            Describe(reset: true);
         }
     }
 
