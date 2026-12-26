@@ -67,6 +67,9 @@
                 </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
+                <NavigationViewItem Content="个性化" Tag="Style" ToolTipService.ToolTip="Ctrl+7">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE790;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem Content="诊断日志" Tag="Logs" ToolTipService.ToolTip="Ctrl+4" Icon="Document" />
             </NavigationView.FooterMenuItems>
             <Border Background="{ThemeResource PageBackgroundBrush}" CornerRadius="12,0,0,0"

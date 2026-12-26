@@ -20,11 +20,8 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         foreach (var tool in Studio.Catalog.Items) _destinations.TryAdd(tool.Key, "Studio");
-        if (Microsoft.UI.Composition.SystemBackdrops.MicaController.IsSupported())
-            SystemBackdrop = new Microsoft.UI.Xaml.Media.MicaBackdrop();
-        else
-            RootGrid.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["PageBackgroundBrush"];
-
+        ApplyAppearance();
+        App.OptionsChanged += ApplyAppearance;
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
         RootGrid.Loaded += RootGrid_Loaded;
         _mediaClock.Tick += async (_, _) => await RefreshMediaAsync();
@@ -43,6 +40,7 @@ public sealed partial class MainWindow : Window
         Shortcut(Windows.System.VirtualKey.Number4, () => SelectPage("Logs"));
         Shortcut(Windows.System.VirtualKey.Number5, () => SelectPage("History"));
         Shortcut(Windows.System.VirtualKey.Number6, () => SelectPage("Studio"));
+        Shortcut(Windows.System.VirtualKey.Number7, () => SelectPage("Style"));
         Shortcut(Windows.System.VirtualKey.Left, GoBack, Windows.System.VirtualKeyModifiers.Menu);
         NavView.DisplayModeChanged += (_, _) => UpdatePageInsets();
 
@@ -87,6 +85,7 @@ public sealed partial class MainWindow : Window
         };
         Closed += (_, _) =>
         {
+            App.OptionsChanged -= ApplyAppearance;
             _tickTimer?.Stop();
             _mediaClock.Stop();
             App.Playback.StopListening();
@@ -169,6 +168,7 @@ public sealed partial class MainWindow : Window
                 "Control" => typeof(ControlPage),
                 "History" => typeof(HistoryPage),
                 "Studio" => typeof(StudioPage),
+                "Style" => typeof(StylePage),
                 "Logs" => typeof(LogsPage),
                 _ => typeof(DevicePage),
             };
@@ -318,6 +318,7 @@ public sealed partial class MainWindow : Window
 
     private readonly Dictionary<string, string> _destinations = new()
     {
+        ["个性化 · 外观与布局"] = "Style",
         ["记录 · 本次使用"] = "History",
         ["设备 · 电量与信号"] = "Device", ["扫描 · 广播地址"] = "Device",
         ["偏好 · 主题与自启动"] = "Battery", ["偏好 · 入耳检测"] = "Battery",
@@ -430,7 +431,7 @@ public sealed partial class MainWindow : Window
                 XamlRoot = RootGrid.XamlRoot,
                 RequestedTheme = RootGrid.ActualTheme,
                 Title = "键盘快捷键",
-                Content = "Ctrl+K    搜索功能\nCtrl+1    我的设备\nCtrl+2    电量与偏好\nCtrl+3    耳机控制\nCtrl+4    诊断日志\nCtrl+5    本次使用\nCtrl+6    工具库\nAlt+←    返回上一页\nCtrl+B    切换扫描\nCtrl+H    隐藏到托盘\nCtrl+M    迷你窗口\nCtrl+P    播放或暂停\nCtrl+I    正在播放\nF1           显示此帮助",
+                Content = "Ctrl+K    搜索功能\nCtrl+1    我的设备\nCtrl+2    电量与偏好\nCtrl+3    耳机控制\nCtrl+4    诊断日志\nCtrl+5    本次使用\nCtrl+6    工具库\nCtrl+7    个性化\nAlt+←    返回上一页\nCtrl+B    切换扫描\nCtrl+H    隐藏到托盘\nCtrl+M    迷你窗口\nCtrl+P    播放或暂停\nCtrl+I    正在播放\nF1           显示此帮助",
                 CloseButtonText = "关闭"
             }.ShowAsync();
         }

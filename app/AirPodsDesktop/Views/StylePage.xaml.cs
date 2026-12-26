@@ -1,0 +1,56 @@
+using AirPodsDesktop.Services;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+
+namespace AirPodsDesktop.Views;
+
+public sealed partial class StylePage : Page
+{
+    private StackPanel _panel = null!;
+    public StylePage()
+    {
+        InitializeComponent();
+        Loaded += (_, _) => Build();
+    }
+
+    private void Build()
+    {
+        Sections.Children.Clear();
+        var p = App.Options;
+        Group("窗口");
+        Choice("窗口背景", ["云母", "云母 · 强调", "桌面亚克力", "纯色"], p.Material, value => App.Options with { Material = value });
+        // More controls
+    }
+
+    private void Group(string heading)
+    {
+        _panel = new StackPanel { Spacing = 14 };
+        _panel.Children.Add(new TextBlock { Text = heading, FontSize = 18, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        Sections.Children.Add(new Border { Style = (Style)Application.Current.Resources["SurfaceStyle"], Child = _panel });
+    }
+
+    private void Choice(string title, string[] values, int selected, Func<int, DesktopPreferences> change)
+    {
+        var box = new ComboBox
+        {
+            Header = title, ItemsSource = values, SelectedIndex = Math.Clamp(selected, 0, values.Length-1),
+            HorizontalAlignment = HorizontalAlignment.Stretch
+        };
+        box.SelectionChanged += (_, _) => { if (box.SelectedIndex >= 0) Save(change(box.SelectedIndex)); };
+        _panel.Children.Add(box);
+    }
+
+    private void Switch(string title, bool enabled, Func<bool, DesktopPreferences> change)
+    {
+        var toggle = new ToggleSwitch { Header = title, IsOn = enabled, OnContent = "开启", OffContent = "关闭" };
+        toggle.Toggled += (_, _) => Save(change(toggle.IsOn));
+        _panel.Children.Add(toggle);
+    }
+
+    private void Save(DesktopPreferences options)
+    {
+        try { App.SaveOptions(options); Problem.IsOpen = false; }
+        catch (Exception ex) { Problem.Message = ex.Message; Problem.IsOpen = true; Build(); }
+    }
+}
