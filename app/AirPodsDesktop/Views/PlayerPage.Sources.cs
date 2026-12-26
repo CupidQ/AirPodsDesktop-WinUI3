@@ -64,7 +64,9 @@ public sealed partial class PlayerPage
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
     private void Source_Changed(object sender, SelectionChangedEventArgs args)
     {
-        if (!_updatingSources) ActivateSource((Sources.SelectedItem as Choice)?.Source);
+        if (_updatingSources || Sources.SelectedItem is not Choice selected) return;
+        if (!ReferenceEquals(Current, selected.Source)) FollowSystem.IsChecked = false;
+        ActivateSource(selected.Source);
     }
 
     private void ActivateSource(Session? selected)
@@ -113,7 +115,11 @@ public sealed partial class PlayerPage
         {
             var current = _manager?.GetCurrentSession();
             var match = Sources.Items.OfType<Choice>().FirstOrDefault(x => ReferenceEquals(x.Source, current));
-            if (match != null) Sources.SelectedItem = match;
+            if (match != null)
+            {
+                Sources.SelectedItem = match;
+                ToolTipService.SetToolTip(Sources, match.Name);
+            }
             else Message.Text = "系统当前没有可匹配的会话";
         }
         catch { Message.Text = "无法读取系统当前会话"; }
