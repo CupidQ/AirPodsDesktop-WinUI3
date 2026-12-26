@@ -593,15 +593,14 @@ public sealed partial class MainWindow : Window
     {
         if (sender is not MenuFlyoutItem item || !int.TryParse(item.Tag?.ToString(), out var minutes)) return;
         _sleepAt = minutes == 0 ? null : DateTimeOffset.Now.AddMinutes(minutes);
-        SleepStatus.Text = _sleepAt is { } time ? $"{time:HH:mm} 暂停" : "";
-        UpdateTracks(RootGrid.ActualWidth);
+        UpdateSleepControls();
     }
 
     private void CheckSleep()
     {
         if (_sleepAt is not { } at || DateTimeOffset.Now < at) return;
         _sleepAt = null;
-        UpdateTracks(RootGrid.ActualWidth);
+        UpdateSleepControls();
         if (DateTimeOffset.Now - at < TimeSpan.FromMinutes(1)) App.Core.MediaPause();
     }
 

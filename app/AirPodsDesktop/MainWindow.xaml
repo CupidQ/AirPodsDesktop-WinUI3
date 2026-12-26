@@ -322,7 +322,7 @@
                 </StackPanel>
                 <StackPanel x:Name="AudioGroup" Grid.Column="2" HorizontalAlignment="Right"
                             Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
-                    <TextBlock x:Name="SleepStatus" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource BrandBrush}" Visibility="Collapsed"/>
+                    <TextBlock x:Name="SleepStatus" MaxWidth="92" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource BrandBrush}" Visibility="Collapsed"/>
                     <Button x:Name="QuickPlaying" Width="38" Height="38" Padding="0" Click="NowPlaying_Click" Style="{StaticResource SubtleButtonStyle}"
                             ToolTipService.ToolTip="正在播放    Ctrl+I" AutomationProperties.Name="打开正在播放" Visibility="Collapsed">
                         <FontIcon Glyph="&#xE8D6;" FontSize="16"/>
@@ -345,11 +345,11 @@
                                 <MenuFlyoutItem x:Name="MoreVolume" Icon="Volume" Text="系统音量" Click="MiniVolume_Click"/>
                                 <MenuFlyoutItem x:Name="MoreScan" Text="开始扫描" Click="ToggleScan_Click"/>
                                 <MenuFlyoutItem x:Name="ShowPlayer" Text="打开播放器" Icon="MusicInfo" Click="ShowPlayer_Click"/>
-                                <MenuFlyoutSubItem Text="定时停止播放">
+                                <MenuFlyoutSubItem x:Name="SleepMenu" Text="定时停止播放">
                                     <MenuFlyoutItem Text="15 分钟后" Tag="15" Click="Sleep_Click"/>
                                     <MenuFlyoutItem Text="30 分钟后" Tag="30" Click="Sleep_Click"/>
                                     <MenuFlyoutItem Text="60 分钟后" Tag="60" Click="Sleep_Click"/>
-                                    <MenuFlyoutItem Text="取消定时" Tag="0" Click="Sleep_Click"/>
+                                    <MenuFlyoutItem x:Name="CancelSleep" Text="取消定时" IsEnabled="False" Tag="0" Click="Sleep_Click"/>
                                 </MenuFlyoutSubItem>
                                 <MenuFlyoutSubItem x:Name="MuteNotices" Text="临时免打扰">
                                     <MenuFlyoutItem Text="15 分钟" Tag="15" Click="Mute_Click"/>

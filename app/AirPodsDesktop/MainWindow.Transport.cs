@@ -42,4 +42,12 @@ public sealed partial class MainWindow
         NowPlayingPanel.Hide();
         SelectPage("Player");
     }
+
+    private void UpdateSleepControls()
+    {
+        SleepMenu.Text = _sleepAt is { } due ? $"定时停止播放   ·   {due:HH:mm}" : "定时停止播放";
+        SleepStatus.Text = _sleepAt is { } at ? $"{at:HH:mm} 暂停" : "";
+        CancelSleep.IsEnabled = _sleepAt.HasValue;
+        UpdateTracks(RootGrid.ActualWidth);
+    }
 }
