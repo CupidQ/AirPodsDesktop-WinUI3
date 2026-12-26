@@ -79,12 +79,12 @@ internal sealed class PreferenceStore(string path)
     }
 
     // An unreadable original is preserved on explicit reset. Never discard newer schemas.
-    public DesktopPreferences ResetCorruptFile()
+    public DesktopPreferences ResetCorruptFile(DesktopPreferences? recovery = null)
     {
         if (Status != State.Invalid || _loaded == null) throw new IOException("当前文件无法重置。");
         using var guard = LockCurrent();
         var original = path + "." + Guid.NewGuid().ToString("N") + ".invalid";
-        var defaults = new DesktopPreferences();
+        var defaults = recovery ?? new DesktopPreferences();
         var bytes = JsonSerializer.SerializeToUtf8Bytes(defaults);
         File.Copy(path, original, overwrite: false);
         WriteBytes(path, bytes);

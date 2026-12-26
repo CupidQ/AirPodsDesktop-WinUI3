@@ -14,7 +14,7 @@ public sealed partial class StylePage
         RestoreDate.Text = date.HasValue ? $"上次备份  ·  {date:g}" : "尚未创建恢复点";
         DeleteRestore.IsEnabled = date.HasValue;
         SaveRestore.IsEnabled = store.Status == PreferenceStore.State.Ready;
-        UseRestore.IsEnabled = date.HasValue && store.Status == PreferenceStore.State.Ready;
+        UseRestore.IsEnabled = date.HasValue && store.Status is PreferenceStore.State.Ready or PreferenceStore.State.Invalid;
         RepairSettings.Visibility = store.Status == PreferenceStore.State.Invalid ? Visibility.Visible : Visibility.Collapsed;
         if (store.Status != PreferenceStore.State.Ready) Recovery.IsExpanded = true;
     }
@@ -108,8 +108,11 @@ public sealed partial class StylePage
         try
         {
             var value = App.Preferences.ReadRecovery();
-            if (!await ConfirmSettings("使用本地恢复点？", Summary(value)) || !IsLoaded) return;
-            App.SaveOptions(value);
+            bool repair = App.Preferences.Status == PreferenceStore.State.Invalid;
+            var description = (repair ? "损坏的文件会保留为 .invalid。\n" : "") + Summary(value);
+            if (!await ConfirmSettings("使用本地恢复点？", description) || !IsLoaded) return;
+            if (repair) App.ApplyPreferences(App.Preferences.ResetCorruptFile(value));
+            else App.SaveOptions(value);
             SettingsLoaded();
             SettingsStatus.Text = "桌面设置已恢复，启动选项在下次打开时生效。";
         }

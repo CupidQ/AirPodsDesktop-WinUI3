@@ -972,6 +972,23 @@ try
         Equal(true, store.RecoveryDate == null);
         Equal(10, store.Load().LowThreshold);
     });
+    Check("Recovery can bypass defaults on damage and refuses a changed original", () =>
+    {
+        var path = Path.Combine(directory, "rescue.json");
+        var store = new PreferenceStore(path);
+        store.CreateRecovery(store.Load() with { ConcealTracks = true, DisabledModules = ["journal"] });
+        File.WriteAllText(path, "broken");
+        store.Load();
+        var restore = store.ReadRecovery();
+        File.WriteAllText(path, "someone changed the file");
+        try { store.ResetCorruptFile(restore); throw new Exception("stale restore"); }
+        catch (IOException) { }
+        Equal("someone changed the file", File.ReadAllText(path));
+        store.Load();
+        store.ResetCorruptFile(restore);
+        Equal(true, store.Load().ConcealTracks);
+        Equal("journal", store.Load().DisabledModules.Single());
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
