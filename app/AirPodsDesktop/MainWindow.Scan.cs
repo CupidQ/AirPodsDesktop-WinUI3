@@ -58,8 +58,7 @@ public sealed partial class MainWindow
         var running = App.Core.ScanWanted;
         _tray.Scanning = running;
         if (_scanPause.Active) _tray.SetTooltip($"AirPodsDesktop — 将在 {DateTimeOffset.Now.Add(_scanPause.Remaining(Environment.TickCount64)):HH:mm} 恢复扫描");
-        var label = running ? "暂停扫描" : _scanPause.Active ? "提前恢复扫描" : "开始扫描";
-        if (App.Core.ScanBusy) label = running ? "取消待执行的扫描" : "停止后恢复扫描";
+        var label = !running && _scanPause.Active && !App.Core.ScanBusy ? "提前恢复扫描" : App.Core.ScanAction;
         ScanGlyph.Glyph = running ? "\uE769" : "\uE768";
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ScanToggle, label);
         ToolTipService.SetToolTip(ScanToggle, label + "  Ctrl+B");

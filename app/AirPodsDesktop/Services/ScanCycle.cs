@@ -11,6 +11,21 @@ internal sealed class ScanCycle
     public bool Active => _phase == Phase.Active;
     public bool Requested => _phase is Phase.Starting or Phase.Active || _restart;
     public bool Pending => _phase is Phase.Starting or Phase.Stopping;
+    public bool Starting => _phase == Phase.Starting;
+    public string Action => _phase switch
+    {
+        Phase.Starting => "取消启动",
+        Phase.Stopping when _restart => "取消恢复",
+        Phase.Stopping => "停止后恢复扫描",
+        _ => Requested ? "暂停扫描" : "开始扫描"
+    };
+    public string? Transition => _phase switch
+    {
+        Phase.Starting => "正在启动扫描…",
+        Phase.Stopping when _restart => "扫描停止后将自动恢复",
+        Phase.Stopping => "正在停止扫描…",
+        _ => null
+    };
 
     public bool RequestStart()
     {

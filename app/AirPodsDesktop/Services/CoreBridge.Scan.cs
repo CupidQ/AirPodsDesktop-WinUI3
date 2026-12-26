@@ -9,6 +9,8 @@ public sealed unsafe partial class CoreBridge
     public bool IsScannerRunning => _scan.Active;
     internal bool ScanWanted => _scan.Requested;
     internal bool ScanBusy => _scan.Pending;
+    internal string ScanAction => _scan.Action;
+    internal string? TransitionText => _scan.Transition;
     internal event Action? ScanTransition;
 
     public void StartScanner()
