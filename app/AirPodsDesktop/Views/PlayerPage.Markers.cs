@@ -17,6 +17,7 @@ public sealed partial class PlayerPage
     {
         Note.Text = "";
         _removed = null;
+        FilterMarks.Text = "";
         _marks.Clear();        _marks.Clear();
         _moment = _length = TimeSpan.Zero;
         ShowMarks();
@@ -24,7 +25,7 @@ public sealed partial class PlayerPage
 
     private void ShowMarks()
     {
-        MarkList.ItemsSource = _marks.OrderBy(m => m.At).ToArray();
+        MarkList.ItemsSource = _marks.Where(x=>x.Note.Contains(FilterMarks.Text.Trim(), StringComparison.OrdinalIgnoreCase)).OrderBy(m => m.At).ToArray();
     }
 
     private void AddMark(TimeSpan at)
@@ -35,8 +36,12 @@ public sealed partial class PlayerPage
         Note.Text = "";
         _marks.Add(mark);
         ShowMarks();
-        MarkList.SelectedItem = mark;
-        MarkList.ScrollIntoView(mark);
+        if (MarkList.Items.Contains(mark))
+        {
+            MarkList.SelectedItem = mark;
+            MarkList.ScrollIntoView(mark);
+        }
+        else Message.Text = "已保存，当前被关键词过滤";
     }
 
     private void Capture_Click(object sender, RoutedEventArgs e)
@@ -103,5 +108,10 @@ public sealed partial class PlayerPage
         var point = _marks.Where(x=>x.At > _moment+TimeSpan.FromSeconds(1)).MinBy(x=>x.At);
         if (point != null) await GoToAsync(point.At);
         else Message.Text = "后面没有标记";
+    }
+
+    private void FilterMarks_Changed(object sender, TextChangedEventArgs e)
+    {
+        if (IsLoaded) ShowMarks();
     }
 }
