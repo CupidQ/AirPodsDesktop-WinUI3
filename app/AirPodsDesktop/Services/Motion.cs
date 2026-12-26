@@ -149,13 +149,13 @@ internal static partial class MotionFx
 
     private static long _lastPage;
     public static bool PageInMotion => Environment.TickCount64 - _lastPage < 140;
-    public static void PageEntry(FrameworkElement target, bool back)
+    public static void PageEntry(FrameworkElement target, bool back, bool preview = false)
     {
         if (!Ready(target)) return;
         var plan = new MotionPlan(App.Options);
         long now = Environment.TickCount64;
-        bool rapid = now - _lastPage < 200;
-        _lastPage = now;
+        bool rapid = !preview && now - _lastPage < 200;
+        if (!preview) _lastPage = now;
         if (rapid)
         {
             var visual = ElementCompositionPreview.GetElementVisual(target);

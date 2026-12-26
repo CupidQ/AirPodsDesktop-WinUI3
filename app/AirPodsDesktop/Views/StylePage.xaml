@@ -60,6 +60,7 @@
                         <SplitButton.Flyout><MenuFlyout>
                             <MenuFlyoutItem Text="左右耳依次连接" Click="DemoPair_Click"/>
                             <MenuFlyoutItem Text="充电完成" Click="DemoCharge_Click"/>
+                            <MenuFlyoutItem Text="返回上一页" Click="DemoBack_Click"/>
                             <MenuFlyoutItem Text="播放与暂停" Click="DemoPaused_Click"/>
                             <MenuFlyoutItem Text="低电量反馈" Click="DemoLow_Click"/>
                             <!-- demoMenu -->

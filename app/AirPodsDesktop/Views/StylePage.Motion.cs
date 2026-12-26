@@ -100,4 +100,13 @@ public sealed partial class StylePage
         MotionFx.Arrive(LeftDemo, 50, y: 8, x: -5);
         MotionFx.Arrive(RightDemo, 126, y: 8, x: 5);
     }
+
+    private void DemoBack_Click(object sender, RoutedEventArgs e)
+    {
+        PairDemo.Visibility = Visibility.Collapsed;
+        DemoSymbol.Glyph = "\uE72B";
+        DemoName.Text = "返回上一页";
+        DemoDetails.Text = "预览切页方向，不改变导航历史";
+        MotionFx.PageEntry(DemoCard, back: true, preview: true);
+    }
 }
