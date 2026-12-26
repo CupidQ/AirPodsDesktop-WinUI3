@@ -196,6 +196,28 @@ namespace AirPodsDesktop
                 throw new InvalidOperationException("Transport is not centered");
         }
 
+        private void CheckThemePixels(byte[] raw, int width, int height)
+        {
+            if (MotionFx.HighContrast) return;
+            // Read empty patches of the left gutter and the strip. No font or GPU pixel-perfect assertions.
+            foreach (var fraction in new[] { .61, .96 })
+            {
+                var samples = new List<int>();
+                int top = (int)(fraction * height);
+                for (int row = top; row < top + 5; row++)
+                for (int x = 2; x < 10; x++)
+                {
+                    int i = (row * width + x) * 4;
+                    if (raw[i + 3] >= 190) samples.Add((raw[i] + raw[i + 1] + raw[i + 2]) / 3);
+                }
+                if (samples.Count == 0) continue;
+                samples.Sort();
+                var median = samples[samples.Count / 2];
+                if (RootGrid.ActualTheme == ElementTheme.Dark ? median > 110 : median < 150)
+                    throw new InvalidOperationException($"Unexpected {RootGrid.ActualTheme} shell at {fraction}: {median}");
+            }
+        }
+
         private async Task RenderPreview(string name)
         {
             // Only the in-process XAML tree, using synthetic battery readings.
@@ -203,10 +225,12 @@ namespace AirPodsDesktop
             await image.RenderAsync(RootGrid, 860, 0);
             if (image.PixelWidth == 0 || image.PixelHeight == 0) throw new InvalidOperationException("Empty app frame");
             var pixels = await image.GetPixelsAsync();
+            var raw = pixels.ToArray();
+            if (name is "bar" or "night") CheckThemePixels(raw, image.PixelWidth, image.PixelHeight);
             using var stream = new InMemoryRandomAccessStream();
             var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, stream);
             encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
-                (uint)image.PixelWidth, (uint)image.PixelHeight, 96, 96, pixels.ToArray());
+                (uint)image.PixelWidth, (uint)image.PixelHeight, 96, 96, raw);
             await encoder.FlushAsync();
             stream.Seek(0);
             using var reader = new DataReader(stream.GetInputStreamAt(0));
