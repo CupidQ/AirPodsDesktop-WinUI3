@@ -82,6 +82,7 @@
                                 <MenuFlyoutItem Text="移到当前播放位置" Click="MoveMark_Click"/>
                                 <MenuFlyoutItem Text="移到滑块选择处" Click="MovePreview_Click"/>
                                 <MenuFlyoutItem Text="撤销位置更改" Click="RestoreMove_Click"/>
+                                <MenuFlyoutItem Text="定位当前章节" Click="SelectChapter_Click"/>
                                 <!-- editMenu -->
                             </MenuFlyout>
                         </Button.Flyout>

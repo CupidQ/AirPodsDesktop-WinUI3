@@ -301,4 +301,12 @@ public sealed partial class PlayerPage
         MarkList.SelectedItem = _lastMove;
         _lastMove = _moved = null;
     }
+
+    private void SelectChapter_Click(object sender, RoutedEventArgs e)
+    {
+        if (_chapter == null) { NoteStatus.Text = "当前进度前还没有书签"; return; }
+        FilterMarks.Text = "";
+        MarkList.SelectedItem = _chapter;
+        MarkList.ScrollIntoView(_chapter);
+    }
 }
