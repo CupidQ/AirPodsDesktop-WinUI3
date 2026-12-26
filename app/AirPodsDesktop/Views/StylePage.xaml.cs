@@ -42,6 +42,7 @@ public sealed partial class StylePage : Page
         Sections.Children.Clear();
         var p = App.Options;
         ShowMotionStatus();
+        ShowSummary();
         MotionControls.Children.Clear();
         var terms = FindOption.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         var matches = StyleOption.All.Where(o => o.Matches(terms) &&
@@ -95,6 +96,7 @@ public sealed partial class StylePage : Page
             Problem.IsOpen = false;
             PreviewLayout();
             ShowMotionStatus();
+            ShowSummary();
         }
         catch (Exception ex)
         {
@@ -141,5 +143,12 @@ public sealed partial class StylePage : Page
         _redo = !redo;
         Revert.Content = redo ? "撤销外观调整" : "重做外观调整";
         Build();
+    }
+
+    private void ShowSummary()
+    {
+        string Value(string title) => StyleOption.All.First(o => o.Title == title).Label(App.Options);
+        LayoutSummary.Text = $"{Value("窗口背景")}  ·  {Value("导航位置")}";
+        EffectSummary.Text = $"{MotionStatus.Text}  ·  {StyleOption.All.Count(o => o.Modified(App.Options))} 项个性化选择";
     }
 }

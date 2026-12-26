@@ -4,6 +4,16 @@
     <ScrollViewer Padding="24" HorizontalContentAlignment="Stretch">
         <StackPanel MaxWidth="760" Spacing="16">
             <TextBlock Text="个性化" Style="{StaticResource PageHeadingStyle}" />
+            <Border CornerRadius="16" Padding="18,14" Background="{ThemeResource HeroBrush}">
+                <Grid ColumnSpacing="14">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE790;" FontSize="26" Foreground="{ThemeResource BrandBrush}"/>
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock x:Name="LayoutSummary" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="EffectSummary" Style="{StaticResource SecondaryTextStyle}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
             <TextBox x:Name="FindOption" PlaceholderText="查找设置，如云母、封面、切换" TextChanged="FindOption_Changed"
                      AutomationProperties.Name="搜索个性化选项"/>
             <Grid ColumnSpacing="8">
