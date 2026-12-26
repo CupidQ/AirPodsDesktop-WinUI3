@@ -63,6 +63,9 @@ public sealed partial class MainWindow
 
     private void SetPanelTransport(MediaFrame? frame)
     {
+        PanelToggle.IsEnabled = frame?.Controls?.Toggle ?? true;
+        PanelPrevious.IsEnabled = frame?.Controls?.Previous ?? true;
+        PanelNext.IsEnabled = frame?.Controls?.Next ?? true;
         bool playing = frame?.Playing == true;
         string label = frame == null ? "播放或暂停" : playing ? "暂停" : "播放";
         PanelToggleIcon.Glyph = playing ? "\uE769" : "\uE768";

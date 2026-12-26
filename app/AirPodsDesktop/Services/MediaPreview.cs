@@ -15,9 +15,12 @@ internal sealed record MediaCaption(string Title, string Artist)
     }
 }
 
-internal sealed record MediaFrame(MediaCaption Caption, MediaTimeline Time, string State, bool Playing)
+internal readonly record struct PreviewControls(bool Previous, bool Toggle, bool Next);
+
+internal sealed record MediaFrame(MediaCaption Caption, MediaTimeline Time, string State, bool Playing,
+    PreviewControls? Controls = null)
 {
-    public static readonly MediaFrame Missing = new(new("暂无播放内容", "请先在音乐应用中播放"), default, "等待播放", false);
+    public static readonly MediaFrame Missing = new(new("暂无播放内容", "请先在音乐应用中播放"), default, "等待播放", false, new PreviewControls());
     public static readonly MediaFrame Failed = new(new("暂时无法读取", "请检查播放器是否仍在运行"), default, "读取失败", false);
     public double Progress => Time.Available ? 100 * (Time.Position / Time.Duration) : 0;
     public string Clock => Time.Available ? $"{MediaTime.Format(Time.Position)} / {MediaTime.Format(Time.Duration)}" : "";

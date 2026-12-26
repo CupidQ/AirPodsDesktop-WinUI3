@@ -25,7 +25,11 @@ internal sealed partial class PlaybackService
             if (caption == null || !Current()) return null;
             var info = source.GetPlaybackInfo();
             var time = WindowsTimeline.Read(source, info);
-            return new(caption, time, PlaybackLabel(info?.PlaybackStatus), info?.PlaybackStatus == Status.Playing);
+            bool playing = info?.PlaybackStatus == Status.Playing;
+            PreviewControls? actions = info?.Controls is { } controls ? new(controls.IsPreviousEnabled,
+                MediaCommandGate.ResolveToggle(playing, controls.IsPlayEnabled, controls.IsPauseEnabled,
+                    controls.IsPlayPauseToggleEnabled).HasValue, controls.IsNextEnabled) : null;
+            return new(caption, time, PlaybackLabel(info?.PlaybackStatus), playing, actions);
         }
         catch { return Open() ? MediaFrame.Failed : null; }
     }
