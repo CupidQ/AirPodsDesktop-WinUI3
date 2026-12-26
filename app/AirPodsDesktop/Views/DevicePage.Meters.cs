@@ -1,0 +1,22 @@
+using AirPodsDesktop.Services;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
+
+namespace AirPodsDesktop.Views;
+
+public sealed partial class DevicePage
+{
+
+    private static void DrawMeter(Ellipse meter, ProgressRing system, int percent, string label)
+    {
+        var value = Math.Clamp(percent, 0, 100);
+        system.Visibility = Visibility.Collapsed;
+        meter.Visibility = value == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (value <= 0) return;
+        const double circumference = Math.PI * 86 / 6;
+        meter.StrokeDashArray = new DoubleCollection { circumference * value / 100d, circumference + 1 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(meter, $"{label}电量 {value}%");
+    }
+}

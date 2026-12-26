@@ -95,6 +95,10 @@
                         <TextBlock Text="左耳" FontWeight="SemiBold" HorizontalAlignment="Center" />
                         <Grid Width="100" Height="100" HorizontalAlignment="Center">
                             <Ellipse Stroke="{ThemeResource SoftStrokeBrush}" StrokeThickness="6" Margin="4" />
+                            <Ellipse x:Name="LeftMeter" Margin="4" Stroke="{ThemeResource BrandBrush}" StrokeThickness="6" StrokeDashCap="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform><RotateTransform Angle="-90"/></Ellipse.RenderTransform>
+                            </Ellipse>
                             <ProgressRing x:Name="LeftBatteryBar" Width="100" Height="100" Minimum="0" Maximum="100"
                                 IsIndeterminate="False" IsActive="True" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="左耳电量" />
                             <Border x:Name="LeftBolt" Background="{ThemeResource SurfaceBrush}" CornerRadius="12" Width="24" Height="24"
@@ -111,6 +115,10 @@
                         <TextBlock Text="右耳" FontWeight="SemiBold" HorizontalAlignment="Center" />
                         <Grid Width="100" Height="100" HorizontalAlignment="Center">
                             <Ellipse Stroke="{ThemeResource SoftStrokeBrush}" StrokeThickness="6" Margin="4" />
+                            <Ellipse x:Name="RightMeter" Margin="4" Stroke="{ThemeResource BrandBrush}" StrokeThickness="6" StrokeDashCap="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform><RotateTransform Angle="-90"/></Ellipse.RenderTransform>
+                            </Ellipse>
                             <ProgressRing x:Name="RightBatteryBar" Width="100" Height="100" Minimum="0" Maximum="100"
                                 IsIndeterminate="False" IsActive="True" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="右耳电量" />
                             <Border x:Name="RightBolt" Background="{ThemeResource SurfaceBrush}" CornerRadius="12" Width="24" Height="24"
@@ -127,6 +135,10 @@
                         <TextBlock Text="充电盒" FontWeight="SemiBold" HorizontalAlignment="Center" />
                         <Grid Width="100" Height="100" HorizontalAlignment="Center">
                             <Ellipse Stroke="{ThemeResource SoftStrokeBrush}" StrokeThickness="6" Margin="4" />
+                            <Ellipse x:Name="CaseMeter" Margin="4" Stroke="{ThemeResource BrandBrush}" StrokeThickness="6" StrokeDashCap="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse.RenderTransform><RotateTransform Angle="-90"/></Ellipse.RenderTransform>
+                            </Ellipse>
                             <ProgressRing x:Name="CaseBatteryBar" Width="100" Height="100" Minimum="0" Maximum="100"
                                 IsIndeterminate="False" IsActive="True" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="充电盒电量" />
                             <Border x:Name="CaseBolt" Background="{ThemeResource SurfaceBrush}" CornerRadius="12" Width="24" Height="24"

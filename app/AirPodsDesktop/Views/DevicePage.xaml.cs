@@ -109,6 +109,7 @@ public sealed partial class DevicePage : Page
             UpdateArtwork();
             ChargeTip.IsOpen = false;
             ChargeSummary.Text = "";
+            LeftMeter.Visibility = RightMeter.Visibility = CaseMeter.Visibility = Visibility.Collapsed;
             BalanceTip.IsOpen = false;
             LeftBolt.Visibility = RightBolt.Visibility = CaseBolt.Visibility = Visibility.Collapsed;
             LeftBud.Opacity = RightBud.Opacity = 1;
@@ -176,11 +177,20 @@ public sealed partial class DevicePage : Page
         if (previous?.ModelName != info.ModelName) ModelText.Text = info.ModelName;
 
         if (previous?.Left.Percent != info.Left.Percent)
+        {
             LeftBatteryBar.Value = info.Left.IsAvailable ? info.Left.Percent : 0;
+            DrawMeter(LeftMeter, LeftBatteryBar, info.Left.Percent, "左耳");
+        }
         if (previous?.Right.Percent != info.Right.Percent)
+        {
             RightBatteryBar.Value = info.Right.IsAvailable ? info.Right.Percent : 0;
+            DrawMeter(RightMeter, RightBatteryBar, info.Right.Percent, "右耳");
+        }
         if (previous?.Case.Percent != info.Case.Percent)
+        {
             CaseBatteryBar.Value = info.Case.IsAvailable ? info.Case.Percent : 0;
+            DrawMeter(CaseMeter, CaseBatteryBar, info.Case.Percent, "充电盒");
+        }
 
         if (previous?.Left.Percent != info.Left.Percent || previous?.Left.IsCharging != info.Left.IsCharging)
             LeftBatteryText.Text = info.Left.IsAvailable ? $"{info.Left.Percent}%" : "—";
