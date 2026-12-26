@@ -124,8 +124,14 @@ pub enum ApdEvent {
 ///
 /// `state` is null for Lost/Disconnected/Scanner* events.
 /// `aux`: LidToggled → 1 opened / 0 closed; BothInEar → 1/0; Scanner* → error flag.
-pub type ApdEventCallback =
-    Option<unsafe extern "C" fn(event: u32, state: *const ApdDeviceState, aux: i32, user_data: *mut c_void)>;
+pub type ApdEventCallback = Option<
+    unsafe extern "C" fn(
+        event: u32,
+        state: *const ApdDeviceState,
+        aux: i32,
+        user_data: *mut c_void,
+    ),
+>;
 
 // ---------------------------------------------------------------------------
 // Global app context
@@ -134,6 +140,8 @@ pub type ApdEventCallback =
 struct AppContext {
     manager: Manager,
     settings: SettingsStore,
+    #[cfg(windows)]
+    sessions: crate::ble::session::Sessions,
     #[cfg(windows)]
     watcher: Mutex<Option<crate::ble::BleWatcher>>,
     callback: Mutex<Option<(ApdEventCallback, *mut c_void)>>,
@@ -157,6 +165,8 @@ fn app() -> &'static AppContext {
         AppContext {
             manager,
             settings,
+            #[cfg(windows)]
+            sessions: Default::default(),
             #[cfg(windows)]
             watcher: Mutex::new(None),
             callback: Mutex::new(None),
@@ -253,7 +263,11 @@ pub extern "C" fn apd_init() -> i32 {
         ctx.manager.add_listener(listener);
         *initialized = Some(());
     });
-    if result.is_ok() { 0 } else { -99 }
+    if result.is_ok() {
+        0
+    } else {
+        -99
+    }
 }
 
 /// Start the BLE advertisement scanner.
@@ -274,21 +288,24 @@ pub extern "C" fn apd_start_scanner() -> i32 {
             guard.take();
             match crate::ble::BleWatcher::new() {
                 Ok(watcher) => {
+                    let id = ctx.sessions.begin();
                     let manager = ctx.manager.clone();
                     watcher.set_on_received(Arc::new(move |adv| {
                         if let Some(packet) = adv.airpods_packet() {
-                            manager.on_advertisement(packet, adv.address, adv.rssi);
+                            ctx.sessions.receive(id, || {
+                                manager.on_advertisement(packet, adv.address, adv.rssi);
+                            });
                         }
                     }));
-                    watcher.set_on_state(Arc::new(|state, err| {
+                    watcher.set_on_state(Arc::new(move |state, err| {
                         let aux = if err.is_some() { 1 } else { 0 };
                         match state {
-                            crate::ble::WatcherState::Started => {
-                                emit(ApdEvent::ScannerStarted, None, 0)
-                            }
-                            crate::ble::WatcherState::Stopped => {
-                                emit(ApdEvent::ScannerStopped, None, aux)
-                            }
+                            crate::ble::WatcherState::Started => ctx
+                                .sessions
+                                .start(id, || emit(ApdEvent::ScannerStarted, None, 0)),
+                            crate::ble::WatcherState::Stopped => ctx
+                                .sessions
+                                .stop(id, || emit(ApdEvent::ScannerStopped, None, aux)),
                         }
                     }));
                     match watcher.start() {
@@ -367,7 +384,9 @@ pub extern "C" fn apd_get_display_name() -> *mut c_char {
         .current_state()
         .map(|s| s.display_name)
         .unwrap_or("AirPods");
-    CString::new(name).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
+    CString::new(name)
+        .map(|s| s.into_raw())
+        .unwrap_or(std::ptr::null_mut())
 }
 
 /// Current advertising address; zero when no device is available.
@@ -451,7 +470,9 @@ pub extern "C" fn apd_set_settings(settings: ApdSettings) -> i32 {
 #[no_mangle]
 pub extern "C" fn apd_get_theme() -> *mut c_char {
     let theme = app().settings.get().theme;
-    CString::new(theme).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
+    CString::new(theme)
+        .map(|s| s.into_raw())
+        .unwrap_or(std::ptr::null_mut())
 }
 
 /// Set the UI theme from a UTF-8 string.
@@ -509,7 +530,9 @@ fn media_command(play: bool) -> i32 {
     use windows::Win32::System::WinRT::{RoInitialize, RoUninitialize, RO_INIT_MULTITHREADED};
     struct Apartment;
     impl Drop for Apartment {
-        fn drop(&mut self) { unsafe { RoUninitialize() }; }
+        fn drop(&mut self) {
+            unsafe { RoUninitialize() };
+        }
     }
     // Called from a C# worker thread, never the WinUI STA thread.
     if unsafe { RoInitialize(RO_INIT_MULTITHREADED) }.is_err() {
@@ -518,12 +541,19 @@ fn media_command(play: bool) -> i32 {
     let _apartment = Apartment;
     let result = catch_unwind(AssertUnwindSafe(|| {
         let controller = crate::media::MediaController::new()?;
-        if play { controller.play_blocking() } else { controller.pause_blocking() }
+        if play {
+            controller.play_blocking()
+        } else {
+            controller.pause_blocking()
+        }
     }));
     match result {
         Ok(Ok(true)) => 0,
         Ok(Ok(false)) => -3,
-        Ok(Err(error)) => { log::warn!("SMTC command failed: {error}"); -2 },
+        Ok(Err(error)) => {
+            log::warn!("SMTC command failed: {error}");
+            -2
+        }
         Err(_) => -99,
     }
 }
