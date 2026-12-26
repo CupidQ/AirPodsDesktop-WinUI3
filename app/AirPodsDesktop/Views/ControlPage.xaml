@@ -38,6 +38,7 @@
                             <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
                                 <TextBlock x:Name="ModeTitle" Text="等待耳机回传" TextWrapping="Wrap" FontSize="20" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
                                 <TextBlock x:Name="ModeHint" Style="{StaticResource SecondaryTextStyle}"/>
+                                <StackPanel x:Name="ModeVisual" Orientation="Horizontal" Spacing="3" Height="28" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw"/>
                                 <!-- modeCard -->
                             </StackPanel>
                         </Grid>

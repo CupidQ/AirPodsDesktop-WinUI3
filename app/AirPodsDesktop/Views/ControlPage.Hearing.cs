@@ -16,6 +16,7 @@ public sealed partial class ControlPage
     {
         var mode = state.Phase == "connected" ? state.ListeningMode : null;
         ModeTitle.Text = ModeName(mode);
+        if (old == null || old.ListeningMode != mode || state.Phase != old.Phase) DrawMode(mode);
         if (old?.ListeningMode != mode)
         {
             MotionFx.Pop(ModeLogo, 1.09f);
@@ -34,5 +35,31 @@ public sealed partial class ControlPage
         {
             1 => "\uE711", 2 => "\uE7F6", 3 => "\uE767", 4 => "\uE945", _ => "\uE9CE"
         };
+    }
+
+    private void DrawMode(int? mode)
+    {
+        ModeVisual.Children.Clear();
+        ModeVisual.Visibility = mode.HasValue ? Visibility.Visible : Visibility.Collapsed;
+        if (mode == null) return;
+        for (var index = 0; index < 19; index++)
+        {
+            var x = Math.Abs(index - 9);
+            var level = mode switch
+            {
+                1 => 3,
+                2 => 3 + Math.Pow(x / 9d, 2) * 20,
+                3 => 5 + Math.Abs(Math.Sin(index * .71)) * 19,
+                _ => 4 + (1 - x / 10d) * 20 * Math.Abs(Math.Cos(index * .65))
+            };
+            var bar = new Border
+            {
+                Width = 3, Height = level, CornerRadius = new CornerRadius(1.5),
+                VerticalAlignment = VerticalAlignment.Center,
+                Background = ModeIcon.Foreground
+            };
+            ModeVisual.Children.Add(bar);
+        }
+        ToolTipService.SetToolTip(ModeVisual, "听音模式示意图，不读取真实声音");
     }
 }
