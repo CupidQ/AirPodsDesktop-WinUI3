@@ -211,7 +211,7 @@ public sealed partial class StudioPage : Page
             _chartRows[Math.Clamp((int)CursorPoint.Value, 0, _chartRows.Length - 1)].At : (DateTimeOffset?)null;
         _chartRows = rows;
         CursorPoint.Maximum = rows.Length - 1;
-        CursorPoint.Value = time.HasValue ? Math.Max(0, Array.FindIndex(rows, r => r.At >= time.Value)) : rows.Length - 1;
+        CursorPoint.Value = time.HasValue ? PlotRange.Nearest(rows, time.Value) : rows.Length - 1;
         ShowPoint();
         Chart.Visibility = Visibility.Visible;
         var width = Math.Max(1, (Graph.ActualWidth > 0 ? Graph.ActualWidth : Heading.ActualWidth) - 16);

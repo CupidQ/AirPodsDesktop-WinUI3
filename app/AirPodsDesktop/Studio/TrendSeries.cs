@@ -23,6 +23,28 @@ internal readonly record struct TrendBucket(DateTimeOffset At, int Segment, int 
     };
 }
 
+internal readonly record struct PlotRange(DateTimeOffset Start, DateTimeOffset End)
+{
+    public double Fraction(DateTimeOffset time) =>
+        End <= Start ? .5 : Math.Clamp((time - Start) / (End - Start), 0, 1);
+
+    public DateTimeOffset At(double fraction) =>
+        End <= Start ? Start : Start + (End - Start) * Math.Clamp(fraction, 0, 1);
+
+    public static int Nearest(Reading[] rows, DateTimeOffset time)
+    {
+        if (rows.Length == 0) return -1;
+        int low = 0, high = rows.Length - 1;
+        while (low < high)
+        {
+            int middle = low + (high - low) / 2;
+            if (rows[middle].At < time) low = middle + 1;
+            else high = middle;
+        }
+        return low > 0 && time - rows[low - 1].At <= rows[low].At - time ? low - 1 : low;
+    }
+}
+
 internal static class TrendSeries
 {
     public static bool Discrete(MetricKind metric) =>

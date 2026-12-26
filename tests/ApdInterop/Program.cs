@@ -513,6 +513,15 @@ try
         Equal(4, points.Length);
         Equal(true, points.All(p => p.Mean == p.Low && p.Low == p.High));
     });
+    Check("Pinned chart selection clamps to nearest actual time", () =>
+    {
+        Reading[] data = [At(3), At(5), At(30)];
+        Equal(1, PlotRange.Nearest(data, At(9).At));
+        Equal(2, PlotRange.Nearest(data, At(75).At));
+        Equal(0, PlotRange.Nearest(data, At(0).At));
+        Equal(-1, PlotRange.Nearest([], At(0).At));
+        Equal(.25, new PlotRange(At(0).At, At(8).At).Fraction(At(2).At));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
