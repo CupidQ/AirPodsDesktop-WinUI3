@@ -218,6 +218,7 @@ public sealed partial class PlayerPage
                 Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
                 Width = 20, Height = 18, Padding = new Thickness(0), MinWidth = 0, MinHeight = 0
             };
+            if (point == _marks[^1]) tick.Loaded += (_, _) => MotionFx.Pop(tick, 1.23f);
             TrackTicks.Children.Add(tick);
             Canvas.SetLeft(tick, Math.Max(0, TrackTicks.ActualWidth - 20) * Math.Clamp(point.At / _length, 0, 1));
             ToolTipService.SetToolTip(tick, point.ToString());
