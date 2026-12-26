@@ -128,7 +128,6 @@ public sealed partial class DevicePage : Page
             BalanceTip.IsOpen = false;
             LeftBolt.Visibility = RightBolt.Visibility = CaseBolt.Visibility = Visibility.Collapsed;
             LeftBud.Opacity = RightBud.Opacity = 1;
-            StatusBadgeText.Text = App.Core.IsScannerRunning ? "正在寻找" : "扫描已暂停";
             ModelText.Text = "你的 AirPods";
             DeviceHintText.Text = "打开充电盒，让耳机靠近电脑。";
             Signal.Value = -100;
