@@ -50,11 +50,11 @@
                                 </Canvas>
                             </Viewbox>
                         <Image x:Name="LastCover" Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw"/>
-                        <Image x:Name="Cover" Stretch="UniformToFill" AutomationProperties.Name="播放器提供的封面" />
+                        <Image x:Name="Cover" Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw" />
                         </Grid>
                     </Grid>
                     <StackPanel x:Name="TrackPanel" Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Spacing="10">
-                        <StackPanel x:Name="NoSource" Spacing="12" VerticalAlignment="Center">
+                        <StackPanel x:Name="NoSource" Spacing="12" AutomationProperties.LiveSetting="Polite" VerticalAlignment="Center">
                             <TextBlock Text="还没有播放内容" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap"/>
                             <TextBlock Text="在音乐应用或浏览器里播放一首歌或一段视频。支持 Windows 媒体控制的应用会自动出现在这里。"
                                        Style="{StaticResource SecondaryTextStyle}"/>

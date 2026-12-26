@@ -27,6 +27,9 @@ public sealed partial class PlayerPage : Page
     {
         InitializeComponent();
         PresentSource(false);
+        Artist.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) =>
+            Artist.Visibility = string.IsNullOrWhiteSpace(Artist.Text) ? Visibility.Collapsed : Visibility.Visible);
+        Artist.Visibility = Visibility.Collapsed;
         Message.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) =>
             Message.Visibility = string.IsNullOrWhiteSpace(Message.Text) ? Visibility.Collapsed : Visibility.Visible);
         _private = App.Options.ConcealTracks;
@@ -185,8 +188,7 @@ public sealed partial class PlayerPage : Page
 
     private async Task MetadataAsync(Session session, int revision)
     {
-        if (_private) return;
-        if (!Studio.Catalog.Enabled("mediaInfo")) return;
+        if (_private || !Studio.Catalog.Enabled("mediaInfo")) return;
         try
         {
             var details = await session.TryGetMediaPropertiesAsync();
