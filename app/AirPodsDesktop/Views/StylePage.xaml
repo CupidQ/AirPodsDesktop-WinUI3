@@ -5,6 +5,27 @@
         <StackPanel MaxWidth="760" Spacing="16">
             <TextBlock Text="个性化" Style="{StaticResource PageHeadingStyle}" />
             <InfoBar x:Name="Problem" Severity="Error" />
+            <Expander x:Name="MotionDemo" Header="动画与预览" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="10">
+                    <Border x:Name="DemoCard" CornerRadius="16" Background="{ThemeResource HeroBrush}" Padding="18">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Grid Width="82" Height="82" VerticalAlignment="Center" x:Name="Disc">
+                                <Ellipse Fill="{ThemeResource SurfaceBrush}"/>
+                                <ProgressRing x:Name="DemoLevel" Width="82" Height="82" IsActive="True" IsIndeterminate="False" Value="80" Foreground="{ThemeResource BrandBrush}"/>
+                                <FontIcon x:Name="DemoSymbol" Glyph="&#xE7F6;" FontSize="28" Foreground="{ThemeResource BrandBrush}"/>
+                            </Grid>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
+                                <TextBlock x:Name="DemoName" Text="设备已发现" TextWrapping="Wrap" FontSize="20" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="DemoDetails" Text="预览数据 · 双耳佩戴" Style="{StaticResource SecondaryTextStyle}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Button Content="预览设备入场" Click="DemoEnter_Click" HorizontalAlignment="Stretch"/>
+                    <TextBlock Text="预览使用示例数据，不发送耳机或播放指令。" Style="{StaticResource SecondaryTextStyle}"/>
+                    <!-- MotionDemo -->
+                </StackPanel>
+            </Expander>
             <Expander x:Name="Presets" Header="我的布局方案" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="10">
                     <TextBlock Text="保存窗口、启动布局、播放栏和设备面板。方案不改变耳机绑定、系统登录或提醒。" Style="{StaticResource SecondaryTextStyle}"/>
