@@ -1,0 +1,19 @@
+using AirPodsDesktop.Services;
+using AirPodsDesktop.Studio;
+using static Verify;
+
+internal static class FocusTests
+{
+    public static void Run(Action<string, Action> check)
+    {
+        check("No rest is scheduled after the final round", () =>
+        {
+            var plan = FocusPlan.Create(25, 4, 5);
+            Equal(100, plan.WorkTotal);
+            Equal(15, plan.RestTotal);
+            Equal(115, plan.Minutes);
+            Equal(0, FocusPlan.Create(20, 1, 10).RestTotal);
+            Equal(new FocusPlan(180, 1, 60), FocusPlan.Create(200, 0, 65));
+        });
+    }
+}

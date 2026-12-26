@@ -25,13 +25,12 @@ internal sealed class ListeningTimer
     public bool PauseMedia { get; set; }
     public bool Waiting { get; private set; }
     public bool WearOnly { get; set; }
-    private int _work;
-    private int _rest;
-    public int RestMinutes => _rest;
-    public int WorkMinutes => _work;
+    public FocusPlan Plan { get; private set; }
+    public int RestMinutes => Plan.Rest;
+    public int WorkMinutes => Plan.Work;
     public bool Resting { get; private set; }
     public int Round { get; private set; }
-    public int Rounds { get; private set; }
+    public int Rounds => Plan.Rounds;
     public bool Paused { get; private set; }
     public void Pause(long now) { _last = now; Paused = !Paused; if (Paused && !Resting) Interruptions++; Changed?.Invoke(); }
     public bool Active => Left > 0;
@@ -43,14 +42,12 @@ internal sealed class ListeningTimer
     {
         _last = now;
         Paused = false;
-        _work = minutes;
+        Plan = FocusPlan.Create(minutes, rounds, rest);
         Waiting = false;
-        _rest = Math.Clamp(rest, 0, 60);
         Resting = false;
         Round = 1;
         Interruptions = 0;
-        Rounds = Math.Clamp(rounds, 1, 12);
-        Left = Duration = Math.Clamp(minutes, 1, 180) * 60_000L;
+        Left = Duration = WorkMinutes * 60_000L;
         Changed?.Invoke();
     }
 
@@ -82,9 +79,9 @@ internal sealed class ListeningTimer
     private void Next()
     {
         Interruptions = 0;
-            Resting = !Resting && _rest > 0;
-            if (!Resting) Round++;
-            Left = Duration = (Resting ? _rest : Math.Clamp(_work, 1, 180)) * 60_000L;
+        Resting = !Resting && RestMinutes > 0;
+        if (!Resting) Round++;
+        Left = Duration = (Resting ? RestMinutes : WorkMinutes) * 60_000L;
     }
 
     public void SkipRest(long now)
