@@ -89,6 +89,7 @@ public sealed partial class PlayerPage
 
     private void FromSlider_Click(object sender, RoutedEventArgs e)
     {
+        if (!_seeking) { NoteStatus.Text = "先在进度条上预览要标记的位置"; return; }
         AddMark(_timeline.AtPercent(Position.Value));
     }
 
@@ -318,8 +319,10 @@ public sealed partial class PlayerPage
     private void PreviewMark_Click(object sender, RoutedEventArgs e)
     {
         if (MarkList.SelectedItem is not Mark row || _length <= TimeSpan.Zero) { NoteStatus.Text = "请先选中书签"; return; }
+        if (!Position.IsEnabled) { NoteStatus.Text = "当前播放器不支持定位"; return; }
         _seeking = true;
         Position.Value = Math.Clamp(100 * (row.At / _length), 0, 100);
+        PreviewClock();
         MotionFx.Pop(SeekPanel);
         Seek.Focus(FocusState.Keyboard);
     }
