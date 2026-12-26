@@ -10,6 +10,7 @@ public sealed partial class ControlPage : Page
     private readonly DispatcherTimer _pollTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _loaded, _busy, _polling, _rendering;
     private int _version;
+    private ControlEndpoint? _lastDevice;
     private int? _previousMode;
     private ControlSnapshot? _snapshot;
 
@@ -42,6 +43,8 @@ public sealed partial class ControlPage : Page
         RestoreMode.IsEnabled = !_busy && connected && _previousMode is >= 1 and <= 4 &&
             (_previousMode != 4 || _snapshot?.AdaptiveSupported == true);
         FocusScene.IsEnabled = TalkScene.IsEnabled = AncOption.IsEnabled && ConversationCheck.IsEnabled;
+        Reconnect.Visibility = _lastDevice != null && !connected ? Visibility.Visible : Visibility.Collapsed;
+        Reconnect.IsEnabled = !_busy;
         BusyRing.IsActive = _busy;
     }
 
@@ -64,6 +67,7 @@ public sealed partial class ControlPage : Page
         else if (state.ListeningMode != null && _snapshot?.ListeningMode is int previous && previous != state.ListeningMode)
             _previousMode = previous;
         _snapshot = state;
+        if (state.Phase == "connected" && state.Device != null) _lastDevice = state.Device;
         _rendering = true;
         try
         {
@@ -221,5 +225,17 @@ public sealed partial class ControlPage : Page
             var result = await App.Controls.SetAsync(1, mode == 3 ? 1u : 0u);
             if (!result.Ok) throw new InvalidOperationException($"听音模式已更改，对话感知未确认：{result.Error}");
         }, showSuccess: true);
+    }
+
+    private async void Reconnect_Click(object sender, RoutedEventArgs e)
+    {
+        if (_lastDevice is not { } last) return;
+        await PerformAsync(async () =>
+        {
+            var available = await App.Controls.ListDevicesAsync();
+            if (!available.Devices.Any(device => device.Path == last.Path))
+                throw new InvalidOperationException("上次使用的耳机不可用，请先连接蓝牙。");
+            Require(await App.Controls.ConnectAsync(last.Path));
+        }, showSuccess: false);
     }
 }
