@@ -16,6 +16,7 @@ public sealed partial class BatteryPage
             BoxLine.SelectedIndex = Array.IndexOf(Lines, App.Options.BoxThreshold);
         }
         BoxLine.IsEnabled = App.Options.CaseAlert;
+        FollowAll.IsEnabled = App.Options is not { LeftThreshold: -1, RightThreshold: -1, BoxThreshold: -1 };
         static string Text(int value) => value == 0 ? "关闭" : $"{value}%";
         LimitsText.Text = $"左耳 {Text(limits.Left)}   ·   右耳 {Text(limits.Right)}   ·   盒 {Text(limits.Case)}";
     }
@@ -40,5 +41,11 @@ public sealed partial class BatteryPage
         if (box == LeftLine) SaveDesktop(p with { LeftThreshold = value });
         else if (box == RightLine) SaveDesktop(p with { RightThreshold = value });
         else SaveDesktop(p with { BoxThreshold = value });
+    }
+
+    private void FollowAll_Click(object sender, RoutedEventArgs e)
+    {
+        SaveDesktop(App.Options with { LeftThreshold = -1, RightThreshold = -1, BoxThreshold = -1 });
+        LoadSettings();
     }
 }

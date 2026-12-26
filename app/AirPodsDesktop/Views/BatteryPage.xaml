@@ -99,6 +99,7 @@
                             <ComboBox x:Name="LeftLine" Header="左耳" HorizontalAlignment="Stretch"/>
                             <ComboBox x:Name="RightLine" Header="右耳" HorizontalAlignment="Stretch"/>
                             <ComboBox x:Name="BoxLine" Header="充电盒" HorizontalAlignment="Stretch"/>
+                            <HyperlinkButton x:Name="FollowAll" Content="全部跟随默认值" Click="FollowAll_Click"/>
                             <TextBlock Text="单独的提醒线会覆盖默认值。电量通常按 10% 一档上报。" Style="{StaticResource SecondaryTextStyle}"/>
                         </StackPanel>
                     </Expander>
