@@ -18,7 +18,7 @@ try {
         throw "WinUI page validation failed, exit code $($app.ExitCode)"
     }
     if ($env:RUNNER_ENVIRONMENT -eq 'github-hosted') {
-        $imagePath = Join-Path $folder 'night.png'
+        $imagePath = Join-Path $folder 'player.png'
         $preview = [Convert]::ToBase64String([IO.File]::ReadAllBytes($imagePath))
         for ($offset = 0; $offset -lt $preview.Length; $offset += 2048) {
             Write-Host ("APD_SAMPLE " + $preview.Substring($offset, [Math]::Min(2048, $preview.Length - $offset)))
