@@ -171,6 +171,11 @@
             <Expander x:Name="Troubleshooting" Header="找不到耳机？" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="12">
                     <TextBlock x:Name="Advice" TextWrapping="Wrap" />
+                    <Button x:Name="CheckBroadcasts" Content="检查 30 秒广播" Click="CheckBroadcasts_Click" HorizontalAlignment="Stretch"/>
+                    <TextBlock Text="仅在本次检查中统计广播数量，不记录设备名称、地址或内容。" Style="{StaticResource SecondaryTextStyle}"/>
+                    <StackPanel x:Name="Diagnosis" Visibility="Collapsed" Spacing="8">
+                        <TextBlock x:Name="Finding" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                    </StackPanel>
                     <Button x:Name="ResetRange" Content="只恢复默认扫描范围" Click="DefaultRange_Click" HorizontalAlignment="Stretch"/>
                     <Button x:Name="RestoreAll" Content="恢复默认扫描范围并解除地址锁定" HorizontalAlignment="Stretch">
                         <Button.Flyout>

@@ -1,0 +1,41 @@
+using AirPodsDesktop.Services;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+namespace AirPodsDesktop.Views;
+
+public sealed partial class DevicePage
+{
+
+    private DispatcherTimer? _sampleTimer;
+
+    private void CheckBroadcasts_Click(object sender, RoutedEventArgs e)
+    {
+        if (!App.Core.IsScannerRunning) return;
+        Native.apd_sample_broadcasts(1);
+        Diagnosis.Visibility = Visibility.Visible;
+        if (_sampleTimer == null)
+        {
+            _sampleTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+            _sampleTimer.Tick += (_, _) => PollDiagnosis();
+        }
+        _sampleTimer.Start();
+        PollDiagnosis();
+    }
+
+    private void PollDiagnosis()
+    {
+        if (Native.apd_get_sample(out var data) != 1) { _sampleTimer?.Stop(); return; }
+        ShowDiagnosis(data);
+        if (data.Finished)
+        {
+            Native.apd_sample_broadcasts(0);
+            _sampleTimer?.Stop();
+        }
+    }
+
+    private void ShowDiagnosis(ScanSample sample)
+    {
+        if (Finding.Text != sample.Summary) Finding.Text = sample.Summary;
+    }
+}

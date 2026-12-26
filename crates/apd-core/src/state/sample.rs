@@ -24,7 +24,7 @@ pub(super) enum Record {
     Accepted(bool),
 }
 
-pub(crate) struct Sample {
+pub(super) struct Sample {
     start: Instant,
     counts: ScanSample,
     matched_at: Option<u32>,
