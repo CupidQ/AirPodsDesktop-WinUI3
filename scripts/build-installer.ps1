@@ -90,3 +90,16 @@ $setupHash = (Get-FileHash -LiteralPath $setupFile -Algorithm SHA256).Hash.ToLow
 Set-Content -LiteralPath (Join-Path $packageRoot 'dist\SHA256SUMS.txt') `
     -Value "$setupHash  $([IO.Path]::GetFileName($setupFile))" -Encoding ascii
 Write-Host "Installer: $setupFile"
+
+if ($env:GITHUB_ACTIONS -eq 'true' -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted') {
+    Write-Host "APD_METRIC installer_bytes=$((Get-Item -LiteralPath $setupFile).Length)"
+    try {
+        & (Join-Path $PSScriptRoot 'check-window.ps1') -PublishDir $publishDir
+    } catch {
+        Write-Warning "WinUI startup probe: $($_.Exception.Message)"
+        # Some hosted Windows workers do not expose an interactive desktop.
+        $log = Get-ChildItem -Path "$env:LOCALAPPDATA\AirPodsDesktop\logs\apd-*.log" -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($log) { Get-Content -LiteralPath $log.FullName -Tail 24 | Where-Object { $_ -match 'Exception| at AirPodsDesktop|Error|FTL' } }
+    }
+}

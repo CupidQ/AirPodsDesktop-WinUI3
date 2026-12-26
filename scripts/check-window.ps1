@@ -1,0 +1,54 @@
+# Runs against the app-local installation on a fresh Windows runner.
+# Query only this process. Don't pair, change settings, or control playback.
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)] [string] $PublishDir,
+    [int] $Repeat = 1
+)
+
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+$appFile = Join-Path $PublishDir 'AirPodsDesktop.exe'
+$total = (Get-ChildItem -LiteralPath $PublishDir -Recurse -File | Measure-Object Length -Sum).Sum
+Write-Host "APD_METRIC payload_bytes=$total"
+for ($i = 0; $i -lt $Repeat; $i++) {
+    $clock = [System.Diagnostics.Stopwatch]::StartNew()
+    $app = Start-Process -FilePath $appFile -WorkingDirectory $PublishDir -PassThru
+    try {
+        do {
+            Start-Sleep -Milliseconds 40
+            $app.Refresh()
+            if ($app.HasExited) { throw "Window closed at startup. Exit code $($app.ExitCode)" }
+            if ($clock.Elapsed.TotalSeconds -gt 25) { throw 'No visible window within 25 seconds.' }
+        } until ($app.MainWindowHandle -ne 0 -and $app.Responding)
+        $visibleMs = $clock.ElapsedMilliseconds
+        Start-Sleep -Seconds 3
+        $app.Refresh()
+        if ($app.HasExited -or !$app.Responding) { throw 'Window became unresponsive at startup.' }
+        Write-Host "APD_METRIC run=$i window_ms=$visibleMs working_set=$($app.WorkingSet64) private_bytes=$($app.PrivateMemorySize64) cpu_ms=$($app.TotalProcessorTime.TotalMilliseconds)"
+        if ($i -gt 0) { continue }
+        $root = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
+        $ids = @('StartScanButton','BatteryTiles','Transport','ScanToggle','Search')
+        foreach ($id in $ids) {
+            $condition = [System.Windows.Automation.PropertyCondition]::new(
+                [System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id)
+            $element = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
+            if ($element) {
+                Write-Host "APD_UI $id $($element.Current.BoundingRectangle)"
+            }
+        }
+        $condition = [System.Windows.Automation.PropertyCondition]::new(
+            [System.Windows.Automation.AutomationElement]::ControlTypeProperty,
+            [System.Windows.Automation.ControlType]::Button)
+        $buttons = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condition)
+        Write-Host "APD_UI buttons=$($buttons.Count)"
+        if ($buttons.Count -lt 1) { throw 'No accessible buttons in the main window.' }
+    } finally {
+        if (!$app.HasExited) {
+            $null = $app.CloseMainWindow()
+            if (!$app.WaitForExit(5000)) { $app.Kill() }
+        }
+        $app.Dispose()
+    }
+}
