@@ -323,6 +323,10 @@
                 <StackPanel x:Name="AudioGroup" Grid.Column="2" HorizontalAlignment="Right"
                             Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
                     <TextBlock x:Name="SleepStatus" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource BrandBrush}" Visibility="Collapsed"/>
+                    <Button x:Name="QuickPlaying" Click="NowPlaying_Click" Style="{StaticResource SubtleButtonStyle}"
+                            ToolTipService.ToolTip="正在播放    Ctrl+I" AutomationProperties.Name="打开正在播放" Visibility="Collapsed">
+                        <FontIcon Glyph="&#xE8D6;" FontSize="16"/>
+                    </Button>
                     <Button x:Name="VolumeButton" Click="Volume_Click" Style="{StaticResource SubtleButtonStyle}"
                             ToolTipService.ToolTip="系统音量    Ctrl+Alt+V" AutomationProperties.Name="系统音量">
                         <FontIcon Glyph="&#xE767;" FontSize="16"/>

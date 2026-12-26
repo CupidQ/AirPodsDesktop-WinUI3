@@ -554,7 +554,7 @@ public sealed partial class MainWindow : Window
         if (!Studio.Catalog.Enabled("mediaInfo")) { SelectPage("Components"); return; }
         MediaTitle.Text = "正在读取…";
         MediaArtist.Text = "";
-        NowPlayingPanel.ShowAt(Transport);
+        NowPlayingPanel.ShowAt(sender is Button anchor ? anchor : Transport);
         _mediaClock.Start();
         await RefreshMediaAsync();
     }
