@@ -35,9 +35,14 @@ public sealed partial class ComponentsPage : Page
         var modules = Catalog.Modules.AsEnumerable();
         var terms = Find.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         modules = modules.Where(m => terms.All(term => (m.Name + m.Detail + m.Category + ToolIndex.Aliases(m.Name)).Contains(term, StringComparison.OrdinalIgnoreCase)));
-        modules = modules.Where(m => StateFilter.SelectedIndex switch { 1 => m.Enabled, 2 => !m.Enabled && !m.Suspended, 3 => m.Samples, 4 => m.Suspended, _ => true });
-        if (!modules.Any()) Cards.Children.Add(new TextBlock { Text = "没有符合条件的组件" });
-        foreach (var group in modules.GroupBy(m => m.Category))
+        modules = modules.Where(m => StateFilter.SelectedIndex switch { 1 => m.Enabled, 2 => !m.Enabled && !m.Suspended, 3 => m.Samples, 4 => m.Suspended, 5 => m.Pins > 0, 6 => !m.Enabled && m.Pins > 0, _ => true });
+        var selected = modules.ToArray();
+        if (selected.Length == 0) Cards.Children.Add(new TextBlock
+        {
+            Text = StateFilter.SelectedIndex == 6 ? "没有因停用而隐藏的收藏。" : "没有符合条件的组件。"
+        });
+        if (Filtering) Total.Text += $" · 找到 {selected.Length} 项";
+        foreach (var group in selected.GroupBy(m => m.Category))
             Cards.Children.Add(CreateSection(group.Key, group.ToArray()));
         if (_focusId != null)
         {

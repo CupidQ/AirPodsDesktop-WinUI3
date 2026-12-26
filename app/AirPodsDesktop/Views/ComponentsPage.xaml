@@ -29,6 +29,7 @@
             </Grid>
             <ComboBox x:Name="StateFilter" SelectedIndex="0" HorizontalAlignment="Stretch" SelectionChanged="Filter_Changed" AutomationProperties.Name="组件状态">
                 <ComboBoxItem Content="全部组件" /><ComboBoxItem Content="已启用" /><ComboBoxItem Content="已关闭" /><ComboBoxItem Content="使用采样" /><ComboBoxItem Content="因依赖项暂停" />
+                <ComboBoxItem Content="含收藏的组件"/><ComboBoxItem Content="有隐藏收藏"/>
             </ComboBox>
             <TextBox x:Name="Find" PlaceholderText="查找组件" AutomationProperties.Name="查找组件" TextChanged="Find_Changed" />
             <HyperlinkButton x:Name="ResetFilters" Content="清除筛选" Click="ResetFilters_Click" Visibility="Collapsed"/>
