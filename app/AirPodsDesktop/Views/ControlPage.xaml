@@ -65,6 +65,7 @@
                             <StackPanel Spacing="6"><FontIcon Glyph="&#xE945;"/><TextBlock Text="自适应" HorizontalAlignment="Center"/></StackPanel>
                         </ToggleButton>
                     </Grid>
+                    <TextBlock x:Name="ActionText" Text="各项设置在收到耳机回传后开放；不支持的选项保持不可用。" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" Opacity="0.7" />
                     <Button x:Name="RestoreMode" IsEnabled="False" Content="切回上一模式" Click="RestoreMode_Click" />
                     <Expander Header="快速场景" HorizontalAlignment="Stretch">
                         <StackPanel Spacing="10">
@@ -82,7 +83,6 @@
                         <InfoBar.ActionButton><Button x:Name="StopDuck" Content="停用并恢复音量" Click="StopDuck_Click"/></InfoBar.ActionButton>
                     </InfoBar>
                     <TextBlock x:Name="SpeakingText" Text="对话状态：等待耳机回传" Opacity="0.7" />
-                    <TextBlock x:Name="ActionText" Text="各项设置在收到耳机回传后开放；不支持的选项保持不可用。" TextWrapping="Wrap" Opacity="0.7" />
                     <TextBlock x:Name="VolumeText" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>

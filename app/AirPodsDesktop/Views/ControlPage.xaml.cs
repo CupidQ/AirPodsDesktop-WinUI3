@@ -165,7 +165,10 @@ public sealed partial class ControlPage : Page
     }
 
     private Task SetAsync(uint setting, uint value) => PerformAsync(async () =>
-        Require(await App.Controls.SetAsync(setting, value)), showSuccess: true);
+    {
+        if (setting == 0) ActionText.Text = $"正在等待耳机确认「{ModeName((int)value)}」…";
+        Require(await App.Controls.SetAsync(setting, value));
+    }, showSuccess: true);
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshDevicesAsync();
     private async void Connect_Click(object sender, RoutedEventArgs e)
