@@ -41,6 +41,9 @@ public sealed partial class MainWindow
         ToolTipService.SetToolTip(SleepBadge, _sleep is { } active ?
             $"预计在 {DateTimeOffset.Now.Add(active.Remaining(now)):HH:mm} 暂停" : null);
         CancelSleep.IsEnabled = _sleepPending || _sleep != null;
+        SleepExtend.Visibility = SleepShorten.Visibility = Show(_sleep != null);
+        SleepExtend.IsEnabled = _sleep?.Remaining(now).TotalMinutes <= SleepPlan.MaxMinutes - 5;
+        SleepShorten.IsEnabled = _sleep?.Remaining(now).TotalMinutes > 5;
         UpdateTracks(RootGrid.ActualWidth);
     }
 
@@ -59,5 +62,12 @@ public sealed partial class MainWindow
         UpdateSleepControls();
         string message = await App.Playback.CompleteSleepAsync(plan, now, Valid);
         if (Valid() && message.Length > 0) ShowSettingsError(message);
+    }
+
+    private void AdjustSleep_Click(object sender, RoutedEventArgs e)
+    {
+        if (_sleep == null || sender is not FrameworkElement { Tag: string tag } || !int.TryParse(tag, out int n)) return;
+        _sleep = _sleep.Adjust(n, Environment.TickCount64);
+        UpdateSleepControls();
     }
 }
