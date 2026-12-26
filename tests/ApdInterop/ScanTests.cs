@@ -178,5 +178,23 @@ internal static class ScanTests
             Equal(0, r.Attempts);
             Equal(true, r.TakeDue(138000));
         });
+        check("Opt-out, pause, message dismissal and radio permissions take precedence", () =>
+        {
+            var r = new ScanRetry();
+            foreach (var (enabled, stopped) in new[] { (false, false), (true, true), (false, true) })
+            {
+                r.Started(1);
+                r.Stopped(1000, new(2), enabled, stopped);
+                Equal(false, r.Waiting);
+            }
+            r.Started(1);
+            r.Stopped(5, new(2), true, false);
+            r.Cancel();
+            Equal(false, r.TakeDue(80000));
+            r.Started(50);
+            r.Stopped(400, new(3), true, false);
+            r.Stopped(500, new(8), true, false);
+            Equal(false, r.Waiting);
+        });
     }
 }
