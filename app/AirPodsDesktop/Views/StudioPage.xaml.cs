@@ -52,6 +52,7 @@ public sealed partial class StudioPage : Page
         Run.IsEnabled = item != null;
         Running.Visibility = Visibility.Collapsed;
         Pin.IsEnabled = item != null;
+        ResultTime.Visibility = Visibility.Collapsed;
         _last = null;
         KeepBaseline.IsEnabled = false;
         KeepBaseline.IsChecked = false;
@@ -72,11 +73,14 @@ public sealed partial class StudioPage : Page
         Result.Text = "";
         try
         {
+            var start = System.Diagnostics.Stopwatch.StartNew();
             var result = await item.Run();
             Recent.Remove(item.Key);
             Recent.Insert(0, item.Key);
             if (Recent.Count > 12) Recent.RemoveAt(12);
             if (revision != _revision) return;
+            ResultTime.Visibility = Visibility.Visible;
+            ResultTime.Text = $"{DateTime.Now:HH:mm:ss} · 用时 {start.ElapsedMilliseconds} ms";
             Result.Text = result;
             if (_last != null)
             {
