@@ -500,6 +500,7 @@ public sealed partial class MainWindow : Window
         if (_restoreSize is { } size)
         {
             _restoreSize = null;
+            HeaderMessages.MaxHeight = double.PositiveInfinity;
             _miniMedia.Clear();
             _miniVersion++;
             MiniTitle.Text = MiniByline.Text = "";

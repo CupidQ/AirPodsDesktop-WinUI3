@@ -16,6 +16,7 @@ public sealed partial class MainWindow
         if (ContentFrame.Content is Views.PlayerPage player) player.SetPlayerVisible(false);
         if (ContentFrame.Content is Views.StylePage style) style.CancelThemePreview();
         UpdateCaptionInsets();
+        HeaderMessages.MaxHeight = _miniMode == 1 ? 48 : 102;
         if (_miniMode == 2 && !Studio.Catalog.Enabled("focus")) _miniMode = 0;
         if (_miniMode != 0) ClearMiniCells();
         MiniDiscovery.Visibility = Visibility.Collapsed;
