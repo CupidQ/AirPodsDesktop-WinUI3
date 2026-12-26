@@ -13,8 +13,8 @@ public sealed partial class MainWindow
     private int? _nextMiniMode;
     private void OpenMini()
     {
-        if (ContentFrame.Content is Views.PlayerPage player) player.SetPlayerVisible(false);
-        if (ContentFrame.Content is Views.StylePage style) style.CancelThemePreview();
+        if (ContentFrame.Content is PlayerPage player) player.SetPlayerVisible(false);
+        if (ContentFrame.Content is StylePage style) style.CancelThemePreview();
         if (NowPlayingPanel.IsOpen) NowPlayingPanel.Hide();
         UpdateCaptionInsets();
         HeaderMessages.MaxHeight = _miniMode == 1 ? 48 : 102;
