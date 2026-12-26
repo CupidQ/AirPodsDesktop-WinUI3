@@ -269,6 +269,19 @@ try
         h.Sample(t.AddSeconds(4));
         Equal(0, Readings.Pairs(h.Samples.ToArray()).Count());
     });
+    Check("Duplicate samples, toggling capture and rollback", () =>
+    {
+        var h = new SessionHistory();
+        var t = DateTimeOffset.UnixEpoch;
+        h.Observe(new(1, "X", default, default, default, -55), t);
+        h.Sample(t);
+        h.Sample(t);
+        h.Sample(t.AddSeconds(1), false);
+        h.Sample(t.AddSeconds(2));
+        h.Sample(t.AddSeconds(-1));
+        Equal(3, h.Samples.Count());
+        Equal(3, h.Samples.Select(s => s.Segment).Distinct().Count());
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

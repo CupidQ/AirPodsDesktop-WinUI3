@@ -36,6 +36,8 @@ internal sealed class SessionHistory
 
     private readonly Queue<Reading> _samples = new();
     private int _segment;
+    private DateTimeOffset? _lastSample;
+    private bool _sampling;
     public IEnumerable<Reading> Samples => _samples;
 
     private readonly Queue<short> _signal = new();
@@ -49,7 +51,15 @@ internal sealed class SessionHistory
             if (_signal.Count >= 120) _signal.Dequeue();
             _signal.Enqueue(Current.Rssi);
         }
-        if (!capture) return;
+        if (!capture)
+        {
+            _sampling = false;
+            return;
+        }
+        if (!_sampling || now < _lastSample) _segment++;
+        if (_sampling && now == _lastSample) return;
+        _sampling = true;
+        _lastSample = now;
         if (_samples.Count == 7200) _samples.Dequeue();
         _samples.Enqueue(new Reading(now, Current, _segment));
     }
@@ -95,7 +105,7 @@ internal sealed class SessionHistory
         }
         if (old?.Model != next.Model)
         {
-            _segment++;
+            _sampling = false;
             _signal.Clear();
             Add(now, "连接", $"发现 {next.ModelName}");
             old = null;
@@ -113,6 +123,8 @@ internal sealed class SessionHistory
     public void Clear()
     {
         _samples.Clear();
+        _sampling = false;
+        _lastSample = null;
         _events.Clear();
         _signal.Clear();
         Worn = Dual = TimeSpan.Zero;
