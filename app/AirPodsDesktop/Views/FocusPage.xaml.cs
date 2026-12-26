@@ -11,6 +11,12 @@ public sealed partial class FocusPage : Page
     public FocusPage()
     {
         InitializeComponent();
+        if (Timer.Active)
+        {
+            Minutes.Value = Timer.WorkMinutes;
+            Rest.Value = Timer.RestMinutes;
+            Cycles.Value = Timer.Rounds;
+        }
         Quiet.IsChecked = Timer.Quiet;
         PauseMedia.IsChecked = Timer.PauseMedia;
         WearOnly.IsChecked = Timer.WearOnly;

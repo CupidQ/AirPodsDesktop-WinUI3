@@ -9,6 +9,8 @@ internal sealed class ListeningTimer
     public bool WearOnly { get; set; }
     private int _work;
     private int _rest;
+    public int RestMinutes => _rest;
+    public int WorkMinutes => _work;
     public bool Resting { get; private set; }
     public int Round { get; private set; }
     public int Rounds { get; private set; }
@@ -39,6 +41,7 @@ internal sealed class ListeningTimer
         var delta = Math.Max(0, now - _last);
         if (Paused) return;
         _last = now;
+        if (delta > 10_000) { Paused = true; Changed?.Invoke(); return; }
         var waiting = WearOnly && !worn && !Resting;
         if (waiting != Waiting) { Waiting = waiting; Changed?.Invoke(); }
         if (waiting) return;
