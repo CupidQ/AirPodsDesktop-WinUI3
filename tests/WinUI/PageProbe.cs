@@ -728,6 +728,18 @@ namespace AirPodsDesktop.Views
             Sources.PlaceholderText = "本地音乐";
             Artist.Text = "示例艺人  ·  暮色";
             PlaybackState.Text = "正在播放";
+            PlayerBody.Width = 310;
+            TrackName.Text = new string('字', 74);
+            await Task.Delay(300);
+            if (Grid.GetRow(TrackPanel) != 1 || Grid.GetRow(SourceBar) != 1 ||
+                Jacket.ActualWidth > Stage.ActualWidth || TransportRow.ActualWidth > Stage.ActualWidth + 1)
+                throw new InvalidOperationException("Compact player overflows");
+            double collapsed = TrackName.ActualHeight;
+            Details_Click(this, new RoutedEventArgs());
+            await Task.Delay(240);
+            if (TrackName.ActualHeight <= collapsed) throw new InvalidOperationException("Title did not expand");
+            Details_Click(this, new RoutedEventArgs());
+            PlayerBody.Width = double.NaN;
             TrackName.Text = "日落之后";
             PlayGlyph.Glyph = "\uE769";
             Position.IsEnabled = PlayButton.IsEnabled = true;
@@ -739,6 +751,13 @@ namespace AirPodsDesktop.Views
             Clock.Text = Stamp(_moment);
             DrawDuration(_moment);
             await Task.Delay(420);
+            if (Grid.GetRow(TrackPanel) != 0 || Grid.GetColumn(TrackPanel) != 1 ||
+                Grid.GetRow(SourceBar) != 0 || TrackPanel.ActualWidth < 260)
+                throw new InvalidOperationException("Wide player did not recover");
+            TimeMode_Click(this, new RoutedEventArgs());
+            if (DurationText.Text != "−2:24") throw new InvalidOperationException("Time mode did not switch");
+            TimeMode_Click(this, new RoutedEventArgs());
+            await Task.Delay(340);
         }
     }
 }
