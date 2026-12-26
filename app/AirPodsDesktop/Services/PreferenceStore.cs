@@ -104,7 +104,12 @@ internal sealed class PreferenceStore(string path)
         WriteBytes(RecoveryPath, JsonSerializer.SerializeToUtf8Bytes(value));
     }
 
-    public DesktopPreferences ReadRecovery() => Decode(ReadBytes(RecoveryPath));
+    public DesktopPreferences ReadRecovery()
+    {
+        try { return Decode(ReadBytes(RecoveryPath)); }
+        catch (NotSupportedException) { throw new IOException("备份来自更高版本，请升级应用。"); }
+        catch (JsonException) { throw new IOException("备份无效，当前设置未更改。"); }
+    }
     public void RemoveRecovery() => File.Delete(RecoveryPath);
 
     private FileStream LockCurrent()

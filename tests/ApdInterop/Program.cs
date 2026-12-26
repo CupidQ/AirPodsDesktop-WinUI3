@@ -989,6 +989,19 @@ try
         Equal(true, store.Load().ConcealTracks);
         Equal("journal", store.Load().DisabledModules.Single());
     });
+    Check("A malformed recovery point never displaces current settings or changes write access", () =>
+    {
+        var path = Path.Combine(directory, "bad-backup.json");
+        var store = new PreferenceStore(path);
+        store.Save(store.Load() with { PauseOnly = true });
+        File.WriteAllText(path + ".restore", "{");
+        try { store.ReadRecovery(); throw new Exception("unexpected restore"); }
+        catch (IOException) { }
+        Equal(true, store.Status == PreferenceStore.State.Ready);
+        Equal(true, store.Load().PauseOnly);
+        store.Save(new() { DefaultPin = true });
+        Equal(true, store.Load().DefaultPin);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
