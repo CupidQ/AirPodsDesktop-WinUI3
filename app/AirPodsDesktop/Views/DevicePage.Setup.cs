@@ -36,6 +36,7 @@ public sealed partial class DevicePage
         CheckGuide.IsEnabled = true;
         Family.Visibility = _guideStep == 1 ? Visibility.Visible : Visibility.Collapsed;
         if (_guideStep == 1) PairHint();
+        RetryCheck.Visibility = _guideStep == 2 && !App.Core.IsScannerRunning ? Visibility.Visible : Visibility.Collapsed;
         GuideBack.IsEnabled = _guideStep > 0;
         GuideNext.Content = _guideStep == GuideSteps.Length - 1 ? "完成" : "继续";
     }
@@ -119,5 +120,11 @@ public sealed partial class DevicePage
             2 => "按住噪声控制按钮，白灯闪烁时松开，再从 Windows 添加耳机。",
             _ => "按照设备说明书进入配对状态，再从 Windows 的蓝牙与设备添加。"
         };
+    }
+
+    private void GuideScan_Click(object sender, RoutedEventArgs e)
+    {
+        if (!App.Core.IsScannerRunning) App.Core.StartScanner();
+        SetupDetail.Text = "已请求开始扫描，请等待蓝牙状态更新。";
     }
 }

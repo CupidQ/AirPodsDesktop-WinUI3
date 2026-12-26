@@ -101,6 +101,7 @@
                         <ComboBoxItem Content="AirPods Max"/>
                         <ComboBoxItem Content="其他耳机"/>
                     </ComboBox>
+                    <Button x:Name="RetryCheck" Content="启动扫描" Click="GuideScan_Click" HorizontalAlignment="Stretch"/>
                     <!-- guideActions -->
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button x:Name="GuideBack" Content="上一步" Click="GuideBack_Click"/>

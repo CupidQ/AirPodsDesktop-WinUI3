@@ -68,6 +68,7 @@ public sealed partial class DevicePage : Page
     private void OnLost(object? sender, EventArgs e) => Render(null);
     private void OnScannerStatus(object? sender, bool running)
     {
+        if (Guide.IsExpanded && _guideStep == 2) GuideAt(2);
         MotionFx.Pop(StatusBadgeText, 1.07f);
         MotionFx.Fade(ScanActions);
         UpdateActions();
