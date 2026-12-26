@@ -9,5 +9,7 @@ public static unsafe partial class Native
     private static extern IntPtr apd_output([MarshalAs(UnmanagedType.LPUTF8Str)] string request);
 
     internal static OutputReply Output(OutputRequest request) =>
-        ControlResponse<OutputReply>(apd_output(JsonSerializer.Serialize(request, ControlJson)));
+        ControlResponse<OutputReply>(apd_output(OutputPayload(request)));
+
+    internal static string OutputPayload(OutputRequest request) => JsonSerializer.Serialize(request, ControlJson);
 }

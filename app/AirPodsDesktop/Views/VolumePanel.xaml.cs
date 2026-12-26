@@ -49,6 +49,9 @@ public sealed partial class VolumePanel : UserControl
                 return;
             }
             Render(_device);
+            if (edit?.Level is { } level)
+                Status.Text = level == _device.Stamp.Level ? "Windows 已确认音量。" :
+                    $"已按设备支持的档位调整为 {_device.Stamp.Level}%。";
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         finally

@@ -2,6 +2,7 @@ namespace AirPodsDesktop.Services;
 
 internal sealed record OutputStamp(string Id, float Scalar, bool Muted)
 {
+    [System.Text.Json.Serialization.JsonIgnore]
     public int Level => Math.Clamp((int)Math.Round(Scalar * 100), 0, 100);
 }
 

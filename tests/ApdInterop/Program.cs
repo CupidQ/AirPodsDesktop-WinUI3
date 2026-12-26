@@ -667,6 +667,16 @@ try
         Equal(true, Native.Output(new OutputRequest(0, Level: 60)).Error != null);
         Equal(true, Native.Output(new OutputRequest(1, new("fake", .25f, false), Level: 130)).Error != null);
     });
+    Check("Output stamp on the wire carries no derived display value", () =>
+    {
+        var request = new OutputRequest(0, new OutputStamp("测试", .42f, true), Level: 45);
+        using var data = System.Text.Json.JsonDocument.Parse(Native.OutputPayload(request));
+        var value = data.RootElement;
+        Equal(45, value.GetProperty("level").GetInt32());
+        Equal("测试", value.GetProperty("expected").GetProperty("id").GetString());
+        Equal(false, value.GetProperty("expected").TryGetProperty("level", out _));
+        Equal(true, value.GetProperty("expected").GetProperty("muted").GetBoolean());
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
