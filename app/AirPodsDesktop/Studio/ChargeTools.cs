@@ -16,5 +16,6 @@ internal static partial class Catalog
         yield return new(group, "充电盒外部供电", "汇总充电盒本身的充电时段", () => Measure(rows => Readings.Durations(rows,r=>r.Power?"盒正在充电":"盒未报告充电")));
         yield return new(group, "同步补电", "找出盒与左右耳同时充电的最长连续区间", () => Measure(rows => $"三路同时充电 {rows.Count(r=>r.Power && r.Charge==3)} 点 · 最长连续 {Readings.Longest(rows,r=>r.Power && r.Charge==3)} 点"));
         yield return new(group, "充电盒净消耗", "仅累计未接电且给耳机充电期间的盒电量下降", () => Measure(rows => {var p=Readings.Pairs(rows).Where(p=>!p.A.Power && !p.B.Power && p.A.Charging && p.B.Charging && p.A.C>=0 && p.B.C>=0).ToArray();return p.Length==0?"没有可比较的盒电量":$"相邻可比样本 {p.Length} 对 · 盒电量累计下降 {p.Sum(p=>Math.Max(0,p.A.C-p.B.C))} 个百分点，不代表转换效率";}));
+        yield return new(group, "补电增量", "仅在对应一侧持续充电时累计每路上升值", () => Measure(rows => {var p=Readings.Pairs(rows).ToArray();int Gain(Func<Reading,int> get,Func<Reading,bool> on)=>p.Where(x=>on(x.A)&&on(x.B)&&get(x.A)>=0&&get(x.B)>=0).Sum(x=>Math.Max(0,get(x.B)-get(x.A)));return $"累计上升（百分点）\n左 {Gain(r=>r.L,r=>r.Device.Left.IsCharging)}  右 {Gain(r=>r.R,r=>r.Device.Right.IsCharging)}  盒 {Gain(r=>r.C,r=>r.Power)}";}));
     }
 }
