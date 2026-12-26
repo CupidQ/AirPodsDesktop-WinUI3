@@ -17,5 +17,6 @@ internal static partial class Catalog
             var v = rows.Select(r => r.Signal).Order().ToArray();
             return $"中位 {v[v.Length/2]} dBm · 中间一半位于 {v[v.Length/4]} 至 {v[3*v.Length/4]} dBm";
         }));
+        yield return new(group, "弱信号占比", "低于 −75 dBm 的采样占比和连续长度", () => Measure(rows => $"弱信号 {rows.Count(r => r.Signal < -75) / (double)rows.Length:P1} · 最长连续 {Readings.Longest(rows, r => r.Signal < -75)} 点"));
     }
 }
