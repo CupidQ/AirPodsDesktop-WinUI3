@@ -27,5 +27,13 @@ internal static class MotionTests
             Equal(1f, new MotionPlan(new() { NoPulse = true }).Peak(1.06f));
             Equal(1f, micro.Peak(float.NaN));
         });
+        check("Fade contrast respects partially dimmed XAML states instead of forcing opaque icons", () =>
+        {
+            var quiet = new MotionPlan(new() { FadeLevel = 1 });
+            Equal(.25f, quiet.Opacity(0, .5f));
+            Equal(.75f, quiet.Opacity(1, .5f));
+            Equal(.5f, new MotionPlan(new() { FadeLevel = 2 }).Opacity(0, .5f));
+            Equal(0f, new MotionPlan(new()).Opacity(-1, .6f));
+        });
     }
 }

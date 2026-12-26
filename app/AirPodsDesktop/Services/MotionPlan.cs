@@ -16,4 +16,11 @@ internal readonly record struct MotionPlan(DesktopPreferences Options)
         if (Options.NoPulse || Travel == 0f || !float.IsFinite(requested)) return 1;
         return 1 + Math.Clamp(requested - 1, -.08f, .08f) * Travel;
     }
+
+    public float Opacity(float from, float final)
+    {
+        if (Options.FadeLevel == 2 || !float.IsFinite(from)) return final;
+        float start = Math.Clamp(from, 0, 1);
+        return Options.FadeLevel == 1 ? (start + final) / 2 : start;
+    }
 }
