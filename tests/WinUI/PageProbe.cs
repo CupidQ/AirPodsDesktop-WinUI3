@@ -84,6 +84,18 @@ namespace AirPodsDesktop
                 Sleep_Click(new MenuFlyoutItem { Tag = "0" }, new RoutedEventArgs());
                 if (_sleep != null || CancelSleep.IsEnabled || SleepStatus.Text.Length != 0)
                     throw new InvalidOperationException("Sleep cancellation left an active badge");
+                await SetSleepAsync(12, true);
+                if (_sleep is not { Target: null } system || !SleepDetails.Text.Contains("系统"))
+                    throw new InvalidOperationException("System follow timer incorrectly bound");
+                OpenSleepEditor();
+                await Task.Delay(260);
+                if (_sleepEditor?.Content is not ScrollViewer { Content: Views.SleepEditor editor } || !_sleepEditor.IsOpen)
+                    throw new InvalidOperationException("Sleep editor failed to show");
+                editor.ProbeDuration();
+                _sleepEditor.Hide();
+                await Task.Delay(260);
+                if (_sleep != system) throw new InvalidOperationException("Dismissal reset the timer");
+                await SetSleepAsync(0);
                 Note("APD_UI sleep_timer");
                 await Task.Delay(150);
                 CheckBarBounds(true);
@@ -1033,5 +1045,22 @@ namespace AirPodsDesktop.Services
     internal sealed partial class PlaybackService
     {
         public MediaFrame? PreviewFixture { get; set; }
+    }
+}
+
+namespace AirPodsDesktop.Views
+{
+    public sealed partial class SleepEditor
+    {
+        internal void ProbeDuration()
+        {
+            if (Minutes.Value != 12 || Follow.IsChecked != true || Clear.Visibility != Visibility.Visible)
+                throw new InvalidOperationException("Sleep plan was not loaded");
+            Minutes.Value = 12.5;
+            if (Schedule.IsEnabled) throw new InvalidOperationException("Accepted a fractional minute");
+            Minutes.Value = 120;
+            if (!Schedule.IsEnabled || !Until.Text.Contains("预计"))
+                throw new InvalidOperationException("Valid timer rejected");
+        }
     }
 }
