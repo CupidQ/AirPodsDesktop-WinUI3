@@ -82,7 +82,8 @@ foreach ($requiredFile in @('AirPodsDesktop.exe', 'apd_core.dll', 'Microsoft.UI.
     if (-not (Test-Path -LiteralPath (Join-Path $publishDir $requiredFile))) { throw "Missing payload: $requiredFile" }
 }
 [xml]$appProject = Get-Content -LiteralPath (Join-Path $packageRoot 'app\AirPodsDesktop\AirPodsDesktop.csproj')
-$appVersion = [string]$appProject.Project.PropertyGroup.Version
+$appVersion = $appProject.SelectSingleNode('/Project/PropertyGroup/Version').InnerText
+if ($appVersion -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid installer version.' }
 & $IsccPath '/Qp' "/DAppVersion=$appVersion" "/DPublishDir=$publishDir" (Join-Path $PSScriptRoot 'installer\AirPodsDesktop.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
 $setupFile = Join-Path $packageRoot "dist\AirPodsDesktop-WinUI3-$appVersion-Setup-x64.exe"

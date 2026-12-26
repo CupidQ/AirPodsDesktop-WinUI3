@@ -25,7 +25,21 @@ for ($i = 0; $i -lt $Repeat; $i++) {
         $visibleMs = $clock.ElapsedMilliseconds
         Start-Sleep -Seconds 3
         $app.Refresh()
-        if ($app.HasExited -or !$app.Responding) { throw 'Window became unresponsive at startup.' }
+        if ($app.HasExited) {
+            $exitCode = "0x{0:X8}" -f $app.ExitCode
+            $events = Get-WinEvent -FilterHashtable @{
+                LogName = 'Application'
+                Id = 1000, 1026
+                StartTime = (Get-Date).AddSeconds(-35)
+            } -ErrorAction SilentlyContinue
+            foreach ($failure in $events) {
+                if ($failure.Message -match 'AirPodsDesktop\.exe') {
+                    Write-Host "APD_UI_FAILURE $($failure.ProviderName) $($failure.Message)"
+                }
+            }
+            throw "Window closed after showing. Exit code $exitCode."
+        }
+        if (!$app.Responding) { throw 'Window became unresponsive at startup.' }
         Write-Host "APD_METRIC run=$i window_ms=$visibleMs working_set=$($app.WorkingSet64) private_bytes=$($app.PrivateMemorySize64) cpu_ms=$($app.TotalProcessorTime.TotalMilliseconds)"
         if ($i -gt 0) { continue }
         $root = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
