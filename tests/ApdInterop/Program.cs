@@ -842,6 +842,19 @@ try
         Equal(0, clean.FocusRest);
         Equal(true, clean.PauseOnly);
     });
+    Check("Window bounds and unknown motion choices never propagate to XAML", () =>
+    {
+        var clean = (new DesktopPreferences
+        {
+            Width = int.MaxValue, Height = 4096, Motion = -1, Material = 9, MiniView = 3, StartPage = 5
+        }).Validated();
+        Equal(0, clean.Width);
+        Equal(4096, clean.Height);
+        Equal(0, clean.Material);
+        Equal(0, clean.Motion);
+        Equal(3, clean.MiniView);
+        Equal(5, clean.StartPage);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

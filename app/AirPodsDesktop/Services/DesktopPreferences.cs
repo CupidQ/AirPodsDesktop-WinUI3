@@ -63,8 +63,27 @@ internal sealed record DesktopPreferences
     private static string FilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AirPodsDesktop", "desktop.json");
 
+    private static int Index(int value, int max) => value >= 0 && value <= max ? value : 0;
+
     internal DesktopPreferences Validated() => this with
     {
+        Material = Index(Material, 3),
+        Navigation = Index(Navigation, 3),
+        PaneSize = Index(PaneSize, 2),
+        Motion = Index(Motion, 3),
+        StartPage = Index(StartPage, 5),
+        WindowSize = Index(WindowSize, 3),
+        Width = Width is >= 400 and <= 32768 ? Width : 0,
+        Height = Height is >= 320 and <= 32768 ? Height : 0,
+        BarDensity = Index(BarDensity, 2),
+        StripDetail = Index(StripDetail, 3),
+        MiniSize = Index(MiniSize, 2),
+        DeviceDensity = Index(DeviceDensity, 2),
+        MotionSpeed = Index(MotionSpeed, 2),
+        MiniView = Index(MiniView, 3),
+        Travel = Index(Travel, 2),
+        FadeLevel = Index(FadeLevel, 2),
+        Easing = Index(Easing, 2),
         LowThreshold = LowThreshold is 0 or 10 or 20 or 30 ? LowThreshold : 20,
         DelayMs = DelayMs is 250 or 650 or 1500 ? DelayMs : 650,
         FocusWork = FocusWork is >= 1 and <= 180 ? FocusWork : 25,
