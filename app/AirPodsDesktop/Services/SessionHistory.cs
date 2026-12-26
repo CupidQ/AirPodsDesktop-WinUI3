@@ -40,12 +40,13 @@ internal sealed class SessionHistory
 
     private readonly Queue<short> _signal = new();
     public IReadOnlyCollection<short> Signal => _signal;
-    public void Sample(DateTimeOffset now)
+    public void Sample(DateTimeOffset now, bool capture = true)
     {
         Advance(now);
         if (Current == null) return;
         if (_signal.Count >= 120) _signal.Dequeue();
         _signal.Enqueue(Current.Rssi);
+        if (!capture) return;
         if (_samples.Count == 7200) _samples.Dequeue();
         _samples.Enqueue(new Reading(now, Current, _segment));
     }

@@ -14,6 +14,7 @@ public sealed partial class ComponentsPage : Page
 
     private void Render()
     {
+        Collection.Text = Catalog.NeedsSamples ? "分析组件共享一份采样，仅在本次使用记录开启时采集。" : "已暂停分析采样，保留已有记录。";
         Cards.Children.Clear();
         var modules = Catalog.Modules.AsEnumerable();
         foreach (var m in modules)

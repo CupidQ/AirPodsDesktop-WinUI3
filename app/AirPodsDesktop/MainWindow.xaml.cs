@@ -134,7 +134,7 @@ public sealed partial class MainWindow : Window
         ContentFrame.Navigated += (_, _) => NavView.IsBackEnabled = ContentFrame.CanGoBack;
 
         _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _tickTimer.Tick += (_, _) => { App.Core.Tick(); App.History.Sample(DateTimeOffset.Now); CheckResume(); CheckSleep(); ExpireNotice(); };
+        _tickTimer.Tick += (_, _) => { App.Core.Tick(); App.History.Sample(DateTimeOffset.Now, Studio.Catalog.NeedsSamples); CheckResume(); CheckSleep(); ExpireNotice(); };
         _tickTimer.Start();
 
         UpdateTrayTooltip(App.Core.GetState());
