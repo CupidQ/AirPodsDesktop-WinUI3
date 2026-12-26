@@ -60,4 +60,6 @@ public sealed partial class ComponentsPage : Page
     private void Find_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) Render(); }
 
     private void Filter_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) Render(); }
+
+    private void EnableAll_Click(object sender, RoutedEventArgs e) => Apply([]);
 }
