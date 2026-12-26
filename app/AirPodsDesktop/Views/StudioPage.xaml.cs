@@ -6,6 +6,7 @@ namespace AirPodsDesktop.Views;
 
 public sealed partial class StudioPage : Page
 {
+    internal static string? RequestedGroup;
     internal static string? Requested;
     private static Tool? _lastTool;
     private static readonly List<string> Recent = [];
@@ -157,6 +158,14 @@ public sealed partial class StudioPage : Page
 
     internal void OpenRequested()
     {
+        if (RequestedGroup is { } section)
+        {
+            RequestedGroup = null;
+            Keyword.Text = "";
+            Section.SelectedItem = section;
+            _showList = true;
+            LayoutTools();
+        }
         if (Requested is not { } key) return;
         SafeOnly.IsChecked = false;
         Requested = null;

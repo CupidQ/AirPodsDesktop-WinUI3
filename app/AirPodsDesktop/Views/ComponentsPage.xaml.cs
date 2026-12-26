@@ -37,6 +37,16 @@ public sealed partial class ComponentsPage : Page
             if (m.Samples) body.Children.Add(new TextBlock { Text = "使用共享采样", FontSize = 12 });
             var pins = App.Options.PinnedTools.Count(key => key.StartsWith(m.Name + " · ", StringComparison.Ordinal));
             if (pins > 0) body.Children.Add(new TextBlock { Text = $"{pins} 项收藏" + (m.Enabled ? "" : "已暂时隐藏") });
+            if (m.Enabled && m.Tools != null)
+            {
+                var open = new HyperlinkButton { Content = "浏览工具" };
+                open.Click += (_, _) =>
+                {
+                    StudioPage.RequestedGroup = m.Name;
+                    (App.MainWindow as MainWindow)?.SelectPage("Studio");
+                };
+                body.Children.Add(open);
+            }
             Cards.Children.Add(new Border { Child = body, Style = (Style)Application.Current.Resources["BatteryTileStyle"] });
         }
     }
