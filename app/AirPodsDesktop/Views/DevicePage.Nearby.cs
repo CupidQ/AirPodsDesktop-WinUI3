@@ -75,6 +75,7 @@ public sealed partial class DevicePage
                 };
                 _sources[item.Token] = row = new(button, text, detail, ++_nextNumber);
                 SourceRows.Children.Add(button);
+                button.Click += ChooseSource_Click;
                 MotionFx.Arrive(button, y: 5);
             }
             row.Name.Text = $"{CoreBridge.ModelName(item.Model)}   ·   来源 {row.Number}";
@@ -84,5 +85,49 @@ public sealed partial class DevicePage
                 $"{row.Name.Text}，{item.Clue}，{(item.Ready ? "查看锁定选项" : "等待下一次广播")}");
             row.Button.IsEnabled = item.Ready;
         }
+    }
+
+    private bool _confirming;
+    private async void ChooseSource_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: RadioSource { Ready: true } source } ||
+            !_sources.TryGetValue(source.Token, out var row)) return;
+        await ConfirmSource(row.Name.Text + "\n" + source.Clue, () => Native.apd_resolve_candidate(source.Token));
+    }
+
+    private async Task ConfirmSource(string description, Func<ulong> resolve)
+    {
+        if (_confirming || !IsLoaded || !App.Core.IsScannerRunning) return;
+        _confirming = true;
+        try
+        {
+            var settings = App.Core.GetSettings();
+            var dialog = new ContentDialog
+            {
+                XamlRoot = XamlRoot, Title = settings.BoundDeviceAddress == 0 ? "锁定此广播来源？" : "更换锁定的广播来源？",
+                Content = new TextBlock
+                {
+                    Text = description + "\n\n只接收该地址的广播，地址会保存在本机。地址轮换或切换耳机后可解除锁定。Windows 配对和声音输出保持原样。",
+                    TextWrapping = TextWrapping.Wrap
+                },
+                PrimaryButtonText = "锁定此来源", CloseButtonText = "取消",
+                DefaultButton = ContentDialogButton.Close
+            };
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary || !IsLoaded) return;
+            var address = resolve();
+            if (!App.Core.IsScannerRunning || address == 0 || App.Core.GetSettings() != settings)
+            {
+                FilterStatus.Text = "来源已过期或筛选有更改，请重新选择。";
+                return;
+            }
+            if (!SaveFilters(settings with { BoundDeviceAddress = address })) return;
+            EndSearch();
+            FilterStatus.Text = "已锁定所选广播。若地址轮换，请解除后重新选择。";
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            if (IsLoaded) FilterStatus.Text = "暂时无法显示确认框，请关闭其他对话框再试。";
+        }
+        finally { _confirming = false; }
     }
 }
