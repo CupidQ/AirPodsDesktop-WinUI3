@@ -21,6 +21,10 @@ public sealed partial class StylePage
     private void ShowMotionStatus()
     {
         MotionStatus.Text = MotionFx.Status;
+        var plan = new MotionPlan(App.Options);
+        MotionTiming.Text = !MotionFx.Enabled ? "按最终状态直接显示" :
+            $"入场 {plan.Duration(plan.Travel == 0 ? 220 : 340).TotalMilliseconds:0} 毫秒  ·  " +
+            (App.Options.NoDelay ? "同步显示" : $"分段延时 {plan.Delay(126).TotalMilliseconds:0} 毫秒");
     }
     private void SplitDemo_Click(SplitButton sender, SplitButtonClickEventArgs args) => DemoEnter_Click(sender, new RoutedEventArgs());
 
