@@ -72,10 +72,18 @@ namespace AirPodsDesktop
                 await Task.Delay(850);
                 await RenderPreview("device");
                 var originalTheme = RootGrid.RequestedTheme;
+                RootGrid.RequestedTheme = ElementTheme.Light;
+                await Task.Delay(200);
+                home.CheckBatteryTheme();
+                var originalPaint = ((Microsoft.UI.Xaml.Media.SolidColorBrush)Transport.Background).Color;
                 RootGrid.RequestedTheme = ElementTheme.Dark;
                 await Task.Delay(460);
                 await RenderPreview("night");
                 home.CheckBatteryTheme();
+                if (!MotionFx.HighContrast && originalPaint ==
+                    ((Microsoft.UI.Xaml.Media.SolidColorBrush)Transport.Background).Color)
+                    throw new InvalidOperationException("Primary transport did not respond to theme change");
+                Note("APD_UI theme_transition");
                 RootGrid.RequestedTheme = originalTheme;
                 if (App.Core.ScanStatus.Code != 0 || _retry.Waiting || _tray.WaitingToRetry)
                     throw new InvalidOperationException("Stale radio error or retry after theme change");
