@@ -1,0 +1,67 @@
+using System.Numerics;
+using Microsoft.UI.Composition;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Hosting;
+using Windows.UI.ViewManagement;
+
+namespace AirPodsDesktop.Services;
+
+// Short one-shot composition animations. The final frame always matches XAML.
+internal static class MotionFx
+{
+    private static UISettings? _system;
+    private static AccessibilitySettings? _access;
+    public static bool Enabled
+    {
+        get
+        {
+            if (!Studio.Catalog.Enabled("motion") || App.Options.Motion == 2) return false;
+            try
+            {
+                return (_system ??= new UISettings()).AnimationsEnabled
+                    && !(_access ??= new AccessibilitySettings()).HighContrast;
+            }
+            catch (System.Runtime.InteropServices.COMException) { return false; }
+        }
+    }
+
+    private static bool Ready(FrameworkElement target) => target.IsLoaded && target.Visibility == Visibility.Visible
+        && App.MainWindow?.AppWindow.IsVisible == true && Enabled;
+
+    private static CubicBezierEasingFunction Ease(Compositor c) =>
+        c.CreateCubicBezierEasingFunction(new Vector2(.16f, .84f), new Vector2(.24f, 1f));
+
+    private static void Timing(KeyFrameAnimation animation, int duration, int delay)
+    {
+        animation.Duration = TimeSpan.FromMilliseconds(duration);
+        animation.DelayTime = TimeSpan.FromMilliseconds(delay);
+        animation.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
+        animation.StopBehavior = AnimationStopBehavior.SetToFinalValue;
+    }
+
+    public static void Arrive(FrameworkElement target, int delay = 0, float y = 10, float x = 0, float alpha = .3f)
+    {
+        if (!Ready(target)) return;
+        ElementCompositionPreview.SetIsTranslationEnabled(target, true);
+        var visual = ElementCompositionPreview.GetElementVisual(target);
+        var c = visual.Compositor;
+        var move = c.CreateVector3KeyFrameAnimation();
+        move.InsertKeyFrame(0, new(x, y, 0));
+        move.InsertKeyFrame(1, Vector3.Zero, Ease(c));
+        Timing(move, 340, delay);
+        visual.StartAnimation("Translation", move);
+        Fade(target, alpha, delay);
+    }
+
+    public static void Fade(FrameworkElement target, float from = .3f, int delay = 0)
+    {
+        if (!Ready(target)) return;
+        var visual = ElementCompositionPreview.GetElementVisual(target);
+        var c = visual.Compositor;
+        var fade = c.CreateScalarKeyFrameAnimation();
+        fade.InsertKeyFrame(0, from);
+        fade.InsertKeyFrame(1, (float)target.Opacity, Ease(c));
+        Timing(fade, 220, delay);
+        visual.StartAnimation("Opacity", fade);
+    }
+}

@@ -25,6 +25,7 @@ internal static partial class Catalog
         new("focus", "专注聆听", "按佩戴状态计时，提供多轮休息与到点暂停。关闭时结束当前计时。"),
         new("journal", "专注回顾", "保留本次运行最近 60 轮专注摘要。停用时清空，重新开启从头记录。"),
         new("profiles", "布局方案", "在个性化中管理多套窗口、播放栏与设备面板布局。停用后保留方案。"),
+        new("motion", "动态反馈", "设备发现、状态切换与操作反馈。遵循 Windows 动画设置及高对比度偏好。"),
     ];
 
     public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);

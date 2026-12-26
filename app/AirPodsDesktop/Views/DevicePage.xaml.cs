@@ -39,6 +39,7 @@ public sealed partial class DevicePage : Page
             App.Core.SettingsChanged += OnSettings;
             UpdateActions();
             Render(App.Core.GetState());
+            MotionFx.Arrive(DeviceHero, y: 14);
         };
         Unloaded += (_, _) =>
         {
