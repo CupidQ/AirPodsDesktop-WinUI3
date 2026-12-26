@@ -53,9 +53,11 @@ internal static class Readings
         return $"左耳 {Summarize(r => r.L)}\n右耳 {Summarize(r => r.R)}\n充电盒 {Summarize(r => r.C)}";
     }
 
-    internal sealed record Span(Reading First, Reading Last, int Count)
+    internal sealed record Span(Reading First, Reading Last, int Count, DateTimeOffset Until)
     {
-        public double Seconds => (Last.At - First.At).TotalSeconds;
+        // Include the interval leading to an observed change, never a gap or
+        // time after the last reading.
+        public double Seconds => (Until - First.At).TotalSeconds;
     }
 
     public static IEnumerable<Span> Runs(Reading[] rows, Func<Reading,int> key)
@@ -65,7 +67,9 @@ internal static class Readings
         {
             if (i < rows.Length && Adjacent(rows[i - 1], rows[i]) &&
                 key(rows[i-1]) == key(rows[i])) continue;
-            yield return new Span(rows[first], rows[i-1], i-first);
+            var last = rows[i - 1];
+            var until = i < rows.Length && Adjacent(last, rows[i]) ? rows[i].At : last.At;
+            yield return new Span(rows[first], last, i - first, until);
             first = i;
         }
     }

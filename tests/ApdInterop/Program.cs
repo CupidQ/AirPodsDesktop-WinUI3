@@ -629,6 +629,15 @@ try
     {
         Equal(true, MetricChecks.RunMetric("接触波动", At(0, left: 100, right: 100, docked: true, charging: true), At(1, left: 100, right: 100, docked: true)).Contains("切换 0 次"));
     });
+    Check("Wear intervals end at the observed transition, not the previous sample", () =>
+    {
+        Reading[] rows = [At(0, 3), At(2, 3), At(3), At(4, 3), At(12)];
+        var spans = Readings.Runs(rows, r => r.Wear).ToArray();
+        Equal(3d, spans[0].Seconds);
+        Equal(1d, spans[1].Seconds);
+        Equal(0d, spans[2].Seconds);
+        Equal(4d, spans.Sum(s => s.Seconds));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
