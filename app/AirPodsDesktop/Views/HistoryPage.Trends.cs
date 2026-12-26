@@ -24,9 +24,12 @@ public sealed partial class HistoryPage
         _ => (0, 100, "%")
     };
 
-    private void ReadTrend()
+    private long _lastTrendRefresh;
+    private void ReadTrend(bool opening = false)
     {
         if (!IsLoaded || !Studio.Catalog.Enabled("trend")) return;
+        if (!TrendCard.IsExpanded && !opening) { _rows = []; _points = []; TrendPlot.Children.Clear(); return; }
+        _lastTrendRefresh = Environment.TickCount64;
         _rows = App.History.Samples.ToArray();
         PlotTrend();
         MotionFx.Arrive(TrendPlot, y: 6);

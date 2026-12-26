@@ -205,6 +205,21 @@ try
         Equal("indicator", subset.DisabledModules.Single());
         Equal(2, snapshot.Differences(subset).Count());
     });
+    Check("Chart tracks extrema and never draws across a missing ear or a gap", () =>
+    {
+        var source = new List<AirPodsDesktop.Studio.Reading>();
+        var d = new DeviceInfo(1, "A", new(40,false,true), default, default, -55);
+        var origin = DateTimeOffset.UnixEpoch;
+        foreach (var item in new [] { (0,40), (1,80), (2,-1), (3,65), (15,70) })
+            source.Add(new(origin.AddSeconds(item.Item1), d with { Left = new(item.Item2, false, true) }, 1));
+        var values = AirPodsDesktop.Studio.TrendSeries.Build(source, 0, 60, 2);
+        Equal(3, values.Length);
+        Equal(80, values[0].High);
+        Equal(40, values[0].Low);
+        Equal(60d, values[0].Mean);
+        Equal(4, values.Sum(x => x.Count));
+        Equal(3, values.Select(x => x.Segment).Distinct().Count());
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

@@ -41,6 +41,7 @@
                         <ComboBoxItem Content="1 分钟"/><ComboBoxItem Content="5 分钟"/><ComboBoxItem Content="30 分钟"/><ComboBoxItem Content="2 小时"/>
                     </ComboBox>
                     <CheckBox x:Name="ScaleTrend" Content="放大变化范围" Click="ScaleTrend_Click"/>
+                    <ToggleSwitch x:Name="TrendFollow" Header="每十秒跟随最新采样" OnContent="跟随中，刷新会重置游标" OffContent="手动刷新"/>
                     <!-- chartSettings -->
                     <Canvas x:Name="TrendPlot" Tapped="TrendPlot_Tapped" Height="140" Background="{ThemeResource HeroBrush}" SizeChanged="TrendPlot_SizeChanged" AutomationProperties.Name="历史趋势图"/>
                     <TextBlock x:Name="TrendInfo" TextWrapping="Wrap"/>

@@ -13,7 +13,7 @@ public sealed partial class HistoryPage : Page
     {
         InitializeComponent();
         TrendCard.Visibility = Studio.Catalog.Enabled("trend") ? Visibility.Visible : Visibility.Collapsed;
-        TrendCard.Expanding += (_, _) => ReadTrend();
+        TrendCard.Expanding += (_, _) => ReadTrend(true);
         TrendCard.Collapsed += (_, _) => { _rows = []; _points = []; TrendPlot.Children.Clear(); };
         Loaded += (_, _) => { Record.IsOn = App.History.Recording; UpdateView(); _timer.Start(); };
         Unloaded += (_, _) => _timer.Stop();
@@ -23,6 +23,8 @@ public sealed partial class HistoryPage : Page
     private void UpdateView()
     {
         var history = App.History;
+        if (TrendCard.IsExpanded && TrendFollow.IsOn && Environment.TickCount64 - _lastTrendRefresh >= 10000)
+            ReadTrend();
         var worn = history.Worn;
         WornTime.Text = $"{(int)worn.TotalHours} 小时 {worn.Minutes:D2} 分 {worn.Seconds:D2} 秒";
         var share = worn.Ticks == 0 ? 0 : 100.0 * history.Dual.Ticks / worn.Ticks;
