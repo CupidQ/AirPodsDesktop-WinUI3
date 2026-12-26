@@ -108,4 +108,15 @@ public sealed partial class VolumePanel : UserControl
         if (_device is not { Stamp: var stamp } || !Apply.IsEnabled) return;
         await UpdateAsync(new(_role, stamp, Level: (int)Preview.Value));
     }
+
+    private void Step_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_busy && sender is Button { Tag: string value } && int.TryParse(value, out int step))
+            Preview.Value = Math.Clamp(Preview.Value + step, 0, 100);
+    }
+
+    private void Reset_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_busy && _device != null) Preview.Value = _device.Stamp.Level;
+    }
 }
