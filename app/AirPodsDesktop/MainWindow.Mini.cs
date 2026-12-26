@@ -46,7 +46,7 @@ public sealed partial class MainWindow
     {
         if (text.Text == next) return;
         text.Text = next;
-        MotionFx.Arrive(text, y: 4);
+        if (!App.Options.StaticBattery) MotionFx.Arrive(text, y: 4);
     }
 
     private void MiniPin_Click(object sender, RoutedEventArgs e)
