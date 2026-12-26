@@ -32,13 +32,16 @@ public sealed partial class PlayerPage
         int revision = ++_refreshId;
         try
         {
-            var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+            var manager = _manager ?? await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
             if (!IsLoaded || revision != _refreshId) return;
-            if (_manager != null) _manager.SessionsChanged -= SessionsChanged;
-            manager.SessionsChanged += SessionsChanged;
-            _manager = manager;
+            if (_manager == null)
+            {
+                manager.SessionsChanged += SessionsChanged;
+                _manager = manager;
+            }
             var choices = _sourceList.Reconcile(manager.GetSessions()).Select(DescribeSession).ToArray();
             var old = _sourceList.Select(Current, manager.GetCurrentSession(), false);
+            if (SameChoices(choices) && ReferenceEquals(Current, old)) return;
             _updatingSources = true;
             try
             {
@@ -112,5 +115,13 @@ public sealed partial class PlayerPage
         }
         catch { /* Unpackaged players and sessions that just ended may have no app info. */ }
         return new(session, _sourceList.Label(session, MediaSources<Session>.Readable(title, id)));
+    }
+
+    private bool SameChoices(Choice[] choices)
+    {
+        if (Sources.ItemsSource is not Choice[] previous || previous.Length != choices.Length) return false;
+        for (var i = 0; i < choices.Length; i++)
+            if (!ReferenceEquals(choices[i].Source, previous[i].Source) || choices[i].Name != previous[i].Name) return false;
+        return true;
     }
 }
