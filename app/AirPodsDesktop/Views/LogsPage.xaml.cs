@@ -128,6 +128,12 @@ public sealed partial class LogsPage : Page
         var rows = LogExplorer.Filter(_entries, Query.Text, Severity.SelectedIndex).ToArray();
         if (!string.IsNullOrWhiteSpace(Exclude.Text))
             rows = rows.Where(x => !x.Contains(Exclude.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+        string[] terms = SourceFilter.SelectedIndex switch
+        {
+            1 => ["scan", "bluetooth", "watcher"], 2 => ["media", "playback", "SMTC"],
+            3 => ["battery", "lid"], _ => []
+        };
+        if (terms.Length != 0) rows = rows.Where(x => terms.Any(t => x.Contains(t, StringComparison.OrdinalIgnoreCase))).ToArray();
         if (Newest.IsChecked) Array.Reverse(rows);
         Counts.Text = $"匹配 {rows.Length} / {_entries.Length}    警告 {rows.Count(x => LogExplorer.Level(x) == 1)}    错误 {rows.Count(x => LogExplorer.Level(x) == 2)}";
         if (GroupRepeats.IsChecked) rows = LogExplorer.Group(rows).ToArray();
