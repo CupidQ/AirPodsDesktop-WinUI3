@@ -39,6 +39,7 @@ public sealed partial class FocusPage : Page
         Timer.Subject = Timer.Journal ? GoalName.Text.Trim() : "";
         Timer.Start(plan.Work, Environment.TickCount64, plan.Rounds, plan.Rest,
             App.Core.IsScannerRunning && App.Core.GetState()?.IsAnyInEar == true);
+        Hold.Focus(FocusState.Keyboard);
     }
 
     private void Update()
@@ -47,6 +48,8 @@ public sealed partial class FocusPage : Page
         Phase.Text = Timer.Active ? "正在专注" : Timer.Duration > 0 ? "专注完成" : "准备好了";
         Time.Text = Timer.Duration > 0 ? Timer.Clock : Work == 0 ? "—" : $"{Work:00}:00";
         Launch.IsEnabled = !Timer.Active && ReadPlan(out _);
+        Launch.Visibility = Timer.Active ? Visibility.Collapsed : Visibility.Visible;
+        Finish.Visibility = Hold.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
         Reapply.IsEnabled = !Timer.Active;
         foreach (var field in Plan.Children.OfType<Control>()) field.IsEnabled = !Timer.Active;
         WearOnly.IsEnabled = true;
@@ -93,7 +96,11 @@ public sealed partial class FocusPage : Page
             Phase.Text = Timer.InterruptedBySleep ? "系统中断后已暂停" : "已暂停";
             Due.Text = Timer.InterruptedBySleep ? "中断时间未计入，点继续恢复。" : "";
         }
-        if (Timer.Active) Phase.Text += $"   {Timer.Round} / {Timer.Rounds}";
+        DialCaption.Text = Timer.Active ? $"第 {Timer.Round} / {Timer.Rounds} 轮" :
+            Timer.Duration > 0 ? "已完成" : "分钟";
+        if (!Timer.Active && ReadPlan(out var preview))
+            Due.Text = $"共 {preview.Rounds} 轮  ·  {preview.Minutes} 分钟  ·  预计 {FocusPlan.LocalEnd(now, preview.Minutes * 60_000L)} 完成";
+        Overall.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
         Overall.Text = Timer.Active
             ? $"还需专注 {MediaTime.Format(TimeSpan.FromMilliseconds(Timer.WorkLeft + 999))}  ·  休息 {MediaTime.Format(TimeSpan.FromMilliseconds(Timer.RestLeft + 999))}"
             : "";
