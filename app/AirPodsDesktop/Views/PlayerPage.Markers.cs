@@ -42,7 +42,7 @@ public sealed partial class PlayerPage
         EmptyMarks.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
         MarkList.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
         RemoveFilter.Visibility = string.IsNullOrWhiteSpace(FilterMarks.Text) ? Visibility.Collapsed : Visibility.Visible;
-        Markers.Header = _marks.Count == 0 || _private ? "临时书签" : $"临时书签  ·  {_marks.Count}";
+        UpdateBookmarkHeader();
         DrawTicks();
     }
 
@@ -287,7 +287,7 @@ public sealed partial class PlayerPage
 
     private void ApplyBookmarkPrivacy()
     {
-        Markers.Header = _marks.Count == 0 || _private ? "临时书签" : $"临时书签  ·  {_marks.Count}";
+        UpdateBookmarkHeader();
         Markers.Visibility = QuickMark.Visibility = !_private && Studio.Catalog.Enabled("bookmarks")
             ? Visibility.Visible : Visibility.Collapsed;
         if (_private) Markers.IsExpanded = false;
@@ -350,4 +350,7 @@ public sealed partial class PlayerPage
         MenuCombine.IsEnabled = _marks.Count > 1;
         MenuCopyNotes.IsEnabled = !_private && MarkList.Items.Count > 0;
     }
+
+    private void UpdateBookmarkHeader() => Markers.Header =
+        _marks.Count == 0 || _private ? "临时书签" : $"临时书签  ·  {_marks.Count}";
 }

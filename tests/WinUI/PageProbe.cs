@@ -771,6 +771,9 @@ namespace AirPodsDesktop.Views
             if (_marks.Count != 2 || !RedoEdit.IsEnabled) throw new InvalidOperationException("Undo not available");
             RedoEdit_Click(this, new RoutedEventArgs());
             if (_marks.Count != 1 || _marks[0].Note != "重复 / 新备注") throw new InvalidOperationException("Redo failed");
+            if (_chapter?.Note != "重复 / 新备注" || ChapterButton.Visibility != Visibility.Visible ||
+                !BackMark.IsEnabled || NextMark.IsEnabled)
+                throw new InvalidOperationException("Chapter identity or navigation is stale");
             Markers.IsExpanded = false;
         }
 
