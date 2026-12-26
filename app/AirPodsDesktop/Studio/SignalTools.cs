@@ -29,5 +29,6 @@ internal static partial class Catalog
             var margin = rows.Min(r => r.Signal) - limit;
             return $"当前阈值 {limit} dBm · 最小余量 {margin} dB\n{rows.Count(r => r.Signal <= limit + 5)} 点贴近或低于阈值。已过滤的广播不在记录内。";
         }));
+        yield return new(group, "模拟近距过滤", "估算 −55 dBm 策略会排除多少已记录样本", () => Measure(rows => $"回放现有样本，将保留 {rows.Count(r => r.Signal >= -55)} 点，排除 {rows.Count(r => r.Signal < -55)} 点。当前设置不变。"));
     }
 }
