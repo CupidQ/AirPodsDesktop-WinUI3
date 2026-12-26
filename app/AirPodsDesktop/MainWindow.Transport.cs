@@ -23,6 +23,8 @@ public sealed partial class MainWindow
         _bar = plan;
         TransportGrid.ColumnDefinitions[2].Width = plan.Center ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
         TransportGroup.Spacing = plan.Center ? 12 : 4;
+        Transport.Width = Transport.Height = plan.Center ? 42 : 38;
+        Transport.CornerRadius = new CornerRadius(plan.Center ? 21 : 19);
         PreviousTrack.Visibility = NextTrack.Visibility = Show(plan.Tracks);
         VolumeButton.Visibility = Show(plan.Volume);
         ScanToggle.Visibility = Show(plan.Scan);

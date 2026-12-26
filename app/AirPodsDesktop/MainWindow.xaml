@@ -288,11 +288,11 @@
                     </Grid>
                 </Button>
                 <StackPanel x:Name="TransportGroup" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
-                    <Button x:Name="PreviousTrack" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="上一首"
+                    <Button x:Name="PreviousTrack" Width="38" Height="38" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="上一首"
                             AutomationProperties.Name="上一首" Tag="Previous" Click="Transport_Click" Padding="6">
                         <FontIcon Glyph="&#xE892;" FontSize="15" />
                     </Button>
-                    <Button x:Name="Transport" Style="{StaticResource PrimaryButtonStyle}" Padding="10" CornerRadius="20"
+                    <Button x:Name="Transport" Style="{StaticResource PrimaryButtonStyle}" Padding="0" CornerRadius="20"
                             ToolTipService.ToolTip="播放或暂停    Ctrl+P" AutomationProperties.Name="播放或暂停" Tag="Toggle" Click="Transport_Click">
         <FlyoutBase.AttachedFlyout>
             <Flyout x:Name="NowPlayingPanel" Closed="NowPlaying_Closed">
@@ -315,7 +315,7 @@
         </FlyoutBase.AttachedFlyout>
                         <FontIcon x:Name="TransportGlyph" Glyph="&#xE768;" FontSize="16" />
                     </Button>
-                    <Button x:Name="NextTrack" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="下一首"
+                    <Button x:Name="NextTrack" Width="38" Height="38" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="下一首"
                             AutomationProperties.Name="下一首" Tag="Next" Click="Transport_Click" Padding="6">
                         <FontIcon Glyph="&#xE893;" FontSize="15" />
                     </Button>
@@ -323,18 +323,18 @@
                 <StackPanel x:Name="AudioGroup" Grid.Column="2" HorizontalAlignment="Right"
                             Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
                     <TextBlock x:Name="SleepStatus" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource BrandBrush}" Visibility="Collapsed"/>
-                    <Button x:Name="QuickPlaying" Click="NowPlaying_Click" Style="{StaticResource SubtleButtonStyle}"
+                    <Button x:Name="QuickPlaying" Width="38" Height="38" Padding="0" Click="NowPlaying_Click" Style="{StaticResource SubtleButtonStyle}"
                             ToolTipService.ToolTip="正在播放    Ctrl+I" AutomationProperties.Name="打开正在播放" Visibility="Collapsed">
                         <FontIcon Glyph="&#xE8D6;" FontSize="16"/>
                     </Button>
-                    <Button x:Name="VolumeButton" Click="Volume_Click" Style="{StaticResource SubtleButtonStyle}"
+                    <Button x:Name="VolumeButton" Width="38" Height="38" Padding="0" Click="Volume_Click" Style="{StaticResource SubtleButtonStyle}"
                             ToolTipService.ToolTip="系统音量    Ctrl+Alt+V" AutomationProperties.Name="系统音量">
                         <FontIcon Glyph="&#xE767;" FontSize="16"/>
                     </Button>
-                    <Button x:Name="ScanToggle" Click="ToggleScan_Click" Style="{StaticResource SubtleButtonStyle}">
+                    <Button x:Name="ScanToggle" Width="38" Height="38" Padding="0" Click="ToggleScan_Click" Style="{StaticResource SubtleButtonStyle}">
                         <FontIcon x:Name="ScanGlyph" Glyph="&#xE768;" FontSize="16" />
                     </Button>
-                    <Button Style="{StaticResource SubtleButtonStyle}" x:Name="MoreButton"
+                    <Button Style="{StaticResource SubtleButtonStyle}" x:Name="MoreButton" Width="38" Height="38" Padding="0"
                             ToolTipService.ToolTip="更多操作" AutomationProperties.Name="更多操作">
                         <FontIcon Glyph="&#xE712;" FontSize="18"/>
                         <Button.Flyout>
