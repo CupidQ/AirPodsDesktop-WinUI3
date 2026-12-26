@@ -75,6 +75,7 @@
                             <Border x:Name="Crosshair" Background="{ThemeResource BrandBrush}" Width="1" Opacity="0.65" HorizontalAlignment="Left" />
                             <Polyline x:Name="Series" StrokeThickness="2" StrokeLineJoin="Round" Stroke="{ThemeResource BrandBrush}" />
                         </Grid>
+                        <CheckBox x:Name="Stay" Content="实时更新时固定采样时刻"/>
                         <Slider x:Name="CursorPoint" AutomationProperties.Name="查看第几个采样" Minimum="0" StepFrequency="1" ValueChanged="Cursor_Changed"/>
                         <TextBlock x:Name="PointLabel" TextWrapping="Wrap"/>
                         <TextBlock x:Name="Legend" Style="{StaticResource SecondaryTextStyle}" />

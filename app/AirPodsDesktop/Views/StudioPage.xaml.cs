@@ -273,9 +273,11 @@ public sealed partial class StudioPage : Page
     private void DrawChart(Reading[] rows)
     {
         if (rows.Length < 2 || !App.History.Recording) { Chart.Visibility = Visibility.Collapsed; return; }
+        var time = Stay.IsChecked == true && _chartRows.Length != 0 ?
+            _chartRows[Math.Clamp((int)CursorPoint.Value, 0, _chartRows.Length - 1)].At : (DateTimeOffset?)null;
         _chartRows = rows;
         CursorPoint.Maximum = rows.Length - 1;
-        CursorPoint.Value = rows.Length - 1;
+        CursorPoint.Value = time.HasValue ? Math.Max(0, Array.FindIndex(rows, r => r.At >= time.Value)) : rows.Length - 1;
         ShowPoint();
         Chart.Visibility = Visibility.Visible;
         var width = Math.Max(1, (Graph.ActualWidth > 0 ? Graph.ActualWidth : Heading.ActualWidth) - 16);
