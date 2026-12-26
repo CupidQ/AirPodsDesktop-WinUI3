@@ -18,6 +18,7 @@ public sealed partial class ComponentsPage : Page
         Total.Text = $"已启用 {Catalog.Modules.Count(m => m.Enabled)} / {Catalog.Modules.Count}";
         Cards.Children.Clear();
         var modules = Catalog.Modules.AsEnumerable();
+        modules = modules.Where(m => (m.Name + m.Detail).Contains(Find.Text.Trim(), StringComparison.OrdinalIgnoreCase));
         foreach (var m in modules)
         {
             var body = new StackPanel { Spacing = 6 };
@@ -53,4 +54,6 @@ public sealed partial class ComponentsPage : Page
         }
         DispatcherQueue.TryEnqueue(Render);
     }
+
+    private void Find_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) Render(); }
 }

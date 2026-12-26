@@ -8,6 +8,7 @@
             <TextBlock x:Name="Collection" Style="{StaticResource SecondaryTextStyle}"/>
             <TextBlock x:Name="Total" FontSize="20" FontWeight="SemiBold"/>
             <InfoBar x:Name="Feedback" />
+            <TextBox x:Name="Find" PlaceholderText="查找组件" AutomationProperties.Name="查找组件" TextChanged="Find_Changed" />
             <StackPanel x:Name="Cards" Spacing="10"/>
         </StackPanel>
     </ScrollViewer>
