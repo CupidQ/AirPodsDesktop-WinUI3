@@ -1,6 +1,7 @@
 //! Device state management.
 
 pub mod battery;
+pub mod sample;
 pub mod manager;
 
 pub use battery::BatteryState;

@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 
 use parking_lot::Mutex;
 
+use super::sample::{Sample, ScanSample};
 use crate::protocol::airpods::AirPodsPacket;
 use crate::protocol::{AirPodsModel, Side};
 use crate::state::battery::BatteryState;
@@ -109,6 +110,7 @@ struct AdvSlot {
 }
 
 struct Inner {
+    sample: Option<Sample>,
     left: Option<AdvSlot>,
     right: Option<AdvSlot>,
     cached: Option<DeviceState>,
@@ -144,6 +146,7 @@ impl Manager {
     pub fn new() -> Self {
         Manager {
             inner: Arc::new(Mutex::new(Inner {
+                sample: None,
                 left: None,
                 right: None,
                 cached: None,
@@ -153,6 +156,18 @@ impl Manager {
                 listeners: Arc::default(),
             })),
         }
+    }
+
+    pub fn sample_broadcasts(&self, enable: bool) {
+        self.inner.lock().sample = enable.then(|| Sample::new(Instant::now()));
+    }
+
+    pub fn sample(&self) -> Option<ScanSample> {
+        self.inner
+            .lock()
+            .sample
+            .as_ref()
+            .map(|state| state.snapshot(Instant::now()))
     }
 
     /// Register a state-change listener. Returns a remove-handle index.
