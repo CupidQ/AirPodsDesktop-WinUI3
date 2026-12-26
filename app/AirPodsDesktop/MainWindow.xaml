@@ -18,10 +18,12 @@
             SelectionChanged="NavView_SelectionChanged">
 
             <NavigationView.PaneHeader>
-                <StackPanel Margin="16,20,12,24" Spacing="8">
-                    <FontIcon Glyph="&#xE7F6;" FontSize="28" Foreground="{ThemeResource BrandBrush}" HorizontalAlignment="Left" />
+                <StackPanel Margin="16,8,12,16" Orientation="Horizontal" Spacing="10">
+                    <Image Source="ms-appx:///Assets/Square44x44Logo.png" Width="32" Height="32" />
+                    <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="AirPods Desktop" FontSize="16" FontWeight="SemiBold" />
-                    <TextBlock Text="让聆听，更轻松" Style="{StaticResource SecondaryTextStyle}" />
+                    <TextBlock x:Name="NavStatus" Text="尚未连接" Style="{StaticResource SecondaryTextStyle}" />
+                    </StackPanel>
                 </StackPanel>
             </NavigationView.PaneHeader>
             <NavigationView.MenuItems>

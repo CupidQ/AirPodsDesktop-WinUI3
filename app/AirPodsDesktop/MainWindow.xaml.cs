@@ -32,7 +32,10 @@ public sealed partial class MainWindow : Window
         App.Core.Lost += (_, _) => UpdateTrayTooltip(null);
         App.Core.Disconnected += (_, _) => UpdateTrayTooltip(null);
         App.Core.ScannerStatusChanged += (_, started) =>
+        {
+            UpdateTrayTooltip(App.Core.GetState());
             Log.Information("Scanner {State}", started ? "started" : "stopped");
+        };
 
         // Wire tray
         var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
@@ -124,6 +127,8 @@ public sealed partial class MainWindow : Window
 
     private void UpdateTrayTooltip(DeviceInfo? info)
     {
+        var label = info?.ModelName ?? (App.Core.IsScannerRunning ? "正在寻找耳机" : "扫描已暂停");
+        if (NavStatus.Text != label) NavStatus.Text = label;
         if (info is null)
         {
             _tray.SetTooltip("AirPodsDesktop — 未连接");
