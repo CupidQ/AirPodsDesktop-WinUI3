@@ -48,5 +48,14 @@ internal static class CoreSettingsTests
             catch (IOException e) { Equal(true, e.Message.Contains("权限")); }
             Equal(false, called);
         });
+        check("Recovery preview reports effects without revealing device identity", () =>
+        {
+            var info = SettingsPreview.Parse("""{"Token":4,"Repair":true,"Minimum":-80,"Theme":"system","Bound":false}""");
+            Equal(true, info.Summary.Contains("关闭自动播放"));
+            Equal(true, info.Summary.Contains("附近匹配"));
+            Equal(true, info.Title.Contains("保留原件"));
+            Equal(true, (info with { Bound = true }).Summary.Contains("锁定地址"));
+            Equal(false, info.Summary.Contains("Token"));
+        });
     }
 }

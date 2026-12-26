@@ -27,4 +27,21 @@ internal sealed record SettingsPreview(ulong Token, bool Repair, bool Missing, s
             throw new IOException("预览不完整，未应用更改。");
         return preview;
     }
+
+    public string Title => Repair ? "保留原件并修复设备设置？" :
+        Missing ? "使用初始设备设置？" : "重新载入设备设置？";
+
+    public string Summary
+    {
+        get
+        {
+            var header = Repair ? "将在同一目录保留 .invalid 原件，关闭自动播放和开盖提醒。"
+                : Missing ? "未找到设备设置文件，将使用初始值。" : "本次操作只读取保存的设备设置。";
+            string theme = Theme switch { "system" => "跟随系统", "dark" => "深色", _ => "浅色" };
+            string lockState = Bound ? "只接收锁定地址" : "接收附近匹配设备";
+            return $"{header}\n\n扫描范围   ≥ {Minimum} dBm\n{lockState}\n" +
+                $"入耳检测   {(Detection ? "开启" : "关闭")}\n开盖提醒   {(Popup ? "开启" : "关闭")}\n主题   {theme}\n\n" +
+                "不会更改 Windows 登录启动项或桌面布局。";
+        }
+    }
 }
