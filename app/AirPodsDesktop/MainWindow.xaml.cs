@@ -168,6 +168,8 @@ public sealed partial class MainWindow : Window
         AppWindow.Resize(new SizeInt32(
             Math.Min((int)Math.Round(width * scale), workArea.Width),
             Math.Min((int)Math.Round(height * scale), workArea.Height)));
+        if (App.Options.DefaultPin && AppWindow.Presenter is OverlappedPresenter presenter)
+            presenter.IsAlwaysOnTop = PinWindow.IsChecked = true;
         UpdatePageInsets();
     }
 

@@ -21,6 +21,7 @@ internal sealed record DesktopPreferences
     public int WindowSize { get; init; } = 0;
     public int Width { get; init; }
     public int Height { get; init; }
+    public bool DefaultPin { get; init; }
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;
