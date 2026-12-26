@@ -51,5 +51,26 @@ internal static class ScanTests
             s.Elapsed++;
             Equal(true, s.Finished);
         });
+        check("Start failure, repeated toggles and late callbacks transition only once", () =>
+        {
+            var c = new ScanCycle();
+            Equal(false, c.RequestStop());
+            Equal(true, c.RequestStart());
+            int first = c.Serial;
+            Equal(false, c.RequestStart());
+            Equal(true, c.RequestStop());
+            Equal(false, c.Started(first));
+            Equal(false, c.RequestStop());
+            Equal(true, c.Complete(first));
+            Equal(false, c.Complete(first));
+            Equal(true, c.RequestStart());
+            Equal(false, c.Started(first));
+            Equal(false, c.Complete(first));
+            Equal(true, c.Started(c.Serial));
+            Equal(true, c.Active);
+            Equal(false, c.Started(c.Serial));
+            Equal(true, c.Complete(c.Serial));
+            Equal(false, c.Active);
+        });
     }
 }
