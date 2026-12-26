@@ -238,7 +238,10 @@ public sealed partial class PlayerPage
     {
         if (!IsLoaded) return;
         DrawTicks();
+        SaveNote.IsEnabled = MarkList.SelectedItem is Mark;
+        JumpToMark.IsEnabled = SaveNote.IsEnabled && Position.IsEnabled;
         if (MarkList.SelectedItem is Mark m) NoteStatus.Text = "已选中 " + m;
+        else NoteStatus.Text = "";
     }
 
     private Mark? _chapter;

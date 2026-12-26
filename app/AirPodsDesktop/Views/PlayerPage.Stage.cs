@@ -45,6 +45,7 @@ public sealed partial class PlayerPage
         bool hasTimeline = _length > TimeSpan.Zero;
         QuickMark.IsEnabled = hasTimeline;
         Seek.IsEnabled = Position.IsEnabled = canSeek && hasTimeline;
+        JumpToMark.IsEnabled = Position.IsEnabled && MarkList.SelectedItem is Mark;
         Position.Visibility = hasTimeline ? Visibility.Visible : Visibility.Collapsed;
         if (!Position.IsEnabled && !_busy) _seeking = false;
     }

@@ -166,13 +166,20 @@
                                 <FontIcon Glyph="&#xE7A6;" FontSize="15"/>
                             </Button>
                         </Grid>
-                        <TextBox x:Name="Note" Header="备注" PlaceholderText="这一段讲了什么？" MaxLength="1024"/>
+                        <TextBox x:Name="Note" Header="备注" TextWrapping="Wrap" MaxHeight="104" PlaceholderText="这一段讲了什么？" MaxLength="1024"/>
                         <TextBox x:Name="FilterMarks" PlaceholderText="搜索备注或时间，如 2:10" AutomationProperties.Name="搜索备注或时间" TextChanged="FilterMarks_Changed"/>
                         <TextBlock x:Name="EmptyMarks" Text="在喜欢的片段按 Ctrl+D 添加书签" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap"/>
                         <HyperlinkButton x:Name="RemoveFilter" Content="清除筛选" Visibility="Collapsed" Click="RemoveFilter_Click"/>
                         <ListView x:Name="MarkList" AutomationProperties.HelpText="Enter 跳转，F2 编辑，Delete 移除" KeyDown="MarkList_KeyDown" SelectionChanged="Mark_Changed" MaxHeight="168" AutomationProperties.Name="临时书签"/>
-                        <Button Content="标记当前位置" Click="Capture_Click" HorizontalAlignment="Stretch"/>
-                        <Button Content="跳到选中书签" Click="Recall_Click" HorizontalAlignment="Stretch"/>
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Content="新建书签" Click="Capture_Click" HorizontalAlignment="Stretch"/>
+                            <Button Grid.Column="1" x:Name="SaveNote" Content="更新备注" IsEnabled="False" Click="RenameMark_Click" HorizontalAlignment="Stretch"/>
+                        </Grid>
+                        <Button x:Name="JumpToMark" IsEnabled="False" Content="跳到选中书签" Click="Recall_Click" HorizontalAlignment="Stretch"/>
                         <Button Content="书签操作" HorizontalAlignment="Stretch">
                             <Button.Flyout>
                                 <MenuFlyout>
