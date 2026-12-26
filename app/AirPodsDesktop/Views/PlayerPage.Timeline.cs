@@ -62,6 +62,7 @@ public sealed partial class PlayerPage
     {
         if (!_seeking) return;
         await GoToAsync(_timeline.AtPercent(Position.Value));
+        if (!_seeking && IsLoaded && Position.IsEnabled) Position.Focus(FocusState.Programmatic);
     }
 
     private void ResetSeek_Click(object sender, RoutedEventArgs e)

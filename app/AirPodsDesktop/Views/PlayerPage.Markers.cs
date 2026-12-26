@@ -70,11 +70,14 @@ public sealed partial class PlayerPage
             var latest = WindowsTimeline.Read(session);
             if (latest.Start != _timeline.Start || latest.Duration != _timeline.Duration) return false;
             if (latest.SeekTo(value) is not { } ticks) return false;
-            _seeking = false;
             var origin = latest.Position;
             var revision = _revision;
             bool ok = await session.TryChangePlaybackPositionAsync(ticks);
-            if (ok && revision == _revision) _origin = origin;
+            if (ok && revision == _revision)
+            {
+                _origin = origin;
+                _seeking = false;
+            }
             return ok;
         });
     }
