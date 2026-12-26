@@ -16,5 +16,12 @@ internal static class ArtworkTests
             Equal(default(CoverPlan), CoverPlan.For(1024, 768, double.NaN));
             Equal(new CoverPlan(768, 768), CoverPlan.For(2400, 2400, 960));
         });
+        check("Ambient color ignores transparent and grayscale pixels", () =>
+        {
+            Equal(SleeveTint.Sunset, SleeveTint.FromPixels([]));
+            Equal(SleeveTint.Sunset, SleeveTint.FromPixels([208, 206, 214, 255, 230, 5, 10, 9]));
+            Equal(new SleeveTint(12, 125, 240), SleeveTint.FromPixels([240, 125, 12, 255, 0, 0, 0, 255, 255, 255]));
+            Equal(new SleeveTint(125, 0, 125), SleeveTint.FromPixels([250, 0, 0, 255, 0, 0, 250, 255]));
+        });
     }
 }
