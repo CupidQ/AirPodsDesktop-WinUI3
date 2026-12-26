@@ -60,19 +60,15 @@ impl Settings {
 
     /// Load settings from disk, or defaults when missing/corrupt.
     pub fn load() -> Settings {
-        Self::config_path()
-            .and_then(|path| storage::read(&path).ok().flatten())
-            .and_then(|bytes| storage::decode(&bytes).ok())
-            .unwrap_or_default()
+        SettingsStore::new().get()
     }
 
     /// Save settings to disk. Creates the config directory when needed.
     pub fn save(&self) -> std::io::Result<()> {
-        let path = Self::config_path().ok_or_else(|| {
-            std::io::Error::new(std::io::ErrorKind::NotFound, "APPDATA not available")
-        })?;
-        let json = serde_json::to_vec_pretty(self).map_err(std::io::Error::other)?;
-        storage::write(&path, &json)
+        SettingsStore::new()
+            .replace(self.clone())
+            .map(|_| ())
+            .map_err(|issue| std::io::Error::other(format!("settings save failed: {issue:?}")))
     }
 }
 
