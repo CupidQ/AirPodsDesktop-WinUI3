@@ -51,6 +51,7 @@ internal sealed record DesktopPreferences
     public bool Elastic { get; init; }
     public bool StaticBattery { get; init; }
     public bool StaticCover { get; init; }
+    public bool StaticSignal { get; init; }
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;
