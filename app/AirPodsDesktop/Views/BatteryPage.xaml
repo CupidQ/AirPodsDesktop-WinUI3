@@ -99,6 +99,10 @@
                             <ComboBox x:Name="LeftLine" Header="左耳" HorizontalAlignment="Stretch"/>
                             <ComboBox x:Name="RightLine" Header="右耳" HorizontalAlignment="Stretch"/>
                             <ComboBox x:Name="BoxLine" Header="充电盒" HorizontalAlignment="Stretch"/>
+                            <ToggleSwitch x:Name="WornOnly" Header="仅提醒正在佩戴的耳机" Toggled="Alerts_Toggled"
+                                          OnContent="盒提醒独立生效" OffContent="也提醒未佩戴的耳机"/>
+                            <ToggleSwitch x:Name="Critical" Header="降至 10% 时再次提醒" Toggled="Alerts_Toggled"
+                                          OnContent="只在首次提醒后继续降低时触发" OffContent="每轮低电只提醒一次"/>
                             <HyperlinkButton x:Name="FollowAll" Content="全部跟随默认值" Click="FollowAll_Click"/>
                             <TextBlock Text="单独的提醒线会覆盖默认值。电量通常按 10% 一档上报。" Style="{StaticResource SecondaryTextStyle}"/>
                         </StackPanel>

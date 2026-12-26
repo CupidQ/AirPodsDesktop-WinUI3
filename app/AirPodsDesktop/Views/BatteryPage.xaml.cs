@@ -45,6 +45,8 @@ public sealed partial class BatteryPage : Page
         QuietLogin.IsOn = App.Options.StartHidden;
         QuietLogin.IsEnabled = s.AutoStart;
         CaseAlert.IsOn = App.Options.CaseAlert;
+        Critical.IsOn = App.Options.CriticalReminder;
+        WornOnly.IsOn = App.Options.WornAlertsOnly;
         FullAlert.IsOn = App.Options.FullAlert;
         QuietNight.IsOn = App.Options.QuietNight;
         BreakReminder.IsOn = App.Options.BreakReminder;
@@ -214,6 +216,8 @@ public sealed partial class BatteryPage : Page
             QuietNight = QuietNight.IsOn,
             FullAlert = FullAlert.IsOn,
             CaseAlert = CaseAlert.IsOn,
+            WornAlertsOnly = WornOnly.IsOn,
+            CriticalReminder = Critical.IsOn,
         });
     }
 }

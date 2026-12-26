@@ -16,6 +16,8 @@ public sealed partial class BatteryPage
             BoxLine.SelectedIndex = Array.IndexOf(Lines, App.Options.BoxThreshold);
         }
         BoxLine.IsEnabled = App.Options.CaseAlert;
+        Critical.IsEnabled = limits.Left > 10 || limits.Right > 10 || limits.Case > 10;
+        WornOnly.IsEnabled = limits.Left > 0 || limits.Right > 0;
         FollowAll.IsEnabled = App.Options is not { LeftThreshold: -1, RightThreshold: -1, BoxThreshold: -1 };
         static string Text(int value) => value == 0 ? "关闭" : $"{value}%";
         LimitsText.Text = $"左耳 {Text(limits.Left)}   ·   右耳 {Text(limits.Right)}   ·   盒 {Text(limits.Case)}";
