@@ -34,6 +34,7 @@
                         <ComboBoxItem Content="较低电量"/>
                         <ComboBoxItem Content="信号强度"/>
                         <ComboBoxItem Content="佩戴数量"/>
+                        <ComboBoxItem Content="耳机充电数量"/>
                         <!-- metrics -->
                     </ComboBox>
                     <!-- chartSettings -->

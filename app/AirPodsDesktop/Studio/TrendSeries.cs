@@ -25,6 +25,7 @@ internal static class TrendSeries
                 4 => row.Known ? row.Weak : null,
                 5 => row.Signal,
                 6 => row.Wear == 3 ? 2 : row.Wear == 0 ? 0 : 1,
+                7 => row.Charge == 3 ? 2 : row.Charge == 0 ? 0 : 1,
                 _ => row.L >= 0 ? row.L : null
             };
             if (!value.HasValue) { previous = null; continue; }
