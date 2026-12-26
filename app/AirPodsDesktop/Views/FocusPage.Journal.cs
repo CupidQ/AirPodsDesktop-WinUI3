@@ -31,6 +31,7 @@ public sealed partial class FocusPage
             2 => entries.OrderBy(r => r.Subject),
             _ => entries
         };
+        if (ContinuousOnly.IsChecked == true) entries = entries.Where(r => r.Interruptions == 0);
         var selected = RoundList.SelectedItem;
         RoundList.ItemsSource = _filtered = entries.ToArray();
         if (selected is Entry row && _filtered.Contains(row)) RoundList.SelectedItem = selected;
@@ -39,4 +40,5 @@ public sealed partial class FocusPage
     }
     private void Query_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) RenderJournal(true); }
     private void Review_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) RenderJournal(true); }
+    private void Continuous_Click(object sender, RoutedEventArgs e) => RenderJournal(true);
 }
