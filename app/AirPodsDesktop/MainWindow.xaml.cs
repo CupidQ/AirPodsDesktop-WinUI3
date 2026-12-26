@@ -546,64 +546,6 @@ public sealed partial class MainWindow : Window
         tip.Hide();
     }
 
-    private void Transport_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement element && Enum.TryParse<PlayerCommand>(element.Tag?.ToString(), out var command))
-            _ = App.Playback.SendAsync(command);
-    }
-
-    private async void NowPlaying_Click(object sender, RoutedEventArgs e)
-    {
-        if (!Studio.Catalog.Enabled("mediaInfo")) { SelectPage("Components"); return; }
-        MediaTitle.Text = "正在读取…";
-        MediaArtist.Text = "";
-        NowPlayingPanel.ShowAt(sender is Button anchor ? anchor : Transport);
-        _mediaClock.Start();
-        await RefreshMediaAsync();
-    }
-
-    private readonly DispatcherTimer _mediaClock = new() { Interval = TimeSpan.FromSeconds(1) };
-    private bool _readingMedia;
-    private async Task RefreshMediaAsync()
-    {
-        if (_readingMedia) return;
-        _readingMedia = true;
-        try
-        {
-            var info = await App.Playback.DescribeAsync();
-            var (position, duration) = await App.Playback.ProgressAsync();
-            if (!_mediaClock.IsEnabled) return;
-            MediaTitle.Text = info.Title;
-            MediaArtist.Text = info.Artist;
-            PlaybackProgress.Visibility = duration > TimeSpan.Zero ? Visibility.Visible : Visibility.Collapsed;
-            PlaybackProgress.Value = duration > TimeSpan.Zero ? 100 * position.TotalSeconds / duration.TotalSeconds : 0;
-            TimeCode.Text = duration == TimeSpan.Zero ? "" : $"{(int)position.TotalMinutes}:{position.Seconds:D2} / {(int)duration.TotalMinutes}:{duration.Seconds:D2}";
-        }
-        finally { _readingMedia = false; }
-    }
-
-    private void NowPlaying_Closed(object? sender, object args)
-    {
-        _mediaClock.Stop();
-        MediaTitle.Text = MediaArtist.Text = TimeCode.Text = "";
-    }
-
-    private DateTimeOffset? _sleepAt;
-    private void Sleep_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not MenuFlyoutItem item || !int.TryParse(item.Tag?.ToString(), out var minutes)) return;
-        _sleepAt = minutes == 0 ? null : DateTimeOffset.Now.AddMinutes(minutes);
-        UpdateSleepControls();
-    }
-
-    private void CheckSleep()
-    {
-        if (_sleepAt is not { } at || DateTimeOffset.Now < at) return;
-        _sleepAt = null;
-        UpdateSleepControls();
-        if (DateTimeOffset.Now - at < TimeSpan.FromMinutes(1)) App.Core.MediaPause();
-    }
-
     private void RestoreWindow()
     {
         AppWindow.Show();
@@ -637,19 +579,6 @@ public sealed partial class MainWindow : Window
         var t = App.Timer;
         FocusNav.Content = !t.Active ? "专注聆听" :
             (t.Paused ? "暂停  " : t.Waiting ? "等待  " : t.Resting ? "休息  " : "专注  ") + t.Clock;
-    }
-
-    private void Volume_Click(object sender, RoutedEventArgs e) => OpenVolume();
-
-    private void OpenVolume() => OpenVolume(false);
-
-    private void OpenVolume(bool mixer)
-    {
-        if (!Studio.Catalog.Enabled("volume")) return;
-        var panel = new Flyout { Content = new VolumePanel(mixer) };
-        FrameworkElement anchor = VolumeButton.Visibility == Visibility.Visible ? VolumeButton : MoreButton;
-        if (_restoreSize.HasValue && MiniPanel.Visibility == Visibility.Visible && _miniMode != 1) anchor = MiniPin;
-        panel.ShowAt(anchor);
     }
 
     private void ShowSettingsError(string message)
