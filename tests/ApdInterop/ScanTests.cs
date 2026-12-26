@@ -163,5 +163,20 @@ internal static class ScanTests
             Equal(true, policy.Exhausted);
             Equal(false, policy.TakeDue(now + 100000));
         });
+        check("Flapping radio does not replenish budget until a full minute of stability", () =>
+        {
+            var r = new ScanRetry();
+            r.Started(0);
+            r.Stopped(1000, new(4), true, false);
+            Equal(true, r.TakeDue(4000));
+            r.Started(4010);
+            r.Stopped(64009, new(3), true, false);
+            Equal(false, r.TakeDue(67009));
+            Equal(true, r.TakeDue(74009));
+            r.Started(75000);
+            r.Stopped(135000, new(4), true, false);
+            Equal(0, r.Attempts);
+            Equal(true, r.TakeDue(138000));
+        });
     }
 }
