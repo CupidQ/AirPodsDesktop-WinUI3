@@ -95,6 +95,7 @@ public sealed partial class DevicePage : Page
             _ = DispatcherQueue.TryEnqueue(() => Render(info));
             return;
         }
+        SetupLink.Visibility = info == null && Studio.Catalog.Enabled("setup") ? Visibility.Visible : Visibility.Collapsed;
         if (info is null)
         {
             if (_renderedState != null)
@@ -389,5 +390,11 @@ public sealed partial class DevicePage : Page
         {
             if (notice.IsOpen && IsLoaded) MotionFx.Arrive(notice, y: -8);
         });
+    }
+
+    private void OpenGuide_Click(object sender, RoutedEventArgs e)
+    {
+        Guide.IsExpanded = true;
+        DispatcherQueue.TryEnqueue(() => { Guide.Focus(FocusState.Keyboard); Guide.StartBringIntoView(); });
     }
 }

@@ -80,40 +80,7 @@
                     </Viewbox>
                 </Grid>
             </Border>
-            <Expander x:Name="Guide" Header="首次使用与连接检查" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                <StackPanel Spacing="10">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <Border Width="54" Height="54" Background="{ThemeResource HeroBrush}" CornerRadius="27">
-                            <FontIcon x:Name="GuideIcon" Glyph="&#xE702;" Foreground="{ThemeResource BrandBrush}" FontSize="22"/>
-                        </Border>
-                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-                            <TextBlock x:Name="GuideTitle" FontWeight="SemiBold" FontSize="18" TextWrapping="Wrap"/>
-                            <TextBlock x:Name="GuideTip" Style="{StaticResource SecondaryTextStyle}"/>
-                        </StackPanel>
-                    </Grid>
-                    <ProgressBar x:Name="SetupProgress" Maximum="5" Value="1" AutomationProperties.Name="向导步骤"/>
-                    <TextBlock x:Name="SetupDetail" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.LiveSetting="Polite"/>
-                    <Button x:Name="CheckGuide" Content="检查本步状态" Click="CheckGuide_Click" HorizontalAlignment="Stretch"/>
-                    <Button x:Name="JumpSetting" Click="JumpSetting_Click" Content="打开蓝牙设置" HorizontalAlignment="Stretch"/>
-                    <ComboBox x:Name="Family" Header="配对方式" HorizontalAlignment="Stretch" SelectionChanged="Family_Changed" SelectedIndex="0">
-                        <ComboBoxItem Content="带背面按钮的充电盒"/>
-                        <ComboBoxItem Content="支持正面轻点的充电盒"/>
-                        <ComboBoxItem Content="AirPods Max"/>
-                        <ComboBoxItem Content="其他耳机"/>
-                    </ComboBox>
-                    <Button x:Name="RetryCheck" Content="启动扫描" Click="GuideScan_Click" HorizontalAlignment="Stretch"/>
-                    <ComboBox x:Name="StepJump" Header="跳到指定步骤" HorizontalAlignment="Stretch" PlaceholderText="选择步骤" SelectionChanged="StepJump_Changed"/>
-                    <Button Content="查看本次检查摘要" Click="SummaryGuide_Click"/>
-                    <Button Content="清除检查并重新开始" Click="RestartGuide_Click"/>
-                    <!-- guideActions -->
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button x:Name="GuideBack" Content="上一步" Click="GuideBack_Click"/>
-                        <Button x:Name="GuideNext" Content="继续" Click="GuideNext_Click" Style="{StaticResource PrimaryButtonStyle}"/>
-                    </StackPanel>
-                    <!-- Guide -->
-                </StackPanel>
-            </Expander>
+            <HyperlinkButton x:Name="SetupLink" Content="第一次连接？查看引导" Click="OpenGuide_Click" Padding="0" Visibility="Collapsed"/>
             <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBlock Text="电量" VerticalAlignment="Center" FontSize="20" FontWeight="SemiBold" />
@@ -185,6 +152,40 @@
                 </StackPanel>
             </Border>
             <StackPanel x:Name="Shortcuts" Spacing="6" />
+            <Expander x:Name="Guide" Header="首次使用与连接检查" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="10">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Width="54" Height="54" Background="{ThemeResource HeroBrush}" CornerRadius="27">
+                            <FontIcon x:Name="GuideIcon" Glyph="&#xE702;" Foreground="{ThemeResource BrandBrush}" FontSize="22"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                            <TextBlock x:Name="GuideTitle" FontWeight="SemiBold" FontSize="18" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="GuideTip" Style="{StaticResource SecondaryTextStyle}"/>
+                        </StackPanel>
+                    </Grid>
+                    <ProgressBar x:Name="SetupProgress" Maximum="5" Value="1" AutomationProperties.Name="向导步骤"/>
+                    <TextBlock x:Name="SetupDetail" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.LiveSetting="Polite"/>
+                    <Button x:Name="CheckGuide" Content="检查本步状态" Click="CheckGuide_Click" HorizontalAlignment="Stretch"/>
+                    <Button x:Name="JumpSetting" Click="JumpSetting_Click" Content="打开蓝牙设置" HorizontalAlignment="Stretch"/>
+                    <ComboBox x:Name="Family" Header="配对方式" HorizontalAlignment="Stretch" SelectionChanged="Family_Changed" SelectedIndex="0">
+                        <ComboBoxItem Content="带背面按钮的充电盒"/>
+                        <ComboBoxItem Content="支持正面轻点的充电盒"/>
+                        <ComboBoxItem Content="AirPods Max"/>
+                        <ComboBoxItem Content="其他耳机"/>
+                    </ComboBox>
+                    <Button x:Name="RetryCheck" Content="启动扫描" Click="GuideScan_Click" HorizontalAlignment="Stretch"/>
+                    <ComboBox x:Name="StepJump" Header="跳到指定步骤" HorizontalAlignment="Stretch" PlaceholderText="选择步骤" SelectionChanged="StepJump_Changed"/>
+                    <Button Content="查看本次检查摘要" Click="SummaryGuide_Click"/>
+                    <Button Content="清除检查并重新开始" Click="RestartGuide_Click"/>
+                    <!-- guideActions -->
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="GuideBack" Content="上一步" Click="GuideBack_Click"/>
+                        <Button x:Name="GuideNext" Content="继续" Click="GuideNext_Click" Style="{StaticResource PrimaryButtonStyle}"/>
+                    </StackPanel>
+                    <!-- Guide -->
+                </StackPanel>
+            </Expander>
             <Expander Header="找不到耳机？" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="12">
                     <TextBlock x:Name="Advice" TextWrapping="Wrap" />
