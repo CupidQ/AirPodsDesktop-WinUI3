@@ -29,5 +29,12 @@ internal static class WindowLayoutTests
             Equal(new WindowRect(1, 0, 400, 200), small.Dock(new(0, 0, 402, 200), "RT", 1.5));
             Equal(area, new WindowRect(0, 0, 2000, 1300).Dock(area, "LB", 2));
         });
+        check("A manual drag releases docking, fractional rounding does not", () =>
+        {
+            var start = new WindowRect(-1600, 410, 300, 220);
+            Equal(true, start.Near(start with { X = -1602, Y = 412 }));
+            Equal(false, start.Near(start with { X = -1603 }));
+            Equal(false, start.Near(start with { Y = int.MinValue }));
+        });
     }
 }

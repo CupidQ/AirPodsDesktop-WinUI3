@@ -51,4 +51,8 @@ internal readonly record struct WindowRect(int X, int Y, int Width, int Height)
             Y = Add(area.Y, corner[1] == 'B' ? dy - marginY : marginY)
         };
     }
+
+    // Ignore the rounding error from a DPI transition. An intentional drag releases the anchor.
+    public bool Near(WindowRect previous) =>
+        Math.Abs((long)previous.X - X) <= 2 && Math.Abs((long)previous.Y - Y) <= 2;
 }
