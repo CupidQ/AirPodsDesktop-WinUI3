@@ -19,7 +19,6 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        foreach (var tool in Studio.Catalog.Items) _destinations.TryAdd(tool.Key, "Studio");
         ApplyAppearance();
         App.OptionsChanged += ApplyAppearance;
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
@@ -361,25 +360,28 @@ public sealed partial class MainWindow : Window
         ["控制 · 对话感知"] = "Control", ["诊断 · 运行日志"] = "Logs"
     };
 
+    private IEnumerable<string> Targets() => _destinations.Keys.Concat(Studio.Catalog.Items.Select(t => t.Key));
+
     private void Search_Changed(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
         if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
-            sender.ItemsSource = _destinations.Keys.Where(k => k.Contains(sender.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+            sender.ItemsSource = Targets().Where(k => k.Contains(sender.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
     }
 
     private void Search_Submitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
         if (string.IsNullOrWhiteSpace(args.QueryText)) return;
-        var match = args.ChosenSuggestion as string ?? _destinations.Keys.FirstOrDefault(k =>
+        var match = args.ChosenSuggestion as string ?? Targets().FirstOrDefault(k =>
             k.Contains(args.QueryText.Trim(), StringComparison.OrdinalIgnoreCase));
         if (match == null) return;
         sender.Text = "";
-        if (_destinations[match] == "Studio")
+        if (!_destinations.TryGetValue(match, out var tag))
         {
             StudioPage.Requested = match;
+            tag = "Studio";
             if (ContentFrame.Content is StudioPage page) page.OpenRequested();
         }
-        SelectPage(_destinations[match]);
+        SelectPage(tag);
     }
 
     private DeviceInfo? _stripInfo;
