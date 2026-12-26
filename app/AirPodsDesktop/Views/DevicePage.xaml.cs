@@ -66,6 +66,7 @@ public sealed partial class DevicePage : Page
         {
             ClearRenderedState();
             UpdateArtwork();
+            BalanceTip.IsOpen = false;
             LeftBud.Opacity = RightBud.Opacity = 1;
             StatusBadgeText.Text = App.Core.IsScannerRunning ? "正在寻找" : "扫描已暂停";
             ModelText.Text = "你的 AirPods";
@@ -121,6 +122,14 @@ public sealed partial class DevicePage : Page
             RightBud.Opacity = info.IsAnyInEar && !info.Right.IsInEar ? 0.36 : 1;
             DeviceHintText.Text = info.IsBothInEar ? "双耳佩戴中" : info.Left.IsInEar ? "正在使用左耳" :
                 info.Right.IsInEar ? "正在使用右耳" : "当前未佩戴";
+        }
+
+        if (previous?.Left != info.Left || previous?.Right != info.Right)
+        {
+            var gap = info.Left.Percent - info.Right.Percent;
+            BalanceTip.IsOpen = info.Left.IsAvailable && info.Right.IsAvailable && Math.Abs(gap) >= 20 &&
+                !info.Left.IsCharging && !info.Right.IsCharging;
+            if (BalanceTip.IsOpen) BalanceTip.Title = $"{(gap > 0 ? "右耳" : "左耳")}电量低 {Math.Abs(gap)} 个百分点，可先放回盒中充电";
         }
 
         // Only RSSI display is throttled; battery, lid and ear state stay immediate.
