@@ -142,6 +142,10 @@
                 <TextBlock x:Name="MiniTitle" FontWeight="SemiBold" FontSize="18" TextTrimming="CharacterEllipsis"/>
                 <TextBlock x:Name="MiniByline" Style="{StaticResource SecondaryTextStyle}" MaxLines="1" TextTrimming="CharacterEllipsis"/>
                 <ProgressBar x:Name="MiniPosition" Visibility="Collapsed" AutomationProperties.Name="迷你播放进度" Foreground="{ThemeResource BrandBrush}"/>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Content="后退 15 秒" Click="Transport_Click" Tag="Rewind"/>
+                    <Button Content="前进 15 秒" Click="Transport_Click" Tag="Forward"/>
+                </StackPanel>
                 <!-- miniMedia -->
             </StackPanel>
             <!-- miniPanel -->
