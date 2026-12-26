@@ -1,0 +1,61 @@
+using AirPodsDesktop.Services;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+namespace AirPodsDesktop;
+
+public sealed partial class MainWindow
+{
+    private SleepPlan? _sleep;
+    private int _sleepGeneration;
+    private bool _sleepPending;
+
+    private void Sleep_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string tag } && int.TryParse(tag, out int minutes))
+            _ = SetSleepAsync(minutes);
+    }
+
+    private async Task SetSleepAsync(int minutes, bool follow = false)
+    {
+        int revision = ++_sleepGeneration;
+        _sleep = null;
+        _sleepPending = minutes > 0 && !follow;
+        UpdateSleepControls();
+        if (minutes <= 0) return;
+        object? target = follow ? null : await App.Playback.CaptureTargetAsync();
+        if (revision != _sleepGeneration || _exiting) return;
+        _sleepPending = false;
+        if (!follow && target == null)
+            ShowSettingsError("请先开始播放，再设置定时。");
+        else _sleep = SleepPlan.Start(minutes, Environment.TickCount64, target);
+        UpdateSleepControls();
+    }
+
+    private void UpdateSleepControls()
+    {
+        long now = Environment.TickCount64;
+        SleepMenu.Text = _sleep is { } plan ? $"定时停止播放   ·   {plan.Clock(now)}" :
+            _sleepPending ? "正在确认播放源…" : "定时停止播放";
+        SleepStatus.Text = _sleep?.Clock(now) ?? "";
+        CancelSleep.IsEnabled = _sleepPending || _sleep != null;
+        UpdateTracks(RootGrid.ActualWidth);
+    }
+
+    private async void CheckSleep()
+    {
+        if (_sleep is not { } plan) return;
+        long now = Environment.TickCount64;
+        if (now < plan.Deadline)
+        {
+            UpdateSleepControls();
+            return;
+        }
+        _sleep = null;
+        int revision = _sleepGeneration;
+        bool Valid() => revision == _sleepGeneration && !_exiting;
+        UpdateSleepControls();
+        string message = await App.Playback.CompleteSleepAsync(plan, now, Valid);
+        if (Valid() && message.Length > 0) ShowSettingsError(message);
+    }
+}

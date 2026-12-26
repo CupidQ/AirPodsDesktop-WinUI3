@@ -16,9 +16,9 @@ public sealed partial class MainWindow
         bool volume = Studio.Catalog.Enabled("volume");
         var available = width - BottomBar.Padding.Left - BottomBar.Padding.Right;
         if (_priorInputs is { } prior && prior.Width == available && ReferenceEquals(prior.Preferences, p)
-            && prior.Sleep == _sleepAt.HasValue && prior.Volume == volume) return;
-        _priorInputs = (available, p, volume, _sleepAt.HasValue);
-        var plan = BarLayout.Fit(available, p, volume, Studio.Catalog.Enabled("mediaInfo"), _sleepAt.HasValue);
+            && prior.Sleep == (_sleep != null) && prior.Volume == volume) return;
+        _priorInputs = (available, p, volume, (_sleep != null));
+        var plan = BarLayout.Fit(available, p, volume, Studio.Catalog.Enabled("mediaInfo"), (_sleep != null));
         // Identical rows can have different overflow contents when a module is disabled.
         MorePrevious.Visibility = MoreNext.Visibility = Show(!plan.Tracks && !p.HideTracks);
         MoreVolume.Visibility = Show(volume && !plan.Volume);
@@ -57,14 +57,6 @@ public sealed partial class MainWindow
     {
         NowPlayingPanel.Hide();
         SelectPage("Player");
-    }
-
-    private void UpdateSleepControls()
-    {
-        SleepMenu.Text = _sleepAt is { } due ? $"定时停止播放   ·   {due:HH:mm}" : "定时停止播放";
-        SleepStatus.Text = _sleepAt is { } at ? $"{at:HH:mm} 暂停" : "";
-        CancelSleep.IsEnabled = _sleepAt.HasValue;
-        UpdateTracks(RootGrid.ActualWidth);
     }
 
     private void Transport_RightTapped(object sender, Microsoft.UI.Xaml.Input.RightTappedRoutedEventArgs e)
@@ -144,22 +136,6 @@ public sealed partial class MainWindow
         ToolTipService.SetToolTip(PlaybackProgress, null);
         PanelState.Text = "";
         PlaybackProgress.Value = 0;
-    }
-
-    private DateTimeOffset? _sleepAt;
-    private void Sleep_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not MenuFlyoutItem item || !int.TryParse(item.Tag?.ToString(), out var minutes)) return;
-        _sleepAt = minutes == 0 ? null : DateTimeOffset.Now.AddMinutes(minutes);
-        UpdateSleepControls();
-    }
-
-    private void CheckSleep()
-    {
-        if (_sleepAt is not { } at || DateTimeOffset.Now < at) return;
-        _sleepAt = null;
-        UpdateSleepControls();
-        if (DateTimeOffset.Now - at < TimeSpan.FromMinutes(1)) App.Core.MediaPause();
     }
 
     private void Volume_Click(object sender, RoutedEventArgs e) => OpenVolume();

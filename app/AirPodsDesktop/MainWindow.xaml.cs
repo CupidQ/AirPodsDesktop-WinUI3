@@ -156,6 +156,8 @@ public sealed partial class MainWindow : Window
             MotionFx.Disconnect();
             RetryWindowClosed();
             _tickTimer?.Stop();
+            _sleepGeneration++;
+            _sleep = null;
             App.Timer.Finished -= TimerFinished;
             App.Timer.Changed -= TimerChanged;
             _mediaClock.Stop();
