@@ -18,6 +18,12 @@ public sealed partial class DevicePage
             StatusBadgeText.Text = prompt.Badge;
             SearchHeadline.Text = prompt.Headline;
             SearchHint.Text = prompt.Hint;
+            if (App.Core.ScanStatus.Code == 0 && !App.Core.IsScannerRunning &&
+                App.MainWindow is MainWindow { ScheduledResume: { } resume })
+            {
+                SearchHeadline.Text = $"{resume:HH:mm} 自动恢复";
+                SearchHint.Text = "已安排恢复扫描，也可以现在就开始。";
+            }
             _action = prompt.Action;
             SearchPrimary.Visibility = prompt.Action == SearchAction.None ? Visibility.Collapsed : Visibility.Visible;
             SearchPrimary.Content = prompt.Action switch
@@ -68,5 +74,10 @@ public sealed partial class DevicePage
         Grid.SetRow(SetupLink, narrow ? 1 : 0);
         Grid.SetColumnSpan(SetupLink, narrow ? 2 : 1);
         Grid.SetColumnSpan(SearchPrimary, narrow ? 2 : 1);
+    }
+
+    internal void RefreshPrompt()
+    {
+        if (_renderedState == null) ShowReadings(false);
     }
 }

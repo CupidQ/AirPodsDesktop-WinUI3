@@ -81,12 +81,16 @@ public sealed partial class MainWindow
         ScanError.Text = "无法打开设置，请手动打开 Windows 设置，检查蓝牙与应用权限。";
     }
 
+    internal DateTimeOffset? ScheduledResume => _scanPause.Active
+        ? DateTimeOffset.Now.Add(_scanPause.Remaining(Environment.TickCount64)) : null;
+
     private readonly ScanPause _scanPause = new();
     private void SnoozeScan_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not MenuFlyoutItem { Tag: string value } ||
             !int.TryParse(value, out int minutes) || minutes is < 1 or > 60) return;
         _scanPause.Schedule(Environment.TickCount64, minutes);
+        if (!App.Core.IsScannerRunning && ContentFrame.Content is Views.DevicePage home) home.RefreshPrompt();
         if (App.Core.IsScannerRunning) App.Core.StopScanner();
         UpdateTrayTooltip(null, force: true);
     }
@@ -94,6 +98,7 @@ public sealed partial class MainWindow
     private void CancelResume_Click(object sender, RoutedEventArgs e)
     {
         _scanPause.Cancel();
+        if (ContentFrame.Content is Views.DevicePage home) home.RefreshPrompt();
         UpdateScanButton();
         UpdateTrayTooltip(App.Core.GetState(), force: true);
     }

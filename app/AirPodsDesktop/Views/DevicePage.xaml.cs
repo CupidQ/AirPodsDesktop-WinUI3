@@ -126,7 +126,9 @@ public sealed partial class DevicePage : Page
             LeftBolt.Visibility = RightBolt.Visibility = CaseBolt.Visibility = Visibility.Collapsed;
             LeftBud.Opacity = RightBud.Opacity = 1;
             ModelText.Text = "你的 AirPods";
-            DeviceHintText.Text = "打开充电盒，让耳机靠近电脑。";
+            DeviceHintText.Text = App.Core.IsScannerRunning
+                ? "收到广播后会显示左右耳与充电盒的电量。"
+                : "仍可使用播放控制和偏好设置。";
             Signal.Value = -100;
             RssiText.Text = "尚未收到设备信号";
             StatusText.Text = App.Core.IsScannerRunning
