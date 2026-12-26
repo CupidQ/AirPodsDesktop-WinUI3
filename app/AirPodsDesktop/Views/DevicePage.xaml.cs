@@ -31,6 +31,7 @@ public sealed partial class DevicePage : Page
             ApplyDeviceLayout();
             AutoRetry.IsOn = App.Options.RetryScanning;
             App.OptionsChanged += UpdateRetryToggle;
+            App.OptionsChanged += RefreshAppearance;
             Shortcuts.Children.Clear();
             foreach (var key in App.Options.PinnedTools.Where(Studio.Catalog.Available).Take(3))
             {
@@ -68,6 +69,7 @@ public sealed partial class DevicePage : Page
         Unloaded += (_, _) =>
         {
             App.OptionsChanged -= UpdateRetryToggle;
+            App.OptionsChanged -= RefreshAppearance;
             MotionFx.AvailabilityChanged -= UpdateArtwork;
             _guideEpoch++;
             EndSearch();
@@ -437,6 +439,16 @@ public sealed partial class DevicePage : Page
     }
 
     private void Control_Click(object sender, RoutedEventArgs e) => (App.MainWindow as MainWindow)?.SelectPage("Control");
+
+    private void RefreshAppearance()
+    {
+        if (!IsLoaded) return;
+        ApplyDeviceLayout();
+        if (_renderedState is not { } state) { ShowReadings(false); return; }
+        LeftTile.Show(BatteryReading.Left(state), true);
+        RightTile.Show(BatteryReading.Right(state), true);
+        CaseTile.Show(BatteryReading.Case(state), true);
+    }
 
     private void ApplyDeviceLayout()
     {
