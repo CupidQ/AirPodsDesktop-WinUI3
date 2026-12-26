@@ -302,4 +302,10 @@ public sealed partial class MainWindow : Window
         _resumeAt = null;
         App.Core.StartScanner();
     }
+
+    private void Pin_Click(object sender, RoutedEventArgs e)
+    {
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+            presenter.IsAlwaysOnTop = PinWindow.IsChecked;
+    }
 }

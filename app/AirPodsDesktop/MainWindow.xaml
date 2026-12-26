@@ -88,6 +88,7 @@
                                 <MenuFlyoutItem Text="查看设备" Click="Home_Click" />
                                 <MenuFlyoutItem Text="打开蓝牙设置" Click="Bluetooth_Click" />
                                 <MenuFlyoutItem Text="暂停扫描 10 分钟" Click="SnoozeScan_Click" />
+<ToggleMenuFlyoutItem x:Name="PinWindow" Text="窗口置顶" Click="Pin_Click" />
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
