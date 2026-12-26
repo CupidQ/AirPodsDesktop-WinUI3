@@ -10,6 +10,8 @@
             </ResourceDictionary.MergedDictionaries>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="ActionBackgroundBrush" Color="#BD1745"/>
+                    <SolidColorBrush x:Key="OnBrandBrush" Color="#FFFFFF"/>
                     <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#C41647" />
                     <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#C41647" Opacity="0.88" />
                     <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#C41647" Opacity="0.78" />
@@ -33,6 +35,8 @@
                     <SolidColorBrush x:Key="PowerLowBrush" Color="#A34200" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="ActionBackgroundBrush" Color="#FF809B"/>
+                    <SolidColorBrush x:Key="OnBrandBrush" Color="#1A1015"/>
                     <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#FF809B" />
                     <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#FF809B" Opacity="0.88" />
                     <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#FF809B" Opacity="0.78" />
@@ -56,6 +60,8 @@
                     <SolidColorBrush x:Key="PowerLowBrush" Color="#FFB479" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="ActionBackgroundBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+                    <SolidColorBrush x:Key="OnBrandBrush" Color="{ThemeResource SystemColorHighlightTextColor}"/>
                     <SolidColorBrush x:Key="DeviceStageBrush" Color="{ThemeResource SystemColorWindowColor}"/>
                     <SolidColorBrush x:Key="PageBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
                     <SolidColorBrush x:Key="SurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
@@ -128,7 +134,8 @@
                 <Setter Property="Padding" Value="16,10" />
             </Style>
             <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
-                <Setter Property="Background" Value="{ThemeResource BrandBrush}"/>
+                <Setter Property="Background" Value="{ThemeResource ActionBackgroundBrush}"/>
+                <Setter Property="Foreground" Value="{ThemeResource OnBrandBrush}"/>
                 <Setter Property="CornerRadius" Value="10" />
                 <Setter Property="Padding" Value="16,10" />
             </Style>
