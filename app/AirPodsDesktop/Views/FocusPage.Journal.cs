@@ -55,4 +55,14 @@ public sealed partial class FocusPage
     private void Review_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) RenderJournal(true); }
     private void Continuous_Click(object sender, RoutedEventArgs e) => RenderJournal(true);
     private void Target_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args) { if (IsLoaded) RenderJournal(true); }
+
+    private void Reapply_Click(object sender, RoutedEventArgs e)
+    {
+        if (RoundList.SelectedItem is not Entry row) { ReviewMessage.Text = "请先选择一轮"; return; }
+        Minutes.Value = Math.Clamp(Math.Round(row.Milliseconds / 60_000d), 1, 180);
+        Cycles.Value = 1;
+        GoalName.Text = row.Subject;
+        ReviewMessage.Text = "已填入时长及任务名，点击开始即可复用。";
+        Launch.Focus(FocusState.Keyboard);
+    }
 }

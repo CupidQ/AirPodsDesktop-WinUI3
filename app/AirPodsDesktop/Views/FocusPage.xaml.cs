@@ -43,6 +43,7 @@ public sealed partial class FocusPage : Page
         Phase.Text = Timer.Active ? "正在专注" : Timer.Duration > 0 ? "专注完成" : "准备好了";
         Time.Text = Timer.Duration > 0 ? Timer.Clock : $"{Work:00}:00";
         Launch.IsEnabled = !Timer.Active;
+        Reapply.IsEnabled = !Timer.Active;
         foreach (var field in Plan.Children.OfType<Control>()) field.IsEnabled = !Timer.Active;
         Total.Text = $"本次运行已完成 {Timer.CompletedRounds} 轮，累计专注 {TimeSpan.FromMilliseconds(Timer.CompletedMs).TotalMinutes:0.#} 分钟。";
         var cycles = Cycles.Value >= 1 ? (int)Cycles.Value : 1;

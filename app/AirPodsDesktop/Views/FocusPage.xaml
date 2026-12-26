@@ -61,6 +61,11 @@
                     <NumberBox x:Name="Target" Header="当前筛选的目标时长（分钟）" Minimum="1" Maximum="1440" Value="120" SpinButtonPlacementMode="Inline" ValueChanged="Target_Changed"/>
                     <ProgressBar x:Name="TargetProgress" AutomationProperties.Name="目标进度"/>
                     <TextBlock x:Name="TargetStatus" Style="{StaticResource SecondaryTextStyle}"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="复用本轮" Click="Reapply_Click" x:Name="Reapply"/>
+                        <!-- reviewButtons -->
+                    </StackPanel>
+                    <TextBlock x:Name="ReviewMessage" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
             <!-- review -->
                 </StackPanel>
             </Expander>
