@@ -29,6 +29,7 @@
                         <GradientStop Color="#FCE3EA" Offset="0.62"/>
                         <GradientStop Color="#F9D5E2" Offset="1"/>
                     </LinearGradientBrush>
+                    <SolidColorBrush x:Key="PowerOkBrush" Color="#00784E" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Default">
                     <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#FF809B" />
@@ -50,6 +51,7 @@
                         <GradientStop Color="#42202C" Offset="0.62"/>
                         <GradientStop Color="#522537" Offset="1"/>
                     </LinearGradientBrush>
+                    <SolidColorBrush x:Key="PowerOkBrush" Color="#55D69F" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
                     <SolidColorBrush x:Key="DeviceStageBrush" Color="{ThemeResource SystemColorWindowColor}"/>
@@ -64,6 +66,7 @@
                     <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="{ThemeResource SystemColorHotlightColor}" />
                     <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="{ThemeResource SystemColorHotlightColor}" />
                     <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="PowerOkBrush" Color="{ThemeResource SystemColorHotlightColor}" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <Style x:Key="PageHeadingStyle" TargetType="TextBlock">
