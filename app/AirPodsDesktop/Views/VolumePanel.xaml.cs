@@ -97,7 +97,7 @@ public sealed partial class VolumePanel : UserControl
     {
         Refresh.IsEnabled = !busy;
         if (busy) Status.Text = "正在核对音频输出…";
-        Role.IsEnabled = Applications.IsEnabled = !busy;
+        Role.IsEnabled = ActiveOnly.IsEnabled = Applications.IsEnabled = !busy;
         Mute.IsEnabled = !busy;
         Preview.IsEnabled = !busy;
         Apply.IsEnabled = !busy && _device != null && (int)Preview.Value != _device.Stamp.Level;

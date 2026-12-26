@@ -13,6 +13,8 @@ public sealed partial class VolumePanel
     private void ClearMixer()
     {
         _choices = [];
+        ActiveOnly.Visibility = Visibility.Collapsed;
+        ActiveOnly.IsChecked = false;
         _binding = true;
         Applications.ItemsSource = null;
         _binding = false;
@@ -25,16 +27,34 @@ public sealed partial class VolumePanel
         var (items, error) = await _volume.ListAsync(_role, token);
         if (token.IsCancellationRequested) return;
         var previous = _device?.Stamp;
-        var selected = SessionMixer.Restore(items, previous);
         _choices = items;
+        ActiveOnly.Visibility = items.Any(i => !i.Active) ? Visibility.Visible : Visibility.Collapsed;
+        if (ActiveOnly.Visibility == Visibility.Collapsed) ActiveOnly.IsChecked = false;
+        BindMixer(previous, error);
+    }
+
+    private void BindMixer(OutputStamp? previous, string? error = null)
+    {
+        var visible = FilteredSessions();
+        var selected = SessionMixer.Restore(visible, previous);
         _binding = true;
-        Applications.ItemsSource = items;
+        Applications.ItemsSource = visible;
         Applications.SelectedItem = selected;
         _binding = false;
         Choose(selected);
-        if (selected == null) Status.Text = error ?? (items.Length == 0 ?
-            "此输出没有可调的应用。请先让目标应用播放声音，再刷新。" : previous != null ? "原会话已结束或更换输出，请重新选择。" : "请选择要调整的应用。");
-        MixerInfo.Text = $"共 {items.Length} 个音频会话";
+        if (selected == null)
+            Status.Text = error ?? (_choices.Length == 0 ? "此输出没有可调的应用，请播放声音后刷新。" :
+                visible.Length == 0 ? "没有符合条件的应用，请调整筛选。" :
+                previous != null ? "原会话已结束、被隐藏或更换输出，请重新选择。" : "请选择要调整的应用。");
+        MixerInfo.Text = $"共 {_choices.Length} 个音频会话 · {_choices.Count(i => i.Active)} 个活跃";
+    }
+
+    private MixerChoice[] FilteredSessions() =>
+        _choices.Where(i => ActiveOnly.IsChecked != true || i.Active).ToArray();
+
+    private void FilterSessions_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_busy) BindMixer(_device?.Stamp);
     }
 
     private void Application_Changed(object sender, SelectionChangedEventArgs e)
@@ -66,7 +86,7 @@ public sealed partial class VolumePanel
         int index = Array.IndexOf(_choices, current);
         _choices[index] = current with { Device = device };
         _binding = true;
-        Applications.ItemsSource = _choices.ToArray();
+        Applications.ItemsSource = FilteredSessions();
         Applications.SelectedItem = _choices[index];
         _binding = false;
     }
