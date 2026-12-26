@@ -68,5 +68,15 @@ internal static partial class Catalog
             int delta = v[^1].Gap - v[0].Gap;
             return $"差距 {v[0].Gap} → {v[^1].Gap} 个百分点 · {(delta == 0 ? "持平" : delta > 0 ? "扩大" : "缩小")}";
         }));
+        yield return new(group, "放电速率", "仅计算连续双耳使用至少 20 分钟且下降两档的区间", () => Measure(rows => {
+            var n = rows.TakeLast(Readings.Longest(rows.Reverse().TakeWhile(r=>r.Known && r.Device.IsBothInEar && !r.Charging)
+                .Reverse().ToArray(), _=>true)).ToArray();
+            if (n.Length < 2 || Readings.Pairs(n).Count() != n.Length-1) return "需要连续双耳使用样本";
+            var hours = (n[^1].At-n[0].At).TotalHours;
+            var drop = n[0].Weak-n[^1].Weak;
+            if (hours < 1d/3 || drop < 20 || Readings.Pairs(n).Any(p=>p.A.Weak < p.B.Weak || p.A.Weak-p.B.Weak > 10))
+                return "选择更长区间，需至少 20 分钟、下降两档且没有回弹或突降。";
+            return $"较低一侧电量每小时下降约 {drop/hours:0} 个百分点。粗粒度估算，不代表电池健康度。";
+        }));
     }
 }
