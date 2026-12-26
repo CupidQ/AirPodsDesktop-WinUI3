@@ -57,4 +57,15 @@ public sealed partial class StylePage
         MotionFx.Arrive(DemoCard, y: -8);
         MotionFx.Arrive(DemoDetails, y: -7);
     }
+
+    private void PresetMotion(DesktopPreferences p)
+    {
+        Save(p);
+        if (Problem.IsOpen) return;
+        Build();
+        DemoEnter_Click(this, new RoutedEventArgs());
+    }
+
+    private void MotionLow_Click(object sender, RoutedEventArgs e) =>
+        PresetMotion(App.Options with { Motion = 1, MotionSpeed = 1, Travel = 2, NoPulse = true, NoDelay = true, FadeLevel = 1, StaticBattery = true, StaticCover = true, StaticSignal = true, StaticMini = true, Elastic = false });
 }
