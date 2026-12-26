@@ -8,12 +8,14 @@ namespace AirPodsDesktop;
 
 public sealed partial class MainWindow
 {
+    private int _miniMode;
     private void OpenMini()
     {
-        MiniPanel.Visibility = Visibility.Visible;
+        MiniPanel.Visibility = _miniMode == 1 ? Visibility.Collapsed : Visibility.Visible;
+        MiniCells.Visibility = _miniMode == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (AppWindow.Presenter is OverlappedPresenter p) MiniPin.IsChecked = PinWindow.IsChecked = p.IsAlwaysOnTop;
         var scale = RootGrid.XamlRoot.RasterizationScale;
-        AppWindow.ResizeClient(new SizeInt32((int)((App.Options.MiniSize switch { 1 => 332, 2 => 540, _ => 390 }) * scale), (int)(226 * scale)));
+        AppWindow.ResizeClient(new SizeInt32((int)((App.Options.MiniSize switch { 1 => 332, 2 => 540, _ => 390 }) * scale), (int)((_miniMode == 1 ? 96 : 226) * scale)));
         MiniReadings();
         MotionFx.Arrive(MiniPanel, y: -8);
         MotionFx.Fade(BottomBar, .7f);
@@ -41,5 +43,13 @@ public sealed partial class MainWindow
     {
         PinWindow.IsChecked = MiniPin.IsChecked == true;
         Pin_Click(sender, e);
+    }
+
+    private void MiniView_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuFlyoutItem { Tag: string id } || !int.TryParse(id, out var mode)) return;
+        _miniMode = mode;
+        if (_restoreSize == null) ToggleMini();
+        else OpenMini();
     }
 }
