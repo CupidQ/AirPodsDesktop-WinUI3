@@ -11,6 +11,17 @@ public sealed partial class StylePage : Page
     public StylePage()
     {
         InitializeComponent();
+        var search = new Microsoft.UI.Xaml.Input.KeyboardAccelerator
+        {
+            Key = Windows.System.VirtualKey.F, Modifiers = Windows.System.VirtualKeyModifiers.Control
+        };
+        search.Invoked += (_, e) =>
+        {
+            e.Handled = true;
+            FindOption.Focus(FocusState.Keyboard);
+            FindOption.SelectAll();
+        };
+        KeyboardAccelerators.Add(search);
         LoadProfiles();
         ShowSettingsStatus();
         Loaded += (_, _) => Build();
