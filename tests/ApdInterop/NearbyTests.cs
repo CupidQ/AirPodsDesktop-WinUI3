@@ -20,5 +20,16 @@ internal static class NearbyTests
             finally { Native.apd_find_nearby(0); }
             Equal(true, Native.ReadNearby() == null);
         });
+        check("Stable repeated advertisements required, lid indication remains a clue", () =>
+        {
+            var item = new RadioSource(2, 8, -71, false, false, 1);
+            Equal(false, item.Ready);
+            Equal(true, item.Clue.Contains("正在确认"));
+            var open = item with { Seen = 2, Opened = true, LidChanged = true };
+            Equal(true, open.Ready);
+            Equal(true, open.Clue.Contains("开合过"));
+            Equal(true, open.Clue.Contains("-71 dBm"));
+            Equal(false, (open with { Token = 0 }).Ready);
+        });
     }
 }
