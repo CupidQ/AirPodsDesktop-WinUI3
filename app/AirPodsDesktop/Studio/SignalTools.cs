@@ -18,5 +18,9 @@ internal static partial class Catalog
             return $"中位 {v[v.Length/2]} dBm · 中间一半位于 {v[v.Length/4]} 至 {v[3*v.Length/4]} dBm";
         }));
         yield return new(group, "弱信号占比", "低于 −75 dBm 的采样占比和连续长度", () => Measure(rows => $"弱信号 {rows.Count(r => r.Signal < -75) / (double)rows.Length:P1} · 最长连续 {Readings.Longest(rows, r => r.Signal < -75)} 点"));
+        yield return new(group, "信号突降定位", "定位相邻有效采样间的最大衰减", () => Measure(rows => {
+            var pair = Readings.Pairs(rows).Where(p => p.A.Signal > p.B.Signal).OrderByDescending(p => p.A.Signal - p.B.Signal).FirstOrDefault();
+            return pair.B.Device == null ? "没有突降" : $"{pair.B.At:HH:mm:ss}  下降 {pair.A.Signal - pair.B.Signal} dB，至 {pair.B.Signal} dBm";
+        }));
     }
 }
