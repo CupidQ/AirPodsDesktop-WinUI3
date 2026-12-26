@@ -23,5 +23,24 @@ internal static class ScanTests
             finally { Native.apd_sample_broadcasts(0); }
             Equal(0, Native.apd_get_sample(out _));
         });
+        check("Status advice is scoped to the sample without misreporting a connection", () =>
+        {
+            var s = new ScanSample { Elapsed = 30, SinceMatch = -1 };
+            Equal(true, s.Summary.Contains("未收到 Apple"));
+            s.Other = 12;
+            Equal(true, s.Summary.Contains("其他 Apple"));
+            s.Outside = 16;
+            Equal(true, s.Summary.Contains("锁定"));
+            s.Weak = 2;
+            s.StrongestWeak = -75;
+            Equal(true, s.Summary.Contains("-75 dBm"));
+            s.Repeated = 1;
+            s.SinceMatch = 0;
+            Equal(true, s.Summary.Contains("保持不变"));
+            s.Changed = 1;
+            Equal(true, s.Summary.Contains("声音输出"));
+            s.SinceMatch = 6;
+            Equal(true, s.Summary.Contains("间隔 6 秒"));
+        });
     }
 }
