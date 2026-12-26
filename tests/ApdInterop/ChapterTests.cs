@@ -16,5 +16,19 @@ internal static class ChapterTests
             Equal(2, groups[^1].Items.Count);
             Equal(true, groups.SelectMany(g => g.Items).SequenceEqual(b.Rows));
         });
+        check("Chapter ends skip duplicates and honor the actual track duration", () =>
+        {
+            var b = new BookmarkBook();
+            var a = b.Add(TimeSpan.FromSeconds(4), "one")!;
+            b.Add(TimeSpan.FromSeconds(4), "two");
+            b.Add(TimeSpan.FromSeconds(18), "three");
+            var at = TimeSpan.FromSeconds(11);
+            var segment = ChapterLayout.Current(b.Rows, at, TimeSpan.FromSeconds(30))!.Value;
+            Equal(a, segment.Start);
+            Equal(50d, segment.PercentAt(at));
+            Equal(TimeSpan.FromSeconds(18), segment.End);
+            Equal(false, ChapterLayout.Current(b.Rows, default, TimeSpan.FromMinutes(1)).HasValue);
+            Equal(TimeSpan.FromSeconds(13), ChapterLayout.Current(b.Rows, at, TimeSpan.FromSeconds(13))!.Value.End);
+        });
     }
 }

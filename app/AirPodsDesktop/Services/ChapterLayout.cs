@@ -2,6 +2,15 @@ namespace AirPodsDesktop.Services;
 
 internal readonly record struct ChapterGroup(double Left, IReadOnlyList<Mark> Items);
 
+internal readonly record struct ChapterSpan(Mark Start, TimeSpan End)
+{
+    public double PercentAt(TimeSpan position)
+    {
+        if (position <= Start.At) return 0;
+        return End <= Start.At ? 100 : Math.Clamp(100d * ((position - Start.At) / (End - Start.At)), 0, 100);
+    }
+}
+
 internal static class ChapterLayout
 {
     public const int Target = 32;
@@ -26,5 +35,22 @@ internal static class ChapterLayout
             group.Add(row);
         }
         return groups;
+    }
+
+    public static ChapterSpan? Current(IReadOnlyList<Mark> rows, TimeSpan position, TimeSpan length)
+    {
+        if (rows.Count == 0 || length <= TimeSpan.Zero || position < rows[0].At) return null;
+        Mark start = rows[0];
+        TimeSpan end = length;
+        for (int i = 1; i < rows.Count; i++)
+        {
+            if (rows[i].At > position)
+            {
+                if (rows[i].At < end) end = rows[i].At;
+                break;
+            }
+            if (rows[i].At > start.At) start = rows[i];
+        }
+        return new(start, end);
     }
 }
