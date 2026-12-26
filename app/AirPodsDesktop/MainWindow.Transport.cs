@@ -86,6 +86,9 @@ public sealed partial class MainWindow
         if (!Studio.Catalog.Enabled("mediaInfo")) { SelectPage("Components"); return; }
         _panelMedia.Clear();
         _panelVersion++;
+        PreviewContent.Width = Math.Clamp(RootGrid.ActualWidth - 68, 210, 288);
+        PanelOpen.Visibility = Show(Studio.Catalog.Enabled("player"));
+        PanelState.Text = "系统播放器";
         MediaTitle.Text = App.Media.ShowByDefault ? "正在读取…" : "曲目信息已隐藏";
         _panelRevealed = false;
         RevealPanel.Visibility = Show(!App.Media.ShowByDefault && App.Media.CanReveal);
@@ -123,6 +126,7 @@ public sealed partial class MainWindow
             var frame = await App.Playback.PreviewAsync(_panelMedia, _panelRevealed);
             if (!Valid() || frame == null) return;
             MediaTitle.Text = frame.Caption.Title;
+            PanelState.Text = frame.State + frame.Rate;
             MediaArtist.Text = frame.Caption.Artist;
             PlaybackProgress.Visibility = Show(frame.Time.Available);
             PlaybackProgress.Value = frame.Progress;
