@@ -12,6 +12,7 @@ public sealed unsafe class CoreBridge : IDisposable
     public static CoreBridge Instance => _instance ??= new CoreBridge();
 
     private Native.ApdEventCallback? _callback;
+    private bool _startPending;
     private bool _started;
     private Microsoft.UI.Dispatching.DispatcherQueue? _dispatcher;
 
@@ -49,9 +50,12 @@ public sealed unsafe class CoreBridge : IDisposable
 
     public void StartScanner()
     {
+        if (!_started || _startPending || IsScannerRunning) return;
+        _startPending = true;
         var rc = Native.apd_start_scanner();
         if (rc != 0)
         {
+            _startPending = false;
             ScanStatus = new(rc);
             ScannerFailed?.Invoke(this, EventArgs.Empty);
         }
@@ -181,11 +185,13 @@ public sealed unsafe class CoreBridge : IDisposable
                     Disconnected?.Invoke(this, EventArgs.Empty);
                     break;
                 case Native.ApdEvent.ScannerStarted:
+                    _startPending = false;
                     ScanStatus = default;
                     IsScannerRunning = true;
                     ScannerStatusChanged?.Invoke(this, true);
                     break;
                 case Native.ApdEvent.ScannerStopped:
+                    _startPending = false;
                     ScanStatus = new(aux);
                     IsScannerRunning = false;
                     ScannerStatusChanged?.Invoke(this, false);
