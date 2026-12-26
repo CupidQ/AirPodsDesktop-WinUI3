@@ -456,6 +456,7 @@ public sealed partial class MainWindow : Window
             MiniPanel.Visibility = Visibility.Collapsed;
             NavView.Visibility = Visibility.Visible;
             AppWindow.Resize(size);
+            MotionFx.Arrive(NavView, y: 10);
             return;
         }
         if (presenter.State == OverlappedPresenterState.Maximized) presenter.Restore();
