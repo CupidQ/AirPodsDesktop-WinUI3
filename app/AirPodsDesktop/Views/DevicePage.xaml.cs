@@ -350,6 +350,19 @@ public sealed partial class DevicePage : Page
         }
     }
 
+    private bool SaveFilters(AppSettings settings)
+    {
+        try { App.Core.SetSettings(settings); return true; }
+        catch (IOException error)
+        {
+            UpdateActions();
+            FilterStatus.Text = error.Message;
+            FilterText.Text = error.Message;
+            Advice.Text = error.Message;
+            return false;
+        }
+    }
+
     private void BindDevice_Click(object sender, RoutedEventArgs e)
     {
         var s = App.Core.GetSettings();
@@ -359,13 +372,13 @@ public sealed partial class DevicePage : Page
             FilterStatus.Text = "尚未发现可锁定的耳机。";
             return;
         }
-        App.Core.SetSettings(s with { BoundDeviceAddress = address });
+        if (!SaveFilters(s with { BoundDeviceAddress = address })) return;
         FilterStatus.Text = "已锁定当前广播地址，地址变化后请解除锁定。";
     }
 
     private void UnbindDevice_Click(object sender, RoutedEventArgs e)
     {
-        App.Core.SetSettings(App.Core.GetSettings() with { BoundDeviceAddress = 0 });
+        if (!SaveFilters(App.Core.GetSettings() with { BoundDeviceAddress = 0 })) return;
         FilterStatus.Text = App.Core.IsScannerRunning ? "已解除锁定，正接收附近的耳机。" : "已解除锁定。扫描仍处于暂停状态。";
     }
 
@@ -373,13 +386,13 @@ public sealed partial class DevicePage : Page
     {
         if (RangePreset.SelectedItem is not ComboBoxItem item || !short.TryParse(item.Tag?.ToString(), out var threshold)) return;
         var settings = App.Core.GetSettings();
-        if (settings.RssiMin != threshold) App.Core.SetSettings(settings with { RssiMin = threshold });
+        if (settings.RssiMin != threshold) SaveFilters(settings with { RssiMin = threshold });
     }
 
     private void RestoreScan_Click(object sender, RoutedEventArgs e)
     {
         RestoreConfirm.Hide();
-        App.Core.SetSettings(App.Core.GetSettings() with { RssiMin = -80, BoundDeviceAddress = 0 });
+        if (!SaveFilters(App.Core.GetSettings() with { RssiMin = -80, BoundDeviceAddress = 0 })) return;
         if (!App.Core.IsScannerRunning && App.Core.ScanStatus.CanRetry) App.Core.StartScanner();
     }
 

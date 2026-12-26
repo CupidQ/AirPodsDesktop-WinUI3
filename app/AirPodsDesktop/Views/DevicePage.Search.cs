@@ -113,7 +113,7 @@ public sealed partial class DevicePage
     private void DefaultRange_Click(object sender, RoutedEventArgs e)
     {
         var s = App.Core.GetSettings();
-        if (s.RssiMin != -80) App.Core.SetSettings(s with { RssiMin = -80 });
+        if (s.RssiMin != -80) SaveFilters(s with { RssiMin = -80 });
     }
 
     private void Trouble_Click(object sender, RoutedEventArgs e) => Reveal(Troubleshooting);
