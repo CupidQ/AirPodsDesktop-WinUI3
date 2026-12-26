@@ -31,6 +31,12 @@ public sealed partial class PlayerPage
         MarkList.ItemsSource = _book.Filter(FilterMarks.Text);
         if (selected.HasValue) MarkList.SelectedItem = MarkList.Items.OfType<Mark>().FirstOrDefault(m => m.Id == selected);
         MarksCount.Text = $"当前列表 {MarkList.Items.Count} 条  ·  已使用 {_marks.Count} / 80";
+        bool empty = MarkList.Items.Count == 0;
+        EmptyMarks.Text = _marks.Count == 0 ? "在喜欢的片段按 Ctrl+D 添加书签" : "没有符合条件的书签";
+        EmptyMarks.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        MarkList.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
+        RemoveFilter.Visibility = string.IsNullOrWhiteSpace(FilterMarks.Text) ? Visibility.Collapsed : Visibility.Visible;
+        Markers.Header = _marks.Count == 0 || _private ? "临时书签" : $"临时书签  ·  {_marks.Count}";
         DrawTicks();
     }
 
@@ -339,5 +345,11 @@ public sealed partial class PlayerPage
         if (!_book.Redo()) return;
         ShowMarks();
         UndoStatus.Text = "已重做";
+    }
+
+    private void RemoveFilter_Click(object sender, RoutedEventArgs args)
+    {
+        FilterMarks.Text = "";
+        FilterMarks.Focus(FocusState.Keyboard);
     }
 }
