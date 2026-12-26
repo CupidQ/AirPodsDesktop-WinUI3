@@ -10,6 +10,7 @@ namespace AirPodsDesktop;
 
 public sealed partial class MainWindow : Window
 {
+    private readonly BatteryAlerts _alerts = new();
     private bool _exiting;
     private bool _detect;
     private DispatcherTimer? _tickTimer;
@@ -190,6 +191,8 @@ public sealed partial class MainWindow : Window
     private void OnStateUpdated(object? sender, DeviceInfo? info)
     {
         App.Playback.Observe(info, _detect && App.Core.IsScannerRunning);
+        if (info != null && _alerts.Check(info, App.Options) is { } warning)
+            Notify("耳机电量偏低", warning);
         App.History.Observe(info, DateTimeOffset.Now);
         UpdateTrayTooltip(info);
     }

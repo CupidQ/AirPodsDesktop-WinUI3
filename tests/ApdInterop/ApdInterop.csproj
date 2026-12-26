@@ -11,5 +11,7 @@
     <Compile Include="../../app/AirPodsDesktop/Services/NativeControl.cs" Link="NativeControl.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/SessionHistory.cs" Link="SessionHistory.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/EarPlayback.cs" Link="EarPlayback.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/BatteryAlerts.cs" Link="BatteryAlerts.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/DesktopPreferences.cs" Link="DesktopPreferences.cs" />
   </ItemGroup>
 </Project>
