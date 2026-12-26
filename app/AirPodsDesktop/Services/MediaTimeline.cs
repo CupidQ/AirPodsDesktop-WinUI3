@@ -42,4 +42,11 @@ internal readonly record struct MediaTimeline(TimeSpan Start, TimeSpan Duration,
         if (value >= 100) return Duration;
         return TimeSpan.FromTicks((long)(Duration.Ticks * (value / 100)));
     }
+
+    public TimeSpan? UntilEnd()
+    {
+        if (!Available || Rate <= 0) return null;
+        var ticks = (Duration - Position).Ticks / Rate;
+        return ticks >= long.MaxValue ? null : TimeSpan.FromTicks((long)ticks);
+    }
 }

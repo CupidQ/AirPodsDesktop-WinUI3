@@ -51,5 +51,14 @@ internal static class TimelineTests
             Equal(TimeSpan.Zero, item.AtPercent(double.NaN));
             Equal(450000000L, item.SeekBy(TimeSpan.FromSeconds(-15))!.Value);
         });
+        check("Completion estimates require forward, finite playback", () =>
+        {
+            var t = MediaTimeline.Read(default, TimeSpan.FromMinutes(6), TimeSpan.FromMinutes(2), default, default,
+                true, 2, default, default);
+            Equal(TimeSpan.FromMinutes(2), t.UntilEnd()!.Value);
+            Equal(false, (t with { Rate = 0 }).UntilEnd().HasValue);
+            Equal(false, (t with { Rate = double.Epsilon }).UntilEnd().HasValue);
+            Equal(false, default(MediaTimeline).UntilEnd().HasValue);
+        });
     }
 }
