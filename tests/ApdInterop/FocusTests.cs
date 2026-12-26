@@ -150,5 +150,11 @@ internal static class FocusTests
             Equal(58000L, t.Left);
             Equal(0, t.Interruptions);
         });
+        check("An overnight estimate shows the date and time in the local zone", () =>
+        {
+            var start = new DateTimeOffset(new DateTime(2025, 1, 1, 23, 50, 0, DateTimeKind.Local));
+            Equal(start.AddMinutes(5).ToString("HH:mm"), FocusPlan.LocalEnd(start, 5 * 60_000));
+            Equal(start.AddMinutes(20).ToString("MM-dd HH:mm"), FocusPlan.LocalEnd(start, 20 * 60_000));
+        });
     }
 }

@@ -76,7 +76,9 @@ public sealed partial class FocusPage : Page
         Adjustments.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
         Shorten.IsEnabled = Timer.Active && Timer.Left > 300_000;
         Extend.IsEnabled = Timer.Active && Timer.Duration <= 175 * 60_000;
-        Due.Text = Timer.Active && !Timer.Paused ? $"预计 {DateTime.Now.AddMilliseconds(Timer.Left):HH:mm} 结束" : "";
+        var now = DateTimeOffset.Now;
+        Due.Text = Timer.Active && !Timer.Paused ?
+            $"本轮至 {FocusPlan.LocalEnd(now, Timer.Left)}  ·  计划至 {FocusPlan.LocalEnd(now, Timer.Remaining)}" : "";
         Ring.Value = Timer.Duration == 0 ? 0 : (Timer.Duration - Timer.Left) * 100d / Timer.Duration;
         Finish.IsEnabled = Hold.IsEnabled = Timer.Active;
         Hold.Content = Timer.Paused ? "继续" : "暂停";
@@ -88,8 +90,9 @@ public sealed partial class FocusPage : Page
         }
         if (Timer.Active && Timer.Paused) Phase.Text = Timer.InterruptedBySleep ? "系统中断后已暂停" : "已暂停";
         if (Timer.Active) Phase.Text += $"   {Timer.Round} / {Timer.Rounds}";
-        var remaining = Timer.Remaining;
-        Overall.Text = Timer.Active ? $"含剩余休息共 {Math.Ceiling(remaining / 60_000d)} 分钟" : "";
+        Overall.Text = Timer.Active
+            ? $"还需专注 {MediaTime.Format(TimeSpan.FromMilliseconds(Timer.WorkLeft + 999))}  ·  休息 {MediaTime.Format(TimeSpan.FromMilliseconds(Timer.RestLeft + 999))}"
+            : "";
     }
 
     private void Hold_Click(object sender, RoutedEventArgs e) => Timer.Pause(Environment.TickCount64);

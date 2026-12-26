@@ -17,4 +17,10 @@ internal readonly record struct FocusPlan(int Work, int Rounds, int Rest)
         plan = new((int)work, (int)rounds, (int)rest);
         return true;
     }
+
+    public static string LocalEnd(DateTimeOffset start, long milliseconds)
+    {
+        var end = start.AddMilliseconds(milliseconds).ToLocalTime();
+        return end.Date == start.ToLocalTime().Date ? end.ToString("HH:mm") : end.ToString("MM-dd HH:mm");
+    }
 }
