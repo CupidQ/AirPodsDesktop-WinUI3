@@ -98,6 +98,17 @@ impl Store {
             return Err(problem);
         }
         let path = self.path.as_deref().ok_or(Issue::Unavailable)?;
+        if let Some(directory) = path.parent() {
+            fs::create_dir_all(directory)?;
+        }
+        let _guard = lock(path)?;
+        if read(path)? != self.bytes {
+            self.issue = Some(Issue::Changed);
+            return Err(Issue::Changed);
+        }
+        if next == self.value {
+            return Ok(next);
+        }
         let data = serde_json::to_vec_pretty(&next).map_err(|_| Issue::Invalid)?;
         if data.len() > LIMIT {
             return Err(Issue::TooLarge);
@@ -107,4 +118,18 @@ impl Store {
         self.value = next;
         Ok(self.value.clone())
     }
+}
+
+fn lock(path: &Path) -> Result<File, Issue> {
+    let file = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(path.with_extension("lock"))?;
+    file.try_lock().map_err(|error| match error {
+        std::fs::TryLockError::WouldBlock => Issue::Busy,
+        std::fs::TryLockError::Error(_) => Issue::Unavailable,
+    })?;
+    Ok(file)
 }
