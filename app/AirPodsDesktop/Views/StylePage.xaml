@@ -17,6 +17,12 @@
                     <CheckBox x:Name="UseLaunch" Click="Scope_Click" Content="包含启动" IsChecked="True"/>
                     <CheckBox x:Name="UseBar" Click="Scope_Click" Content="包含播放栏" IsChecked="True"/>
                     <CheckBox x:Name="UseDevice" Click="Scope_Click" Content="包含设备面板" IsChecked="True"/>
+                    <Button Content="快速套用内置布局">
+                        <Button.Flyout><MenuFlyout>
+                            <MenuFlyoutItem Text="小屏工作" Click="BuiltIn17_Click"/>
+                            <!-- quick -->
+                        </MenuFlyout></Button.Flyout>
+                    </Button>
                     <Button Content="应用所选布局" Click="ApplyLayout_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="撤销布局切换" Click="UndoLayout_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="用上方名称重命名" Click="RenameLayout_Click" HorizontalAlignment="Stretch"/>

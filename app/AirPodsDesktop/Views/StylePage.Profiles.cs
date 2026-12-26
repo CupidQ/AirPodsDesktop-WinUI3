@@ -117,4 +117,7 @@ public sealed partial class StylePage
         Store([selected, .. App.Options.Profiles.Where(p => p != selected)], selected.Name, "已置顶，打开本页时优先选中");
     }
     private void FilterProfiles_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) LoadProfiles(SelectedProfile?.Name); }
+
+    private void BuiltIn17_Click(object sender, RoutedEventArgs e) =>
+        ApplyProfile(AppearanceProfile.Capture("小屏工作", new DesktopPreferences { Navigation = 1, BarDensity = 1, PaneSize = 1, DeviceDensity = 1, WindowSize = 1 }));
 }
