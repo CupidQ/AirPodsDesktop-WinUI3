@@ -15,6 +15,8 @@ public sealed partial class StylePage
         var profiles = App.Options.Profiles.Where(p => p.Name.Contains(FilterProfiles.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
         PresetBox.ItemsSource = profiles;
         PresetBox.SelectedItem = profiles.FirstOrDefault(p => p.Name == active) ?? profiles.FirstOrDefault();
+        PresetBox.PlaceholderText = App.Options.Profiles.Length == 0 ? "暂无方案" : "未找到匹配的方案";
+        PreviewLayout();
     }
 
     private bool Store(AppearanceProfile[] items, string? select, string message)
@@ -45,7 +47,9 @@ public sealed partial class StylePage
     private void ApplyProfile(AppearanceProfile profile, bool restore = false)
     {
         var previous = App.Options;
-        Save(restore ? profile.Apply(previous) : Scoped(profile));
+        var next = restore ? profile.Apply(previous) : Scoped(profile);
+        if (next == previous) { PresetStatus.Text = "所选范围与当前布局一致。"; return; }
+        Save(next);
         if (Problem.IsOpen) return;
         _previous = AppearanceProfile.Capture("上次布局", previous);
         Build();
@@ -103,13 +107,17 @@ public sealed partial class StylePage
 
     private void PreviewLayout()
     {
-        if (Differences == null) return;
+        if (Differences == null || ApplySelected == null) return;
+        bool picked = SelectedProfile != null;
+        PreviewChanges.Visibility = picked ? Visibility.Visible : Visibility.Collapsed;
+        ApplySelected.IsEnabled = false;
         if (SelectedProfile is not { } selected) { Differences.Text = ""; return; }
         var scoped = Scoped(selected);
         var delta = StyleOption.All.Where(o => o.Read(scoped) != o.Read(App.Options))
             .Select(o => $"{o.Title}   ·   {o.Label(App.Options)} → {o.Label(scoped)}").ToArray();
         Differences.Text = delta.Length == 0 ? "与当前布局一致" : string.Join("\n", delta);
         PreviewChanges.Header = $"预览更改  ·  {delta.Length} 项";
+        ApplySelected.IsEnabled = delta.Length > 0;
     }
     private void Scope_Click(object sender, RoutedEventArgs e) => PreviewLayout();
 
