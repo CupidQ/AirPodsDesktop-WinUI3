@@ -19,5 +19,6 @@ internal static partial class Catalog
         yield return new(group, "休息区间", "区分短暂摘下与超过一分钟的间歇", () => Measure(rows => {var v=Readings.Runs(rows,r=>r.Wear==0?0:1).Where(x=>x.First.Wear==0).ToArray();return $"短于 1 分钟 {v.Count(x=>x.Seconds<60)} 段 · 达到 1 分钟 {v.Count(x=>x.Seconds>=60)} 段"; }));
         yield return new(group, "当前连续状态", "显示本次佩戴方式从何时开始", () => Measure(rows => {var v=Readings.Runs(rows,r=>r.Wear).Last();return $"{v.First.Side} · 从 {v.First.At:HH:mm:ss} 至今约 {v.Seconds:0} 秒（选定窗口内）"; }));
         yield return new(group, "自动暂停模拟", "比较双耳和单耳策略的潜在触发次数，不发送命令", () => Measure(rows => {var p=Readings.Pairs(rows).ToArray();return $"摘下任一只 {p.Count(x=>x.A.Wear==3 && x.B.Wear!=3)} 次\n摘下最后一只 {p.Count(x=>x.A.Wear!=0 && x.B.Wear==0)} 次\n未考虑播放器状态及防抖"; }));
+        yield return new(group, "自动恢复窗口", "比较两分钟内戴回与长时间摘下", () => Measure(rows => {var v=Readings.Runs(rows,r=>r.Wear==0?0:1).Skip(1).SkipLast(1).Where(s=>s.First.Wear==0).ToArray();return $"中途摘下 {v.Length} 次，约 {v.Count(s=>s.Seconds<120)} 次可能在恢复窗口内"; }));
     }
 }
