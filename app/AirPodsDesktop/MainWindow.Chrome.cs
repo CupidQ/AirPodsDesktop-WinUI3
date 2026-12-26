@@ -86,12 +86,14 @@ public sealed partial class MainWindow
     private void TitleBattery_Click(object sender, RoutedEventArgs e) { ShowBatteryPopup(); }
     private void TitleCompact_Click(object sender, RoutedEventArgs e) { ToggleMini(); }
 
+    private RectInt32? _previousBounds;
     private void ArrangeWindow_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not MenuFlyoutItem { Tag: string layout } || AppWindow.Presenter is not OverlappedPresenter presenter) return;
         if (_restoreSize.HasValue) ToggleMini();
         if (presenter.State == OverlappedPresenterState.Maximized) presenter.Restore();
         var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        _previousBounds = new RectInt32(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
         var width = Math.Min(area.Width, AppWindow.Size.Width);
         var height = Math.Min(area.Height, AppWindow.Size.Height);
         var x = area.X + (area.Width - width) / 2;
@@ -111,5 +113,14 @@ public sealed partial class MainWindow
             y = area.Y;
         }
         AppWindow.MoveAndResize(new RectInt32(x, y, width, height));
+    }
+
+    private void UndoArrange_Click(object sender, RoutedEventArgs e)
+    {
+        if (_previousBounds is not { } last) return;
+        if (_restoreSize.HasValue) ToggleMini();
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Maximized } p) p.Restore();
+        AppWindow.MoveAndResize(last);
+        _previousBounds = null;
     }
 }
