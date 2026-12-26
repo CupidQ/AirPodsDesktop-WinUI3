@@ -25,10 +25,12 @@ public sealed partial class FocusPage : Page
         Phase.Text = Timer.Active ? "正在专注" : Timer.Duration > 0 ? "专注完成" : "准备好了";
         Time.Text = Timer.Duration > 0 ? Timer.Clock : "25:00";
         Launch.IsEnabled = !Timer.Active;
-        Hold.IsEnabled = Timer.Active;
+        Finish.IsEnabled = Hold.IsEnabled = Timer.Active;
         Hold.Content = Timer.Paused ? "继续" : "暂停";
         if (Timer.Active && Timer.Paused) Phase.Text = "已暂停";
     }
 
     private void Hold_Click(object sender, RoutedEventArgs e) => Timer.Pause(Environment.TickCount64);
+
+    private void Finish_Click(object sender, RoutedEventArgs e) => Timer.Stop();
 }

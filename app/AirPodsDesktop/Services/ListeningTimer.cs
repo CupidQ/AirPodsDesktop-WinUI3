@@ -31,6 +31,7 @@ internal sealed class ListeningTimer
 
     public void Stop()
     {
+        Paused = false;
         Left = Duration = 0;
         Changed?.Invoke();
     }
