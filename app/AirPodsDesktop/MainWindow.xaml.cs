@@ -70,6 +70,8 @@ public sealed partial class MainWindow : Window
         App.Core.ScannerFailed += (_, _) =>
         {
             ScanError.Message = App.Core.ScanStatus.Message;
+            Log.Warning("Bluetooth scanner stopped with code {Code}", App.Core.ScanStatus.Code);
+            UpdateTrayTooltip(null, force: true);
             var issue = App.Core.ScanStatus;
             ScanRepair.Content = issue.Code == 8 ? "检查权限" : issue.SettingsPage != null ? "蓝牙设置" : "重试";
             ScanRepair.Visibility = issue.CanRetry ? Visibility.Visible : Visibility.Collapsed;
@@ -287,10 +289,12 @@ public sealed partial class MainWindow : Window
         _stripInfo = info;
         MiniReadings();
         _stripScanning = App.Core.IsScannerRunning;
-        var label = info?.ModelName ?? (App.Core.IsScannerRunning ? "正在寻找耳机" : "扫描已暂停");
+        var label = info?.ModelName ?? (App.Core.IsScannerRunning ? "正在寻找耳机" :
+            App.Core.ScanStatus.Code != 0 ? "扫描中断" : "扫描已暂停");
         if (NavStatus.Text != label) NavStatus.Text = label;
         StripName.Text = label;
-        StripStatus.Text = _resumeAt is { } at ? $"将在 {at.ToLocalTime():HH:mm} 恢复扫描" : info is null ? "打开充电盒或戴上耳机" :
+        StripStatus.Text = _resumeAt is { } at ? $"将在 {at.ToLocalTime():HH:mm} 恢复扫描" : info is null ? App.Core.ScanStatus.Code != 0 ? App.Core.ScanStatus.Message :
+            App.Core.IsScannerRunning ? "打开充电盒或戴上耳机" : "按 Ctrl+B 开始扫描" :
             App.Options.StripDetail switch
             {
                 1 => info.IsBothInEar ? "双耳佩戴" : info.Left.IsInEar ? "左耳佩戴" : info.Right.IsInEar ? "右耳佩戴" : "未佩戴",
@@ -299,7 +303,7 @@ public sealed partial class MainWindow : Window
             };
         if (info is null)
         {
-            _tray.SetTooltip("AirPodsDesktop — 未连接");
+            _tray.SetTooltip("AirPodsDesktop — " + (App.Core.ScanStatus.Code != 0 ? App.Core.ScanStatus.Message : label));
             return;
         }
         _tray.SetTooltip(
