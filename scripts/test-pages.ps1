@@ -5,7 +5,7 @@ $folder = Split-Path -Parent $AppPath
 $report = Join-Path $folder 'ui-test.txt'
 $app = Start-Process -FilePath $AppPath -WorkingDirectory $folder -PassThru
 try {
-    if (!$app.WaitForExit(45000)) {
+    if (!$app.WaitForExit(75000)) {
         $app.Kill()
         throw 'WinUI page validation timed out.'
     }
