@@ -12,6 +12,12 @@ public sealed partial class DevicePage
     private static void DrawMeter(Ellipse meter, ProgressRing system, int percent, string label)
     {
         var value = Math.Clamp(percent, 0, 100);
+        if (App.Options.NativeMeter)
+        {
+            meter.Visibility = Visibility.Collapsed;
+            system.Visibility = Visibility.Visible;
+            return;
+        }
         system.Visibility = Visibility.Collapsed;
         meter.Visibility = value == 0 ? Visibility.Collapsed : Visibility.Visible;
         if (value <= 0) return;

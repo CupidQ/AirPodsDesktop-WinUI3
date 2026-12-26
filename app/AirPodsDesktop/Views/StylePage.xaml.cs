@@ -61,6 +61,7 @@ public sealed partial class StylePage : Page
         Switch("打开播放器时隐藏曲目信息", p.ConcealTracks, value => App.Options with { ConcealTracks = value });
         Switch("不加载媒体封面", p.NoCovers, value => App.Options with { NoCovers = value });
         Choice("默认迷你视图", ["电量速览", "仅播放栏", "专注倒计时", "正在播放"], p.MiniView, value => App.Options with { MiniView = value });
+        Switch("使用系统默认电量环", p.NativeMeter, value => App.Options with { NativeMeter = value });
         // More controls
     }
 
