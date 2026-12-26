@@ -11,6 +11,8 @@ public sealed partial class BatteryCell
     private TextBlock? _readout;
     private TextBlock? _rule;
 
+    private TextBlock? _goal;
+
     private void Open_Click(object sender, RoutedEventArgs e)
     {
         if (_reading is not { } cell || _details != null) return;
@@ -26,6 +28,8 @@ public sealed partial class BatteryCell
         content.Children.Add(_readout);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetLiveSetting(_readout, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
         content.Children.Add(_rule);
+        _goal = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        content.Children.Add(_goal);
         RefreshDetails(cell);
         var settings = new Button { Content = "调整电量提醒", HorizontalAlignment = HorizontalAlignment.Stretch };
         settings.Click += (_, _) =>
@@ -38,7 +42,7 @@ public sealed partial class BatteryCell
         {
             if (_details != popup) return;
             _details = null;
-            _readout = _rule = null;
+            _readout = _rule = _goal = null;
         };
         popup.ShowAt(Surface);
     }
@@ -48,5 +52,10 @@ public sealed partial class BatteryCell
         if (_readout == null || _rule == null) return;
         _readout.Text = $"{cell.Name}  {cell.Level}  ·  {cell.State}";
         _rule.Text = cell.WarningRule(App.Options);
+        if (_goal == null) return;
+        _goal.Visibility = cell.Kind != MetricKind.Case && App.Options.FullAlert && cell.Known
+            ? Visibility.Visible : Visibility.Collapsed;
+        _goal.Text = cell.Percent >= App.Options.ChargeGoal ? "这一侧已达到补电目标" :
+            $"距 {App.Options.ChargeGoal}% 目标还差 {App.Options.ChargeGoal - cell.Percent} 个百分点";
     }
 }
