@@ -6,7 +6,12 @@
     Title="AirPodsDesktop">
 
     <Grid x:Name="RootGrid">
-        <NavigationView
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <NavigationView Grid.Row="1"
             x:Name="NavView"
             IsBackButtonVisible="Visible" BackRequested="NavView_BackRequested"
             IsSettingsVisible="False"
@@ -56,5 +61,29 @@
             </Frame>
             </Border>
         </NavigationView>
+        <Border Grid.Row="2" Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderThickness="0,1,0,0" BorderBrush="{ThemeResource SoftStrokeBrush}" Padding="12,8">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Button Style="{StaticResource SubtleButtonStyle}" Click="Home_Click" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left" ToolTipService.ToolTip="查看设备">
+                    <StackPanel>
+                        <TextBlock x:Name="StripName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="StripStatus" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Button>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                    <Button Style="{StaticResource SubtleButtonStyle}" x:Name="MoreButton"
+                            ToolTipService.ToolTip="更多操作" AutomationProperties.Name="更多操作">
+                        <FontIcon Glyph="&#xE712;" FontSize="18"/>
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="查看设备" Click="Home_Click" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
     </Grid>
 </Window>

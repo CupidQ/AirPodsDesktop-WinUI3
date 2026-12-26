@@ -142,8 +142,16 @@ public sealed partial class MainWindow : Window
 
     private void UpdateTrayTooltip(DeviceInfo? info)
     {
+        if (_stripInfo is { } last && info is not null && last.Model == info.Model &&
+            last.Left == info.Left && last.Right == info.Right && last.Case == info.Case &&
+            _stripScanning == App.Core.IsScannerRunning) return;
+        _stripInfo = info;
+        _stripScanning = App.Core.IsScannerRunning;
         var label = info?.ModelName ?? (App.Core.IsScannerRunning ? "正在寻找耳机" : "扫描已暂停");
         if (NavStatus.Text != label) NavStatus.Text = label;
+        StripName.Text = label;
+        StripStatus.Text = info is null ? "打开充电盒或戴上耳机" :
+            $"左 {info.Left.Display}    右 {info.Right.Display}    盒 {info.Case.Display}";
         if (info is null)
         {
             _tray.SetTooltip("AirPodsDesktop — 未连接");
@@ -244,4 +252,8 @@ public sealed partial class MainWindow : Window
         sender.Text = "";
         SelectPage(_destinations[match]);
     }
+
+    private DeviceInfo? _stripInfo;
+    private bool _stripScanning;
+    private void Home_Click(object sender, RoutedEventArgs e) => SelectPage("Device");
 }
