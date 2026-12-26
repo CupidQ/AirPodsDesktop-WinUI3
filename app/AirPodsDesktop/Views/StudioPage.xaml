@@ -13,7 +13,16 @@
             <Button Content="清除本次工具记录" Click="Forget_Click" />
             <TextBlock x:Name="ListLabel" Style="{StaticResource SecondaryTextStyle}" />
             <Button x:Name="Batch" Click="Batch_Click" Content="检查当前列表的前 8 个只读工具" />
-            <ListView x:Name="Library" KeyDown="Library_KeyDown" SelectionChanged="Selected" AutomationProperties.Name="所有工具" MaxHeight="440" />
+            <ListView x:Name="Library" KeyDown="Library_KeyDown" SelectionChanged="Selected" AutomationProperties.Name="所有工具" MaxHeight="440" IsItemClickEnabled="True" ItemClick="Library_Click">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Spacing="2" Padding="2,7">
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Group}" Style="{StaticResource SecondaryTextStyle}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
             </StackPanel>
         </ScrollViewer>
         <ScrollViewer x:Name="Scroller" Grid.Row="1" Grid.Column="1" HorizontalContentAlignment="Stretch">

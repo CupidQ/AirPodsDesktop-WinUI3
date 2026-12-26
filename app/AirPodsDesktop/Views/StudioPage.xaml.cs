@@ -277,4 +277,10 @@ public sealed partial class StudioPage : Page
         ToolsPane.Visibility = !_compact || _showList ? Visibility.Visible : Visibility.Collapsed;
         Scroller.Visibility = _compact && _showList ? Visibility.Collapsed : Visibility.Visible;
     }
+
+    private void Library_Click(object sender, ItemClickEventArgs e)
+    {
+        if (_compact) { _showList = false; LayoutTools(); }
+        Scroller.ChangeView(null, 0, null, true);
+    }
 }
