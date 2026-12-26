@@ -60,6 +60,12 @@ public sealed partial class MainWindow
             return;
         }
         NoticeTitle.Text = item.Title;
+        OpenNotice.Text = item.Kind switch
+        {
+            NoticeKind.Focus => "查看专注计时",
+            NoticeKind.Lost => "检查连接",
+            _ => "查看电量与偏好"
+        };
         NoticeDetail.Text = item.Detail;
         NoticeGlyph.Glyph = item.Kind switch
         {
@@ -135,4 +141,13 @@ public sealed partial class MainWindow
         PendingNotices.Text = _notices.Count == 0 ? "" : $"+{_notices.Count}";
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PendingNotices, $"另有 {_notices.Count} 条待处理提醒");
     }
+
+    private void OpenNotice_Click(object sender, RoutedEventArgs e)
+    {
+        if (_notices.Current is not { } item) return;
+        CloseNotice_Click(sender, e);
+        SelectPage(item.Kind switch { NoticeKind.Focus => "Focus", NoticeKind.Lost => "Device", _ => "Battery" });
+    }
+
+    private void ClearNotices_Click(object sender, RoutedEventArgs e) => ClearNotices();
 }
