@@ -32,7 +32,8 @@ public sealed partial class PlayerPage
         if (selected.HasValue) MarkList.SelectedItem = MarkList.Items.OfType<Mark>().FirstOrDefault(m => m.Id == selected);
         if (MarkList.SelectedItem is Mark visible && select != null) MarkList.ScrollIntoView(visible);
         if (select != null && MarkList.SelectedItem == null) NoteStatus.Text = "已保存，当前被关键词过滤";
-        MarksCount.Text = $"当前列表 {MarkList.Items.Count} 条  ·  已使用 {_marks.Count} / 80";
+        MarksCount.Text = MarkList.Items.Count == _marks.Count ? $"已使用 {_marks.Count} / {BookmarkBook.Limit}" :
+            $"匹配 {MarkList.Items.Count} 条  ·  共 {_marks.Count} 条";
         bool empty = MarkList.Items.Count == 0;
         EmptyMarks.Text = _marks.Count == 0 ? "在喜欢的片段按 Ctrl+D 添加书签" : "没有符合条件的书签";
         EmptyMarks.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
@@ -326,6 +327,7 @@ public sealed partial class PlayerPage
 
     private void ApplyBookmarkPrivacy()
     {
+        Markers.Header = _marks.Count == 0 || _private ? "临时书签" : $"临时书签  ·  {_marks.Count}";
         Markers.Visibility = QuickMark.Visibility = !_private && Studio.Catalog.Enabled("bookmarks")
             ? Visibility.Visible : Visibility.Collapsed;
         if (_private) Markers.IsExpanded = false;
