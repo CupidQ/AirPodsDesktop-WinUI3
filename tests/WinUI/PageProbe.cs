@@ -198,6 +198,17 @@ namespace AirPodsDesktop
                 }
                 SelectPage("Device");
                 await Task.Delay(480);
+                var priorLayout = CurrentBounds;
+                ArrangeWindow_Click(new MenuFlyoutItem { Tag = "Left" }, new RoutedEventArgs());
+                await Task.Delay(220);
+                if (!UndoLayout.IsEnabled || !CurrentBounds.TitleVisible(WorkArea(CurrentScreen)))
+                    throw new InvalidOperationException("Window layout could not be recovered");
+                ArrangeWindow_Click(new MenuFlyoutItem { Tag = "Left" }, new RoutedEventArgs());
+                UndoArrange_Click(this, new RoutedEventArgs());
+                await Task.Delay(220);
+                if (UndoLayout.IsEnabled || !CurrentBounds.Near(priorLayout))
+                    throw new InvalidOperationException($"Undo {priorLayout} produced {CurrentBounds}");
+                Note("APD_UI window_restore");
                 ToggleMini();
                 await Task.Delay(620);
                 CheckBarBounds(false);
