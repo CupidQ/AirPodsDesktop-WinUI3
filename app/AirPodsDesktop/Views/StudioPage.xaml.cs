@@ -296,4 +296,12 @@ public sealed partial class StudioPage : Page
     }
 
     private void Filter_Click(object sender, RoutedEventArgs e) => Populate();
+
+    private void ClearFilter_Click(object sender, RoutedEventArgs e)
+    {
+        SafeOnly.IsChecked = Alphabetical.IsChecked = false;
+        Section.SelectedIndex = 0;
+        Keyword.Text = "";
+        Populate();
+    }
 }

@@ -17,6 +17,7 @@
                         <MenuFlyout>
                             <ToggleMenuFlyoutItem Text="只看只读检查" x:Name="SafeOnly" Click="Filter_Click" />
                             <ToggleMenuFlyoutItem Text="按名称排序" x:Name="Alphabetical" Click="Filter_Click" />
+                            <MenuFlyoutItem Text="重置视图" Click="ClearFilter_Click" />
                             <MenuFlyoutItem Text="清除本次工具记录" Click="Forget_Click" />
                         </MenuFlyout>
                     </Button.Flyout>
