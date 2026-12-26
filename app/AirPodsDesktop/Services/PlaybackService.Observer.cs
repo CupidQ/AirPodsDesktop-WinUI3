@@ -58,18 +58,29 @@ internal sealed partial class PlaybackService
             {
                 InvalidateAutomatic();
                 DetachObserved();
-                _observed = session;
                 if (session != null)
                 {
                     session.PlaybackInfoChanged += PlaybackChanged;
-                    session.MediaPropertiesChanged += TrackChanged;
+                    try { session.MediaPropertiesChanged += TrackChanged; }
+                    catch
+                    {
+                        session.PlaybackInfoChanged -= PlaybackChanged;
+                        throw;
+                    }
+                    _observed = session;
                 }
             }
             var status = session?.GetPlaybackInfo()?.PlaybackStatus;
             if (session != null) _ears.ExternalPlayback(session, status == Status.Paused);
             _indicator?.Invoke(status == Status.Playing);
         }
-        catch (Exception ex) { Log.Warning(ex, "Unable to read playback state"); }
+        catch (Exception ex)
+        {
+            InvalidateAutomatic();
+            DetachObserved();
+            _indicator?.Invoke(false);
+            Log.Warning(ex, "Unable to read playback state");
+        }
     }
 
     public void StopListening()
