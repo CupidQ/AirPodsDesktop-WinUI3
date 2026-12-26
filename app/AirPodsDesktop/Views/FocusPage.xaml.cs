@@ -11,6 +11,8 @@ public sealed partial class FocusPage : Page
     public FocusPage()
     {
         InitializeComponent();
+        GoalName.Visibility = Timer.Journal ? Visibility.Visible : Visibility.Collapsed;
+        GoalName.Text = Timer.Subject;
         RenderJournal(true);
         if (Timer.Active)
         {
@@ -31,6 +33,7 @@ public sealed partial class FocusPage : Page
         Timer.WearOnly = WearOnly.IsChecked == true;
         Timer.PauseMedia = PauseMedia.IsChecked == true;
         Timer.Quiet = Quiet.IsChecked == true;
+        Timer.Subject = Timer.Journal ? GoalName.Text.Trim() : "";
         Timer.Start(Work, Environment.TickCount64, Cycles.Value >= 1 ? (int)Cycles.Value : 1, Rest.Value >= 0 ? (int)Rest.Value : 5);
     }
 
