@@ -298,7 +298,7 @@ public sealed partial class MainWindow : Window
     private void Notify(string title, string detail)
     {
         if (!Studio.Catalog.Enabled("notices")) return;
-        if (_mutedUntil > DateTimeOffset.Now) return;
+        if (App.Quiet.Muted(Environment.TickCount64)) return;
         if (QuietHours.Scheduled(App.Options, DateTime.Now)) return;
         if ((!AppWindow.IsVisible || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
             && _tray.Notify(title, detail)) return;
@@ -313,11 +313,7 @@ public sealed partial class MainWindow : Window
         if (!Studio.Catalog.Enabled("notices")) { BatteryNotice.IsOpen = false; return; }
         if (_alerts.RestDue(App.Options.BreakReminder && App.Core.IsScannerRunning && _stripInfo?.IsAnyInEar == true, Environment.TickCount64))
             Notify("休息一下", "已连续佩戴约一小时，可以摘下耳机休息片刻。");
-        if (_mutedUntil <= DateTimeOffset.Now)
-        {
-            _mutedUntil = null;
-            MuteNotices.IsChecked = false;
-        }
+        if (!App.Quiet.Muted(Environment.TickCount64)) MuteNotices.IsChecked = false;
         if (BatteryNotice.IsOpen && DateTimeOffset.Now >= _hideNotice) BatteryNotice.IsOpen = false;
     }
 
@@ -606,10 +602,9 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private DateTimeOffset? _mutedUntil;
     private void Mute_Click(object sender, RoutedEventArgs e)
     {
-        _mutedUntil = MuteNotices.IsChecked ? DateTimeOffset.Now.AddHours(1) : null;
+        App.Quiet.Snooze(MuteNotices.IsChecked ? 60 : 0, Environment.TickCount64);
         BatteryNotice.IsOpen = false;
     }
 

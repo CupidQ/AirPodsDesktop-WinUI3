@@ -36,4 +36,12 @@ internal sealed class QuietHours
         string tail = p.QuietFrom > p.QuietUntil ? "次日 " : "";
         return $"{days} {Clock(p.QuietFrom)} 至 {tail}{Clock(p.QuietUntil)}";
     }
+
+    private long _ends;
+    public TimeSpan Remaining(long tick) => TimeSpan.FromMilliseconds(Math.Max(0, _ends - tick));
+    public bool Muted(long tick) => _ends > tick;
+    public void Snooze(int minutes, long tick)
+    {
+        _ends = minutes <= 0 ? 0 : tick + Math.Min(minutes, 1440) * 60_000L;
+    }
 }

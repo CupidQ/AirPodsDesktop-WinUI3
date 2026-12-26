@@ -41,5 +41,16 @@ internal static class QuietHoursTests
             Equal(false, QuietHours.Scheduled(p with { QuietNight = false }, monday));
             Equal(127, (p with { QuietDays = 0 }).Validated().QuietDays);
         });
+        check("Temporary mute uses elapsed time, is replaceable and never survives cancellation", () =>
+        {
+            var q = new QuietHours();
+            q.Snooze(60, 1000);
+            Equal(true, q.Muted(3600999));
+            Equal(false, q.Muted(3601000));
+            q.Snooze(30, 5000);
+            Equal(29d, q.Remaining(65000).TotalMinutes);
+            q.Snooze(0, 65000);
+            Equal(TimeSpan.Zero, q.Remaining(65000));
+        });
     }
 }
