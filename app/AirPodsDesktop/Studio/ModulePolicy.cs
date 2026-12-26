@@ -33,4 +33,14 @@ internal static class ModulePolicy
         else updated.UnionWith(group);
         return updated.Order(StringComparer.Ordinal).ToArray();
     }
+
+    public static string? Describe(string id, string name, string[] from, string[] to)
+    {
+        var currently = Active(id, from);
+        var enabled = Active(id, to);
+        if (to.Contains(id)) return from.Contains(id) ? null : $"关闭  ·  {name}";
+        if (enabled) return currently ? null : (from.Contains(id) ? $"启用  ·  {name}" : $"自动恢复  ·  {name}");
+        if (currently) return $"暂停  ·  {name}";
+        return from.Contains(id) ? $"已选中，等待依赖  ·  {name}" : null;
+    }
 }

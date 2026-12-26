@@ -805,6 +805,13 @@ try
         Equal("other,player", string.Join(",", changed));
         Equal("mixer,other,player,volume", string.Join(",", ModulePolicy.ChangeGroup(before, ["volume"], false)));
     });
+    Check("Module previews separate direct changes from suspended dependent features", () =>
+    {
+        Equal("暂停  ·  M", ModulePolicy.Describe("mixer", "M", [], ["volume"])!);
+        Equal("自动恢复  ·  M", ModulePolicy.Describe("mixer", "M", ["volume"], [])!);
+        Equal("已选中，等待依赖  ·  M", ModulePolicy.Describe("mixer", "M", ["mixer", "volume"], ["volume"])!);
+        Equal(true, ModulePolicy.Describe("mixer", "M", ["volume"], ["volume"]) == null);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

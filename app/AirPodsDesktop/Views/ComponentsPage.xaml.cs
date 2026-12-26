@@ -51,26 +51,6 @@ public sealed partial class ComponentsPage : Page
         }
     }
 
-    private string[]? _previous;
-    private void Apply(IEnumerable<string> disabled)
-    {
-        try
-        {
-            var previous = App.Options.DisabledModules;
-            App.SaveOptions(App.Options with { DisabledModules = disabled.Distinct().Order().ToArray() });
-            _previous = previous;
-            Undo.IsEnabled = true;
-            Feedback.IsOpen = false;
-        }
-        catch (Exception ex)
-        {
-            Feedback.Severity = InfoBarSeverity.Error;
-            Feedback.Message = ex.Message;
-            Feedback.IsOpen = true;
-        }
-        DispatcherQueue.TryEnqueue(Render);
-    }
-
     private void Find_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) Render(); }
 
     private void Filter_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) Render(); }

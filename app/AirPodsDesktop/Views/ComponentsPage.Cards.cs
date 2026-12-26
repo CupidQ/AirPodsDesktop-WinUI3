@@ -77,7 +77,7 @@ public sealed partial class ComponentsPage
             if (toggle.IsOn) off.Remove(m.Id);
             else off.Add(m.Id);
             _focusId = m.Id;
-            Apply(off);
+            Apply(off, batch: false);
         };
         var line = new Grid { ColumnSpacing = 6 };
         line.ColumnDefinitions.Add(new());
