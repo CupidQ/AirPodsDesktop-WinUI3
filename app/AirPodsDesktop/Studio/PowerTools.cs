@@ -14,5 +14,10 @@ internal static partial class Catalog
             var p = Readings.Pairs(rows).Where(p => p.A.Known && p.B.Known && !p.A.Charging && !p.B.Charging).ToArray();
             return $"可比 {p.Length} 对 · 累计下降（百分点）\n左耳 {p.Sum(p => Math.Max(0, p.A.L-p.B.L))}   右耳 {p.Sum(p => Math.Max(0, p.A.R-p.B.R))}";
         }));
+        yield return new(group, "不平衡持续度", "量化左右耳差距达到 20 个百分点的持续性", () => Measure(rows => {
+            var known = rows.Where(r => r.Known).ToArray();
+            if (known.Length == 0) return "暂无双耳读数";
+            return $"不平衡占比 {known.Count(r => r.Gap >= 20)/(double)known.Length:P1} · 最长连续 {Readings.Longest(rows,r => r.Known && r.Gap >= 20)} 点";
+        }));
     }
 }
