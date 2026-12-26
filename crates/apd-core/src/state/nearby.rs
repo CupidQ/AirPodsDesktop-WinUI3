@@ -44,7 +44,7 @@ impl Nearby {
         }
     }
 
-    fn prune(&mut self, now: Instant) -> bool {
+    pub fn prune(&mut self, now: Instant) -> bool {
         if now.saturating_duration_since(self.start) >= WINDOW {
             self.records.clear();
             return false;

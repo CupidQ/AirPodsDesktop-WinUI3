@@ -204,7 +204,11 @@ impl Manager {
 
     /// Minimum RSSI required for an advertisement to be accepted.
     pub fn set_rssi_min(&self, rssi_min: i16) {
-        self.inner.lock().rssi_min = rssi_min;
+        let mut state = self.inner.lock();
+        if state.rssi_min != rssi_min {
+            state.nearby = None;
+        }
+        state.rssi_min = rssi_min;
     }
 
     /// Only accept advertisements from a specific Bluetooth address (0 = any).
@@ -212,6 +216,7 @@ impl Manager {
         let mut g = self.inner.lock();
         let next = (address != 0).then_some(address);
         if g.bound_address != next {
+            g.nearby = None;
             g.bound_address = next;
             // Reset under the same lock so the first new matching packet cannot be cleared.
             let listeners = g.reset();
@@ -321,6 +326,9 @@ impl Manager {
     pub fn tick(&self) {
         let mut g = self.inner.lock();
         let now = Instant::now();
+        if g.nearby.as_mut().is_some_and(|list| !list.prune(now)) {
+            g.nearby = None;
+        }
         if [g.left.as_ref(), g.right.as_ref()]
             .into_iter()
             .flatten()

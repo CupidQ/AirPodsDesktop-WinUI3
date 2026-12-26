@@ -316,6 +316,8 @@ pub extern "C" fn apd_start_scanner() -> i32 {
                             .sessions
                             .start(id, || emit(ApdEvent::ScannerStarted, None, 0)),
                         crate::ble::WatcherState::Stopped => ctx.sessions.stop(id, || {
+                            ctx.manager.find_nearby(false);
+                            ctx.manager.sample_broadcasts(false);
                             emit(ApdEvent::ScannerStopped, None, aux);
                             ctx.manager.mark_lost();
                         }),
