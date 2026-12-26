@@ -334,4 +334,12 @@ public sealed partial class StudioPage : Page
     }
     private void Next_Click(object sender, RoutedEventArgs e) => MoveBy(1);
     private void Previous_Click(object sender, RoutedEventArgs e) => MoveBy(-1);
+
+    private void Rate_Changed(object sender, SelectionChangedEventArgs args)
+    {
+        if (sender is not ComboBox box) return;
+        var seconds = box.SelectedIndex switch { 0 => 2, 2 => 30, _ => 5 };
+        _refresh.Interval = TimeSpan.FromSeconds(seconds);
+        Live.OnContent = $"每 {seconds} 秒更新";
+    }
 }
