@@ -123,4 +123,7 @@ public sealed partial class StylePage
 
     private void BuiltIn18_Click(object sender, RoutedEventArgs e) =>
         ApplyProfile(AppearanceProfile.Capture("客厅远看", new DesktopPreferences { LargeNumbers = true, BarDensity = 2, PaneSize = 2, WindowSize = 2, DeviceDensity = 2 }));
+
+    private void BuiltIn19_Click(object sender, RoutedEventArgs e) =>
+        ApplyProfile(AppearanceProfile.Capture("安静阅读", new DesktopPreferences { Motion = 2, Material = 3, NoArt = true, NoSignal = true, HideScan = true, HideTracks = true, NoImbalance = true }));
 }
