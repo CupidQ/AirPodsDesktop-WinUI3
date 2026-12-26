@@ -48,12 +48,13 @@ internal sealed class ListeningTimer
     public long Duration { get; private set; }
     public event Action? Changed;
     public event Action? Finished;
-    public void Start(int minutes, long now, int rounds = 1, int rest = 0)
+    public void Start(int minutes, long now, int rounds = 1, int rest = 0, bool worn = false)
     {
         _last = now;
         InterruptedBySleep = Paused = false;
         Plan = FocusPlan.Create(minutes, rounds, rest);
-        Waiting = false;
+        _worn = worn;
+        Waiting = WearOnly && !worn;
         Resting = false;
         Round = 1;
         Interruptions = 0;
@@ -69,6 +70,17 @@ internal sealed class ListeningTimer
         _worn = worn;
         if (!Active || Paused || now < _last) return;
         Advance(now);
+    }
+
+    public void ObserveWear(long now, bool worn)
+    {
+        if (!Active || !WearOnly || now < _last || _worn == worn) return;
+        if (!Paused) Advance(now);
+        _worn = worn;
+        bool waiting = Active && !Resting && !worn;
+        if (waiting == Waiting) return;
+        Waiting = waiting;
+        Changed?.Invoke();
     }
 
     private void Advance(long now)

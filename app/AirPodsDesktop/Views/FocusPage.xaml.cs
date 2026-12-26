@@ -37,7 +37,8 @@ public sealed partial class FocusPage : Page
         Timer.PauseMedia = PauseMedia.IsChecked == true;
         Timer.Quiet = Quiet.IsChecked == true;
         Timer.Subject = Timer.Journal ? GoalName.Text.Trim() : "";
-        Timer.Start(Work, Environment.TickCount64, Cycles.Value >= 1 ? (int)Cycles.Value : 1, Rest.Value >= 0 ? (int)Rest.Value : 5);
+        Timer.Start(Work, Environment.TickCount64, Cycles.Value >= 1 ? (int)Cycles.Value : 1, Rest.Value >= 0 ? (int)Rest.Value : 5,
+            App.Core.IsScannerRunning && App.Core.GetState()?.IsAnyInEar == true);
     }
 
     private void Update()

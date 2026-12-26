@@ -237,6 +237,8 @@ public sealed partial class MainWindow : Window
 
     }
 
+    internal bool FocusWorn => _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning;
+
     private void OnSecond(object? sender, object e)
     {
         if (_exiting) return;
@@ -246,7 +248,7 @@ public sealed partial class MainWindow : Window
         CheckResume();
         CheckSleep();
         if (_miniMode == 3 && _restoreBounds.HasValue) _ = RefreshMiniAsync();
-        App.Timer.Tick(Environment.TickCount64, _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning);
+        App.Timer.Tick(Environment.TickCount64, FocusWorn);
         ExpireNotice();
     }
 
@@ -357,6 +359,7 @@ public sealed partial class MainWindow : Window
             last.Left == info.Left && last.Right == info.Right && last.Case == info.Case &&
             _stripScanning == App.Core.IsScannerRunning) return;
         _stripInfo = info;
+        App.Timer.ObserveWear(Environment.TickCount64, FocusWorn);
         CancelResume.Visibility = _scanPause.Active ? Visibility.Visible : Visibility.Collapsed;
         MiniReadings();
         _stripScanning = App.Core.IsScannerRunning;

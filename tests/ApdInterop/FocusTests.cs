@@ -54,5 +54,17 @@ internal static class FocusTests
             t.Tick(5000, true);
             Equal(58_000L, t.Left);
         });
+        check("Ear changes close the previous interval at the actual event time", () =>
+        {
+            var t = new ListeningTimer { WearOnly = true };
+            t.Start(1, 0);
+            Equal(true, t.Waiting);
+            t.ObserveWear(1400, true);
+            Equal(false, t.Waiting);
+            t.ObserveWear(2200, false);
+            t.ObserveWear(2600, true);
+            t.Tick(3000, true);
+            Equal(58_800L, t.Left);
+        });
     }
 }
