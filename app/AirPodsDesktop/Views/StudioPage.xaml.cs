@@ -402,4 +402,9 @@ public sealed partial class StudioPage : Page
         }
         catch { Hint.Text = "无法访问剪贴板"; }
     }
+
+    private void Weak_Click(object sender, RoutedEventArgs e)
+    {
+        if (_chartRows.Length > 0) CursorPoint.Value = Array.IndexOf(_chartRows, _chartRows.MinBy(x => x.Signal));
+    }
 }
