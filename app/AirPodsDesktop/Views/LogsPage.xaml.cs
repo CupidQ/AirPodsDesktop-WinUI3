@@ -208,4 +208,18 @@ public sealed partial class LogsPage : Page
             $"进程 {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}\n" +
             $"扫描 {(App.Core.IsScannerRunning ? "运行中" : "已暂停")}  ·  信号下限 {App.Core.GetSettings().RssiMin} dBm";
     }
+
+    private void Advice_Click(object sender, RoutedEventArgs e)
+    {
+        _follow.Stop();
+        Follow.IsChecked = false;
+        var hints = new List<string>();
+        if (!App.Core.IsScannerRunning) hints.Add("扫描已暂停。请先打开系统蓝牙，再开始扫描。");
+        if (App.Core.GetSettings().BoundDeviceAddress != 0) hints.Add("已锁定广播地址。若设备已换址，请解除锁定。");
+        if (_entries.Any(x => LogExplorer.Level(x) > 0 && x.Contains("playback", StringComparison.OrdinalIgnoreCase)))
+            hints.Add("播放器报告异常。请确认系统媒体面板能控制该应用。");
+        if (_entries.Any(x => x.Contains("Low battery", StringComparison.OrdinalIgnoreCase))) hints.Add("日志含低电量提醒。请在设备页核对最新电量。");
+        Counts.Text = "排查建议 · 刷新返回日志";
+        LogText.Text = hints.Count == 0 ? "当前日志未匹配到已知情况，可切到警告以上检查异常。" : string.Join(Environment.NewLine, hints);
+    }
 }

@@ -8,7 +8,8 @@
             <TextBlock Text="诊断日志" Style="{StaticResource PageHeadingStyle}" />
             <TextBlock Text="查看最近的运行记录，帮助排查连接问题。" Style="{StaticResource SecondaryTextStyle}" />
         </StackPanel>
-        <StackPanel Grid.Row="1" Spacing="8">
+        <ScrollViewer Grid.Row="1" MaxHeight="220" HorizontalContentAlignment="Stretch">
+        <StackPanel Spacing="8">
             <TextBlock x:Name="Counts" Foreground="{ThemeResource BrandBrush}" TextWrapping="Wrap" />
             <ComboBox x:Name="LogFiles" AutomationProperties.Name="日志日期" HorizontalAlignment="Stretch" SelectionChanged="LogFiles_Changed">
                 <ComboBoxItem Content="自动跟随最新日志" />
@@ -44,11 +45,13 @@
                             <MenuFlyoutItem Text="清除筛选" Click="Reset_Click" />
                             <MenuFlyoutItem Text="对比上次刷新" Click="Compare_Click" />
                             <MenuFlyoutItem Text="检查运行环境" Click="Environment_Click" />
+                            <MenuFlyoutItem Text="查看排查建议" Click="Advice_Click" />
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>
             </StackPanel>
         </StackPanel>
+        </ScrollViewer>
         <Border Grid.Row="2" Style="{StaticResource SurfaceStyle}" Padding="20">
             <ScrollViewer x:Name="Reader" HorizontalContentAlignment="Stretch">
                 <TextBlock x:Name="LogText" FontFamily="Cascadia Mono, Consolas" FontSize="12" LineHeight="20" TextWrapping="Wrap" IsTextSelectionEnabled="True" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

@@ -104,6 +104,15 @@ try
         Equal(true, a.RestDue(true, 3_600_000));
         Equal(false, a.RestDue(true, 7_200_000));
     });
+    Check("Diagnostic event grouping, severity and privacy", () =>
+    {
+        var lines = LogExplorer.Parse("2026-01-01 12:00:00.000 +08:00 [WRN] test\ntrace\n2026-01-01 12:00:01.000 +08:00 [ERR] Test");
+        Equal(2, lines.Length);
+        Equal(1, LogExplorer.Filter(lines, "test", 2).Count());
+        Equal(1, LogExplorer.Filter(lines, "trace", 1).Count());
+        Equal(1, LogExplorer.Group([lines[0], lines[0]]).Count());
+        Equal(@"[已隐藏] [已隐藏] [已隐藏]\file", LogExplorer.Redact(@"AA:BB:CC:DD:EE:FF abc@example.com C:\Users\test\file"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
