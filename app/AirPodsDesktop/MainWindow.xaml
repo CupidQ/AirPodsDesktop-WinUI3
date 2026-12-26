@@ -8,7 +8,7 @@
     <Grid x:Name="RootGrid">
         <NavigationView
             x:Name="NavView"
-            IsBackButtonVisible="Collapsed"
+            IsBackButtonVisible="Visible" BackRequested="NavView_BackRequested"
             IsSettingsVisible="False"
             PaneDisplayMode="Auto"
             CompactModeThresholdWidth="640"
@@ -49,11 +49,6 @@
             <Border Background="{ThemeResource PageBackgroundBrush}" CornerRadius="12,0,0,0"
                     BorderBrush="{ThemeResource SoftStrokeBrush}" BorderThickness="1,1,0,0">
             <Frame x:Name="ContentFrame">
-                <Frame.ContentTransitions>
-                    <TransitionCollection>
-                        <EntranceThemeTransition IsStaggeringEnabled="False" />
-                    </TransitionCollection>
-                </Frame.ContentTransitions>
             </Frame>
             </Border>
         </NavigationView>

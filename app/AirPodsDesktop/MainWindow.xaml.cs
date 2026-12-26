@@ -60,6 +60,7 @@ public sealed partial class MainWindow : Window
         App.Core.SettingsChanged += (_, settings) => _tray.EarDetectionChecked = settings.AutomaticEarDetection;
 
         NavView.SelectedItem = NavView.MenuItems[0];
+        ContentFrame.Navigated += (_, _) => NavView.IsBackEnabled = ContentFrame.CanGoBack;
 
         _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _tickTimer.Tick += (_, _) => App.Core.Tick();
@@ -107,7 +108,11 @@ public sealed partial class MainWindow : Window
             };
             if (ContentFrame.CurrentSourcePageType != page)
             {
-                ContentFrame.Navigate(page);
+                ContentFrame.Navigate(page, null, new Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionInfo
+                {
+                    Effect = Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionEffect.FromBottom
+                });
+                if (ContentFrame.BackStack.Count > 24) ContentFrame.BackStack.RemoveAt(0);
             }
         }
     }
@@ -178,5 +183,23 @@ public sealed partial class MainWindow : Window
         {
             Log.Warning(ex, "Failed to show battery popup");
         }
+    }
+
+    private void NavView_BackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)
+        => GoBack();
+
+    private void GoBack()
+    {
+        if (!ContentFrame.CanGoBack) return;
+        ContentFrame.GoBack();
+        SelectPage(ContentFrame.CurrentSourcePageType.Name.Replace("Page", ""));
+    }
+
+    internal void SelectPage(string tag)
+    {
+        var item = NavView.MenuItems.Concat(NavView.FooterMenuItems)
+            .OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag as string == tag);
+        if (item != null) NavView.SelectedItem = item;
+        if (NavView.DisplayMode != NavigationViewDisplayMode.Expanded) NavView.IsPaneOpen = false;
     }
 }
