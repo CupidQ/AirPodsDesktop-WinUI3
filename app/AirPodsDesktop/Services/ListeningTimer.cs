@@ -32,7 +32,17 @@ internal sealed class ListeningTimer
     public int Round { get; private set; }
     public int Rounds => Plan.Rounds;
     public bool Paused { get; private set; }
-    public void Pause(long now) { _last = now; Paused = !Paused; if (Paused && !Resting) Interruptions++; Changed?.Invoke(); }
+    public bool InterruptedBySleep { get; private set; }
+
+    public void Pause(long now)
+    {
+        if (!Active) return;
+        _last = now;
+        Paused = !Paused;
+        InterruptedBySleep = false;
+        if (Paused && !Resting) Interruptions++;
+        Changed?.Invoke();
+    }
     public bool Active => Left > 0;
     public long Left { get; private set; }
     public long Duration { get; private set; }
@@ -41,7 +51,7 @@ internal sealed class ListeningTimer
     public void Start(int minutes, long now, int rounds = 1, int rest = 0)
     {
         _last = now;
-        Paused = false;
+        InterruptedBySleep = Paused = false;
         Plan = FocusPlan.Create(minutes, rounds, rest);
         Waiting = false;
         Resting = false;
@@ -57,7 +67,12 @@ internal sealed class ListeningTimer
         var delta = Math.Max(0, now - _last);
         if (Paused) return;
         _last = now;
-        if (delta > 10_000) { Paused = true; Changed?.Invoke(); return; }
+        if (delta > 10_000)
+        {
+            InterruptedBySleep = Paused = true;
+            Changed?.Invoke();
+            return;
+        }
         var waiting = WearOnly && !worn && !Resting;
         if (waiting != Waiting) { Waiting = waiting; Changed?.Invoke(); }
         if (waiting) return;
@@ -94,7 +109,8 @@ internal sealed class ListeningTimer
 
     public void Stop()
     {
-        Paused = false;
+        Paused = Resting = Waiting = InterruptedBySleep = false;
+        Interruptions = Round = 0;
         Left = Duration = 0;
         Changed?.Invoke();
     }

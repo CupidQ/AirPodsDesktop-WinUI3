@@ -26,5 +26,17 @@ internal static class FocusTests
             t.Stop();
             Equal(0L, t.Remaining);
         });
+        check("Stopping and sleeping do not count as manual interruptions", () =>
+        {
+            var t = new ListeningTimer();
+            t.Pause(0);
+            Equal(false, t.Paused);
+            t.Start(5, 200);
+            t.Tick(10201, true);
+            Equal(true, t.InterruptedBySleep);
+            Equal(0, t.Interruptions);
+            t.Stop();
+            Equal(false, t.Paused || t.Waiting || t.Resting || t.InterruptedBySleep);
+        });
     }
 }

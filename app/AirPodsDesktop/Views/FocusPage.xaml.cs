@@ -71,7 +71,7 @@ public sealed partial class FocusPage : Page
         Hold.Content = Timer.Paused ? "继续" : "暂停";
         if (Timer.Active && Timer.Resting) Phase.Text = "休息中";
         if (Timer.Active && Timer.Waiting) { Phase.Text = "等待戴上耳机"; Due.Text = ""; }
-        if (Timer.Active && Timer.Paused) Phase.Text = "已暂停";
+        if (Timer.Active && Timer.Paused) Phase.Text = Timer.InterruptedBySleep ? "系统中断后已暂停" : "已暂停";
         if (Timer.Active) Phase.Text += $"   {Timer.Round} / {Timer.Rounds}";
         var remaining = Timer.Remaining;
         Overall.Text = Timer.Active ? $"含剩余休息共 {Math.Ceiling(remaining / 60_000d)} 分钟" : "";
