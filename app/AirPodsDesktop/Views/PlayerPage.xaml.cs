@@ -27,9 +27,9 @@ public sealed partial class PlayerPage : Page
         Artist.Visibility = Visibility.Collapsed;
         Message.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) =>
             Message.Visibility = string.IsNullOrWhiteSpace(Message.Text) ? Visibility.Collapsed : Visibility.Visible);
-        _private = App.Options.ConcealTracks;
+        _private = !App.Media.ShowByDefault;
         Privacy.Content = _private ? "显示曲目信息" : "隐藏曲目信息";
-        Privacy.IsEnabled = Studio.Catalog.Enabled("mediaInfo");
+        Privacy.IsEnabled = App.Media.CanReveal;
         Privacy.Visibility = Privacy.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
         Sleeve.Shadow = new Microsoft.UI.Xaml.Media.ThemeShadow();
         Sleeve.Translation = new System.Numerics.Vector3(0, 0, 18);
@@ -139,7 +139,7 @@ public sealed partial class PlayerPage : Page
 
     private async Task MetadataAsync(Session session, int revision)
     {
-        if (_private || !Studio.Catalog.Enabled("mediaInfo")) return;
+        if (_private || !App.Media.CanReveal) return;
         try
         {
             var details = await session.TryGetMediaPropertiesAsync();
@@ -238,34 +238,6 @@ public sealed partial class PlayerPage : Page
 
     private async void StopButton_Click(object sender, RoutedEventArgs e) =>
         await Command(async s => await s.TryStopAsync());
-
-    private void CopyMetadata_Click(object sender, RoutedEventArgs e)
-    {
-        if (Current == null || _private || !Studio.Catalog.Enabled("mediaInfo")) { Message.Text = "没有可复制的媒体信息"; return; }
-        try
-        {
-            var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
-            data.SetText($"{TrackName.Text}  ·  {Artist.Text}");
-            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
-            Message.Text = "已复制标题和艺人";
-        }
-        catch { Message.Text = "剪贴板不可用"; }
-    }
-
-    private bool _private;
-    private void Privacy_Click(object sender, RoutedEventArgs e)
-    {
-        _private = !_private;
-        RefreshChapter();
-        DrawTicks();
-        ApplyBookmarkPrivacy();
-        _revision++;
-        Privacy.Content = _private ? "显示曲目信息" : "隐藏曲目信息";
-        LastCover.Source = Cover.Source = null;
-        Artist.Text = "";
-        TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
-        if (!_private && Current is { } s) _ = MetadataAsync(s, _revision);
-    }
 
     private void Simple_Toggled(object sender, RoutedEventArgs e) { if (IsLoaded) UpdateActions(); }
 
