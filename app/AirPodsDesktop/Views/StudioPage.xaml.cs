@@ -65,6 +65,7 @@ public sealed partial class StudioPage : Page
     private async void Run_Click(object sender, RoutedEventArgs args)
     {
         if (Library.SelectedItem is not Tool item) return;
+        Heading.Text = item.Name;
         int revision = ++_revision;
         Run.IsEnabled = false;
         Running.Visibility = Visibility.Visible;
@@ -162,5 +163,33 @@ public sealed partial class StudioPage : Page
     {
         if (Live.IsOn && Library.SelectedItem is Tool { ReadOnly: true }) _refresh.Start();
         else _refresh.Stop();
+    }
+
+    private async void Batch_Click(object sender, RoutedEventArgs args)
+    {
+        Live.IsOn = false;
+        var items = Library.Items.OfType<Tool>().Where(t => t.ReadOnly).Take(8).ToArray();
+        Batch.IsEnabled = false;
+        var revision = ++_revision;
+        Running.Visibility = Visibility.Visible;
+        try
+        {
+            var report = new List<string>();
+            foreach (var tool in items)
+            {
+                if (revision != _revision) return;
+                try { report.Add($"{tool.Key}\n{await tool.Run()}"); }
+                catch (Exception ex) { report.Add($"{tool.Key}  ·  {ex.Message}"); }
+            }
+            if (revision != _revision) return;
+            Result.Text = report.Count == 0 ? "没有可批量检查的项目" : string.Join("\n\n", report);
+            Heading.Text = "批量检查";
+            Scroller.ChangeView(null, 0, null, true);
+        }
+        finally
+        {
+            Batch.IsEnabled = true;
+            if (revision == _revision) Running.Visibility = Visibility.Collapsed;
+        }
     }
 }

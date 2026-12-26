@@ -27,6 +27,7 @@
                 </StackPanel>
             </Border>
             <TextBlock x:Name="ListLabel" Style="{StaticResource SecondaryTextStyle}" />
+            <Button x:Name="Batch" Click="Batch_Click" Content="检查当前列表的前 8 个只读工具" />
             <ListView x:Name="Library" KeyDown="Library_KeyDown" SelectionChanged="Selected" AutomationProperties.Name="所有工具" MaxHeight="440" />
         </StackPanel>
     </ScrollViewer>
