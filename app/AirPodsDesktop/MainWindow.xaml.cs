@@ -232,9 +232,9 @@ public sealed partial class MainWindow : Window
         UpdateTrayTooltip(info);
     }
 
-    private void UpdateTrayTooltip(DeviceInfo? info)
+    private void UpdateTrayTooltip(DeviceInfo? info, bool force = false)
     {
-        if (_stripInfo is { } last && info is not null && last.Model == info.Model &&
+        if (!force && _stripInfo is { } last && info is not null && last.Model == info.Model &&
             last.Left == info.Left && last.Right == info.Right && last.Case == info.Case &&
             _stripScanning == App.Core.IsScannerRunning) return;
         _stripInfo = info;
@@ -243,7 +243,12 @@ public sealed partial class MainWindow : Window
         if (NavStatus.Text != label) NavStatus.Text = label;
         StripName.Text = label;
         StripStatus.Text = _resumeAt is { } at ? $"将在 {at.ToLocalTime():HH:mm} 恢复扫描" : info is null ? "打开充电盒或戴上耳机" :
-            $"左 {info.Left.Display}    右 {info.Right.Display}    盒 {info.Case.Display}";
+            App.Options.StripDetail switch
+            {
+                1 => info.IsBothInEar ? "双耳佩戴" : info.Left.IsInEar ? "左耳佩戴" : info.Right.IsInEar ? "右耳佩戴" : "未佩戴",
+                2 when info.Left.IsAvailable && info.Right.IsAvailable => $"较低电量 {Math.Min(info.Left.Percent, info.Right.Percent)}%",
+                _ => $"左 {info.Left.Display}    右 {info.Right.Display}    盒 {info.Case.Display}"
+            };
         if (info is null)
         {
             _tray.SetTooltip("AirPodsDesktop — 未连接");

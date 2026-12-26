@@ -30,6 +30,7 @@ public sealed partial class StylePage : Page
         Choice("底部播放栏密度", ["标准", "紧凑", "触控"], p.BarDensity, value => App.Options with { BarDensity = value });
         Switch("隐藏上一首与下一首", p.HideTracks, value => App.Options with { HideTracks = value });
         Switch("隐藏底部扫描按钮", p.HideScan, value => App.Options with { HideScan = value });
+        Choice("底部设备摘要", ["三路电量", "佩戴状态", "较低电量", "仅显示型号"], p.StripDetail, value => App.Options with { StripDetail = value });
         // More controls
     }
 

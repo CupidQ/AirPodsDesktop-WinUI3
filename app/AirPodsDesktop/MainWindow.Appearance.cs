@@ -35,6 +35,8 @@ public sealed partial class MainWindow
         };
         UpdateTracks(RootGrid.ActualWidth);
         ScanToggle.Visibility = p.HideScan ? Visibility.Collapsed : Visibility.Visible;
+        StripStatus.Visibility = p.StripDetail == 3 ? Visibility.Collapsed : Visibility.Visible;
+        if (_stripInfo != null) UpdateTrayTooltip(_stripInfo, force: true);
         // Apply more
     }
 
