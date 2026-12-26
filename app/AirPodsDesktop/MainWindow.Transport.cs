@@ -84,6 +84,7 @@ public sealed partial class MainWindow
     private async void NowPlaying_Click(object sender, RoutedEventArgs e)
     {
         if (!Studio.Catalog.Enabled("mediaInfo")) { SelectPage("Components"); return; }
+        _panelVersion++;
         MediaTitle.Text = App.Media.ShowByDefault ? "正在读取…" : "曲目信息已隐藏";
         _panelRevealed = false;
         RevealPanel.Visibility = Show(!App.Media.ShowByDefault && App.Media.CanReveal);
@@ -95,6 +96,7 @@ public sealed partial class MainWindow
         await RefreshMediaAsync();
     }
 
+    private int _panelVersion;
     private bool _panelRevealed;
     private async void RevealPanel_Click(object sender, RoutedEventArgs e)
     {
@@ -112,11 +114,14 @@ public sealed partial class MainWindow
         if (!App.Media.CanShow(App.Media.Version, _panelRevealed)) return;
         if (_readingMedia) return;
         _readingMedia = true;
+        int request = _panelVersion, privacy = App.Media.Version;
+        bool Valid() => _mediaClock.IsEnabled && request == _panelVersion && App.Media.CanShow(privacy, _panelRevealed);
         try
         {
             var info = await App.Playback.DescribeAsync();
+            if (!Valid()) return;
             var (position, duration) = await App.Playback.ProgressAsync();
-            if (!_mediaClock.IsEnabled) return;
+            if (!Valid()) return;
             MediaTitle.Text = info.Title;
             MediaArtist.Text = info.Artist;
             PlaybackProgress.Visibility = duration > TimeSpan.Zero ? Visibility.Visible : Visibility.Collapsed;
@@ -128,9 +133,12 @@ public sealed partial class MainWindow
 
     private void NowPlaying_Closed(object? sender, object args)
     {
+        _panelVersion++;
         _mediaClock.Stop();
         _panelRevealed = false;
         MediaTitle.Text = MediaArtist.Text = TimeCode.Text = "";
+        PlaybackProgress.Visibility = Visibility.Collapsed;
+        PlaybackProgress.Value = 0;
     }
 
     private DateTimeOffset? _sleepAt;
