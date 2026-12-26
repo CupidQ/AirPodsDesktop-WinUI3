@@ -53,8 +53,10 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <FontIcon Glyph="&#xE7BA;" Foreground="{ThemeResource BrandBrush}" FontSize="16"/>
-                <TextBlock Grid.Column="1" x:Name="ScanError" VerticalAlignment="Center" TextWrapping="Wrap"
-                           AutomationProperties.LiveSetting="Polite"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                    <TextBlock x:Name="ScanError" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                    <TextBlock x:Name="RetrySchedule" Style="{StaticResource SecondaryTextStyle}" Visibility="Collapsed"/>
+                </StackPanel>
                 <Button Grid.Column="2" x:Name="ScanRepair" Content="重试" Click="Retry_Click"/>
                 <Button Grid.Column="3" Style="{StaticResource SubtleButtonStyle}" Click="DismissScanner_Click"
                         AutomationProperties.Name="关闭蓝牙提示" ToolTipService.ToolTip="关闭蓝牙提示">

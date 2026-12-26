@@ -14,6 +14,7 @@ public sealed partial class MainWindow
         if (started) _retry.Started(now);
         else _retry.Stopped(now, App.Core.ScanStatus, App.Options.RetryScanning && !_scanPause.Active,
             App.Core.LastStopRequested);
+        ShowRetry();
     }
 
     private void CheckRetry()
@@ -25,9 +26,17 @@ public sealed partial class MainWindow
             _retry.Cancel();
             return;
         }
-        if (!_retry.TakeDue(Environment.TickCount64)) return;
+        if (!_retry.TakeDue(Environment.TickCount64)) { ShowRetry(); return; }
+        ShowRetry();
         _retrying = true;
         try { App.Core.StartScanner(); }
         finally { _retrying = false; }
+    }
+
+    private void ShowRetry()
+    {
+        var description = _retry.Describe(Environment.TickCount64);
+        if (RetrySchedule.Text != description) RetrySchedule.Text = description;
+        RetrySchedule.Visibility = description.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 }
