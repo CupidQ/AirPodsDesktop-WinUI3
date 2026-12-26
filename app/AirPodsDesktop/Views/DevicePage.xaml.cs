@@ -308,7 +308,8 @@ public sealed partial class DevicePage : Page
     {
         // A radio can abort within milliseconds of starting. Do not expand and
         // collapse the native Expander during its first layout or steal focus.
-        StartScanButton.IsEnabled = !App.Core.IsScannerRunning;
+        StartScanButton.IsEnabled = !App.Core.IsScannerRunning && App.Core.ScanStatus.CanRetry;
+        StartScanButton.Content = App.Core.ScanStatus.Code == 0 ? "开始扫描" : "重试扫描";
         ScanPanel.Header = App.Core.IsScannerRunning ? "正在扫描附近的耳机" :
             App.Core.ScanStatus.Code == 0 ? "扫描已暂停" : "扫描中断";
         StopScanButton.IsEnabled = App.Core.IsScannerRunning;
@@ -327,6 +328,7 @@ public sealed partial class DevicePage : Page
         SetNotice(BoundNotice, UnbindDeviceButton.IsEnabled);
         BoundNotice.Title = "已开启广播地址锁定";
         ResetRange.IsEnabled = settings.RssiMin != -80;
+        RestoreAll.IsEnabled = App.Core.ScanStatus.CanRetry;
         FilterText.Text = $"只接收 ≥ {settings.RssiMin} dBm 的广播。信号强度不能精确代表距离。";
         RangePreset.SelectedItem = RangePreset.Items.OfType<ComboBoxItem>()
             .FirstOrDefault(item => item.Tag?.ToString() == settings.RssiMin.ToString());
@@ -412,7 +414,7 @@ public sealed partial class DevicePage : Page
     {
         RestoreConfirm.Hide();
         App.Core.SetSettings(App.Core.GetSettings() with { RssiMin = -80, BoundDeviceAddress = 0 });
-        if (!App.Core.IsScannerRunning) App.Core.StartScanner();
+        if (!App.Core.IsScannerRunning && App.Core.ScanStatus.CanRetry) App.Core.StartScanner();
     }
 
     private void Control_Click(object sender, RoutedEventArgs e) => (App.MainWindow as MainWindow)?.SelectPage("Control");

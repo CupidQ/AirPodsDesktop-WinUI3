@@ -227,7 +227,7 @@
                 <StackPanel Spacing="12">
                     <TextBlock x:Name="Advice" TextWrapping="Wrap" />
                     <Button x:Name="ResetRange" Content="只恢复默认扫描范围" Click="DefaultRange_Click" HorizontalAlignment="Stretch"/>
-                    <Button Content="恢复默认扫描范围并解除地址锁定" HorizontalAlignment="Stretch">
+                    <Button x:Name="RestoreAll" Content="恢复默认扫描范围并解除地址锁定" HorizontalAlignment="Stretch">
                         <Button.Flyout>
                             <Flyout x:Name="RestoreConfirm">
                                 <StackPanel Spacing="12" MaxWidth="290">
