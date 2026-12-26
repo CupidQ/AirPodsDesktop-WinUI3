@@ -23,6 +23,9 @@ public sealed partial class PlayerPage
 
     private void ShowMarks()
     {
+        UndoEdit.IsEnabled = _book.CanUndo;
+        RedoEdit.IsEnabled = _book.CanRedo;
+        UndoStatus.Text = "";
         RefreshChapter();
         var selected = MarkList.SelectedItem;
         DrawTicks();
@@ -322,5 +325,19 @@ public sealed partial class PlayerPage
         Grid.SetColumnSpan(Privacy, QuickMark.Visibility == Visibility.Visible ? 1 : 2);
         Grid.SetColumnSpan(QuickMark, Privacy.Visibility == Visibility.Visible ? 1 : 2);
         DrawTicks();
+    }
+
+    private void UndoEdit_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_book.Undo()) return;
+        ShowMarks();
+        UndoStatus.Text = "已撤销";
+    }
+
+    private void RedoEdit_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_book.Redo()) return;
+        ShowMarks();
+        UndoStatus.Text = "已重做";
     }
 }
