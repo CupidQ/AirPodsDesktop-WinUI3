@@ -1,6 +1,7 @@
 using AirPodsDesktop.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace AirPodsDesktop.Views;
 
@@ -32,8 +33,8 @@ public sealed partial class ControlPage : Page
         RefreshButton.IsEnabled = !_busy;
         ConnectButton.IsEnabled = !_busy && DeviceSelector.Items.Count > 0;
         DisconnectButton.IsEnabled = !_busy && (_snapshot?.Phase is "connected" or "error" or "connecting");
-        ModeSelector.IsEnabled = !_busy && connected && _snapshot?.ListeningMode != null;
-        AdaptiveOption.IsEnabled = _snapshot?.AdaptiveSupported == true;
+        OffOption.IsEnabled = AncOption.IsEnabled = AwareOption.IsEnabled = !_busy && connected && _snapshot?.ListeningMode != null;
+        AdaptiveOption.IsEnabled = AncOption.IsEnabled && _snapshot?.AdaptiveSupported == true;
         ConversationCheck.IsEnabled = !_busy && connected && _snapshot?.ConversationAwareness != null;
         OneEarCheck.IsEnabled = !_busy && connected && _snapshot?.OneEarAnc != null;
         DuckCheck.IsEnabled = !_busy && connected && _snapshot?.ConversationAwareness == true;
@@ -63,7 +64,7 @@ public sealed partial class ControlPage : Page
             ConnectionText.Text = state.Device is null ? state.Message : $"{state.Device.Name}：{state.Message}";
             ModeText.Text = "当前听音模式：" + (state.ListeningMode switch
             { 1 => "关闭", 2 => "降噪", 3 => "通透", 4 => "自适应", _ => "等待耳机回传" });
-            ModeSelector.SelectedIndex = state.ListeningMode is >= 1 and <= 4 ? state.ListeningMode.Value - 1 : -1;
+            ShowMode(state.ListeningMode);
             ConversationCheck.IsChecked = state.ConversationAwareness;
             OneEarCheck.IsChecked = state.OneEarAnc;
             DuckCheck.IsChecked = state.DuckEnabled;
@@ -152,11 +153,34 @@ public sealed partial class ControlPage : Page
     private async void Disconnect_Click(object sender, RoutedEventArgs e)
         => await PerformAsync(async () => Require(await App.Controls.DisconnectAsync()), showSuccess: false);
 
-    private async void Mode_Changed(object sender, SelectionChangedEventArgs e)
+    private ToggleButton[] Modes => [OffOption, AncOption, AwareOption, AdaptiveOption];
+
+    private void ShowMode(int? mode)
     {
-        if (_rendering || !_loaded || _busy || ModeSelector.SelectedItem is not ComboBoxItem item) return;
-        if (uint.TryParse(item.Tag?.ToString(), out var mode)) await SetAsync(0, mode);
+        var buttons = Modes;
+        for (int i = 0; i < buttons.Length; i++) buttons[i].IsChecked = mode == i + 1;
     }
+
+    private void Modes_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var columns = e.NewSize.Width < 380 ? 2 : 4;
+        var buttons = Modes;
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            Grid.SetRow(buttons[i], i / columns);
+            Grid.SetColumn(buttons[i], i % columns * (4 / columns));
+            Grid.SetColumnSpan(buttons[i], 4 / columns);
+        }
+    }
+
+    private async void Mode_Click(object sender, RoutedEventArgs e)
+    {
+        ShowMode(_snapshot?.ListeningMode);
+        if (_rendering || !_loaded || _busy || sender is not ToggleButton button) return;
+        if (uint.TryParse(button.Tag?.ToString(), out var mode) && mode != _snapshot?.ListeningMode)
+            await SetAsync(0, mode);
+    }
+
     private async void Conversation_Click(object sender, RoutedEventArgs e) => await SetAsync(1, ConversationCheck.IsChecked == true ? 1u : 0u);
     private async void OneEar_Click(object sender, RoutedEventArgs e) => await SetAsync(2, OneEarCheck.IsChecked == true ? 1u : 0u);
     private async void Duck_Click(object sender, RoutedEventArgs e)
