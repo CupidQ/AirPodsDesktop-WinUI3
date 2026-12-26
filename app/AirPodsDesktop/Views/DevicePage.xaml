@@ -4,7 +4,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer Padding="28,20,28,28" HorizontalContentAlignment="Stretch">
         <StackPanel x:Name="PageBody" MaxWidth="780" Spacing="16">
-            <InfoBar x:Name="BoundNotice" Severity="Informational" IsClosable="False">
+            <InfoBar x:Name="BoundNotice" Visibility="Collapsed" Severity="Informational" IsClosable="False">
                 <InfoBar.ActionButton><Button Content="解除锁定" Click="UnbindDevice_Click" /></InfoBar.ActionButton>
             </InfoBar>
             <Border Background="{ThemeResource DeviceStageBrush}" CornerRadius="22" Padding="24,16">
@@ -174,8 +174,8 @@
                     </StackPanel>
                 </Border>
             </Grid>
-            <InfoBar x:Name="ChargeTip" Severity="Warning" IsClosable="False"/>
-            <InfoBar x:Name="BalanceTip" IsClosable="False" Severity="Informational" />
+            <InfoBar x:Name="ChargeTip" Visibility="Collapsed" Severity="Warning" IsClosable="False"/>
+            <InfoBar x:Name="BalanceTip" Visibility="Collapsed" IsClosable="False" Severity="Informational" />
             <Expander x:Name="ScanPanel" Header="扫描状态" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="12">
                     <TextBlock x:Name="StatusText" Text="打开充电盒后，电量会自动更新。" Style="{StaticResource SecondaryTextStyle}" />
@@ -187,7 +187,7 @@
                     </Grid>
                 </StackPanel>
             </Expander>
-            <StackPanel x:Name="Shortcuts" Spacing="6" />
+            <StackPanel x:Name="Shortcuts" Spacing="6" Visibility="Collapsed"/>
             <Expander x:Name="Guide" Header="首次使用与连接检查" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="10">
                     <Grid ColumnSpacing="12">

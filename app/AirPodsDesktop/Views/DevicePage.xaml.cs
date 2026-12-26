@@ -38,6 +38,7 @@ public sealed partial class DevicePage : Page
                 var delay = Shortcuts.Children.Count * 42;
                 shortcut.Loaded += (_, _) => MotionFx.Arrive(shortcut, delay, y: 4);
             }
+            Shortcuts.Visibility = Shortcuts.Children.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
             App.Core.StateUpdated += OnState;
             App.Core.Lost += OnLost;
             App.Core.ScannerStatusChanged += OnScannerStatus;
@@ -121,11 +122,11 @@ public sealed partial class DevicePage : Page
             _wasSearching = true;
             ClearRenderedState();
             UpdateArtwork();
-            ChargeTip.IsOpen = false;
+            SetNotice(ChargeTip, false);
             ChargeSummary.Text = "";
             LeftMeter.Visibility = RightMeter.Visibility = CaseMeter.Visibility = Visibility.Collapsed;
             foreach (var tile in new[] { LeftTile, RightTile, CaseTile }) ToolTipService.SetToolTip(tile, "等待电量广播");
-            BalanceTip.IsOpen = false;
+            SetNotice(BalanceTip, false);
             LeftBolt.Visibility = RightBolt.Visibility = CaseBolt.Visibility = Visibility.Collapsed;
             LeftBud.Opacity = RightBud.Opacity = 1;
             ModelText.Text = "你的 AirPods";
@@ -256,8 +257,8 @@ public sealed partial class DevicePage : Page
         {
             var gap = info.Left.Percent - info.Right.Percent;
             var earlier = BalanceTip.IsOpen;
-            BalanceTip.IsOpen = !App.Options.NoImbalance && info.Left.IsAvailable && info.Right.IsAvailable && Math.Abs(gap) >= 20 &&
-                !info.Left.IsCharging && !info.Right.IsCharging;
+            SetNotice(BalanceTip, !App.Options.NoImbalance && info.Left.IsAvailable && info.Right.IsAvailable && Math.Abs(gap) >= 20 &&
+                !info.Left.IsCharging && !info.Right.IsCharging);
             if (!earlier && BalanceTip.IsOpen)
             {
                 BringNotice(BalanceTip);
@@ -270,7 +271,7 @@ public sealed partial class DevicePage : Page
         {
             var lowCase = info.Case.Percent is >= 0 and <= 20 && !info.Case.IsCharging;
             if (!ChargeTip.IsOpen && (info.HasLowBattery || lowCase)) BringNotice(ChargeTip);
-            ChargeTip.IsOpen = info.HasLowBattery || lowCase;
+            SetNotice(ChargeTip, info.HasLowBattery || lowCase);
             ChargeTip.Title = lowCase ? (info.HasLowBattery ? "耳机和充电盒电量偏低" : "记得为充电盒充电") : "耳机电量偏低";
         }
 
@@ -318,7 +319,7 @@ public sealed partial class DevicePage : Page
             "请在 Windows 蓝牙设置中完成配对，再打开充电盒。附近有其他耳机时请先移开。";
         UnbindDeviceButton.IsEnabled = settings.BoundDeviceAddress != 0;
         if (!BoundNotice.IsOpen && UnbindDeviceButton.IsEnabled) BringNotice(BoundNotice);
-        BoundNotice.IsOpen = UnbindDeviceButton.IsEnabled;
+        SetNotice(BoundNotice, UnbindDeviceButton.IsEnabled);
         BoundNotice.Title = $"只接收地址尾号 {settings.BoundDeviceAddress & 0xffff:X4} 的广播";
         FilterText.Text = $"只接收 ≥ {settings.RssiMin} dBm 的广播。信号强度不能精确代表距离。";
         RangePreset.SelectedItem = RangePreset.Items.OfType<ComboBoxItem>()
@@ -430,6 +431,13 @@ public sealed partial class DevicePage : Page
     {
         bolt.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         if (on) MotionFx.Arrive(bolt, y: 7, alpha: 0);
+    }
+
+    private static void SetNotice(InfoBar notice, bool show)
+    {
+        if (show) notice.Visibility = Visibility.Visible;
+        notice.IsOpen = show;
+        if (!show) notice.Visibility = Visibility.Collapsed;
     }
 
     private void BringNotice(InfoBar notice)
