@@ -19,6 +19,7 @@ public sealed partial class MainWindow
         MoreVolume.Visibility = Show(volume && !plan.Volume);
         MorePlaying.Visibility = Show(Studio.Catalog.Enabled("mediaInfo") && !plan.NowPlaying);
         MoreScan.Visibility = Show(!plan.Scan && !p.HideScan);
+        ShowPlayer.Visibility = Show(Studio.Catalog.Enabled("player"));
         if (_bar == plan) return;
         _bar = plan;
         TransportGrid.ColumnDefinitions[2].Width = plan.Center ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
@@ -35,4 +36,10 @@ public sealed partial class MainWindow
     }
 
     private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
+
+    private void ShowPlayer_Click(object sender, RoutedEventArgs e)
+    {
+        NowPlayingPanel.Hide();
+        SelectPage("Player");
+    }
 }

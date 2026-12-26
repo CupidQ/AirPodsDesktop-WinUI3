@@ -344,6 +344,7 @@
                                 <MenuFlyoutItem x:Name="MoreNext" Icon="Next" Text="下一首" Tag="Next" Click="Transport_Click"/>
                                 <MenuFlyoutItem x:Name="MoreVolume" Icon="Volume" Text="系统音量" Click="MiniVolume_Click"/>
                                 <MenuFlyoutItem x:Name="MoreScan" Text="开始扫描" Click="ToggleScan_Click"/>
+                                <MenuFlyoutItem x:Name="ShowPlayer" Text="打开播放器" Icon="MusicInfo" Click="ShowPlayer_Click"/>
                                 <MenuFlyoutItem Text="隐藏到托盘    Ctrl+H" Click="Hide_Click" />
                                 <MenuFlyoutItem Text="实时电量面板" Click="Battery_Click" />
                                 <MenuFlyoutItem Text="查看设备" Click="Home_Click" />
