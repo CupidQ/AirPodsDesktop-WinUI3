@@ -163,4 +163,20 @@ mod tests {
         assert!(list.list(start + WINDOW).is_none());
         assert!(list.records.is_empty());
     }
+
+    #[test]
+    fn different_model_on_the_same_address_invalidates_the_old_choice() {
+        let t = Instant::now();
+        let mut list = Nearby::new(t);
+        let mut p = record(true);
+        list.observe(77, &p, -40, t);
+        list.observe(77, &p, -51, t);
+        let token = list.list(t).unwrap().items[0].token;
+        p.model = crate::AirPodsModel::AirPodsMax;
+        list.observe(77, &p, -42, t);
+        assert!(list.resolve(token, t).is_none());
+        let records = list.list(t).unwrap();
+        assert_eq!(records.items.len(), 1);
+        assert_eq!(records.items[0].seen, 1);
+    }
 }
