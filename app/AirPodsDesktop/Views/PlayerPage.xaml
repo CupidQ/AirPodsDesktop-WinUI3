@@ -20,6 +20,7 @@
                     <TextBlock x:Name="Artist" TextAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
                     <TextBlock x:Name="Clock" HorizontalAlignment="Center" />
                     <Slider x:Name="Position" Minimum="0" Maximum="100" IsEnabled="False" AutomationProperties.Name="播放位置" />
+                    <Button x:Name="Seek" Content="跳到所选位置" HorizontalAlignment="Center" Click="Seek_Click" />
                     <StackPanel x:Name="TransportRow" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
                         <Button x:Name="Prev" AutomationProperties.Name="上一首" Click="Prev_Click"><FontIcon Glyph="&#xE892;"/></Button>
                         <Button x:Name="PlayButton" Click="Play_Click" Style="{StaticResource PrimaryButtonStyle}" Content="播放或暂停" IsEnabled="False"/>

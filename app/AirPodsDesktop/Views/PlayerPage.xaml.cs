@@ -24,6 +24,7 @@ public sealed partial class PlayerPage : Page
     public PlayerPage()
     {
         InitializeComponent();
+        Position.ValueChanged += (_, _) => { if (!_autoPosition) _seeking = true; };
         _clock.Tick += (_, _) => Tick();
         Loaded += async (_, _) => { _clock.Start(); await RefreshAsync(); };
         Unloaded += (_, _) => { _clock.Stop(); _revision++; Subscribe(null); Cover.Source = null; _manager = null; };
@@ -55,6 +56,8 @@ public sealed partial class PlayerPage : Page
         TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
         Cover.Source = null;
         Artist.Text = "";
+        _seeking = false;
+        Tick();
         Subscribe(Current);
         if (Current is { } s) _ = MetadataAsync(s, _revision);
         UpdateActions();
@@ -71,6 +74,7 @@ public sealed partial class PlayerPage : Page
         PlayButton.IsEnabled = playing ? controls?.IsPauseEnabled == true : controls?.IsPlayEnabled == true;
         Prev.IsEnabled = controls?.IsPreviousEnabled == true;
         Next.IsEnabled = controls?.IsNextEnabled == true;
+        Seek.IsEnabled = Position.IsEnabled = controls?.IsPlaybackPositionEnabled == true;
         // Capabilities
     }
 
@@ -164,8 +168,24 @@ public sealed partial class PlayerPage : Page
                 elapsed += (DateTimeOffset.UtcNow - timeline.LastUpdatedTime) * (info.PlaybackRate ?? 1);
             elapsed = TimeSpan.FromTicks(Math.Clamp(elapsed.Ticks, 0, length.Ticks));
             Clock.Text = $"{Stamp(elapsed)}   /   {Stamp(length)}";
+            if (_seeking) { Clock.Text = "目标 " + Stamp(length * (Position.Value / 100)); return; }
+            _autoPosition = true;
             Position.Value = 100 * elapsed.TotalSeconds / length.TotalSeconds;
+            _autoPosition = false;
         }
         catch { Clock.Text = "会话不可用"; }
+    }
+
+    private bool _seeking, _autoPosition;
+    private async void Seek_Click(object sender, RoutedEventArgs e)
+    {
+        await Command(async s =>
+        {
+            var line = s.GetTimelineProperties();
+            if (line.MaxSeekTime <= line.MinSeekTime) return false;
+            var time = line.StartTime + (line.EndTime - line.StartTime) * (Position.Value / 100);
+            return await s.TryChangePlaybackPositionAsync(Math.Clamp(time.Ticks, line.MinSeekTime.Ticks, line.MaxSeekTime.Ticks));
+        });
+        _seeking = false;
     }
 }
