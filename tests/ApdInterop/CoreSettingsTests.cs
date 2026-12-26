@@ -57,5 +57,15 @@ internal static class CoreSettingsTests
             Equal(true, (info with { Bound = true }).Summary.Contains("锁定地址"));
             Equal(false, info.Summary.Contains("Token"));
         });
+        check("Recovery refuses stale or incomplete operations without touching the registry", () =>
+        {
+            foreach (var sample in new[] { "null", "{}", """{"Error":-14}""", """{"Token":1,"Theme":"blue"}""" })
+            {
+                bool rejected = false;
+                try { SettingsPreview.Parse(sample); } catch (IOException) { rejected = true; }
+                Equal(true, rejected);
+            }
+            Equal(-12, Native.apd_decide_settings(0, 0));
+        });
     }
 }
