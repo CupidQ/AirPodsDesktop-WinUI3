@@ -24,7 +24,11 @@ public sealed partial class DevicePage
         if (charging) MotionFx.Fade(meter, .6f);
         meter.Stroke = (Brush)Application.Current.Resources[charging || value == 100 ? "PowerOkBrush" : value <= 20 ? "PowerLowBrush" : "BrandBrush"];
         const double circumference = Math.PI * 86 / 6;
-        meter.StrokeDashArray = new DoubleCollection { circumference * value / 100d, circumference + 1 };
+        var length = circumference * value / 100d;
+        // Round caps project half a stroke beyond each end of an open dash.
+        meter.StrokeDashArray = value == 100 ? new DoubleCollection() :
+            new DoubleCollection { Math.Max(.01, length - 1), circumference + 1 };
+        meter.StrokeDashOffset = value == 100 ? 0 : -.5;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(meter, $"{label}电量 {value}%");
     }
 }
