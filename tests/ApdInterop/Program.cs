@@ -437,6 +437,16 @@ try
         Equal(31, ToolIndex.Filter(tools, ToolIndex.All, "", [], [], false, false).Length);
         Equal("测试 27", ToolIndex.Filter(tools, ToolIndex.Common, "27", [], [], false, false).Single().Name);
     });
+    Check("Favorites and recently used tools ignore missing and duplicate keys", () =>
+    {
+        Tool a = TestTool("A"), b = TestTool("B"), c = TestTool("C");
+        var result = ToolIndex.Filter([a, b, c], ToolIndex.Pinned, "", [b.Key, "missing", b.Key, a.Key], [], false, false);
+        Equal(2, result.Length);
+        Equal(b, result.First());
+        Equal(a, result.Last());
+        Equal(c, ToolIndex.Filter([a, b, c], ToolIndex.Recent, "", [b.Key], [c.Key, a.Key], false, false).First());
+        Equal(b, ToolIndex.Filter([a, b, c], "设备", "", [b.Key], [], false, false).First());
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

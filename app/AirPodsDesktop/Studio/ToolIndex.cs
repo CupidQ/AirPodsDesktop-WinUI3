@@ -29,6 +29,8 @@ internal static class ToolIndex
             Recent => Ordered(source, recent),
             _ => source.Where(t => t.Group == section)
         };
+        if (section is not (Pinned or Recent or Common))
+            source = source.OrderByDescending(t => pins.Contains(t.Key));
         if (terms.Length != 0)
             source = source.Where(tool => terms.All(term =>
                 tool.Key.Contains(term, StringComparison.OrdinalIgnoreCase) ||
