@@ -37,4 +37,30 @@ public sealed partial class StylePage
         catch (Exception) { TransferStatus.Text = "导出失败，请检查文件夹权限与可用空间。"; }
         finally { ExportLayout.IsEnabled = true; }
     }
+
+    private async void ImportLayout_Click(object sender, RoutedEventArgs args)
+    {
+        if (App.Options.Profiles.Length >= 24) { TransferStatus.Text = "最多保留 24 套方案，请先移除一套。"; return; }
+        ImportLayout.IsEnabled = false;
+        try
+        {
+            var picker = new FileOpenPicker();
+            AttachPicker(picker);
+            picker.FileTypeFilter.Add(".json");
+            var file = await picker.PickSingleFileAsync();
+            if (file == null || !IsLoaded) { TransferStatus.Text = "已取消导入。"; return; }
+            AppearanceProfile layout;
+            using (var input = await file.OpenStreamForReadAsync())
+                layout = await LayoutTransfer.ReadAsync(input);
+            if (!IsLoaded) return;
+            string name = LayoutTransfer.AvailableName(layout.Name, App.Options.Profiles);
+            if (!await ConfirmSettings($"加入布局“{name}”？", "加入后可手动应用，当前外观不变。") || !IsLoaded) return;
+            var copy = layout with { Name = name };
+            TransferStatus.Text = Store([.. App.Options.Profiles, copy], name, "已导入") ?
+                $"已加入“{name}”，当前外观未更改。" : "无法保存布局，请检查设置。";
+        }
+        catch (InvalidDataException ex) { TransferStatus.Text = ex.Message; }
+        catch (Exception) { TransferStatus.Text = "导入失败，请检查文件类型与读取权限。"; }
+        finally { ImportLayout.IsEnabled = true; }
+    }
 }
