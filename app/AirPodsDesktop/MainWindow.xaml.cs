@@ -446,6 +446,7 @@ public sealed partial class MainWindow : Window
         MiniPin.IsChecked = PinWindow.IsChecked;
     }
 
+    private PointInt32 _restorePosition;
     private SizeInt32? _restoreSize;
     private void Compact_Click(object sender, RoutedEventArgs e) => ToggleMini();
     private void ToggleMini()
@@ -459,12 +460,14 @@ public sealed partial class MainWindow : Window
             MiniPanel.Visibility = Visibility.Collapsed;
             NavView.Visibility = Visibility.Visible;
             AppWindow.Resize(size);
+            AppWindow.Move(_restorePosition);
             MotionFx.Arrive(NavView, y: 10);
             return;
         }
         if (presenter.State == OverlappedPresenterState.Maximized) presenter.Restore();
         _miniMode = _nextMiniMode ?? Math.Clamp(App.Options.MiniView, 0, 3);
         _nextMiniMode = null;
+        _restorePosition = AppWindow.Position;
         _restoreSize = AppWindow.Size;
         NavView.Visibility = Visibility.Collapsed;
         OpenMini();
