@@ -19,6 +19,11 @@ public sealed partial class VolumePanel : UserControl
     {
         _volume = volume;
         InitializeComponent();
+        if (!Studio.Catalog.Enabled("mixer"))
+        {
+            Role.Items.RemoveAt(3);
+            Role.Items.RemoveAt(2);
+        }
         Loaded += async (_, _) =>
         {
             _lifetime = new CancellationTokenSource();
@@ -30,6 +35,7 @@ public sealed partial class VolumePanel : UserControl
             _lifetime?.Cancel();
             _lifetime?.Dispose();
             _lifetime = null;
+            ClearMixer();
             _undo = null;
             _device = null;
         };
@@ -46,6 +52,11 @@ public sealed partial class VolumePanel : UserControl
         SetBusy(true);
         try
         {
+            if (_perApplication && edit == null)
+            {
+                await ReadMixerAsync(token);
+                return;
+            }
             var result = await _volume.ExecuteAsync(edit ?? new(_role), token);
             if (token.IsCancellationRequested) return;
             _device = result.Device;
@@ -82,7 +93,7 @@ public sealed partial class VolumePanel : UserControl
     {
         Refresh.IsEnabled = !busy;
         if (busy) Status.Text = "正在核对音频输出…";
-        Role.IsEnabled = !busy;
+        Role.IsEnabled = Applications.IsEnabled = !busy;
         Mute.IsEnabled = !busy;
         Preview.IsEnabled = !busy;
         Apply.IsEnabled = !busy && _device != null && (int)Preview.Value != _device.Stamp.Level;
@@ -107,7 +118,10 @@ public sealed partial class VolumePanel : UserControl
     {
         if (!IsLoaded || Role.SelectedIndex < 0 || _busy) return;
         _undo = null;
-        _role = Role.SelectedIndex;
+        _role = Role.SelectedIndex % 2;
+        _perApplication = Role.SelectedIndex >= 2;
+        MixerPicker.Visibility = _perApplication ? Visibility.Visible : Visibility.Collapsed;
+        ClearMixer();
         _device = null;
         Controls.Visibility = Visibility.Collapsed;
         Capabilities.Visibility = Visibility.Collapsed;

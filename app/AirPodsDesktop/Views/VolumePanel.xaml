@@ -8,7 +8,14 @@
                       AutomationProperties.Name="要调整的输出" HorizontalAlignment="Stretch">
                 <ComboBoxItem Content="媒体播放"/>
                 <ComboBoxItem Content="通话输出"/>
+                <ComboBoxItem Content="应用 · 媒体输出"/>
+                <ComboBoxItem Content="应用 · 通话输出"/>
             </ComboBox>
+            <StackPanel x:Name="MixerPicker" Visibility="Collapsed" Spacing="6">
+                <ComboBox x:Name="Applications" PlaceholderText="选择应用" HorizontalAlignment="Stretch"
+                          SelectionChanged="Application_Changed" AutomationProperties.Name="应用音频会话"/>
+                <TextBlock x:Name="MixerInfo" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}"/>
+            </StackPanel>
             <TextBlock x:Name="Destination" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
             <TextBlock x:Name="Capabilities" Style="{StaticResource SecondaryTextStyle}" Visibility="Collapsed"/>
             <ProgressBar x:Name="Reading" IsIndeterminate="True" AutomationProperties.Name="正在读取输出"/>

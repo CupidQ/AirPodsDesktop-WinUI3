@@ -35,6 +35,7 @@ internal static partial class Catalog
         new("commands", "快速命令", "Ctrl+Shift+P 按名称查找页面与操作。本次运行保留最近选项，停用后清空。"),
         new("setup", "连接向导", "按需检查蓝牙、配对、广播和音频输出。不会安装驱动或替你配对。"),
         new("volume", "系统音量", "按需读取 Windows 输出和静音信息。面板关闭后停止读取，不保存设备标识。"),
+        new("mixer", "应用混音器", "在系统音量中按需查看当前音频会话，仅调整选定应用。关闭面板即清空列表。"),
     ];
 
     public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);
