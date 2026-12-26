@@ -603,4 +603,33 @@ mod tests {
             .on_advertisement(make_packet(true, 7, 8, true), 0xAA, -70)
             .is_none());
     }
+
+    #[test]
+    fn check_filter_precedence_and_unchanged_packets() {
+        let m = Manager::new();
+        let packet = || make_packet(true, 9, 8, true);
+        m.set_bound_address(1);
+        m.set_rssi_min(-70);
+        assert!(m.sample().is_none());
+        m.sample_broadcasts(true);
+        m.note_other_service();
+        m.on_advertisement(packet(), 2, -99);
+        m.on_advertisement(packet(), 1, -80);
+        m.on_advertisement(packet(), 1, -72);
+        assert!(m.current_state().is_none());
+        let raw = m.sample().unwrap();
+        assert_eq!(
+            (raw.other, raw.outside, raw.weak, raw.strongest_weak),
+            (1, 1, 2, -72)
+        );
+        assert_eq!(raw.since_match, -1);
+        assert!(m.on_advertisement(packet(), 1, -70).is_some());
+        assert!(m.on_advertisement(packet(), 1, -70).is_none());
+        let hit = m.sample().unwrap();
+        assert_eq!((hit.changed, hit.repeated), (1, 1));
+        assert!(hit.since_match >= 0);
+        m.sample_broadcasts(false);
+        assert!(m.sample().is_none());
+        assert_eq!(m.current_address(), Some(1));
+    }
 }
