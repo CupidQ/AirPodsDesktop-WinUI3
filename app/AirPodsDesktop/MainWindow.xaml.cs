@@ -223,6 +223,7 @@ public sealed partial class MainWindow : Window
     private DateTimeOffset _hideNotice;
     private void Notify(string title, string detail)
     {
+        if (App.Options.QuietNight && DateTime.Now.Hour is >= 22 or < 8) return;
         if ((!AppWindow.IsVisible || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
             && _tray.Notify(title, detail)) return;
         BatteryNotice.Title = title;

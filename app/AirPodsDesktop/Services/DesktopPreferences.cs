@@ -9,6 +9,7 @@ internal sealed record DesktopPreferences
     public int LowThreshold { get; init; } = 20;
     public bool CaseAlert { get; init; } = true;
     public bool FullAlert { get; init; }
+    public bool QuietNight { get; init; }
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;
