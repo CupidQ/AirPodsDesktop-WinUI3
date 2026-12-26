@@ -52,5 +52,19 @@ internal static class PreviewTests
             Equal(true, first.Result == null);
             Equal(current, cache.Cached(source, 2, true, Environment.TickCount64)!);
         });
+        check("Thirty visible progress updates reuse one observed title and no calls after shielding", () =>
+        {
+            var preview = new MediaPreview();
+            var source = new object();
+            int calls = 0;
+            Task<MediaCaption> Load(CancellationToken _) { calls++; return Task.FromResult(new MediaCaption("a", "b")); }
+            for (int i = 0; i < 30; i++)
+                Equal("a", preview.ReadAsync(source, 4, true, Load, () => true).Result!.Title);
+            Equal(1, calls);
+            Equal(true, preview.ReadAsync(source, 4, true, Load, () => false).Result == null);
+            Equal(1, calls);
+            Equal("a", preview.ReadAsync(source, 5, true, Load, () => true).Result!.Title);
+            Equal(2, calls);
+        });
     }
 }
