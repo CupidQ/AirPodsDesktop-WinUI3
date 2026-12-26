@@ -24,6 +24,10 @@ public sealed partial class SleepEditor : UserControl
 
     private void Schedule_Click(object sender, RoutedEventArgs e)
     {
-        if (Schedule.IsEnabled) Selected?.Invoke((int)Minutes.Value, false);
+        if (Schedule.IsEnabled) Selected?.Invoke((int)Minutes.Value, Follow.IsChecked == true);
     }
+
+    private void Follow_Click(object sender, RoutedEventArgs e) =>
+        Scope.Text = Follow.IsChecked == true ? "到时暂停 Windows 选中的播放器，即使它是另一个应用。" :
+            "只暂停设置时的播放器。切换播放源后，其他应用不会受到影响。";
 }

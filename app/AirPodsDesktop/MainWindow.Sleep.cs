@@ -27,7 +27,7 @@ public sealed partial class MainWindow
         if (revision != _sleepGeneration || _exiting) return;
         _sleepPending = false;
         if (!follow && target == null)
-            ShowSettingsError("请先开始播放，再设置定时。");
+            ShowSettingsError("请先开始播放，或在自定义定时中选择跟随系统播放源。");
         else _sleep = SleepPlan.Start(minutes, Environment.TickCount64, target);
         UpdateSleepControls();
     }
