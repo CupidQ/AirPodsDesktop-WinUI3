@@ -16,6 +16,8 @@ internal sealed class EarPlayback
     private object? _paused;
     private int _generation;
 
+    private long _pausedAt;
+
     public void Reset()
     {
         _generation++;
@@ -30,12 +32,13 @@ internal sealed class EarPlayback
         if (player == null) return;
         if (worn)
         {
-            if (ReferenceEquals(paused, player.Identity) && player.Paused)
+            if (ReferenceEquals(paused, player.Identity) && Environment.TickCount64 - _pausedAt <= 120_000 && player.Paused)
                 await player.SendAsync(PlayerCommand.Play);
         }
         else if (player.Playing && await player.SendAsync(PlayerCommand.Pause) && generation == _generation)
         {
             _paused = player.Identity;
+            _pausedAt = Environment.TickCount64;
         }
     }
 }

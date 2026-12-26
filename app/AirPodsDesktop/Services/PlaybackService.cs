@@ -24,6 +24,7 @@ internal sealed class PlaybackService
     private readonly EarPlayback _ears = new();
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
     private bool? _worn;
+    private uint? _model;
     private int _revision;
 
     private async Task<Session?> CurrentAsync()
@@ -42,6 +43,7 @@ internal sealed class PlaybackService
     public void Observe(DeviceInfo? state, bool enabled)
     {
         if (!enabled || state == null) { Reset(); return; }
+        if (_model != state.Model) { Reset(); _model = state.Model; }
         bool worn = state.IsBothInEar;
         if (_worn == worn) return;
         var previous = _worn;
@@ -51,6 +53,8 @@ internal sealed class PlaybackService
 
     private async Task ChangeAsync(bool worn, int revision)
     {
+        await Task.Delay(650);
+        if (revision != _revision) return;
         await _gate.WaitAsync();
         try
         {
