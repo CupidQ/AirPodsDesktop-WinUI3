@@ -13,6 +13,7 @@ public sealed unsafe class CoreBridge : IDisposable
 
     private Native.ApdEventCallback? _callback;
     private bool _startPending;
+    private bool _stopPending;
     private int _filterRevision;
     private bool _started;
     private Microsoft.UI.Dispatching.DispatcherQueue? _dispatcher;
@@ -68,6 +69,8 @@ public sealed unsafe class CoreBridge : IDisposable
 
     public void StopScanner()
     {
+        if (_stopPending || (_started && !IsScannerRunning && !_startPending)) return;
+        _stopPending = true;
         var rc = Native.apd_stop_scanner();
         Log.Information("stop_scanner → {Rc}", rc);
     }
@@ -76,7 +79,7 @@ public sealed unsafe class CoreBridge : IDisposable
 
     public DeviceInfo? GetState()
     {
-        if (!IsScannerRunning) return null;
+        if (!IsScannerRunning || _stopPending) return null;
         unsafe
         {
             Native.ApdDeviceState st;
@@ -183,7 +186,7 @@ public sealed unsafe class CoreBridge : IDisposable
         {
             if (filterRevision != _filterRevision && evt is not (Native.ApdEvent.ScannerStarted
                 or Native.ApdEvent.ScannerStopped)) return;
-            if (!IsScannerRunning && evt is Native.ApdEvent.StateUpdated or Native.ApdEvent.LidToggled
+            if ((!IsScannerRunning || _stopPending) && evt is Native.ApdEvent.StateUpdated or Native.ApdEvent.LidToggled
                 or Native.ApdEvent.BothInEar or Native.ApdEvent.LowBattery) return;
             switch (evt)
             {
@@ -209,6 +212,7 @@ public sealed unsafe class CoreBridge : IDisposable
                     ScannerStatusChanged?.Invoke(this, true);
                     break;
                 case Native.ApdEvent.ScannerStopped:
+                    _stopPending = false;
                     _startPending = false;
                     ScanStatus = new(aux);
                     IsScannerRunning = false;
