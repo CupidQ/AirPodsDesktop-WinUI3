@@ -83,7 +83,19 @@ public sealed partial class ComponentsPage
         if (m.Samples) body.Children.Add(new TextBlock { Text = "使用共享采样", FontSize = 12 });
         if (m.Pins > 0) body.Children.Add(new TextBlock { Text = $"{m.Pins} 项收藏" + (m.Enabled ? "" : "已暂时隐藏") });
         foreach (var id in m.Missing)
-            body.Children.Add(new TextBlock { Text = "需先启用 " + Catalog.Modules.First(item => item.Id == id).Name });
+        {
+            var parent = Catalog.Modules.First(item => item.Id == id);
+            var follow = new HyperlinkButton { Content = $"查看依赖项 · {parent.Name}" };
+            follow.Click += (_, _) =>
+            {
+                _expanded.Add(parent.Category);
+                StateFilter.SelectedIndex = 0;
+                Find.Text = parent.Name;
+                _focusId = parent.Id;
+                Render();
+            };
+            body.Children.Add(follow);
+        }
         if (m.Enabled && m.Tools != null)
         {
             var open = new HyperlinkButton { Content = "浏览工具" };
