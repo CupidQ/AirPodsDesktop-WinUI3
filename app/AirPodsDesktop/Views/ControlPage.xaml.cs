@@ -85,6 +85,7 @@ public sealed partial class ControlPage : Page
             ModeText.Text = state.Phase == "connected" && state.Device != null ?
                 "听音模式  ·  " + state.Device.Name : "听音模式";
             ShowMode(state.ListeningMode);
+            RestoreMode.Content = _previousMode.HasValue ? "切回" + ModeName(_previousMode) : "暂无上一模式";
             ConversationCheck.IsChecked = state.ConversationAwareness;
             OneEarCheck.IsChecked = state.OneEarAnc;
             DuckCheck.IsChecked = state.DuckEnabled;
