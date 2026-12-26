@@ -12,8 +12,14 @@ public sealed partial class PlayerPage
     {
         try
         {
+            var old = _timeline;
             _timeline = WindowsTimeline.Read(Current);
             if (!_timeline.Available) { ClearProgress("暂无进度"); return; }
+            if (_seeking && old.Available && (old.Start != _timeline.Start || old.Duration != _timeline.Duration))
+            {
+                _seeking = false;
+                Message.Text = "可播放范围已改变，请重新选择位置。";
+            }
             var elapsed = _timeline.Position;
             var length = _timeline.Duration;
             _moment = elapsed;

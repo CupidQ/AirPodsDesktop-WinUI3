@@ -68,6 +68,7 @@ public sealed partial class PlayerPage
         await Command(async session =>
         {
             var latest = WindowsTimeline.Read(session);
+            if (latest.Start != _timeline.Start || latest.Duration != _timeline.Duration) return false;
             if (latest.SeekTo(value) is not { } ticks) return false;
             _seeking = false;
             var origin = latest.Position;
