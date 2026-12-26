@@ -9,6 +9,7 @@ public sealed partial class BatteryPage
     private void ShowAlertOptions()
     {
         var limits = BatteryAlerts.Limits(App.Options);
+        AlertSample.Text = "";
         AlertDisabled.Visibility = ManageAlerts.Visibility = Studio.Catalog.Enabled("notices") ?
             Visibility.Collapsed : Visibility.Visible;
         if (_loading)
@@ -70,4 +71,12 @@ public sealed partial class BatteryPage
 
     private void ManageAlerts_Click(object sender, RoutedEventArgs e) =>
         (App.MainWindow as MainWindow)?.SelectPage("Components");
+
+    private void TryAlert_Click(object sender, RoutedEventArgs e)
+    {
+        var demo = new DeviceInfo(0, "示例", new(10, false, true), new(20, false, false), new(30, false, false, false), -50);
+        var text = new BatteryAlerts().Check(demo, App.Options);
+        AlertSample.Text = "示例 · 左耳佩戴 10%，右耳取下 20%，盒 30%\n" +
+            (text == null ? "没有部件触发低电量线" : $"触发部件  ·  {text}") + "\n只模拟阈值，不发送通知。";
+    }
 }
