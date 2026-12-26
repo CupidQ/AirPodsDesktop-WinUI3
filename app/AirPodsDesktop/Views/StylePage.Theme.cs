@@ -34,4 +34,21 @@ public sealed partial class StylePage
             _themes.Add((button, mark));
         }
     }
+
+    private void UpdateThemeChoices()
+    {
+        string saved = App.Core.GetTheme();
+        string selected = _trial.Pending ?? saved;
+        foreach (var (button, indicator) in _themes)
+        {
+            bool current = (string)button.Tag == selected;
+            indicator.Opacity = current ? 1 : 0;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(button,
+                current ? _trial.Active ? "正在预览" : "当前主题" : "");
+        }
+        ThemeHint.Text = _trial.Active ? "仅预览。离开页面或按 Esc 可恢复原主题。" :
+            selected == "system"
+            ? ActualTheme == ElementTheme.Dark ? "跟随 Windows · 当前为深色" : "跟随 Windows · 当前为浅色"
+            : "可试用其他主题，确认后才保存。";
+    }
 }
