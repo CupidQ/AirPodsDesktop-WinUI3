@@ -92,6 +92,7 @@ public sealed partial class DevicePage : Page
 
     private void OnSettings(object? sender, AppSettings settings)
     {
+        if (_filters != (settings.RssiMin, settings.BoundDeviceAddress)) ClearDiagnosis();
         UpdateActions();
         if (_renderedState == null) ShowReadings(false);
     }

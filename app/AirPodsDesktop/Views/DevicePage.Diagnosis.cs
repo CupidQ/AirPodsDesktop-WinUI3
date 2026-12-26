@@ -8,6 +8,7 @@ public sealed partial class DevicePage
 {
 
     private DispatcherTimer? _sampleTimer;
+    private (short Minimum, ulong Bound) _filters;
 
     private void CheckBroadcasts_Click(object sender, RoutedEventArgs e)
     {
@@ -15,6 +16,8 @@ public sealed partial class DevicePage
         if (_sampleTimer?.IsEnabled == true) { ClearDiagnosis(); return; }
         CheckBroadcasts.Content = "结束检查并清除";
         Native.apd_sample_broadcasts(1);
+        var settings = App.Core.GetSettings();
+        _filters = (settings.RssiMin, settings.BoundDeviceAddress);
         Diagnosis.Visibility = Visibility.Visible;
         if (_sampleTimer == null)
         {
@@ -50,6 +53,7 @@ public sealed partial class DevicePage
         if (Diagnosis.Visibility != Visibility.Visible) return;
         _sampleTimer?.Stop();
         Native.apd_sample_broadcasts(0);
+        _filters = default;
         Diagnosis.Visibility = Visibility.Collapsed;
         Finding.Text = SampleCounts.Text = ElapsedCheck.Text = "";
         CheckBroadcasts.Content = "检查 30 秒广播";
