@@ -30,6 +30,7 @@ internal static partial class Catalog
         yield return new(group, "设备管理入口", "打开已连接设备设置检查重复配对", () => LaunchSettings("connecteddevices"), ReadOnly: false);
         yield return new(group, "会议前检查", "集中核对通话输入、播放端点与佩戴状态", async () => {var state=App.Core.GetState();return $"输出 {await Route(true,true)}\n输入 {await Route(false,true)}\n"+(state==null?"未收到耳机广播":state.IsAnyInEar?"当前已佩戴":"尚未佩戴");});
         yield return new(group, "媒体静音排查", "比对是否发现耳机、默认播放端点及其启用状态", async () => {var output=(await AudioDevices(true)).FirstOrDefault(d=>d.Id==Endpoint(true,false));return output==null?"没有默认播放端点，请检查连接。":!output.IsEnabled?"默认输出被禁用。":App.Core.GetState()!=null&&!IsHeadsetName(output.Name)?$"收到耳机广播，系统仍默认输出到 {output.Name}。名称匹配仅供参考。":$"输出 {output.Name} 可用，请继续检查播放器音量及单独路由。";});
+        yield return new(group, "路由快照对比", "保存上一次系统四种路由并仅展示变化，退出清空", async () => {var current=new[]{await Route(true,false),await Route(true,true),await Route(false,false),await Route(false,true)};var old=_routes;_routes=current;if(old==null)return "已记录本次路由，再次运行可比较变化。";string[] roles=["播放","通话输出","录音","通话输入"];var diffs=Enumerable.Range(0,4).Where(i=>current[i]!=old[i]).Select(i=>$"{roles[i]}  {old[i]} → {current[i]}").ToArray();return diffs.Length==0?"路由未变化":string.Join("\n",diffs);}, ReadOnly: false);
     }
 
     private static async Task<DeviceInformation[]> AudioDevices(bool output) =>
