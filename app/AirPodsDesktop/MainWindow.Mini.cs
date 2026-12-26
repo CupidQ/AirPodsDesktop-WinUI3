@@ -44,6 +44,7 @@ public sealed partial class MainWindow
     {
         if (_restoreSize == null) return;
         if (_miniMode == 3) return;
+        if (_miniMode == 1) return;
         if (_miniMode == 2) { MiniFocusTick(); return; }
         MiniHeading.Text = _stripInfo is not { } info ? App.Core.IsScannerRunning ? "正在寻找耳机" : "扫描已暂停"
             : info.IsBothInEar ? "双耳佩戴中" : info.Left.IsInEar ? "左耳佩戴中" : info.Right.IsInEar ? "右耳佩戴中"
@@ -74,6 +75,11 @@ public sealed partial class MainWindow
                 MiniCells.Children.Add(tile);
             }
         }
+        var left = App.Options.InvertEars ? 1 : 0;
+        Grid.SetColumn(_miniCells[0], left);
+        Grid.SetColumn(_miniCells[1], 1 - left);
+        for (int i = 0; i < 3; i++)
+            _miniCells[i].TabIndex = Grid.GetColumn(_miniCells[i]);
         bool same = _miniDevice == info.Model;
         _miniDevice = info.Model;
         _miniCells[0].Show(BatteryReading.Left(info), same);
