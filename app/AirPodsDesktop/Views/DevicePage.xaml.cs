@@ -133,6 +133,11 @@ public sealed partial class DevicePage : Page
             BindDeviceButton.IsEnabled = true;
         }
         _renderedScannerRunning = running;
+        if (previous != null && previous.Case.IsLidOpened != info.Case.IsLidOpened)
+        {
+            MotionFx.Arrive(LidText, y: info.Case.IsLidOpened ? 6 : -6);
+            MotionFx.Pop(CaseTile, info.Case.IsLidOpened ? 1.035f : .976f);
+        }
         if (previous?.ModelName != info.ModelName) ModelText.Text = info.ModelName;
 
         if (previous?.Left.Percent != info.Left.Percent)
