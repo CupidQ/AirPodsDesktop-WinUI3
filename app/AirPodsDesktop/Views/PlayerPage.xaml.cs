@@ -30,6 +30,7 @@ public sealed partial class PlayerPage : Page
         _private = !App.Media.ShowByDefault;
         Privacy.Content = _private ? "显示曲目信息" : "隐藏曲目信息";
         Privacy.IsEnabled = App.Media.CanReveal;
+        if (_private) ToolTipService.SetToolTip(Privacy, "仅在本页显示曲目与书签");
         Privacy.Visibility = Privacy.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
         Sleeve.Shadow = new Microsoft.UI.Xaml.Media.ThemeShadow();
         Sleeve.Translation = new System.Numerics.Vector3(0, 0, 18);

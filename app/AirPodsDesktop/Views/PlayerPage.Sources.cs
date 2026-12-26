@@ -215,6 +215,9 @@ public sealed partial class PlayerPage
         _refreshId++;
         Subscribe(null);
         Current = _systemSource = null;
+        TrackName.Text = Artist.Text = Chapter.Text = "";
+        Message.Text = "";
+        ToolTipService.SetToolTip(Sources, null);
         SetCopyable();
         _commandId++;
         _busy = false;
