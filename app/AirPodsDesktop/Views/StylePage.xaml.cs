@@ -39,6 +39,8 @@ public sealed partial class StylePage : Page
         MatchCount.Text = matches.Length == 0 ? "没有匹配项" : $"{matches.Length} 项设置";
         bool filtering = terms.Length != 0 || ModifiedOnly.IsChecked == true;
         ResetSearch.Visibility = filtering ? Visibility.Visible : Visibility.Collapsed;
+        DefaultAction.Visibility = filtering ? Visibility.Collapsed : Visibility.Visible;
+        if (App.Preferences.Status != PreferenceStore.State.Ready) Recovery.StartBringIntoView();
         Recovery.Visibility = !filtering || App.Preferences.Status != PreferenceStore.State.Ready ? Visibility.Visible : Visibility.Collapsed;
         Presets.Visibility = !filtering && Studio.Catalog.Enabled("profiles") ? Visibility.Visible : Visibility.Collapsed;
         MotionDemo.Visibility = matches.Any(o => o.Section == "动画") ? Visibility.Visible : Visibility.Collapsed;

@@ -14,18 +14,7 @@
             </Grid>
             <HyperlinkButton x:Name="ResetSearch" Content="显示全部设置" Visibility="Collapsed" Click="ResetSearch_Click"/>
             <InfoBar x:Name="Problem" Severity="Error" />
-            <Expander x:Name="Recovery" Header="本地设置与恢复" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                <StackPanel Spacing="10">
-                    <TextBlock x:Name="SettingsStatus" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
-                    <TextBlock x:Name="RestoreDate" TextWrapping="Wrap"/>
-                    <TextBlock Text="只保留一个手动恢复点。包含桌面偏好、布局名称和收藏。不含耳机绑定、听音记录或曲目。" Style="{StaticResource SecondaryTextStyle}"/>
-                    <Button x:Name="SaveRestore" Content="创建恢复点" Click="SaveRestore_Click" />
-                    <Button x:Name="UseRestore" Content="预览并恢复" Click="UseRestore_Click" />
-                    <Button x:Name="DeleteRestore" Content="删除恢复点" Click="DeleteRestore_Click" />
-                    <Button x:Name="RepairSettings" Content="保留损坏文件并重置" Click="RepairSettings_Click" Visibility="Collapsed"/>
-                    <Button x:Name="ReloadSettings" Content="重新载入本地设置" Click="ReloadSettings_Click" />
-                </StackPanel>
-            </Expander>
+            <StackPanel x:Name="Sections" Spacing="8"/>
             <Expander x:Name="MotionDemo" Header="动画与预览" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="10">
                     <Border x:Name="DemoCard" CornerRadius="16" Background="{ThemeResource HeroBrush}" Padding="18">
@@ -100,7 +89,19 @@
                     <!-- Presets -->
                 </StackPanel>
             </Expander>
-            <Button Content="恢复默认外观">
+            <Expander x:Name="Recovery" Header="本地设置与恢复" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="10">
+                    <TextBlock x:Name="SettingsStatus" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                    <TextBlock x:Name="RestoreDate" TextWrapping="Wrap"/>
+                    <TextBlock Text="只保留一个手动恢复点。包含桌面偏好、布局名称和收藏。不含耳机绑定、听音记录或曲目。" Style="{StaticResource SecondaryTextStyle}"/>
+                    <Button x:Name="SaveRestore" Content="创建恢复点" Click="SaveRestore_Click" />
+                    <Button x:Name="UseRestore" Content="预览并恢复" Click="UseRestore_Click" />
+                    <Button x:Name="DeleteRestore" Content="删除恢复点" Click="DeleteRestore_Click" />
+                    <Button x:Name="RepairSettings" Content="保留损坏文件并重置" Click="RepairSettings_Click" Visibility="Collapsed"/>
+                    <Button x:Name="ReloadSettings" Content="重新载入本地设置" Click="ReloadSettings_Click" />
+                </StackPanel>
+            </Expander>
+            <Button x:Name="DefaultAction" Content="恢复默认外观">
                 <Button.Flyout>
                     <Flyout x:Name="ResetFlyout">
                         <StackPanel Spacing="10">
@@ -110,7 +111,6 @@
                     </Flyout>
                 </Button.Flyout>
             </Button>
-            <StackPanel x:Name="Sections" Spacing="12"/>
         </StackPanel>
     </ScrollViewer>
 </Page>
