@@ -58,7 +58,7 @@ public sealed partial class BatteryCell : UserControl
             NativeGauge.Value = value.Known ? value.Percent : 0;
             DrawMeter(Meter, NativeGauge, value.Percent, value.Name, value.Charging);
         }
-        if (before is not { } old) return;
+        if (before is not { } old || (_compact && App.Options.StaticMini)) return;
         AnimateLevel(old.Percent, value.Percent, Caption, App.Options.NativeMeter ? NativeGauge : Meter);
         if (old.LidOpen != value.LidOpen && !App.Options.StaticBattery)
         {
@@ -76,13 +76,13 @@ public sealed partial class BatteryCell : UserControl
         MotionFx.Arrive(caption, y: next > old ? 7 : -7);
     }
 
-    private static void Charging(Border bolt, bool on)
+    private void Charging(Border bolt, bool on)
     {
         bolt.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
-        if (on && !App.Options.StaticBattery) MotionFx.Arrive(bolt, y: 7, alpha: 0);
+        if (on && !App.Options.StaticBattery && (!_compact || !App.Options.StaticMini)) MotionFx.Arrive(bolt, y: 7, alpha: 0);
     }
 
-    private static void DrawMeter(Ellipse meter, ProgressRing system, int percent, string label, bool charging)
+    private void DrawMeter(Ellipse meter, ProgressRing system, int percent, string label, bool charging)
     {
         var value = Math.Clamp(percent, 0, 100);
         if (App.Options.NativeMeter)
@@ -94,7 +94,7 @@ public sealed partial class BatteryCell : UserControl
         system.Visibility = Visibility.Collapsed;
         meter.Visibility = percent is > 0 and <= 100 ? Visibility.Visible : Visibility.Collapsed;
         if (meter.Visibility == Visibility.Collapsed) return;
-        if (charging && !App.Options.StaticBattery) MotionFx.Fade(meter, .6f);
+        if (charging && !App.Options.StaticBattery && (!_compact || !App.Options.StaticMini)) MotionFx.Fade(meter, .6f);
         const double circumference = Math.PI * 86 / 6;
         var length = circumference * value / 100d;
         // Round caps project half a stroke beyond each end of an open dash.
