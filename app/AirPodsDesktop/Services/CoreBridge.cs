@@ -25,6 +25,7 @@ public sealed unsafe class CoreBridge : IDisposable
     public event EventHandler? Lost;
     public event EventHandler? ScannerFailed;
     internal event Action? ScanRequested;
+    internal bool Rebinding { get; private set; }
     public event EventHandler? Disconnected;
     public event EventHandler<bool>? ScannerStatusChanged; // true = started
     public event EventHandler<DeviceInfo?>? LowBattery;
@@ -106,7 +107,7 @@ public sealed unsafe class CoreBridge : IDisposable
     public void SetSettings(AppSettings s)
     {
         var previous = GetSettings();
-        if (previous.BoundDeviceAddress != s.BoundDeviceAddress) _filterRevision++;
+        var rebinding = previous.BoundDeviceAddress != s.BoundDeviceAddress;
         if (previous.AutoStart != s.AutoStart) StartupService.SetEnabled(s.AutoStart);
         unsafe
         {
@@ -120,6 +121,16 @@ public sealed unsafe class CoreBridge : IDisposable
                 ShowPopupOnConnect = (byte)(s.ShowPopupOnConnect ? 1 : 0),
             };
             Native.apd_set_settings(n);
+            // Native drops any cached snapshot on rebind. Invalidate older queued work
+            // after the atomic update, then read back the new state in case it arrived.
+            if (rebinding)
+            {
+                System.Threading.Interlocked.Increment(ref _filterRevision);
+                Rebinding = true;
+                try { Lost?.Invoke(this, EventArgs.Empty); }
+                finally { Rebinding = false; }
+                if (GetState() is { } device) StateUpdated?.Invoke(this, device);
+            }
         }
         SettingsChanged?.Invoke(this, s);
     }
