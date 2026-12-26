@@ -15,6 +15,7 @@ public sealed partial class StylePage : Page
     public StylePage()
     {
         InitializeComponent();
+        CreateThemeChoices();
         TransferArea.Collapsed += (_, _) => IncludeName.IsChecked = false;
         MotionDemo.Expanding += (_, _) => LoadMotionEditors();
         MotionDemo.Collapsed += (_, _) => MotionControls.Children.Clear();

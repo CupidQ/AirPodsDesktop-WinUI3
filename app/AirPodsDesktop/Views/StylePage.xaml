@@ -14,6 +14,13 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            <StackPanel x:Name="ThemeChoices" Spacing="10">
+                <Grid x:Name="ThemeRow" ColumnSpacing="10" RowSpacing="6">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                </Grid>
+                <TextBlock x:Name="ThemeHint" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
             <TextBox x:Name="FindOption" PlaceholderText="查找设置，如云母、封面、切换" TextChanged="FindOption_Changed"
                      AutomationProperties.Name="搜索个性化选项"/>
             <Grid ColumnSpacing="8">
