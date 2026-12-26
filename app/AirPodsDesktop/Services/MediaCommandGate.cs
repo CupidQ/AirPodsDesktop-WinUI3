@@ -28,4 +28,13 @@ internal sealed class MediaCommandGate
         catch (Exception) { return MediaResult.Unavailable; }
         finally { Volatile.Write(ref slot.Active, 0); }
     }
+
+    public static string Describe(MediaResult result) => result switch
+    {
+        MediaResult.Accepted => "",
+        MediaResult.Busy => "上一次操作尚未结束，请稍候。",
+        MediaResult.Rejected => "播放器未接受此操作。",
+        MediaResult.TimedOut => "播放器迟迟没有响应。操作可能仍在进行，请先确认播放状态。",
+        _ => "播放器已不可用，请检查播放状态。"
+    };
 }

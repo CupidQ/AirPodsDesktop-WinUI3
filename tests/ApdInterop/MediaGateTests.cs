@@ -30,5 +30,10 @@ internal static class MediaGateTests
             Equal(MediaResult.Unavailable, gate.RunAsync(player, () => throw new IOException()).Result);
             Equal(MediaResult.Accepted, gate.RunAsync(player, () => Task.FromResult(true)).Result);
         });
+        check("Every unsuccessful result has user-facing feedback without exception details", () =>
+        {
+            foreach (var state in Enum.GetValues<MediaResult>())
+                Equal(state == MediaResult.Accepted, string.IsNullOrWhiteSpace(MediaCommandGate.Describe(state)));
+        });
     }
 }
