@@ -45,6 +45,8 @@ public sealed class TrayIconService : IDisposable
     public event EventHandler? PauseRequested;
     public event EventHandler? PlayRequested;
     public event EventHandler? ScanRequested;
+    public event EventHandler? PreviousRequested;
+    public event EventHandler? NextRequested;
     public event EventHandler? ExitRequested;
 
     public bool Scanning { get; set; }
@@ -149,6 +151,8 @@ public sealed class TrayIconService : IDisposable
         AppendMenuW(hMenu, MF_STRING, 104, "播放媒体");
         AppendMenuW(hMenu, MF_SEPARATOR, 0, string.Empty);
         AppendMenuW(hMenu, MF_STRING, 106, Scanning ? "暂停扫描" : "开始扫描");
+        AppendMenuW(hMenu, MF_STRING, 107, "上一首");
+        AppendMenuW(hMenu, MF_STRING, 108, "下一首");
         AppendMenuW(hMenu, MF_STRING, 105, "退出");
 
         GetCursorPos(out var pt);
@@ -166,6 +170,8 @@ public sealed class TrayIconService : IDisposable
             case 103: PauseRequested?.Invoke(this, EventArgs.Empty); break;
             case 104: PlayRequested?.Invoke(this, EventArgs.Empty); break;
             case 106: ScanRequested?.Invoke(this, EventArgs.Empty); break;
+            case 107: PreviousRequested?.Invoke(this, EventArgs.Empty); break;
+            case 108: NextRequested?.Invoke(this, EventArgs.Empty); break;
             case 105: ExitRequested?.Invoke(this, EventArgs.Empty); break;
         }
     }
