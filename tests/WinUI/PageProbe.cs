@@ -308,6 +308,15 @@ namespace AirPodsDesktop.Views
             CellOptions.IsExpanded = true;
             await Task.Delay(150);
             var before = App.Options;
+            if (CustomDays.Children.Count != 7 || QuietStart.Time.TotalMinutes != before.QuietFrom ||
+                QuietEnd.Time.TotalMinutes != before.QuietUntil || QuietState.Text.Length == 0)
+                throw new InvalidOperationException("Invalid quiet hours UI");
+            if (App.MainWindow is not MainWindow window) throw new InvalidOperationException("Window not ready");
+            window.MuteFor(15);
+            if (StopMute.Visibility != Visibility.Visible || !QuietState.Text.Contains("临时"))
+                throw new InvalidOperationException("Temporary mute did not reach preference screen");
+            StopMute_Click(this, new RoutedEventArgs());
+            if (StopMute.Visibility != Visibility.Collapsed) throw new InvalidOperationException("Mute not cancelled");
             if (Lines[LeftLine.SelectedIndex] != before.LeftThreshold ||
                 Lines[BoxLine.SelectedIndex] != before.BoxThreshold ||
                 ChargeTarget.SelectedIndex * 10 + 50 != before.ChargeGoal)
