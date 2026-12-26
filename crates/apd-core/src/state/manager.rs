@@ -664,4 +664,22 @@ mod tests {
         assert!(m.sample().is_none());
         assert_eq!(m.current_address(), Some(1));
     }
+
+    #[test]
+    fn nearby_does_not_change_filters_or_device_state() {
+        let m = Manager::new();
+        m.set_bound_address(1);
+        m.set_rssi_min(-70);
+        m.find_nearby(true);
+        for (address, rssi) in [(1, -50), (2, -55), (2, -53), (3, -75)] {
+            m.on_advertisement(make_packet(true, 4, 7, true), address, rssi);
+        }
+        let list = m.nearby().unwrap();
+        assert_eq!(list.items.len(), 2);
+        assert_eq!(m.current_address(), Some(1));
+        let token = list.items[1].token;
+        assert_eq!(m.resolve_candidate(token), Some(2));
+        m.set_rssi_min(-55);
+        assert!(m.resolve_candidate(token).is_none() && m.nearby().is_none());
+    }
 }
