@@ -10,6 +10,15 @@ internal static partial class LogExplorer
     public static string[] Parse(string text) =>
         Boundary().Split(text).Select(x => x.TrimEnd()).Where(x => x.Length != 0).ToArray();
 
-    public static IEnumerable<string> Filter(string[] entries, string query) =>
-        entries.Where(line => line.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase));
+    public static IEnumerable<string> Filter(string[] entries, string query, int severity = 0) =>
+        entries.Where(line => Level(line) >= severity && line.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    public static int Level(string line)
+    {
+        var header = line.AsSpan();
+        int end = header.IndexOf('\n');
+        if (end >= 0) header = header[..end];
+        return header.Contains("[ERR]", StringComparison.Ordinal) || header.Contains("[FTL]", StringComparison.Ordinal)
+            ? 2 : header.Contains("[WRN]", StringComparison.Ordinal) ? 1 : 0;
+    }
 }

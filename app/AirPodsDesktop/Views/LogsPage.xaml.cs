@@ -105,7 +105,9 @@ public sealed partial class LogsPage : Page
     private void Render()
     {
         if (!_isLoaded) return;
-        var rows = LogExplorer.Filter(_entries, Query.Text).ToArray();
+        var rows = LogExplorer.Filter(_entries, Query.Text, Severity.SelectedIndex).ToArray();
         LogText.Text = rows.Length == 0 ? "没有匹配的记录" : string.Join(Environment.NewLine, rows);
     }
+
+    private void Severity_Changed(object sender, SelectionChangedEventArgs e) => Render();
 }
