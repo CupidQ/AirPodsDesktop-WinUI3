@@ -468,6 +468,26 @@ impl From<crate::settings::Settings> for ApdSettings {
     }
 }
 
+/// Preview contains no device identifiers. Caller frees the string.
+#[no_mangle]
+pub extern "C" fn apd_preview_settings() -> *mut c_char {
+    match app().settings.preview() {
+        Ok(info) => json_string(info),
+        Err(error) => json_string(serde_json::json!({"Error": error as i32})),
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn apd_decide_settings(token: u64, apply: u8) -> i32 {
+    let ctx = app();
+    let _transaction = ctx.settings_write.lock();
+    match ctx.settings.decide(token, apply != 0) {
+        Ok(Some(value)) => apply_filters(ctx, value),
+        Ok(None) => 0,
+        Err(issue) => issue as i32,
+    }
+}
+
 /// Negative settings issue, or 0 for a usable live snapshot.
 #[no_mangle]
 pub extern "C" fn apd_settings_issue() -> i32 {
@@ -493,7 +513,6 @@ pub extern "C" fn apd_set_settings(settings: ApdSettings) -> i32 {
     let ctx = app();
     let _transaction = ctx.settings_write.lock();
     let store = &ctx.settings;
-    let manager = &ctx.manager;
     let saved = store.update(|s| {
         s.rssi_min = settings.rssi_min;
         s.bound_device_address = settings.bound_device_address;
@@ -506,6 +525,11 @@ pub extern "C" fn apd_set_settings(settings: ApdSettings) -> i32 {
         Ok(s) => s,
         Err(problem) => return problem as i32,
     };
+    apply_filters(ctx, s)
+}
+
+fn apply_filters(ctx: &AppContext, s: crate::settings::Settings) -> i32 {
+    let manager = &ctx.manager;
     let apply = || {
         manager.set_rssi_min(s.rssi_min);
         manager.set_bound_address(s.bound_device_address);
