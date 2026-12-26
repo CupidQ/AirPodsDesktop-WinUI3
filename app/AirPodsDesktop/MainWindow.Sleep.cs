@@ -38,6 +38,8 @@ public sealed partial class MainWindow
         SleepMenu.Text = _sleep is { } plan ? $"定时停止播放   ·   {plan.Clock(now)}" :
             _sleepPending ? "正在确认播放源…" : "定时停止播放";
         SleepStatus.Text = _sleep?.Clock(now) ?? "";
+        ToolTipService.SetToolTip(SleepBadge, _sleep is { } active ?
+            $"预计在 {DateTimeOffset.Now.Add(active.Remaining(now)):HH:mm} 暂停" : null);
         CancelSleep.IsEnabled = _sleepPending || _sleep != null;
         UpdateTracks(RootGrid.ActualWidth);
     }

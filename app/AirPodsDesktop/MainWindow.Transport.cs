@@ -44,7 +44,7 @@ public sealed partial class MainWindow
         PreviousTrack.Visibility = NextTrack.Visibility = Show(plan.Tracks);
         VolumeButton.Visibility = Show(plan.Volume);
         ScanToggle.Visibility = Show(plan.Scan);
-        SleepStatus.Visibility = Show(plan.Sleep);
+        SleepBadge.Visibility = Show(plan.Sleep);
         StripDevice.Visibility = Show(plan.Name);
         StripIcon.Visibility = Show(plan.DeviceIcon);
         QuickPlaying.Visibility = Show(plan.NowPlaying);
