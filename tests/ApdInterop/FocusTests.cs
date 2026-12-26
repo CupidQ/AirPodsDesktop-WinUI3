@@ -105,5 +105,17 @@ internal static class FocusTests
             t.Tick(7000, false);
             Equal(60000L, t.Left);
         });
+        check("End notifications see the committed state of the next phase", () =>
+        {
+            var t = new ListeningTimer();
+            t.Start(1, 0, 2, 1);
+            var observed = new List<(bool, bool, bool, int)>();
+            t.Finished += ended => observed.Add((ended.WasResting, ended.Complete, t.Resting, t.Round));
+            for (int i = 1; i <= 18; i++) t.Tick(i * 10000L, true);
+            Equal((false, false, true, 1), observed[0]);
+            Equal((true, false, false, 2), observed[1]);
+            Equal((false, true, false, 2), observed[2]);
+            Equal(3, observed.Count);
+        });
     }
 }

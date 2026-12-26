@@ -157,7 +157,7 @@ try
     {
         var timer = new ListeningTimer { WearOnly = true };
         int ended = 0;
-        timer.Finished += () => ended++;
+        timer.Finished += _ => ended++;
         timer.Start(1, 0, 2, 1);
         timer.Tick(5000, false);
         Equal(60_000L, timer.Left);

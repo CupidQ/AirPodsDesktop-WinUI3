@@ -635,9 +635,14 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void TimerFinished()
+    private void TimerFinished(ListeningTimer.Boundary finished)
     {
-        if (App.Timer.Resting) { if (!App.Timer.Quiet) Notify(NoticeKind.Focus, "休息结束", "下一轮专注已开始。"); return; }
+        if (finished.WasResting)
+        {
+            if (!App.Timer.Quiet) Notify(NoticeKind.Focus, "休息结束",
+                App.Timer.Waiting ? "戴上耳机后开始下一轮专注。" : "下一轮专注已开始。");
+            return;
+        }
         if (App.Timer.PauseMedia) _ = App.Playback.SendAsync(PlayerCommand.Pause);
         if (App.Timer.Quiet) return;
         Notify(NoticeKind.Focus, "专注结束", "让耳朵休息一会儿。");

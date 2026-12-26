@@ -53,7 +53,8 @@ internal sealed class ListeningTimer
     public long Left { get; private set; }
     public long Duration { get; private set; }
     public event Action? Changed;
-    public event Action? Finished;
+    public readonly record struct Boundary(int Round, int Rounds, bool WasResting, bool Complete);
+    public event Action<Boundary>? Finished;
     public void Start(int minutes, long now, int rounds = 1, int rest = 0, bool worn = false)
     {
         _last = now;
@@ -118,11 +119,15 @@ internal sealed class ListeningTimer
             if (_log.Count == 60) _log.RemoveAt(0);
             _log.Add(new Entry(DateTimeOffset.Now, Duration, Subject, Interruptions));
         }
-        if (!Active) Finished?.Invoke();
-        if (Left == 0 && Round < Rounds)
+        if (!Active)
         {
-            Next();
-            if (!Waiting) Left -= overrun;
+            var finished = new Boundary(Round, Rounds, Resting, Round == Rounds);
+            if (!finished.Complete)
+            {
+                Next();
+                if (!Waiting) Left -= overrun;
+            }
+            Finished?.Invoke(finished);
         }
         Changed?.Invoke();
     }
