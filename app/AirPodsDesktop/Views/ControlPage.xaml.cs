@@ -68,6 +68,8 @@ public sealed partial class ControlPage : Page
         else if (state.ListeningMode != null && _snapshot?.ListeningMode is int previous && previous != state.ListeningMode)
             _previousMode = previous;
         UpdateModeCard(_snapshot, state);
+        if (_snapshot?.Device?.Path != state.Device?.Path || state.Phase != _snapshot?.Phase)
+            MotionFx.Arrive(ModeCard, y: -6);
         _snapshot = state;
         if (state.Phase == "connected" && state.Device != null) _lastDevice = state.Device;
         _rendering = true;
@@ -80,8 +82,8 @@ public sealed partial class ControlPage : Page
             Capabilities.Message = state.Phase != "connected" ? "只看电量不需要驱动。" :
                 $"听音模式 {Support(state.ListeningMode != null)}  ·  自适应 {Support(state.AdaptiveSupported)}  ·  " +
                 $"对话感知 {Support(state.ConversationAwareness != null)}  ·  单耳降噪 {Support(state.OneEarAnc != null)}";
-            ModeText.Text = "当前听音模式：" + (state.ListeningMode switch
-            { 1 => "关闭", 2 => "降噪", 3 => "通透", 4 => "自适应", _ => "等待耳机回传" });
+            ModeText.Text = state.Phase == "connected" && state.Device != null ?
+                "听音模式  ·  " + state.Device.Name : "听音模式";
             ShowMode(state.ListeningMode);
             ConversationCheck.IsChecked = state.ConversationAwareness;
             OneEarCheck.IsChecked = state.OneEarAnc;

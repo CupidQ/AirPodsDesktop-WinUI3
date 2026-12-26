@@ -28,7 +28,7 @@
             <Border Style="{StaticResource SurfaceStyle}">
                 <StackPanel Spacing="12">
                     <InfoBar x:Name="Capabilities" IsClosable="False" IsOpen="True" Title="等待控制通道" />
-                    <TextBlock x:Name="ModeText" Text="当前听音模式：等待耳机回传" TextWrapping="Wrap" />
+                    <TextBlock x:Name="ModeText" Text="听音模式" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
                     <Border x:Name="ModeCard" CornerRadius="16" Background="{ThemeResource HeroBrush}" Padding="16">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
