@@ -1165,6 +1165,18 @@ try
         p = p with { LeftThreshold = 30 };
         Equal(true, Low(20));
     });
+    Check("Optional second reminder occurs once when an already-low cell falls to ten percent", () =>
+    {
+        var alerts = new BatteryAlerts();
+        var p = new DesktopPreferences { CriticalReminder = true };
+        bool Low(int percent) => alerts.Check(new(1, "test", new(percent, false, true), new(70, false, true),
+            new(-1, false, false, false), -45), p) != null;
+        Equal(true, Low(20));
+        Equal(true, Low(10));
+        Equal(false, Low(0));
+        Equal(false, Low(20));
+        Equal(false, Low(10));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

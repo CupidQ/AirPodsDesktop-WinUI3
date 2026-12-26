@@ -58,6 +58,7 @@ internal sealed record DesktopPreferences
     public int LeftThreshold { get; init; } = -1;
     public int RightThreshold { get; init; } = -1;
     public int BoxThreshold { get; init; } = -1;
+    public bool CriticalReminder { get; init; }
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;

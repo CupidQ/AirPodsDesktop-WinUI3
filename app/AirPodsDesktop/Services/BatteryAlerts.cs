@@ -2,7 +2,8 @@ namespace AirPodsDesktop.Services;
 
 internal sealed class BatteryAlerts
 {
-    private readonly bool[] _warned = new bool[3];
+    private enum Level { Fresh, Low, Critical }
+    private readonly Level[] _warned = new Level[3];
     private readonly int[] _thresholds = new int[3];
     private bool _charging;
     private uint? _model;
@@ -22,9 +23,9 @@ internal sealed class BatteryAlerts
             _model = device.Model;
         }
         var limits = Limits(options);
-        var left = Low(0, device.Left.Percent, device.Left.IsCharging, limits.Left);
-        var right = Low(1, device.Right.Percent, device.Right.IsCharging, limits.Right);
-        var box = Low(2, device.Case.Percent, device.Case.IsCharging, limits.Case);
+        var left = Low(0, device.Left.Percent, device.Left.IsCharging, limits.Left, options.CriticalReminder);
+        var right = Low(1, device.Right.Percent, device.Right.IsCharging, limits.Right, options.CriticalReminder);
+        var box = Low(2, device.Case.Percent, device.Case.IsCharging, limits.Case, options.CriticalReminder);
         if (!left && !right && !box) return null;
         var warnings = new List<string>(3);
         if (left) warnings.Add($"左耳 {device.Left.Display}");
@@ -33,19 +34,21 @@ internal sealed class BatteryAlerts
         return string.Join("   ", warnings);
     }
 
-    private bool Low(int index, int value, bool charging, int threshold)
+    private bool Low(int index, int value, bool charging, int threshold, bool critical)
     {
         if (_thresholds[index] != threshold || charging || threshold == 0)
         {
             _thresholds[index] = threshold;
-            _warned[index] = false;
+            _warned[index] = Level.Fresh;
         }
         if (value is < 0 or > 100 || threshold == 0 || charging) return false;
         // BLE reports in ten-point increments. A single step back above the
         // threshold may be rounding noise rather than a genuine new cycle.
-        if (value >= threshold + 20) _warned[index] = false;
-        if (value > threshold || _warned[index]) return false;
-        _warned[index] = true;
+        if (value >= threshold + 20) _warned[index] = Level.Fresh;
+        if (value > threshold) return false;
+        var next = critical && value <= 10 ? Level.Critical : Level.Low;
+        if (_warned[index] >= next) return false;
+        _warned[index] = next;
         return true;
     }
 
