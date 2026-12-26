@@ -21,6 +21,7 @@ public partial class App : Application
         OptionsChanged?.Invoke();
     }
 
+    internal static ListeningTimer Timer { get; } = new();
     internal static PlaybackService Playback { get; } = new();
     public static AirPodsControlService Controls { get; } = new();
 

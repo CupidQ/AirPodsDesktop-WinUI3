@@ -68,6 +68,9 @@
                 <NavigationViewItem Content="播放器" x:Name="PlayerNav" Tag="Player">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE768;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem Content="专注聆听" x:Name="FocusNav" Tag="Focus">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE916;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem Content="组件" Tag="Components">

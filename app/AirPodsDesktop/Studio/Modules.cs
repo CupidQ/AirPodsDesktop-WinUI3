@@ -22,6 +22,7 @@ internal static partial class Catalog
         new("routes", "音频路由", "检查播放、通话、麦克风和蓝牙适配器，设备名称只在本机显示。", Routing),
         new("player", "播放器", "手动选择 Windows 媒体会话并控制播放，离开后停止读取。"),
         new("bookmarks", "临时书签", "播放器页面的本次定位、时间笔记和播客跳转。切歌或离开页面即清除。"),
+        new("focus", "专注聆听", "按佩戴状态计时，提供多轮休息与到点暂停。关闭时结束当前计时。"),
     ];
 
     public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);

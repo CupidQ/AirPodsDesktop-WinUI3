@@ -43,6 +43,8 @@ public sealed partial class MainWindow
         if (RootGrid.IsLoaded) UpdatePlaybackObserver();
         if (!Studio.Catalog.Enabled("mediaInfo") && _mediaClock.IsEnabled) NowPlayingPanel.Hide();
         PlayerNav.Visibility = Studio.Catalog.Enabled("player") ? Visibility.Visible : Visibility.Collapsed;
+        FocusNav.Visibility = Studio.Catalog.Enabled("focus") ? Visibility.Visible : Visibility.Collapsed;
+        if (!Studio.Catalog.Enabled("focus") && App.Timer.Active) App.Timer.Stop();
         // Apply more
     }
 

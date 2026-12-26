@@ -99,6 +99,7 @@ public sealed partial class MainWindow : Window
         {
             App.OptionsChanged -= ApplyAppearance;
             _tickTimer?.Stop();
+            App.Timer.Finished -= TimerFinished;
             _mediaClock.Stop();
             App.Playback.StopListening();
             App.Playback.Reset();
@@ -134,7 +135,8 @@ public sealed partial class MainWindow : Window
         ContentFrame.Navigated += (_, _) => NavView.IsBackEnabled = ContentFrame.CanGoBack;
 
         _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _tickTimer.Tick += (_, _) => { App.Core.Tick(); App.History.Sample(DateTimeOffset.Now, Studio.Catalog.NeedsSamples); CheckResume(); CheckSleep(); ExpireNotice(); };
+        _tickTimer.Tick += (_, _) => { App.Core.Tick(); App.History.Sample(DateTimeOffset.Now, Studio.Catalog.NeedsSamples); CheckResume(); CheckSleep(); App.Timer.Tick(Environment.TickCount64, _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning); ExpireNotice(); };
+        App.Timer.Finished += TimerFinished;
         _tickTimer.Start();
 
         UpdateTrayTooltip(App.Core.GetState());
@@ -187,6 +189,7 @@ public sealed partial class MainWindow : Window
                 "Style" => typeof(StylePage),
                 "Components" => typeof(ComponentsPage),
                 "Player" => typeof(PlayerPage),
+                "Focus" => typeof(FocusPage),
                 "Logs" => typeof(LogsPage),
                 _ => typeof(DevicePage),
             };
@@ -330,6 +333,7 @@ public sealed partial class MainWindow : Window
 
     internal void SelectPage(string tag)
     {
+        if (tag == "Focus" && !Studio.Catalog.Enabled("focus")) tag = "Components";
         if (tag == "Player" && !Studio.Catalog.Enabled("player")) tag = "Components";
         if (_restoreSize != null) ToggleMini();
         var item = NavView.MenuItems.Concat(NavView.FooterMenuItems)
@@ -351,6 +355,7 @@ public sealed partial class MainWindow : Window
         ["个性化 · 外观与布局"] = "Style",
         ["组件 · 管理功能"] = "Components",
         ["播放器"] = "Player",
+        ["专注聆听"] = "Focus",
         ["记录 · 本次使用"] = "History",
         ["设备 · 电量与信号"] = "Device", ["扫描 · 广播地址"] = "Device",
         ["偏好 · 主题与自启动"] = "Battery", ["偏好 · 入耳检测"] = "Battery",
@@ -582,5 +587,10 @@ public sealed partial class MainWindow : Window
     {
         _mutedUntil = MuteNotices.IsChecked ? DateTimeOffset.Now.AddHours(1) : null;
         BatteryNotice.IsOpen = false;
+    }
+
+    private void TimerFinished()
+    {
+        Notify("专注结束", "让耳朵休息一会儿。");
     }
 }

@@ -1,0 +1,35 @@
+namespace AirPodsDesktop.Services;
+
+internal sealed class ListeningTimer
+{
+    private long _last;
+    public bool Active => Left > 0;
+    public long Left { get; private set; }
+    public long Duration { get; private set; }
+    public event Action? Changed;
+    public event Action? Finished;
+    public void Start(int minutes, long now)
+    {
+        _last = now;
+        Left = Duration = Math.Clamp(minutes, 1, 180) * 60_000L;
+        Changed?.Invoke();
+    }
+
+    public void Tick(long now, bool worn)
+    {
+        if (!Active) return;
+        var delta = Math.Max(0, now - _last);
+        _last = now;
+        Left = Math.Max(0, Left - delta);
+        if (!Active) Finished?.Invoke();
+        Changed?.Invoke();
+    }
+
+    public void Stop()
+    {
+        Left = Duration = 0;
+        Changed?.Invoke();
+    }
+
+    public string Clock => $"{(Left + 999) / 60_000:00}:{(Left + 999) / 1000 % 60:00}";
+}
