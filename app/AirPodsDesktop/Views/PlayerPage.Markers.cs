@@ -19,6 +19,7 @@ public sealed partial class PlayerPage
     {
         Note.Text = "";
         _removed = null;
+        _lastMove = _moved = null;
         FilterMarks.Text = "";
         _origin = null;
         NoteStatus.Text = "";
@@ -264,5 +265,25 @@ public sealed partial class PlayerPage
         if (MarkList.SelectedItem is not Mark row) { NoteStatus.Text = "请先选中书签"; return; }
         Note.Text = row.Note;
         DispatcherQueue.TryEnqueue(() => { Note.Focus(FocusState.Keyboard); Note.SelectAll(); });
+    }
+
+    private Mark? _lastMove;
+    private Mark? _moved;
+    private void MoveTo(TimeSpan at)
+    {
+        if (MarkList.SelectedItem is not Mark row || _length <= TimeSpan.Zero)
+        { NoteStatus.Text = "请先选中有效书签"; return; }
+        var index = _marks.IndexOf(row);
+        if (index < 0) return;
+        _lastMove = row;
+        _moved = row with { At = TimeSpan.FromTicks(Math.Clamp(at.Ticks, 0, _length.Ticks)) };
+        _marks[index] = _moved;
+        ShowMarks();
+        MarkList.SelectedItem = _moved;
+    }
+
+    private void MoveMark_Click(object sender, RoutedEventArgs e)
+    {
+        MoveTo(_moment);
     }
 }

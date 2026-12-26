@@ -79,6 +79,7 @@
                                 <MenuFlyoutItem Text="查看章节目录" Click="Timeline_Click"/>
                                 <MenuFlyoutItem Text="合并同秒书签" Click="Combine_Click"/>
                                 <MenuFlyoutItem Text="取出选中书签的备注" Click="EditNote_Click"/>
+                                <MenuFlyoutItem Text="移到当前播放位置" Click="MoveMark_Click"/>
                                 <!-- editMenu -->
                             </MenuFlyout>
                         </Button.Flyout>
