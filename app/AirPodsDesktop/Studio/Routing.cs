@@ -14,6 +14,7 @@ internal static partial class Catalog
         yield return new(group, "当前声音去向", "确认系统默认播放设备，不改变路由", () => Route(true,false));
         yield return new(group, "通话音频对照", "核对通话时输出和输入是否切到其他设备", async () => $"通话扬声器  {await Route(true,true)}\n通话麦克风  {await Route(false,true)}");
         yield return new(group, "输出端点清单", "标出可用输出、系统默认和通话设备", () => AudioList(true));
+        yield return new(group, "录音端点清单", "只枚举麦克风名称和角色，不采集音频", () => AudioList(false));
     }
 
     private static async Task<DeviceInformation[]> AudioDevices(bool output) =>
