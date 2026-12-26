@@ -49,6 +49,7 @@ public sealed partial class BatteryPage : Page
         BreakReminder.IsOn = App.Options.BreakReminder;
         LostAlert.IsOn = App.Options.LostAlert;
         LowLevel.SelectedIndex = Math.Clamp(App.Options.LowThreshold / 10, 0, 3);
+        ShowAlertOptions();
         SingleEar.IsOn = App.Options.SingleEar;
         EarDetectionSwitch.IsOn = s.AutomaticEarDetection;
         LowLatencySwitch.IsOn = false;
@@ -169,6 +170,7 @@ public sealed partial class BatteryPage : Page
         try
         {
             App.SaveOptions(options);
+            ShowAlertOptions();
             App.Playback.Reset();
             SettingsStatus.Text = "已保存";
         }
