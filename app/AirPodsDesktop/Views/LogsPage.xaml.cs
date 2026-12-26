@@ -130,8 +130,8 @@ public sealed partial class LogsPage : Page
             rows = rows.Where(x => !x.Contains(Exclude.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
         string[] terms = SourceFilter.SelectedIndex switch
         {
-            1 => ["scan", "bluetooth", "watcher"], 2 => ["media", "playback", "SMTC"],
-            3 => ["battery", "lid"], _ => []
+            1 => ["scan", "bluetooth", "watcher", "扫描", "蓝牙"], 2 => ["media", "playback", "SMTC", "播放"],
+            3 => ["battery", "lid", "电量"], _ => []
         };
         if (terms.Length != 0) rows = rows.Where(x => terms.Any(t => x.Contains(t, StringComparison.OrdinalIgnoreCase))).ToArray();
         if (Newest.IsChecked) Array.Reverse(rows);
@@ -178,4 +178,12 @@ public sealed partial class LogsPage : Page
 
     private void Jump_Click(object sender, RoutedEventArgs e)
         => Reader.ChangeView(null, Reader.ScrollableHeight, null);
+
+    private void Reset_Click(object sender, RoutedEventArgs e)
+    {
+        Query.Text = Exclude.Text = "";
+        Severity.SelectedIndex = SourceFilter.SelectedIndex = 0;
+        GroupRepeats.IsChecked = HideDetails.IsChecked = false;
+        Render();
+    }
 }
