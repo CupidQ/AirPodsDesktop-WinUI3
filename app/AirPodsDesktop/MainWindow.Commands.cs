@@ -54,14 +54,20 @@ public sealed partial class MainWindow
             var commands = Commands().ToArray();
             var query = new TextBox { PlaceholderText = "查找功能", MaxLength = 80 };
             var list = new ListView { MaxHeight = 270, IsItemClickEnabled = true };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(list, "匹配的功能");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(query, "搜索命令");
             var body = new StackPanel { Spacing = 10 };
             var scope = new ComboBox
             {
                 ItemsSource = new[] { "所有功能", "页面", "工具" }, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch
             };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(scope, "搜索范围");
             body.Children.Add(scope);
             body.Children.Add(query);
             body.Children.Add(list);
+            var count = new TextBlock { FontSize = 12 };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetLiveSetting(count, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
+            body.Children.Add(count);
             var hint = new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)Application.Current.Resources["SecondaryTextStyle"] };
             body.Children.Add(hint);
             list.SelectionChanged += (_, _) => hint.Text = (list.SelectedItem as QuickCommand)?.Help ?? "没有匹配的命令";
@@ -74,6 +80,7 @@ public sealed partial class MainWindow
             {
                 var source = scope.SelectedIndex <= 0 ? commands.AsEnumerable() : commands.Where(c => c.Group == scope.SelectedItem as string);
                 list.ItemsSource = QuickCommand.Match(source, query.Text).ToArray();
+                count.Text = $"{list.Items.Count} 项结果";
                 list.SelectedIndex = list.Items.Count == 0 ? -1 : 0;
                 dialog.IsPrimaryButtonEnabled = list.SelectedItem != null;
             }
