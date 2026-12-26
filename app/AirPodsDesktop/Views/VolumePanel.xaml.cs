@@ -103,7 +103,7 @@ public sealed partial class VolumePanel : UserControl
 
     private async void Mute_Click(object sender, RoutedEventArgs e)
     {
-        if (_device is not { Stamp: var stamp }) return;
+        if (!Mute.IsEnabled || _device is not { Stamp: var stamp }) return;
         if (stamp.Muted && !Approve(stamp, stamp.Level, true)) return;
         await UpdateAsync(new(_role, stamp, Mute: !stamp.Muted));
     }
@@ -116,8 +116,10 @@ public sealed partial class VolumePanel : UserControl
         ConfirmLouder.IsChecked = false;
         ConfirmLouder.Visibility = VolumeSafety.NeedsConfirmation(stamp, next) ? Visibility.Visible : Visibility.Collapsed;
         Apply.IsEnabled = next != stamp.Level;
+        Mute.IsEnabled = !stamp.Muted || next == stamp.Level;
         Level.Text = next != stamp.Level ? $"{stamp.Level}% → {next}%" : $"{next}%";
-        Status.Text = next != stamp.Level ? "预览中，应用后才会调整 Windows 音量。" : "音量未变";
+        Status.Text = next == stamp.Level ? stamp.Muted ? "已静音" : "音量未变" :
+            stamp.Muted ? "已静音。请先应用或还原预览，再取消静音。" : "预览中，应用后才会调整 Windows 音量。";
     }
 
     private async void Apply_Click(object sender, RoutedEventArgs e)
