@@ -57,6 +57,7 @@ public sealed partial class MainWindow : Window
             }
         };
         _mediaClock.Tick += async (_, _) => await RefreshMediaAsync();
+        App.Playback.TrackInvalidated += OnTrackInvalidated;
         RootGrid.SizeChanged += (_, e) =>
         {
             UpdateTracks(e.NewSize.Width);
@@ -133,6 +134,9 @@ public sealed partial class MainWindow : Window
             App.Timer.Finished -= TimerFinished;
             App.Timer.Changed -= TimerChanged;
             _mediaClock.Stop();
+            App.Playback.TrackInvalidated -= OnTrackInvalidated;
+            _miniMedia.Clear();
+            _panelMedia.Clear();
             App.Playback.StopListening();
             App.Playback.Reset();
             App.Core.Dispose();

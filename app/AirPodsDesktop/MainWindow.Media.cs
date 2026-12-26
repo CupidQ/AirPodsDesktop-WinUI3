@@ -18,6 +18,8 @@ public sealed partial class MainWindow
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(QuickPlaying, status);
         ShieldMedia.Visibility = Show(media.Enabled || media.Shield);
         if (!changed) return;
+        _miniMedia.Clear();
+        _panelMedia.Clear();
         _miniVersion++;
         MiniTitle.Text = MiniByline.Text = "";
         MiniPosition.Visibility = Visibility.Collapsed;
@@ -37,5 +39,25 @@ public sealed partial class MainWindow
     private void HideMedia()
     {
         if (App.Media.Enabled) ApplyMediaVisibility(true);
+    }
+
+    private void OnTrackInvalidated()
+    {
+        _miniMedia.Clear();
+        _panelMedia.Clear();
+        if (_mediaClock.IsEnabled)
+        {
+            MediaTitle.Text = "正在切换…";
+            MediaArtist.Text = TimeCode.Text = "";
+            PlaybackProgress.Visibility = Visibility.Collapsed;
+            _ = RefreshMediaAsync();
+        }
+        if (_restoreSize.HasValue && _miniMode == 3 && App.Media.ShowByDefault)
+        {
+            MiniTitle.Text = "正在切换…";
+            MiniByline.Text = "";
+            MiniPosition.Visibility = Visibility.Collapsed;
+            _ = RefreshMiniAsync();
+        }
     }
 }
