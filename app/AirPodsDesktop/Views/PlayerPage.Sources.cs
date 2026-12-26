@@ -110,6 +110,7 @@ public sealed partial class PlayerPage
         if (ReferenceEquals(Current, selected)) return;
         EndTemporaryReveal();
         Current = selected;
+        SetCopyable();
         _commandId++;
         _busy = false;
         ToolTipService.SetToolTip(Sources, selected == null ? null : DescribeSession(selected).Name);
@@ -214,6 +215,7 @@ public sealed partial class PlayerPage
         _refreshId++;
         Subscribe(null);
         Current = _systemSource = null;
+        SetCopyable();
         _commandId++;
         _busy = false;
         LastCover.Source = Cover.Source = null;

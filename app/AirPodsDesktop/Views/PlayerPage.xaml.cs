@@ -145,6 +145,7 @@ public sealed partial class PlayerPage : Page
             var details = await session.TryGetMediaPropertiesAsync();
             if (_private) return;
             if (revision != _revision || details == null) return;
+            SetCopyable(details.Title, details.Artist);
             if (!string.IsNullOrWhiteSpace(details.Title)) TrackName.Text = details.Title;
             MotionFx.Arrive(TrackName, y: 6);
             MotionFx.Arrive(Artist, 48, y: 5);
@@ -197,6 +198,7 @@ public sealed partial class PlayerPage : Page
             _seeking = false;
             ResetMarks();
             ClearProgress("正在读取进度");
+            SetCopyable();
             TrackName.Text = _private ? "曲目信息已隐藏" : (Sources.SelectedItem as Choice)?.Name ?? "播放器";
             Artist.Text = "";
             LastCover.Source = !App.Options.StaticCover && MotionFx.Enabled && !_private ? Cover.Source : null;

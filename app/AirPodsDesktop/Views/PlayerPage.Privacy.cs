@@ -8,15 +8,22 @@ public sealed partial class PlayerPage
 {
     private void CopyMetadata_Click(object sender, RoutedEventArgs e)
     {
-        if (Current == null || _private || !Studio.Catalog.Enabled("mediaInfo")) { Message.Text = "没有可复制的媒体信息"; return; }
-        try
+        if (Current == null || _private || !App.Media.CanReveal || _metadataText.Length == 0)
         {
-            var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
-            data.SetText($"{TrackName.Text}  ·  {Artist.Text}");
-            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
-            Message.Text = "已复制标题和艺人";
+            Message.Text = "没有可复制的媒体信息";
+            return;
         }
-        catch { Message.Text = "剪贴板不可用"; }
+        Message.Text = PrivateClipboard.Copy(_metadataText)
+            ? "已复制标题和艺人，不加入剪贴板历史" : "无法安全复制到剪贴板";
+    }
+
+    private string _metadataText = "";
+    private void SetCopyable(string? title = null, string? artist = null)
+    {
+        _metadataText = _private || !App.Media.CanReveal || string.IsNullOrWhiteSpace(title)
+            ? "" : string.IsNullOrWhiteSpace(artist) ? title : $"{title}  ·  {artist}";
+        CopyTrack.IsEnabled = _metadataText.Length != 0;
+        CopyTrack.Visibility = _private || !App.Media.CanReveal ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private bool _private;
@@ -41,6 +48,7 @@ public sealed partial class PlayerPage
     private void SetPrivacy(bool hide)
     {
         _private = hide;
+        SetCopyable();
         if (hide)
         {
             Message.Text = "";
