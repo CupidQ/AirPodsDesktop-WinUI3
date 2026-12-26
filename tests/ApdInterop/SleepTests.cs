@@ -34,5 +34,28 @@ internal static class SleepTests
             Equal(false, reset);
             Equal(0, next.Commands.Count);
         });
+        check("A sleeping machine never sends a stale command and a cancelled request stops before sending", () =>
+        {
+            var player = new FakePlayer { Playing = true };
+            var plan = SleepPlan.Start(1, 0, player);
+            var active = true;
+            Task<IPlayer?> Lookup() { active = false; return Task.FromResult<IPlayer?>(player); }
+            string Run(long now) => plan.FinishAsync(now, Lookup, () => active, new(), () => { }).GetAwaiter().GetResult();
+            Equal(true, Run(120000).Contains("已过"));
+            Equal(true, active);
+            Equal("", Run(60000));
+            Equal(false, active);
+            Equal(0, player.Commands.Count);
+        });
+        check("An ear pause cannot resume playback after the sleep timer expires", () =>
+        {
+            var player = new FakePlayer();
+            bool reset = false;
+            var plan = SleepPlan.Start(1, 0, player);
+            var text = plan.FinishAsync(60000, () => Task.FromResult<IPlayer?>(player), () => true, new(), () => reset = true).GetAwaiter().GetResult();
+            Equal("", text);
+            Equal(true, reset);
+            Equal(0, player.Commands.Count);
+        });
     }
 }
