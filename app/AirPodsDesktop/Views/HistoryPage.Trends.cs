@@ -1,0 +1,59 @@
+using AirPodsDesktop.Services;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using AirPodsDesktop.Studio;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
+using Windows.Foundation;
+
+namespace AirPodsDesktop.Views;
+
+public sealed partial class HistoryPage
+{
+
+    private Reading[] _rows = [];
+    private TrendBucket[] _points = [];
+    private int WindowSeconds => 300;
+    private (int Low, int High, string Unit) Domain => (0, 100, "%");
+
+    private void ReadTrend()
+    {
+        if (!IsLoaded || !Studio.Catalog.Enabled("trend")) return;
+        _rows = App.History.Samples.ToArray();
+        PlotTrend();
+    }
+
+    private void TrendRefresh_Click(object sender, RoutedEventArgs e) => ReadTrend();
+    private void TrendChoice_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) PlotTrend(); }
+    private void TrendPlot_SizeChanged(object sender, SizeChangedEventArgs e) { if (IsLoaded) PlotTrend(); }
+
+    private void PlotTrend()
+    {
+        double width = Math.Max(1, TrendPlot.ActualWidth - 20);
+        TrendPlot.Children.Clear();
+        _points = TrendSeries.Build(_rows, Metric.SelectedIndex, WindowSeconds, (int)(width / 3));
+        TrendInfo.Text = _points.Length == 0 ? "等待可用采样" :
+            $"{_points[0].At:HH:mm:ss} — {_points[^1].At:HH:mm:ss}  ·  {_points.Sum(p => p.Count)} 个采样";
+        if (_points.Length == 0) return;
+        var (low, high, unit) = Domain;
+        var end = _rows[^1].At;
+        var start = end.AddSeconds(-WindowSeconds);
+        var brush = (Brush)Application.Current.Resources["BrandBrush"];
+        foreach (var group in _points.GroupBy(b => b.Segment))
+        {
+            var line = new Polyline { Stroke = brush, StrokeThickness = 2, StrokeLineJoin = PenLineJoin.Round };
+            foreach (var p in group)
+            {
+                double x = 10 + width * ((p.At - start) / (end - start));
+                double y = 130 - Math.Clamp((p.Mean - low) / (high - low), 0, 1) * 120;
+                line.Points.Add(new Point(x, y));
+            }
+            if (line.Points.Count == 1)
+            {
+                var point = line.Points[0];
+                line.Points.Add(new Point(point.X + 2, point.Y));
+            }
+            TrendPlot.Children.Add(line);
+        }
+    }
+}

@@ -24,6 +24,20 @@
                     <TextBlock x:Name="WearSplit" Style="{StaticResource SecondaryTextStyle}" />
                 </StackPanel>
             </Border>
+            <Expander x:Name="TrendCard" Header="历史趋势" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="10">
+                    <ComboBox x:Name="Metric" Header="数据通道" HorizontalAlignment="Stretch" SelectionChanged="TrendChoice_Changed" SelectedIndex="0">
+                        <ComboBoxItem Content="左耳电量"/>
+                        <!-- metrics -->
+                    </ComboBox>
+                    <!-- chartSettings -->
+                    <Canvas x:Name="TrendPlot" Height="140" Background="{ThemeResource HeroBrush}" SizeChanged="TrendPlot_SizeChanged" AutomationProperties.Name="历史趋势图"/>
+                    <TextBlock x:Name="TrendInfo" TextWrapping="Wrap"/>
+                    <Button Content="读取最新采样" Click="TrendRefresh_Click"/>
+                    <!-- cursor -->
+                    <!-- TrendCard -->
+                </StackPanel>
+            </Expander>
             <Border Style="{StaticResource SurfaceStyle}">
                 <StackPanel Spacing="12">
                     <TextBlock Text="信号变化" FontSize="18" FontWeight="SemiBold" />

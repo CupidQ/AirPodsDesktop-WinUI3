@@ -12,6 +12,9 @@ public sealed partial class HistoryPage : Page
     public HistoryPage()
     {
         InitializeComponent();
+        TrendCard.Visibility = Studio.Catalog.Enabled("trend") ? Visibility.Visible : Visibility.Collapsed;
+        TrendCard.Expanding += (_, _) => ReadTrend();
+        TrendCard.Collapsed += (_, _) => { _rows = []; _points = []; TrendPlot.Children.Clear(); };
         Loaded += (_, _) => { Record.IsOn = App.History.Recording; UpdateView(); _timer.Start(); };
         Unloaded += (_, _) => _timer.Stop();
         _timer.Tick += (_, _) => UpdateView();
@@ -69,6 +72,7 @@ public sealed partial class HistoryPage : Page
     private void Clear_Click(object sender, RoutedEventArgs e)
     {
         App.History.Clear();
+        ReadTrend();
         Frozen.IsOn = false;
         CopyResult.Text = "";
         ClearButton.Flyout.Hide();

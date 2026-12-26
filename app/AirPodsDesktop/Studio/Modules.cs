@@ -27,6 +27,7 @@ internal static partial class Catalog
         new("profiles", "布局方案", "在个性化中管理多套窗口、播放栏与设备面板布局。停用后保留方案。"),
         new("motion", "动态反馈", "设备发现、状态切换与操作反馈。遵循 Windows 动画设置及高对比度偏好。"),
         new("modeArt", "听音模式示意图", "控制页显示基于听音模式的静态波形与切换动画，无需麦克风权限。"),
+        new("trend", "趋势图", "在本次使用中按时间浏览电量、信号、充电和佩戴。与分析工具共享有界采样。", Samples: true),
     ];
 
     public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);
