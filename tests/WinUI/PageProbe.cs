@@ -10,6 +10,27 @@ namespace AirPodsDesktop
 {
     public sealed partial class MainWindow
     {
+        private void ProbeRetry()
+        {
+            var original = App.Options;
+            try
+            {
+                App.ApplyPreferences(original with { RetryScanning = true });
+                App.Core.SimulateScan(true);
+                App.Core.SimulateScan(false, 2);
+                if (!_retry.Waiting || !_tray.WaitingToRetry || RetrySchedule.Visibility != Visibility.Visible ||
+                    !RetrySchedule.Text.Contains("1 / 3"))
+                    throw new InvalidOperationException("Missing retry feedback");
+                DismissScanner_Click(this, new RoutedEventArgs());
+                if (_retry.Waiting || _tray.WaitingToRetry || RetrySchedule.Visibility != Visibility.Collapsed)
+                    throw new InvalidOperationException("Retry not cancelled");
+                App.Core.SimulateScan(true);
+                App.Core.SimulateScan(false, 7);
+                if (_retry.Waiting) throw new InvalidOperationException("User-disabled Bluetooth must stay off");
+            }
+            finally { App.ApplyPreferences(original); }
+        }
+
         // Compiled only in the non-shipping UI probe build. No scanner or control commands.
         internal async void ProbePages()
         {
@@ -19,6 +40,8 @@ namespace AirPodsDesktop
             try
             {
                 await Task.Delay(160);
+                ProbeRetry();
+                Note("APD_UI retry_cancel");
                 App.Core.ProbeRapidChanges();
                 Note("APD_UI scan_order");
                 App.Core.SimulateScan(true);
