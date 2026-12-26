@@ -16,6 +16,19 @@ public sealed partial class StudioPage : Page
     public StudioPage()
     {
         InitializeComponent();
+        var find = new Microsoft.UI.Xaml.Input.KeyboardAccelerator
+        {
+            Key = Windows.System.VirtualKey.F, Modifiers = Windows.System.VirtualKeyModifiers.Control
+        };
+        find.Invoked += (_, args) =>
+        {
+            args.Handled = true;
+            _showList = true;
+            LayoutTools();
+            Keyword.Focus(FocusState.Keyboard);
+            Keyword.SelectAll();
+        };
+        KeyboardAccelerators.Add(find);
         Loaded += (_, _) =>
         {
             var previous = _lastTool;
