@@ -5,6 +5,16 @@
         <StackPanel MaxWidth="760" Spacing="16">
             <TextBlock Text="个性化" Style="{StaticResource PageHeadingStyle}" />
             <InfoBar x:Name="Problem" Severity="Error" />
+            <Expander x:Name="Presets" Header="我的布局方案" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="保存窗口、启动布局、播放栏和设备面板。方案不改变耳机绑定、系统登录或提醒。" Style="{StaticResource SecondaryTextStyle}"/>
+                    <TextBox x:Name="PresetName" Header="方案名称" MaxLength="36"/>
+                    <Button Content="保存当前布局" Click="CaptureLayout_Click"/>
+                    <ComboBox x:Name="PresetBox" Header="已保存的布局" HorizontalAlignment="Stretch" PlaceholderText="暂无方案"/>
+                    <TextBlock x:Name="PresetStatus" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
+                    <!-- Presets -->
+                </StackPanel>
+            </Expander>
             <Button Content="恢复默认外观">
                 <Button.Flyout>
                     <Flyout x:Name="ResetFlyout">

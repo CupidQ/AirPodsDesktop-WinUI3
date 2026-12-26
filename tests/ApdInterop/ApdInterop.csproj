@@ -21,5 +21,6 @@
     <Compile Include="../../app/AirPodsDesktop/Studio/WearTools.cs" Link="WearTools.cs" />
     <Compile Include="../../app/AirPodsDesktop/Studio/ChargeTools.cs" Link="ChargeTools.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/ListeningTimer.cs" Link="ListeningTimer.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/AppearanceProfile.cs" Link="AppearanceProfile.cs" />
   </ItemGroup>
 </Project>

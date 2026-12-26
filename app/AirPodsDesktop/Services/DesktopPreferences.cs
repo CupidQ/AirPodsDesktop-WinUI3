@@ -38,6 +38,7 @@ internal sealed record DesktopPreferences
     public int FocusWork { get; init; } = 25;
     public int FocusCycles { get; init; } = 1;
     public int FocusRest { get; init; } = 5;
+    public AppearanceProfile[] Profiles { get; init; } = [];
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;
@@ -54,6 +55,8 @@ internal sealed record DesktopPreferences
                 var p = JsonSerializer.Deserialize<DesktopPreferences>(File.ReadAllText(FilePath)) ?? new();
                 return p with
                 {
+                    Profiles = (p.Profiles ?? []).Where(x => x != null && !string.IsNullOrWhiteSpace(x.Name))
+                        .DistinctBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Take(24).ToArray(),
                     PinnedTools = (p.PinnedTools ?? []).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToArray(),
                     DisabledModules = (p.DisabledModules ?? []).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToArray()
                 };

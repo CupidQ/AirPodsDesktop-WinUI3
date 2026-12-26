@@ -11,6 +11,7 @@ public sealed partial class StylePage : Page
     public StylePage()
     {
         InitializeComponent();
+        LoadProfiles();
         Loaded += (_, _) => Build();
     }
 

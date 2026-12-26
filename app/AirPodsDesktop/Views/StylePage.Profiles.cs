@@ -1,0 +1,42 @@
+using AirPodsDesktop.Services;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+namespace AirPodsDesktop.Views;
+
+public sealed partial class StylePage
+{
+
+    private AppearanceProfile? SelectedProfile => PresetBox.SelectedItem as AppearanceProfile;
+
+    private void LoadProfiles(string? active = null)
+    {
+        Presets.Visibility = Studio.Catalog.Enabled("profiles") ? Visibility.Visible : Visibility.Collapsed;
+        var profiles = App.Options.Profiles;
+        PresetBox.ItemsSource = profiles;
+        PresetBox.SelectedItem = profiles.FirstOrDefault(p => p.Name == active) ?? profiles.FirstOrDefault();
+    }
+
+    private bool Store(AppearanceProfile[] items, string? select, string message)
+    {
+        if (items.Length > 24) { PresetStatus.Text = "最多保留 24 套方案"; return false; }
+        if (items.Any(x => string.IsNullOrWhiteSpace(x.Name))) { PresetStatus.Text = "请输入方案名称"; return false; }
+        if (items.Select(x => x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != items.Length)
+        {
+            PresetStatus.Text = "已存在同名方案，请换个名称。";
+            return false;
+        }
+        Save(App.Options with { Profiles = items });
+        if (Problem.IsOpen) return false;
+        LoadProfiles(select);
+        PresetStatus.Text = message;
+        PresetName.Text = "";
+        return true;
+    }
+
+    private void CaptureLayout_Click(object sender, RoutedEventArgs e)
+    {
+        var value = AppearanceProfile.Capture(PresetName.Text.Trim(), App.Options);
+        Store([.. App.Options.Profiles, value], value.Name, "已保存当前布局");
+    }
+}
