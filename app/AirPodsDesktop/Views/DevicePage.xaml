@@ -30,6 +30,8 @@
                         </Border>
                         <TextBlock x:Name="ModelText" Text="你的 AirPods" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap" />
                         <TextBlock x:Name="DeviceHintText" Text="打开充电盒，让耳机靠近电脑。" Style="{StaticResource SecondaryTextStyle}" />
+                        <ProgressBar x:Name="Signal" Minimum="-100" Maximum="-30" Value="-100" Width="120" Height="4"
+                                     AutomationProperties.Name="信号强度 dBm" Foreground="{ThemeResource BrandBrush}" HorizontalAlignment="Left" />
                         <TextBlock x:Name="RssiText" Text="尚未收到设备信号" Style="{StaticResource SecondaryTextStyle}" FontSize="12" />
                     </StackPanel>
                     <!-- Decorative artwork; all device status comes from the core. -->

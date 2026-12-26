@@ -71,6 +71,7 @@ public sealed partial class DevicePage : Page
             StatusBadgeText.Text = App.Core.IsScannerRunning ? "正在寻找" : "扫描已暂停";
             ModelText.Text = "你的 AirPods";
             DeviceHintText.Text = "打开充电盒，让耳机靠近电脑。";
+            Signal.Value = -100;
             RssiText.Text = "尚未收到设备信号";
             StatusText.Text = App.Core.IsScannerRunning
                 ? "正在接收附近的广播，发现设备后会自动更新。"
@@ -148,7 +149,8 @@ public sealed partial class DevicePage : Page
         _rssiTimer.Stop();
         if (_renderedState != null && _pendingRssi is short rssi && _displayedRssi != rssi)
         {
-            RssiText.Text = $"信号强度 · {rssi} dBm";
+            Signal.Value = Math.Clamp((int)rssi, -100, -30);
+            RssiText.Text = $"{(rssi >= -55 ? "信号强" : rssi >= -75 ? "信号一般" : "信号弱，请靠近电脑")}  ·  {rssi} dBm";
             _displayedRssi = rssi;
         }
         _pendingRssi = null;
