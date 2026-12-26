@@ -299,6 +299,8 @@
                 <StackPanel Spacing="12" Width="260">
                     <TextBlock x:Name="MediaTitle" TextWrapping="Wrap" MaxLines="3" FontSize="20" FontWeight="SemiBold" />
                     <TextBlock x:Name="MediaArtist" Style="{StaticResource SecondaryTextStyle}" />
+                    <Button x:Name="RevealPanel" Content="仅在此面板显示" Visibility="Collapsed" HorizontalAlignment="Stretch"
+                            Click="RevealPanel_Click"/>
                     <ProgressBar x:Name="PlaybackProgress" AutomationProperties.Name="播放进度" Foreground="{ThemeResource BrandBrush}" />
                     <TextBlock x:Name="TimeCode" Style="{StaticResource SecondaryTextStyle}" />
                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">

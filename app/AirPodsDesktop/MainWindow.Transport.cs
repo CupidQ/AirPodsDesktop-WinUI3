@@ -85,8 +85,22 @@ public sealed partial class MainWindow
     {
         if (!Studio.Catalog.Enabled("mediaInfo")) { SelectPage("Components"); return; }
         MediaTitle.Text = App.Media.ShowByDefault ? "正在读取…" : "曲目信息已隐藏";
-        MediaArtist.Text = "";
+        _panelRevealed = false;
+        RevealPanel.Visibility = Show(!App.Media.ShowByDefault && App.Media.CanReveal);
+        MediaArtist.Text = App.Media.Shield ? "在更多菜单中关闭“本次隐藏所有曲目”即可显示" : "";
+        PlaybackProgress.Visibility = Visibility.Collapsed;
+        TimeCode.Text = "";
         NowPlayingPanel.ShowAt(sender is Button anchor ? anchor : Transport);
+        if (App.Media.ShowByDefault) _mediaClock.Start();
+        await RefreshMediaAsync();
+    }
+
+    private bool _panelRevealed;
+    private async void RevealPanel_Click(object sender, RoutedEventArgs e)
+    {
+        if (!App.Media.CanReveal) return;
+        _panelRevealed = true;
+        RevealPanel.Visibility = Visibility.Collapsed;
         _mediaClock.Start();
         await RefreshMediaAsync();
     }
@@ -95,7 +109,7 @@ public sealed partial class MainWindow
     private bool _readingMedia;
     private async Task RefreshMediaAsync()
     {
-        if (!App.Media.ShowByDefault) return;
+        if (!App.Media.CanShow(App.Media.Version, _panelRevealed)) return;
         if (_readingMedia) return;
         _readingMedia = true;
         try
@@ -115,6 +129,7 @@ public sealed partial class MainWindow
     private void NowPlaying_Closed(object? sender, object args)
     {
         _mediaClock.Stop();
+        _panelRevealed = false;
         MediaTitle.Text = MediaArtist.Text = TimeCode.Text = "";
     }
 
