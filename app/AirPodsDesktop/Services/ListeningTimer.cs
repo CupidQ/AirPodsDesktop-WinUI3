@@ -118,4 +118,9 @@ internal sealed class ListeningTimer
         CompletedMs = 0;
         Changed?.Invoke();
     }
+
+    public long WorkLeft => !Active ? 0 : (Resting ? 0 : Left) + (Rounds - Round) * WorkMinutes * 60_000L;
+    public long RestLeft => !Active ? 0 : (Resting ? Left : 0) +
+        Math.Max(0, Rounds - Round - (Resting ? 1 : 0)) * RestMinutes * 60_000L;
+    public long Remaining => WorkLeft + RestLeft;
 }

@@ -15,5 +15,16 @@ internal static class FocusTests
             Equal(0, FocusPlan.Create(20, 1, 10).RestTotal);
             Equal(new FocusPlan(180, 1, 60), FocusPlan.Create(200, 0, 65));
         });
+        check("Changing one phase leaves subsequent work and breaks intact", () =>
+        {
+            var t = new ListeningTimer();
+            t.Start(25, 0, 4, 5);
+            t.Adjust(5);
+            Equal(120 * 60_000L, t.Remaining);
+            Equal(105 * 60_000L, t.WorkLeft);
+            Equal(15 * 60_000L, t.RestLeft);
+            t.Stop();
+            Equal(0L, t.Remaining);
+        });
     }
 }

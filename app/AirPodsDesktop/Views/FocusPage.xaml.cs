@@ -73,8 +73,7 @@ public sealed partial class FocusPage : Page
         if (Timer.Active && Timer.Waiting) { Phase.Text = "等待戴上耳机"; Due.Text = ""; }
         if (Timer.Active && Timer.Paused) Phase.Text = "已暂停";
         if (Timer.Active) Phase.Text += $"   {Timer.Round} / {Timer.Rounds}";
-        var remaining = Timer.Left + 60_000L * ((Timer.Rounds - Timer.Round) * (Timer.WorkMinutes + Timer.RestMinutes)
-            - (Timer.Resting ? Timer.RestMinutes : 0));
+        var remaining = Timer.Remaining;
         Overall.Text = Timer.Active ? $"含剩余休息共 {Math.Ceiling(remaining / 60_000d)} 分钟" : "";
     }
 
