@@ -249,6 +249,14 @@ public sealed partial class MainWindow : Window
 
     private void OnStateUpdated(object? sender, DeviceInfo? info)
     {
+        if (info != null) CancelNotice(NoticeKind.Lost);
+        else
+        {
+            CancelNotice(NoticeKind.LowBattery);
+            CancelNotice(NoticeKind.Charge);
+            CancelNotice(NoticeKind.Lid);
+            CancelNotice(NoticeKind.Break);
+        }
         if (App.Core.Rebinding) _alerts.Reset();
         else if (info == null) _alerts.StopCharging();
         if (info == null && !App.Core.Rebinding && App.Options.LostAlert && _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning)
@@ -296,6 +304,7 @@ public sealed partial class MainWindow : Window
 
     private void OnLidToggled(object? sender, bool opened)
     {
+        if (!opened) CancelNotice(NoticeKind.Lid);
         Log.Information("Lid {State}", opened ? "opened" : "closed");
         if (opened)
         {

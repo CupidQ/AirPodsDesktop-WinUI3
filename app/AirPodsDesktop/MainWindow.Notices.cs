@@ -91,4 +91,12 @@ public sealed partial class MainWindow
         _notices.Clear();
         BatteryNotice.IsOpen = false;
     }
+
+    private void CancelNotice(NoticeKind kind)
+    {
+        if (_notices.Count == 0 && _notices.Current == null) return;
+        bool visible = _notices.Current?.Kind == kind;
+        _notices.Cancel(kind);
+        if (visible) BatteryNotice.IsOpen = false;
+    }
 }
