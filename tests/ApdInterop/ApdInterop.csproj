@@ -46,5 +46,6 @@
     <Compile Include="../../app/AirPodsDesktop/Services/SettingsRepair.cs" Link="SettingsRepair.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/Nearby.cs" Link="Nearby.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/ScanCycle.cs" Link="ScanCycle.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/ScanRetry.cs" Link="ScanRetry.cs" />
   </ItemGroup>
 </Project>
