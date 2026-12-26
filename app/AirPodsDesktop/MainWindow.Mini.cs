@@ -94,6 +94,20 @@ public sealed partial class MainWindow
                 MiniAdvice.Text = RetrySchedule.Text;
                 MiniDiscover.Content = "取消重试";
             }
+            MiniDiscover.IsEnabled = !App.Core.ScanBusy;
+            if (App.Core.ScanBusy)
+            {
+                MiniHeading.Text = App.Core.ScanAction;
+                MiniAdvice.Text = "正在等待 Windows 蓝牙服务。";
+                MiniDiscover.Content = App.Core.ScanAction;
+            }
+            if (App.Core.SettingsIssue != 0)
+            {
+                MiniHeading.Text = "请检查设备设置";
+                MiniAdvice.Text = CoreSettings.Message(App.Core.SettingsIssue);
+                MiniDiscover.Content = "查看恢复选项";
+                MiniDiscover.IsEnabled = true;
+            }
             ToolTipService.SetToolTip(MiniAdvice, MiniAdvice.Text);
             return;
         }
@@ -233,6 +247,8 @@ public sealed partial class MainWindow
 
     private void MiniDiscover_Click(object sender, RoutedEventArgs e)
     {
+        if (App.Core.SettingsIssue != 0) { ReviewDeviceFile(); return; }
+        if (App.Core.ScanBusy) return;
         if (_retry.Waiting) { CancelRetry(); MiniReadings(); return; }
         if (App.Core.IsScannerRunning || App.Core.ScanStatus.Code != 0) SelectPage("Device");
         else ToggleScanning();
