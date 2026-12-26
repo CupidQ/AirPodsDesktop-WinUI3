@@ -64,4 +64,22 @@ public sealed partial class BatteryPage
         SelectArea(2);
         QuietNight.Focus(FocusState.Keyboard);
     }
+
+    private void ShowSignal(DeviceInfo? info)
+    {
+        int minimum = (int)RssiMinBox.Value;
+        bool measured = info?.Rssi is >= -100 and < 0;
+        string advice = !measured ? "等待耳机信号，减少门槛有助于发现较远的设备。" :
+            $"当前 {info!.Rssi} dBm  ·  距过滤线 {info.Rssi - minimum} dBm";
+        if (SignalAdvice.Text != advice) SignalAdvice.Text = advice;
+        IncludeDetected.Visibility = measured && minimum > Math.Max(-100, info!.Rssi - 10)
+            ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void IncludeDetected_Click(object sender, RoutedEventArgs e)
+    {
+        if (App.Core.GetState() is not { Rssi: >= -100 and < 0 } info) return;
+        double target = Math.Max(-100, info.Rssi - 10);
+        if (target < RssiMinBox.Value) RssiMinBox.Value = target;
+    }
 }
