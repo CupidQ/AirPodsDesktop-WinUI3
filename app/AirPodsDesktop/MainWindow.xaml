@@ -264,6 +264,7 @@
                                     <MenuFlyoutItem Text="恢复上次窗口布局" Click="UndoArrange_Click"/>
                                     <!-- arrange -->
                                 </MenuFlyoutSubItem>
+                                <MenuFlyoutItem Text="快速命令    Ctrl+Shift+P" Click="Commands_Click"/>
                                 <MenuFlyoutItem Text="键盘快捷键    F1" Click="Help_Click" />
                                 <MenuFlyoutSubItem Text="外观">
                                     <MenuFlyoutItem Text="跟随系统" Tag="system" Click="Theme_Click" />

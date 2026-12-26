@@ -19,7 +19,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyTitle>AirPodsDesktop</AssemblyTitle>
     <Product>AirPodsDesktop</Product>
-    <Version>0.28.0</Version>
+    <Version>0.29.0</Version>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(ApdPageProbe)' == 'true'">
