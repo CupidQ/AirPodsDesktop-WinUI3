@@ -21,6 +21,7 @@ public sealed partial class StylePage : Page
         Group("窗口");
         Choice("窗口背景", ["云母", "云母 · 强调", "桌面亚克力", "纯色"], p.Material, value => App.Options with { Material = value });
         Choice("导航位置", ["自动", "紧凑侧栏", "顶部", "仅菜单按钮"], p.Navigation, value => App.Options with { Navigation = value });
+        Choice("侧栏宽度", ["标准", "紧凑", "宽松"], p.PaneSize, value => App.Options with { PaneSize = value });
         // More controls
     }
 

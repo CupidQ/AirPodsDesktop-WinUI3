@@ -28,6 +28,7 @@ public sealed partial class MainWindow
             1 => NavigationViewPaneDisplayMode.LeftCompact, 2 => NavigationViewPaneDisplayMode.Top,
             3 => NavigationViewPaneDisplayMode.LeftMinimal, _ => NavigationViewPaneDisplayMode.Auto
         };
+        NavView.OpenPaneLength = p.PaneSize switch { 1 => 190, 2 => 260, _ => 208 };
         // Apply more
     }
 }

@@ -15,6 +15,7 @@ internal sealed record DesktopPreferences
     public string[] PinnedTools { get; init; } = [];
     public int Material { get; init; } = 0;
     public int Navigation { get; init; } = 0;
+    public int PaneSize { get; init; } = 0;
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;
