@@ -18,7 +18,21 @@ public sealed partial class LogsPage : Page
     public LogsPage()
     {
         InitializeComponent();
-        Loaded += async (_, _) => { _isLoaded = true; await RefreshAsync(); };
+        Loaded += async (_, _) =>
+        {
+            _isLoaded = true;
+            try
+            {
+                var files = await Task.Run(() => Directory.Exists(LogDir)
+                    ? Directory.EnumerateFiles(LogDir, "apd-*.log").OrderByDescending(File.GetLastWriteTimeUtc)
+                        .Take(31).Select(Path.GetFileName).ToArray() : []);
+                if (!_isLoaded) return;
+                foreach (var file in files) LogFiles.Items.Add(file);
+            }
+            catch (Exception ex) { Counts.Text = ex.Message; }
+            LogFiles.SelectedIndex = 0;
+            await RefreshAsync();
+        };
         Unloaded += (_, _) =>
         {
             _isLoaded = false;
@@ -36,6 +50,7 @@ public sealed partial class LogsPage : Page
 
     private async Task RefreshAsync()
     {
+        var file = LogFiles.SelectedItem as string;
         var version = ++_refreshVersion;
         CancelRefresh();
         _refreshCancellation = new CancellationTokenSource();
@@ -46,7 +61,7 @@ public sealed partial class LogsPage : Page
             string text;
             try
             {
-                text = await Task.Run(() => ReadLatestLog(token), token).ConfigureAwait(false);
+                text = await Task.Run(() => ReadLatestLog(token, file), token).ConfigureAwait(false);
             }
             finally { _readGate.Release(); }
             Publish(text, version);
@@ -71,10 +86,11 @@ public sealed partial class LogsPage : Page
         });
     }
 
-    private static string ReadLatestLog(CancellationToken token)
+    private static string ReadLatestLog(CancellationToken token, string? selected)
     {
         token.ThrowIfCancellationRequested();
         if (!Directory.Exists(LogDir)) return "（暂无日志）";
+        if (selected != null) return Native.ReadLogTail(Path.Combine(LogDir, Path.GetFileName(selected)));
         string? latest = null;
         var latestTime = DateTime.MinValue;
         foreach (var file in Directory.EnumerateFiles(LogDir, "apd-*.log"))
@@ -111,4 +127,9 @@ public sealed partial class LogsPage : Page
     }
 
     private void Severity_Changed(object sender, SelectionChangedEventArgs e) => Render();
+
+    private async void LogFiles_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isLoaded) await RefreshAsync();
+    }
 }
