@@ -122,6 +122,11 @@ public sealed partial class DevicePage : Page
             return;
         }
 
+        if (_renderedState == null && Guide.IsExpanded && _guideStep == 2)
+        {
+            SetupDetail.Text = $"刚刚收到 {info.ModelName} 广播，可以继续。";
+            MotionFx.Pop(GuideNext);
+        }
         var previous = _renderedState;
         _renderedState = info;
         if (previous?.Model != info.Model)
