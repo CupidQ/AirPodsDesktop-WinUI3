@@ -126,6 +126,7 @@
                             <MenuFlyout>
                                 <MenuFlyoutItem Text="正在播放" Click="NowPlaying_Click" />
                                 <MenuFlyoutItem Text="隐藏到托盘    Ctrl+H" Click="Hide_Click" />
+                                <MenuFlyoutItem Text="实时电量面板" Click="Battery_Click" />
                                 <MenuFlyoutItem Text="查看设备" Click="Home_Click" />
                                 <MenuFlyoutItem Text="打开蓝牙设置" Click="Bluetooth_Click" />
                                 <MenuFlyoutItem Text="暂停扫描 10 分钟" Click="SnoozeScan_Click" />

@@ -254,11 +254,13 @@ public sealed partial class MainWindow : Window
         Log.Warning("Low battery: L={L} R={R}", info.Left.Display, info.Right.Display);
     }
 
+    private void Battery_Click(object sender, RoutedEventArgs e) => ShowBatteryPopup();
+
     private async void ShowBatteryPopup()
     {
         try
         {
-            var dialog = new BatteryPopup();
+            var dialog = new BatteryPopup { RequestedTheme = RootGrid.ActualTheme };
             dialog.XamlRoot = ContentFrame.XamlRoot;
             await dialog.ShowAsync();
         }

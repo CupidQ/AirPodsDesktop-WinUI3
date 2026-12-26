@@ -8,16 +8,28 @@ public sealed partial class BatteryPopup : ContentDialog
     public BatteryPopup()
     {
         InitializeComponent();
-        Loaded += (_, _) =>
+        Opened += (_, _) =>
         {
-            var info = App.Core.GetState();
-            if (info is null) return;
-            PopupLeft.Text = $"左耳 {info.Left.Display}";
-            PopupRight.Text = $"右耳 {info.Right.Display}";
-            PopupCase.Text = $"盒 {info.Case.Display}";
-            PopupLeftBar.Value = Math.Max(0, info.Left.Percent);
-            PopupRightBar.Value = Math.Max(0, info.Right.Percent);
-            PopupCaseBar.Value = Math.Max(0, info.Case.Percent);
+            App.Core.StateUpdated += Render;
+            App.Core.Lost += OnLost;
+            Render(this, App.Core.GetState());
         };
+        Closed += (_, _) =>
+        {
+            App.Core.StateUpdated -= Render;
+            App.Core.Lost -= OnLost;
+        };
+    }
+
+    private void OnLost(object? sender, EventArgs args) => Render(sender, null);
+    private void Render(object? sender, DeviceInfo? info)
+    {
+        Title = info?.ModelName ?? "等待设备";
+        PopupLeft.Text = $"左耳 {info?.Left.Display ?? "—"}";
+        PopupRight.Text = $"右耳 {info?.Right.Display ?? "—"}";
+        PopupCase.Text = $"充电盒 {info?.Case.Display ?? "—"}";
+        PopupLeftBar.Value = Math.Max(0, info?.Left.Percent ?? 0);
+        PopupRightBar.Value = Math.Max(0, info?.Right.Percent ?? 0);
+        PopupCaseBar.Value = Math.Max(0, info?.Case.Percent ?? 0);
     }
 }
