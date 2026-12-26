@@ -63,6 +63,8 @@ public sealed partial class DevicePage : Page
     private void OnLost(object? sender, EventArgs e) => Render(null);
     private void OnScannerStatus(object? sender, bool running)
     {
+        MotionFx.Pop(StatusBadgeText, 1.07f);
+        MotionFx.Fade(ScanActions);
         UpdateActions();
         Render(App.Core.GetState());
     }
