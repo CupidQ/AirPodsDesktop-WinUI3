@@ -67,4 +67,12 @@ public sealed partial class PlayerPage
         }
     }
 
+
+    private void UpdateArtEffects()
+    {
+        StageTint.Visibility = SleeveArt.Visibility = MotionFx.HighContrast ? Visibility.Collapsed : Visibility.Visible;
+        if (Cover.Source is not Microsoft.UI.Xaml.Media.Imaging.BitmapImage bitmap || !bitmap.IsAnimatedBitmap) return;
+        if (!MotionFx.Enabled || App.Options.StaticCover) bitmap.Stop();
+        else bitmap.Play();
+    }
 }

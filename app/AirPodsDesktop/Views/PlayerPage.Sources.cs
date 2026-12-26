@@ -18,6 +18,8 @@ public sealed partial class PlayerPage
     private bool _updatingSources;
     private void Player_Loaded(object sender, RoutedEventArgs args)
     {
+        MotionFx.AvailabilityChanged += UpdateArtEffects;
+        UpdateArtEffects();
 #if !APD_PAGE_PROBE
         _ = RefreshAsync();
 #endif
@@ -213,6 +215,7 @@ public sealed partial class PlayerPage
 
     private void Player_Unloaded(object sender, RoutedEventArgs args)
     {
+        MotionFx.AvailabilityChanged -= UpdateArtEffects;
         _clock.Stop();
         _revision++;
         _refreshId++;
