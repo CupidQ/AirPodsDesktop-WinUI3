@@ -50,5 +50,10 @@ internal static partial class Catalog
             var options = new DesktopPreferences { LowThreshold = t, CaseAlert = false };
             return $"{t}% · {rows.Count(r => alert.Check(r.Device, options) != null)} 次";
         }))));
+        yield return new(group, "低电量首达时间", "标出首次到达 30%、20%、10% 的本地时刻", () => Measure(rows => string.Join("\n", new[] { 30, 20, 10 }.Select(t =>
+        {
+            var first = rows.FirstOrDefault(r => r.Known && !r.Charging && r.Weak <= t);
+            return first.Device == null ? $"≤ {t}%  未出现" : $"≤ {t}%  {first.At:HH:mm:ss}";
+        }))));
     }
 }
