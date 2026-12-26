@@ -1143,6 +1143,15 @@ try
         Equal((20, 20, 20), BatteryAlerts.Limits(new()));
         Equal((20, 30, 40), BatteryAlerts.Limits((p with { LeftThreshold = 119 }).Validated()));
     });
+    Check("Battery alerts name only newly low parts, including the case when earbuds are charging", () =>
+    {
+        var alerts = new BatteryAlerts();
+        var p = new DesktopPreferences();
+        var d = new DeviceInfo(1, "test", new(10, false, true), new(20, false, true), new(80, false, false, false), -45);
+        Equal("左耳 10%   右耳 20%", alerts.Check(d, p)!);
+        Equal("充电盒 10%", alerts.Check(d with { Case = new(10, false, true, true) }, p)!);
+        Equal<string?>(null, alerts.Check(d, p));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

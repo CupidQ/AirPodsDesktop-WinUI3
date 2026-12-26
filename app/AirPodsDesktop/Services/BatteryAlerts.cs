@@ -25,7 +25,11 @@ internal sealed class BatteryAlerts
         var right = Low(1, device.Right.Percent, device.Right.IsCharging, limits.Right);
         var box = Low(2, device.Case.Percent, device.Case.IsCharging, limits.Case);
         if (!left && !right && !box) return null;
-        return $"左耳 {device.Left.Display}   右耳 {device.Right.Display}   盒 {device.Case.Display}";
+        var warnings = new List<string>(3);
+        if (left) warnings.Add($"左耳 {device.Left.Display}");
+        if (right) warnings.Add($"右耳 {device.Right.Display}");
+        if (box) warnings.Add($"充电盒 {device.Case.Display}");
+        return string.Join("   ", warnings);
     }
 
     private bool Low(int index, int value, bool charging, int threshold)
