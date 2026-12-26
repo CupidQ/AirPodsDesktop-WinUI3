@@ -77,7 +77,15 @@ pub(super) fn write(path: &Path, bytes: &[u8]) -> io::Result<()> {
     result
 }
 
+struct Pending {
+    token: u64,
+    original: Option<Vec<u8>>,
+    repair: bool,
+    next: Settings,
+}
+
 pub(super) struct Store {
+    pending: Option<Pending>,
     path: Option<PathBuf>,
     bytes: Option<Vec<u8>>,
     pub value: Settings,
@@ -87,6 +95,7 @@ pub(super) struct Store {
 impl Store {
     pub fn open(path: Option<PathBuf>) -> Self {
         let mut state = Store {
+            pending: None,
             path,
             bytes: None,
             value: Settings::default(),
@@ -105,6 +114,46 @@ impl Store {
             state.value.show_popup_on_connect = false;
         }
         state
+    }
+
+    /// Inspect the file but keep the live value and scanner policy unchanged.
+    pub fn preview(&mut self) -> Result<super::Preview, Issue> {
+        self.pending = None;
+        let path = self.path.as_deref().ok_or(Issue::Unavailable)?;
+        let original = read(path)?;
+        let mut repair = false;
+        let next = match original.as_deref().map(decode).transpose() {
+            Ok(Some(s)) => s,
+            Ok(None) => Settings::default(),
+            Err(Issue::Invalid) => {
+                repair = true;
+                Settings {
+                    automatic_ear_detection: false,
+                    show_popup_on_connect: false,
+                    ..Settings::default()
+                }
+            }
+            Err(e) => return Err(e),
+        };
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+        let token = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let info = super::Preview {
+            token,
+            repair,
+            missing: original.is_none(),
+            minimum: next.rssi_min,
+            bound: next.bound_device_address != 0,
+            detection: next.automatic_ear_detection,
+            popup: next.show_popup_on_connect,
+            theme: next.theme.clone(),
+        };
+        self.pending = Some(Pending {
+            token,
+            original,
+            repair,
+            next,
+        });
+        Ok(info)
     }
 
     pub fn save(&mut self, next: Settings) -> Result<Settings, Issue> {

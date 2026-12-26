@@ -75,6 +75,20 @@ impl Settings {
     }
 }
 
+/// Only the settings a user can review, excluding Bluetooth addresses and names.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct Preview {
+    pub token: u64,
+    pub repair: bool,
+    pub missing: bool,
+    pub minimum: i16,
+    pub bound: bool,
+    pub detection: bool,
+    pub popup: bool,
+    pub theme: String,
+}
+
 /// Shared live settings handle.
 #[derive(Clone)]
 pub struct SettingsStore {
@@ -107,6 +121,10 @@ impl SettingsStore {
         let mut next = state.value.clone();
         f(&mut next);
         state.save(next)
+    }
+
+    pub fn preview(&self) -> Result<Preview, Issue> {
+        self.inner.lock().preview()
     }
 
     pub fn replace(&self, settings: Settings) -> Result<Settings, Issue> {
