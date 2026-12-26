@@ -62,6 +62,7 @@ public sealed partial class VolumePanel : UserControl
     {
         Refresh.IsEnabled = !busy;
         Role.IsEnabled = !busy;
+        Mute.IsEnabled = !busy;
         Reading.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -70,6 +71,7 @@ public sealed partial class VolumePanel : UserControl
         Destination.Text = string.IsNullOrWhiteSpace(device.Name) ? "Windows 默认输出" : device.Name;
         ToolTipService.SetToolTip(Destination, Destination.Text);
         Level.Text = $"{device.Stamp.Level}%";
+        Mute.Content = device.Stamp.Muted ? "取消静音" : "静音";
         Status.Text = device.Stamp.Muted ? "已静音" : "当前 Windows 输出音量";
     }
 
@@ -81,5 +83,11 @@ public sealed partial class VolumePanel : UserControl
         Controls.Visibility = Visibility.Collapsed;
         Destination.Text = Status.Text = Level.Text = "";
         await UpdateAsync();
+    }
+
+    private async void Mute_Click(object sender, RoutedEventArgs e)
+    {
+        if (_device is not { Stamp: var stamp }) return;
+        await UpdateAsync(new(_role, stamp, Mute: !stamp.Muted));
     }
 }

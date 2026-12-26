@@ -13,6 +13,7 @@
             <ProgressBar x:Name="Reading" IsIndeterminate="True" AutomationProperties.Name="正在读取输出"/>
             <TextBlock x:Name="Level" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource BrandBrush}"/>
             <StackPanel x:Name="Controls" Spacing="8" Visibility="Collapsed">
+                <Button x:Name="Mute" Content="静音" Click="Mute_Click" HorizontalAlignment="Stretch"/>
             </StackPanel>
             <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
             <Button x:Name="Refresh" Click="Refresh_Click" Content="刷新输出" HorizontalAlignment="Stretch"/>
