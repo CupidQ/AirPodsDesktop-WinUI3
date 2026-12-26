@@ -52,8 +52,12 @@ internal static class ChargeTools
 
     private static string ContactChanges(Reading[] rows)
     {
-        var n = Readings.Pairs(rows).Count(p => p.A.Docked && p.B.Docked && p.A.Charge != p.B.Charge);
-        return $"充电组合切换 {n} 次 · " + (n >= 4 ? "建议检查耳机是否放稳。此现象也可能来自电量管理。" : "暂未观察到频繁切换");
+        static bool Changed(BatteryInfo a, BatteryInfo b) => a.Percent is >= 0 and < 100 &&
+            b.Percent is >= 0 and < 100 && a.IsCharging != b.IsCharging;
+        int count = Readings.Pairs(rows).Count(p => p.A.Docked && p.B.Docked &&
+            (Changed(p.A.Device.Left, p.B.Device.Left) || Changed(p.A.Device.Right, p.B.Device.Right)));
+        return $"未满电时切换 {count} 次 · " + (count >= 4 ?
+            "请检查耳机是否放稳，电量管理策略也会触发切换。" : "未观察到频繁切换");
     }
 
     private static string DockDelay(Reading[] rows)

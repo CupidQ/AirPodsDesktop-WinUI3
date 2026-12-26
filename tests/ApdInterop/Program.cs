@@ -625,6 +625,10 @@ try
         Equal(true, MetricChecks.RunMetric("充电中断", start, StopLeft(100)).Contains("没有匹配"));
         Equal(true, MetricChecks.RunMetric("充电中断", start, StopLeft(-1)).Contains("没有匹配"));
     });
+    Check("Charge changes at full do not suggest poor contact", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("接触波动", At(0, left: 100, right: 100, docked: true, charging: true), At(1, left: 100, right: 100, docked: true)).Contains("切换 0 次"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
