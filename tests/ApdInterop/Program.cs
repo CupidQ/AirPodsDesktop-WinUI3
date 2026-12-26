@@ -345,6 +345,10 @@ try
     {
         Equal(true, Catalog.RunMetric("平滑信号", At(0, signal: -95), At(5)).Contains("平滑值 -50"));
     });
+    Check("Do not infer a short removal at a gap", () =>
+    {
+        Equal(true, Catalog.RunMetric("短摘戴排查", At(0, 3), At(7, 0), At(8, 3)).Contains("没有匹配时段"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

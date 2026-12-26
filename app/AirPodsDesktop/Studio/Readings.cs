@@ -94,4 +94,19 @@ internal static partial class Readings
         while (start > 0 && Adjacent(rows[start - 1], rows[start])) start--;
         for (int i = start; i < rows.Length; i++) yield return rows[i];
     }
+
+    // Runs at the boundaries of a trace are incomplete. Check both neighbors before
+    // inferring a brief removal, a switch, or a possible resume opportunity.
+    public static IEnumerable<Span> CompleteRuns(Reading[] rows, Func<Reading, int> key)
+    {
+        Span? before = null, current = null;
+        foreach (var next in Runs(rows, key))
+        {
+            if (before != null && current != null &&
+                Adjacent(before.Last, current.First) && Adjacent(current.Last, next.First))
+                yield return current;
+            before = current;
+            current = next;
+        }
+    }
 }
