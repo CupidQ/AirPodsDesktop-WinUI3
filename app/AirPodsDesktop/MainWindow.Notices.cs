@@ -34,6 +34,7 @@ public sealed partial class MainWindow
         App.Timer.Active && !App.Timer.Resting && !App.Timer.Paused && !App.Timer.Waiting);
 
     private readonly NoticeQueue _notices = new();
+    private Notice? _menuItem;
     private bool _noticeHover;
     private bool _noticeFocused;
     private long _hideNotice;
@@ -102,7 +103,7 @@ public sealed partial class MainWindow
             _notices.OnlyTimer();
             if (_notices.Current == null) HideNotice();
         }
-        if (BatteryNotice.Visibility == Visibility.Visible && !_noticeHover && !_noticeFocused &&
+        if (BatteryNotice.Visibility == Visibility.Visible && !_noticeHover && !_noticeFocused && _menuItem == null &&
             Environment.TickCount64 >= _hideNotice) HideNotice();
         if (BatteryNotice.Visibility == Visibility.Collapsed && (_notices.Current != null || _notices.Count > 0))
         {
@@ -128,6 +129,8 @@ public sealed partial class MainWindow
 
     private void HideNotice()
     {
+        if (_menuItem != null) NoticeActions.Hide();
+        _menuItem = null;
         BatteryNotice.Visibility = Visibility.Collapsed;
         _noticeHover = _noticeFocused = false;
         NoticeTitle.Text = NoticeDetail.Text = "";
@@ -171,4 +174,11 @@ public sealed partial class MainWindow
     }
 
     private void AllowMoreReading() => _hideNotice = Math.Max(_hideNotice, Environment.TickCount64 + 3000);
+
+    private void NoticeActions_Opened(object sender, object e) => _menuItem = _notices.Current;
+    private void NoticeActions_Closed(object sender, object e)
+    {
+        _menuItem = null;
+        AllowMoreReading();
+    }
 }

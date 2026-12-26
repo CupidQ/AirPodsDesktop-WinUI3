@@ -84,7 +84,7 @@
                                 AutomationProperties.Name="提醒操作" ToolTipService.ToolTip="提醒操作">
                             <FontIcon Glyph="&#xE712;" FontSize="16"/>
                             <Button.Flyout>
-                                <MenuFlyout>
+                                <MenuFlyout x:Name="NoticeActions" Opened="NoticeActions_Opened" Closed="NoticeActions_Closed">
                                     <MenuFlyoutItem x:Name="OpenNotice" Text="查看相关页面" Click="OpenNotice_Click"/>
                                     <MenuFlyoutItem Text="免打扰 15 分钟" Tag="15" Click="Mute_Click"/>
                                     <MenuFlyoutItem Text="清空所有提醒" Click="ClearNotices_Click"/>
