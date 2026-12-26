@@ -84,6 +84,7 @@ public sealed partial class LogsPage : Page
             // Old reads cannot overwrite a newer refresh or an unloaded page.
             if (_isLoaded && version == _refreshVersion)
             {
+                _previous = _entries;
                 _entries = LogExplorer.Parse(text);
                 Render();
             }
@@ -119,6 +120,7 @@ public sealed partial class LogsPage : Page
             await Windows.Storage.StorageFolder.GetFolderFromPathAsync(LogDir));
     }
 
+    private string[] _previous = [];
     private string[] _entries = [];
     private void Query_Changed(object sender, TextChangedEventArgs e) => Render();
 
@@ -185,5 +187,14 @@ public sealed partial class LogsPage : Page
         Severity.SelectedIndex = SourceFilter.SelectedIndex = 0;
         GroupRepeats.IsChecked = HideDetails.IsChecked = false;
         Render();
+    }
+
+    private void Compare_Click(object sender, RoutedEventArgs e)
+    {
+        _follow.Stop();
+        Follow.IsChecked = false;
+        var delta = _entries.Except(_previous).ToArray();
+        Counts.Text = $"上次读取后出现 {delta.Length} 条不同记录";
+        LogText.Text = LogExplorer.Redact(string.Join(Environment.NewLine, delta));
     }
 }
