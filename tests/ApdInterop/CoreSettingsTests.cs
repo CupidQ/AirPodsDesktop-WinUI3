@@ -30,5 +30,23 @@ internal static class CoreSettingsTests
             Equal(true, start);
             Equal(3, writes);
         });
+        check("Busy, rejected and two-stage failures are distinguishable", () =>
+        {
+            var messages = new[] { -2, -10, -11, -12, -13, -14, -15 }.Select(CoreSettings.Message);
+            Equal(7, messages.Distinct().Count());
+            try
+            {
+                CoreSettings.Commit(true, false, _ => () => throw new IOException(), () => -10);
+                throw new Exception("No rollback warning");
+            }
+            catch (IOException e) { Equal(true, e.InnerException is AggregateException); }
+            bool called = false;
+            try
+            {
+                CoreSettings.Commit(false, true, _ => throw new UnauthorizedAccessException(), () => { called = true; return 0; });
+            }
+            catch (IOException e) { Equal(true, e.Message.Contains("权限")); }
+            Equal(false, called);
+        });
     }
 }
