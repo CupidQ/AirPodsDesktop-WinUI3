@@ -76,7 +76,15 @@ public sealed partial class StylePage : Page
             "未找到设置。可尝试“云母”“动画”或“播放栏”。设备相关设置在“电量与偏好”中。";
         bool filtering = terms.Length != 0 || ModifiedOnly.IsChecked == true;
         if (filtering && _trial.Active) CompleteTheme(false);
-        ThemeChoices.Visibility = !filtering ? Visibility.Visible : Visibility.Collapsed;
+        var matchingTheme = terms.Length > 0 && terms.All(term =>
+            "主题 浅色 深色 跟随系统 外观 日间 夜间".Contains(term, StringComparison.OrdinalIgnoreCase));
+        bool showTheme = !filtering || matchingTheme && ModifiedOnly.IsChecked != true;
+        ThemeChoices.Visibility = showTheme ? Visibility.Visible : Visibility.Collapsed;
+        if (matchingTheme && showTheme && matches.Length == 0)
+        {
+            MatchCount.Text = "窗口主题";
+            SettingsHelp.Visibility = Visibility.Collapsed;
+        }
         ResetSearch.Visibility = filtering ? Visibility.Visible : Visibility.Collapsed;
         DefaultAction.Visibility = filtering ? Visibility.Collapsed : Visibility.Visible;
         if (!filtering && App.Preferences.Status != PreferenceStore.State.Ready)

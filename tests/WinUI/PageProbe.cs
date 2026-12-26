@@ -507,6 +507,10 @@ namespace AirPodsDesktop.Views
         internal async Task ProbeThemeTrial()
         {
             if (MotionFx.HighContrast) return;
+            FindOption.Text = "深色";
+            if (ThemeChoices.Visibility != Visibility.Visible || SettingsHelp.Visibility == Visibility.Visible)
+                throw new InvalidOperationException("Theme lookup did not expose the chooser");
+            FindOption.Text = "";
             var saved = App.Core.GetTheme();
             var pending = saved == "dark" ? "light" : "dark";
             var choice = _themes.Single(x => (string)x.Button.Tag == pending);
