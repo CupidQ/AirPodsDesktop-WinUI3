@@ -223,6 +223,7 @@ public sealed partial class MainWindow : Window
     private DateTimeOffset _hideNotice;
     private void Notify(string title, string detail)
     {
+        if (_mutedUntil > DateTimeOffset.Now) return;
         if (App.Options.QuietNight && DateTime.Now.Hour is >= 22 or < 8) return;
         if ((!AppWindow.IsVisible || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
             && _tray.Notify(title, detail)) return;
@@ -234,6 +235,11 @@ public sealed partial class MainWindow : Window
 
     private void ExpireNotice()
     {
+        if (_mutedUntil <= DateTimeOffset.Now)
+        {
+            _mutedUntil = null;
+            MuteNotices.IsChecked = false;
+        }
         if (BatteryNotice.IsOpen && DateTimeOffset.Now >= _hideNotice) BatteryNotice.IsOpen = false;
     }
 
@@ -520,5 +526,12 @@ public sealed partial class MainWindow : Window
             MediaError.Message = "系统托盘不可用，窗口仍保持打开。";
             MediaError.IsOpen = true;
         }
+    }
+
+    private DateTimeOffset? _mutedUntil;
+    private void Mute_Click(object sender, RoutedEventArgs e)
+    {
+        _mutedUntil = MuteNotices.IsChecked ? DateTimeOffset.Now.AddHours(1) : null;
+        BatteryNotice.IsOpen = false;
     }
 }

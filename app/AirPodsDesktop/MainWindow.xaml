@@ -145,6 +145,7 @@
                                     <MenuFlyoutItem Text="60 分钟后" Tag="60" Click="Sleep_Click"/>
                                     <MenuFlyoutItem Text="取消定时" Tag="0" Click="Sleep_Click"/>
                                 </MenuFlyoutSubItem>
+                                <ToggleMenuFlyoutItem x:Name="MuteNotices" Text="免打扰 1 小时" Click="Mute_Click" />
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
