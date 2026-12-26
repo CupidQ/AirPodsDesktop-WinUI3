@@ -90,7 +90,7 @@
             <Grid x:Name="BatteryTiles" ColumnSpacing="12" RowSpacing="12" SizeChanged="BatteryTiles_SizeChanged">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <Border x:Name="LeftTile" Grid.Column="0" Style="{StaticResource BatteryTileStyle}">
+                <Border x:Name="LeftTile" AutomationProperties.Name="左耳电量" Grid.Column="0" Style="{StaticResource BatteryTileStyle}">
                     <StackPanel Spacing="10">
                         <TextBlock Text="左耳" FontWeight="SemiBold" HorizontalAlignment="Center" />
                         <Grid Width="100" Height="100" HorizontalAlignment="Center">
@@ -110,7 +110,7 @@
                         <TextBlock x:Name="LeftInEarText" HorizontalAlignment="Center" Text="等待电量" Style="{StaticResource SecondaryTextStyle}" FontSize="12" />
                     </StackPanel>
                 </Border>
-                <Border x:Name="RightTile" Grid.Column="1" Style="{StaticResource BatteryTileStyle}">
+                <Border x:Name="RightTile" AutomationProperties.Name="右耳电量" Grid.Column="1" Style="{StaticResource BatteryTileStyle}">
                     <StackPanel Spacing="10">
                         <TextBlock Text="右耳" FontWeight="SemiBold" HorizontalAlignment="Center" />
                         <Grid Width="100" Height="100" HorizontalAlignment="Center">
@@ -130,7 +130,7 @@
                         <TextBlock x:Name="RightInEarText" HorizontalAlignment="Center" Text="等待电量" Style="{StaticResource SecondaryTextStyle}" FontSize="12" />
                     </StackPanel>
                 </Border>
-                <Border x:Name="CaseTile" Grid.Column="2" Style="{StaticResource BatteryTileStyle}">
+                <Border x:Name="CaseTile" AutomationProperties.Name="充电盒电量" Grid.Column="2" Style="{StaticResource BatteryTileStyle}">
                     <StackPanel Spacing="10">
                         <TextBlock Text="充电盒" FontWeight="SemiBold" HorizontalAlignment="Center" />
                         <Grid Width="100" Height="100" HorizontalAlignment="Center">
