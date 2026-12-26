@@ -158,8 +158,15 @@ public sealed partial class DevicePage : Page
 
         if (previous?.Left.IsInEar != info.Left.IsInEar || previous?.Right.IsInEar != info.Right.IsInEar)
         {
+            var leftBefore = (float)LeftBud.Opacity;
+            var rightBefore = (float)RightBud.Opacity;
             LeftBud.Opacity = info.IsAnyInEar && !info.Left.IsInEar ? 0.36 : 1;
             RightBud.Opacity = info.IsAnyInEar && !info.Right.IsInEar ? 0.36 : 1;
+            if (previous != null && EarbudsArtwork.Visibility == Visibility.Visible)
+            {
+                if (leftBefore != (float)LeftBud.Opacity) MotionFx.Fade(LeftBud, leftBefore);
+                if (rightBefore != (float)RightBud.Opacity) MotionFx.Fade(RightBud, rightBefore);
+            }
             DeviceHintText.Text = info.IsBothInEar ? "双耳佩戴中" : info.Left.IsInEar ? "正在使用左耳" :
                 info.Right.IsInEar ? "正在使用右耳" : "当前未佩戴";
         }
