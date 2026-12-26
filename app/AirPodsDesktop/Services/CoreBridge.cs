@@ -67,7 +67,8 @@ public sealed unsafe partial class CoreBridge : IDisposable
     public void StartScanner()
     {
         if (!_started || _startPending || IsScannerRunning) return;
-        if (SettingsIssue is int issue && issue != 0)
+        var issue = SettingsIssue;
+        if (issue != 0)
         {
             ScanStatus = new(issue);
             SettingsAvailabilityChanged?.Invoke();

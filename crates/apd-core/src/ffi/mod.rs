@@ -289,6 +289,9 @@ pub extern "C" fn apd_start_scanner() -> i32 {
         let result = catch_unwind(AssertUnwindSafe(|| {
             let ctx = app();
             let mut guard = ctx.watcher.lock();
+            if let Some(problem) = ctx.settings.issue() {
+                return problem as i32;
+            }
             if guard.as_ref().is_some_and(|watcher| watcher.is_running()) {
                 return 0;
             }

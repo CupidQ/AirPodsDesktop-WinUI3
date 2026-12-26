@@ -72,3 +72,7 @@ cargo test -p apd-core --locked
 ## 广播性能回放
 
 运行 `cargo run -p apd-core --release --locked --example advertisement_replay`，分别向状态管理器发送 50 万条重复广播与仅信号变化的广播，挂接一个监听器。统计范围从已解析的广播到监听器，不包含 WinRT、蓝牙硬件或界面。v0.2 起 `DeviceState.display_name` 使用静态型号名引用，Rust 调用方需要拥有字符串时可调用 `.to_owned()`，C ABI 不变。
+
+## 设置恢复
+
+设备规则使用 settings.json，桌面偏好使用 desktop.json。两者均在用户的应用数据目录 AirPodsDesktop 下。前者不可读时暂缓启动扫描，避免绕过已有地址锁定。在“电量与偏好”中打开“检查设备设置”预览后确认。修复保留 settings.*.invalid 原件，可能包含设备标识，请勿公开上传。若文件超过大小限制或来自更高版本，程序只报告问题。文件锁 settings.lock 占用由系统在关闭句柄时释放，空锁文件可以保留。
