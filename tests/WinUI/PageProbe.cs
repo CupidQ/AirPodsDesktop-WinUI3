@@ -752,6 +752,7 @@ namespace AirPodsDesktop.Views
             Position.IsEnabled = PlayButton.IsEnabled = true;
             _length = TimeSpan.FromMinutes(4);
             _moment = TimeSpan.FromSeconds(96);
+            _timeline = new(default, _length, _moment, default, _length, 1);
             _autoPosition = true;
             Position.Value = 40;
             _autoPosition = false;
@@ -763,6 +764,19 @@ namespace AirPodsDesktop.Views
                 throw new InvalidOperationException("Wide player did not recover");
             TimeMode_Click(this, new RoutedEventArgs());
             if (DurationText.Text != "−2:24") throw new InvalidOperationException("Time mode did not switch");
+            Position.Value = 75;
+            if (!_seeking || !Clock.Text.Contains("3:00") || DurationText.Text != "−1:00" || _moment.TotalSeconds != 96)
+                throw new InvalidOperationException("A preview changed actual playback");
+            _timeline = _timeline with { Maximum = TimeSpan.FromMinutes(2) };
+            PreviewClock();
+            if (!Clock.Text.Contains("可跳到") || !Clock.Text.Contains("2:00") || DurationText.Text != "−2:00")
+                throw new InvalidOperationException("Seek limits not visible");
+            _timeline = _timeline with { Maximum = _length };
+            _seeking = false;
+            _autoPosition = true;
+            Position.Value = 40;
+            _autoPosition = false;
+            Clock.Text = Stamp(_moment);
             TimeMode_Click(this, new RoutedEventArgs());
             await Task.Delay(340);
         }
