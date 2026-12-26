@@ -252,12 +252,12 @@ public sealed partial class MainWindow : Window
         if (App.Core.Rebinding) _alerts.Reset();
         else if (info == null) _alerts.StopCharging();
         if (info == null && !App.Core.Rebinding && App.Options.LostAlert && _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning)
-            Notify("暂时失去耳机信号", "已停止接收电量广播，请检查蓝牙和扫描范围。");
+            Notify(NoticeKind.Lost, "暂时失去耳机信号", "已停止接收电量广播，请检查蓝牙和扫描范围。");
         App.Playback.Observe(info, _detect && App.Core.IsScannerRunning);
         if (info != null && Studio.Catalog.Enabled("notices") && _alerts.Check(info, App.Options) is { } warning)
-            Notify("电量偏低", warning);
+            Notify(NoticeKind.LowBattery, "电量偏低", warning);
         if (info != null && Studio.Catalog.Enabled("notices") && App.Options.FullAlert && _alerts.FullyCharged(info, App.Options.ChargeGoal))
-            Notify(App.Options.ChargeGoal == 100 ? "双耳已充满" : "已达到目标电量",
+            Notify(NoticeKind.Charge, App.Options.ChargeGoal == 100 ? "双耳已充满" : "已达到目标电量",
                 $"左耳和右耳均已达到 {App.Options.ChargeGoal}%。");
         App.History.Observe(info, DateTimeOffset.Now);
         UpdateTrayTooltip(info);
@@ -305,7 +305,7 @@ public sealed partial class MainWindow : Window
                 _ = DispatcherQueue.TryEnqueue(() =>
                 {
                     if (!_exiting && App.Core.IsScannerRunning && App.Core.GetState() is { Case.IsLidOpened: true } info)
-                        Notify(info.ModelName, $"左 {info.Left.Display}   右 {info.Right.Display}   盒 {info.Case.Display}");
+                        Notify(NoticeKind.Lid, info.ModelName, $"左 {info.Left.Display}   右 {info.Right.Display}   盒 {info.Case.Display}");
                 });
             }
         }
@@ -581,10 +581,10 @@ public sealed partial class MainWindow : Window
 
     private void TimerFinished()
     {
-        if (App.Timer.Resting) { if (!App.Timer.Quiet) Notify("休息结束", "下一轮专注已开始。", timerBoundary: true); return; }
+        if (App.Timer.Resting) { if (!App.Timer.Quiet) Notify(NoticeKind.Focus, "休息结束", "下一轮专注已开始。"); return; }
         if (App.Timer.PauseMedia) _ = App.Playback.SendAsync(PlayerCommand.Pause);
         if (App.Timer.Quiet) return;
-        Notify("专注结束", "让耳朵休息一会儿。", timerBoundary: true);
+        Notify(NoticeKind.Focus, "专注结束", "让耳朵休息一会儿。");
     }
 
     private void TimerChanged()

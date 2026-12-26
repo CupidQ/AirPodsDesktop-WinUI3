@@ -33,16 +33,29 @@ public sealed partial class MainWindow
     internal QuietHours.Reason QuietReason() => App.Quiet.Check(App.Options, DateTime.Now, Environment.TickCount64,
         App.Timer.Active && !App.Timer.Resting && !App.Timer.Paused && !App.Timer.Waiting);
 
+    private readonly NoticeQueue _notices = new();
     private long _hideNotice;
-    private void Notify(string title, string detail, bool timerBoundary = false)
+
+    private void Notify(NoticeKind kind, string title, string detail)
     {
         if (!Studio.Catalog.Enabled("notices")) return;
         var reason = QuietReason();
-        if (reason != QuietHours.Reason.None && !(timerBoundary && reason == QuietHours.Reason.Focusing)) return;
+        if (reason != QuietHours.Reason.None && !(kind == NoticeKind.Focus && reason == QuietHours.Reason.Focusing)) return;
+        _notices.Offer(new(kind, title, detail, Environment.TickCount64));
+        PresentNext();
+    }
+
+    private void PresentNext()
+    {
+        if (_notices.Take(Environment.TickCount64) is not { } item) return;
         if ((!AppWindow.IsVisible || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
-            && _tray.Notify(title, detail)) return;
-        BatteryNotice.Title = title;
-        BatteryNotice.Message = detail;
+            && _tray.Notify(item.Title, item.Detail))
+        {
+            _notices.Dismiss();
+            return;
+        }
+        BatteryNotice.Title = item.Title;
+        BatteryNotice.Message = item.Detail;
         BatteryNotice.IsOpen = true;
         _hideNotice = Environment.TickCount64 + 8000;
     }
@@ -53,8 +66,13 @@ public sealed partial class MainWindow
         if (ContentFrame.Content is Views.BatteryPage page) page.RefreshQuietStatus();
         if (!Studio.Catalog.Enabled("notices")) { BatteryNotice.IsOpen = false; return; }
         if (_alerts.RestDue(App.Options.BreakReminder && App.Core.IsScannerRunning && _stripInfo?.IsAnyInEar == true, Environment.TickCount64))
-            Notify("休息一下", "已连续佩戴约一小时，可以摘下耳机休息片刻。");
+            Notify(NoticeKind.Break, "休息一下", "已连续佩戴约一小时，可以摘下耳机休息片刻。");
         if (BatteryNotice.IsOpen && (Environment.TickCount64 >= _hideNotice ||
             QuietReason() is QuietHours.Reason.Scheduled or QuietHours.Reason.Manual)) BatteryNotice.IsOpen = false;
+        if (!BatteryNotice.IsOpen && (_notices.Current != null || _notices.Count > 0))
+        {
+            _notices.Dismiss();
+            PresentNext();
+        }
     }
 }
