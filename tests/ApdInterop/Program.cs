@@ -243,6 +243,15 @@ try
         Equal(false, Readings.Adjacent(next, r));
         Equal(false, Readings.Adjacent(r, next with { At = next.At.AddTicks(1) }));
     });
+    Check("Listening clock ignores a four-second gap", () =>
+    {
+        var history = new SessionHistory();
+        var t = DateTimeOffset.UnixEpoch;
+        history.Observe(new(1, "X", new(80, false, true), default, default, -55), t);
+        history.Sample(t.AddSeconds(4));
+        history.Sample(t.AddSeconds(5));
+        Equal(1d, history.Worn.TotalSeconds);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

@@ -25,7 +25,7 @@ internal sealed class SessionHistory
         {
             var elapsed = now - previous;
             // Do not count suspension, clock adjustments, or long gaps as listening.
-            if (elapsed > TimeSpan.Zero && elapsed <= TimeSpan.FromSeconds(5))
+            if (Readings.Continuous(previous, now))
             {
                 Worn += elapsed;
                 if (Current.IsBothInEar) Dual += elapsed;
