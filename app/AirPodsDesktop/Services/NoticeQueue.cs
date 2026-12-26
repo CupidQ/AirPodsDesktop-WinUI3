@@ -20,8 +20,11 @@ internal sealed class NoticeQueue
     public Notice? Take(long now)
     {
         if (Current != null || _pending.Count == 0) return null;
-        Current = _pending[0];
-        _pending.RemoveAt(0);
+        int best = 0;
+        for (int i = 1; i < _pending.Count; i++)
+            if (Priority(_pending[i].Kind) > Priority(_pending[best].Kind)) best = i;
+        Current = _pending[best];
+        _pending.RemoveAt(best);
         return Current;
     }
 
@@ -32,4 +35,11 @@ internal sealed class NoticeQueue
         _pending.Clear();
         Dismiss();
     }
+
+    private static int Priority(NoticeKind kind) => kind switch
+    {
+        NoticeKind.LowBattery or NoticeKind.Focus => 2,
+        NoticeKind.Lost or NoticeKind.Break => 1,
+        _ => 0
+    };
 }

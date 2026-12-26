@@ -20,5 +20,16 @@ internal static class NoticeQueueTests
             queue.Clear();
             Equal<Notice?>(null, queue.Current);
         });
+        check("Low battery and focus boundaries go before lid events and remain stable on ties", () =>
+        {
+            var queue = new NoticeQueue();
+            foreach (var kind in new[] { NoticeKind.Lid, NoticeKind.Focus, NoticeKind.LowBattery, NoticeKind.Break })
+                queue.Offer(new(kind, "", "", 0));
+            foreach (var expected in new[] { NoticeKind.Focus, NoticeKind.LowBattery, NoticeKind.Break, NoticeKind.Lid })
+            {
+                Equal(expected, queue.Take(0)!.Kind);
+                queue.Dismiss();
+            }
+        });
     }
 }
