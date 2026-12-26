@@ -5,6 +5,16 @@
         <StackPanel MaxWidth="780" Spacing="16">
             <TextBlock Text="本次使用" Style="{StaticResource PageHeadingStyle}" />
             <TextBlock Text="仅保留本次运行的最近 120 条变化。退出即清除，不含设备地址。" Style="{StaticResource SecondaryTextStyle}" />
+            <Button x:Name="ClearButton" Content="清空本次记录">
+                <Button.Flyout>
+                    <Flyout>
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="清空活动、时长和信号图？此操作无法撤销。" TextWrapping="Wrap" />
+                            <Button Content="确认清空" Click="Clear_Click" x:Name="ConfirmClear" />
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
             <Border Background="{ThemeResource HeroBrush}" CornerRadius="18" Padding="22">
                 <StackPanel Spacing="8">
                     <TextBlock Text="累计佩戴" Style="{StaticResource SecondaryTextStyle}" />

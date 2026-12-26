@@ -74,4 +74,13 @@ internal sealed class SessionHistory
         if (old?.Case.IsLidOpened != next.Case.IsLidOpened)
             Add(now, "盒盖", next.Case.IsLidOpened ? "已打开" : "已合上");
     }
+
+    public void Clear()
+    {
+        _events.Clear();
+        _signal.Clear();
+        Worn = Dual = TimeSpan.Zero;
+        _since = null;
+        Revision++;
+    }
 }

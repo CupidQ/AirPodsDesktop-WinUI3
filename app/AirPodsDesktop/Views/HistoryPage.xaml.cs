@@ -65,4 +65,13 @@ public sealed partial class HistoryPage : Page
         }
         catch { CopyResult.Text = "无法访问剪贴板"; }
     }
+
+    private void Clear_Click(object sender, RoutedEventArgs e)
+    {
+        App.History.Clear();
+        Frozen.IsOn = false;
+        CopyResult.Text = "";
+        ClearButton.Flyout.Hide();
+        UpdateView();
+    }
 }
