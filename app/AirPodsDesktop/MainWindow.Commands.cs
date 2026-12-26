@@ -60,6 +60,9 @@ public sealed partial class MainWindow
                 yield return new("操作", "结束本次曲目隐藏", "恢复媒体默认设置 · privacy", () => ApplyMediaVisibility(false));
             else yield return new("操作", "本次隐藏所有曲目", "分享屏幕 隐私 · Ctrl+Shift+H", HideMedia);
         }
+        yield return new("操作", "睡眠定时", "定时停止播放，设置分钟数和播放源 · sleep timer", OpenSleepEditor);
+        if (_sleep != null || _sleepPending)
+            yield return new("操作", "取消定时暂停", "停止睡眠倒计时 · cancel sleep", () => _ = SetSleepAsync(0));
         yield return new("操作", "播放或暂停", "控制系统当前播放器 · play pause",
             () => _ = App.Playback.SendAsync(PlayerCommand.Toggle));
         yield return new("操作", "上一首", "控制系统当前播放器 · previous",
