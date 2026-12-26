@@ -17,5 +17,19 @@ internal static class MiniTests
             Equal(540, MiniLayout.For(1, p with { MiniSize = 2 }, false).Width);
             Equal(true, plan.Height > MiniLayout.For(1, p, true).Height);
         });
+        check("Every layout remains bounded across high-DPI laptops and small work areas", () =>
+        {
+            foreach (var scale in new double[] { 1, 1.25, 1.5, 2, 2.5, 3.5 })
+            foreach (var preset in new[] { 0, 1, 2 })
+            foreach (var mode in new[] { 0, 1, 2, 3 })
+            {
+                var options = new DesktopPreferences { MiniSize = preset };
+                var normal = MiniLayout.For(mode, options, false);
+                var large = MiniLayout.For(mode, options with { LargeNumbers = true }, true);
+                Equal(true, large.Height >= normal.Height + 34);
+                var size = large.AtScale(scale, 1024, 720);
+                Equal(true, size.Height is > 0 and <= 720 && size.Width is > 0 and <= 1024);
+            }
+        });
     }
 }
