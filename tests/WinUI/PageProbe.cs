@@ -19,6 +19,8 @@ namespace AirPodsDesktop
             try
             {
                 await Task.Delay(160);
+                App.Core.ProbeRapidChanges();
+                Note("APD_UI scan_order");
                 App.Core.SimulateScan(true);
                 App.Core.SimulateScan(false, 1);
                 await Task.Delay(520);
@@ -224,6 +226,31 @@ namespace AirPodsDesktop.Services
 {
     public sealed partial class CoreBridge
     {
+        internal void ProbeRapidChanges()
+        {
+            int notices = 0;
+            void Count(object? source, EventArgs args) => notices++;
+            ScannerFailed += Count;
+            try
+            {
+                _scan.RequestStart();
+                int old = _scan.Serial;
+                ScanTransition?.Invoke();
+                _scan.RequestStop();
+                StartedScan(old);
+                if (IsScannerRunning) throw new InvalidOperationException("Cancelled scanner started");
+                CompleteScan(old, 7);
+                CompleteScan(old, -2);
+                if (notices != 1 || ScanStatus.Code != 7) throw new InvalidOperationException("Duplicate abort");
+                _scan.RequestStart();
+                StartedScan(_scan.Serial);
+                CompleteScan(old, 1);
+                if (!IsScannerRunning) throw new InvalidOperationException("Older scanner stopped a new one");
+                CompleteScan(_scan.Serial, 0);
+            }
+            finally { ScannerFailed -= Count; }
+        }
+
         internal void SimulateScan(bool active, int code = 0)
         {
             if (active)
