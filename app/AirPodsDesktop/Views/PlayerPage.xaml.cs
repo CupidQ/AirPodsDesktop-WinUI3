@@ -39,12 +39,17 @@ public sealed partial class PlayerPage : Page
             Clock.Text = "定位到 " + Stamp(_length * (Position.Value / 100));
         };
         Rate.ItemsSource = new[] { "0.5×", "0.75×", "1×", "1.25×", "1.5×", "1.75×", "2×" };
-        Markers.Visibility = Studio.Catalog.Enabled("bookmarks") ? Visibility.Visible : Visibility.Collapsed;
-        QuickMark.Visibility = Markers.Visibility;
         ApplyBookmarkPrivacy();
         _clock.Tick += (_, _) => Tick();
-        Loaded += async (_, _) => { _clock.Start(); await RefreshAsync(); };
+        Loaded += Player_Loaded;
         Unloaded += (_, _) => { _clock.Stop(); ResetMarks(); _revision++; Subscribe(null); LastCover.Source = Cover.Source = null; if (_manager != null) _manager.SessionsChanged -= SessionsChanged; _manager = null; };
+    }
+
+    private void Player_Loaded(object sender, RoutedEventArgs args)
+    {
+#if !APD_PAGE_PROBE
+        _ = RefreshAsync();
+#endif
     }
 
     private async Task RefreshAsync()
