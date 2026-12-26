@@ -26,6 +26,7 @@
                             <ToggleMenuFlyoutItem x:Name="Follow" Text="每 5 秒自动刷新" Click="Follow_Click" />
                             <ToggleMenuFlyoutItem x:Name="Newest" Text="最新事件在前" Click="Options_Click" />
                             <ToggleMenuFlyoutItem x:Name="GroupRepeats" Text="合并重复消息" Click="Options_Click" />
+                            <ToggleMenuFlyoutItem x:Name="HideDetails" Text="只显示摘要" Click="Options_Click" />
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>
