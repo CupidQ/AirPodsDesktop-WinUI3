@@ -14,6 +14,16 @@ public sealed partial class FocusPage
     private void Stage_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         bool stack = e.NewSize.Width < 550;
+        bool narrow = e.NewSize.Width < 480;
+        Parameters.ColumnSpacing = narrow ? 0 : 12;
+        Parameters.RowSpacing = narrow ? 10 : 0;
+        var boxes = new[] { Minutes, Cycles, Rest };
+        for (int i = 0; i < boxes.Length; i++)
+        {
+            Grid.SetColumn(boxes[i], narrow ? 0 : i);
+            Grid.SetColumnSpan(boxes[i], narrow ? 3 : 1);
+            Grid.SetRow(boxes[i], narrow ? i : 0);
+        }
         Dial.Width = Dial.Height = Math.Clamp(e.NewSize.Width - 32, 120, stack ? 164 : 176);
         MiniLabel.Visibility = e.NewSize.Width < 390 ? Visibility.Collapsed : Visibility.Visible;
         Grid.SetColumnSpan(Dial, stack ? 2 : 1);

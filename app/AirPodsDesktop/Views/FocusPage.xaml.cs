@@ -53,6 +53,8 @@ public sealed partial class FocusPage : Page
         Time.Text = Timer.Duration > 0 ? Timer.Clock : Work == 0 ? "—" : $"{Work:00}:00";
         Time.FontSize = Time.Text.Length > 5 ? 30 : 36;
         Launch.IsEnabled = !Timer.Active && ReadPlan(out _);
+        Presets.IsEnabled = !Timer.Active;
+        Minutes.IsEnabled = Rest.IsEnabled = Cycles.IsEnabled = !Timer.Active;
         Launch.Visibility = Timer.Active ? Visibility.Collapsed : Visibility.Visible;
         Finish.Visibility = Hold.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
         Reapply.IsEnabled = !Timer.Active;
