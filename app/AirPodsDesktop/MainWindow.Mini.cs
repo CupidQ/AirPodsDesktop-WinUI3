@@ -301,12 +301,17 @@ public sealed partial class MainWindow
     private void ResizeMini()
     {
         var scale = RootGrid.XamlRoot.RasterizationScale;
-        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var area = WorkArea(CurrentScreen);
         var layout = MiniLayout.For(_miniMode, App.Options, _customTitle);
         int space = (int)Math.Ceiling(Math.Min(MessageStack.ActualHeight, HeaderMessages.MaxHeight));
-        var size = (layout with { Height = layout.Height + space }).AtScale(scale, area.Width, area.Height);
+        var outer = AppWindow.Size;
+        var client = AppWindow.ClientSize;
+        var size = (layout with { Height = layout.Height + space }).AtScale(scale,
+            area.Width - Math.Max(0, outer.Width - client.Width),
+            area.Height - Math.Max(0, outer.Height - client.Height));
         if (_lastDocked is { } previous && !CurrentBounds.Near(previous)) _dockCorner = null;
-        AppWindow.ResizeClient(new SizeInt32(size.Width, size.Height));
+        if (client.Width != size.Width || client.Height != size.Height)
+            AppWindow.ResizeClient(new SizeInt32(size.Width, size.Height));
         PositionMini();
     }
 
