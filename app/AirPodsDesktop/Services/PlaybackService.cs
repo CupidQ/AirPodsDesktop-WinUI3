@@ -12,6 +12,21 @@ internal sealed class PlaybackService
         public object Identity => session;
         public bool Playing => session.GetPlaybackInfo()?.PlaybackStatus == Status.Playing;
         public bool Paused => session.GetPlaybackInfo()?.PlaybackStatus == Status.Paused;
+        private async Task<bool> SeekAsync(int seconds)
+        {
+            var line = session.GetTimelineProperties();
+            if (line == null || line.MaxSeekTime <= line.MinSeekTime ||
+                !session.GetPlaybackInfo().Controls.IsPlaybackPositionEnabled) return false;
+            var position = line.Position;
+            if (Playing && line.LastUpdatedTime != default)
+            {
+                var elapsed = DateTimeOffset.UtcNow - line.LastUpdatedTime;
+                if (elapsed > TimeSpan.Zero) position += elapsed * (session.GetPlaybackInfo().PlaybackRate ?? 1);
+            }
+            var target = Math.Clamp((position + TimeSpan.FromSeconds(seconds)).Ticks, line.MinSeekTime.Ticks, line.MaxSeekTime.Ticks);
+            return await session.TryChangePlaybackPositionAsync(target);
+        }
+
         public async Task<bool> SendAsync(PlayerCommand command) => command switch
         {
             PlayerCommand.Play => await session.TryPlayAsync(),
@@ -19,6 +34,8 @@ internal sealed class PlaybackService
             PlayerCommand.Toggle => await session.TryTogglePlayPauseAsync(),
             PlayerCommand.Previous => await session.TrySkipPreviousAsync(),
             PlayerCommand.Next => await session.TrySkipNextAsync(),
+            PlayerCommand.Rewind => await SeekAsync(-15),
+            PlayerCommand.Forward => await SeekAsync(15),
             _ => false
         };
     }

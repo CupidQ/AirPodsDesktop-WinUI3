@@ -1,6 +1,6 @@
 namespace AirPodsDesktop.Services;
 
-internal enum PlayerCommand { Next, Previous, Toggle, Play, Pause }
+internal enum PlayerCommand { Forward, Rewind, Next, Previous, Toggle, Play, Pause }
 
 internal interface IPlayer
 {
