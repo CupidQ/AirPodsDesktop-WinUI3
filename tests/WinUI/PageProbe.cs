@@ -296,6 +296,10 @@ namespace AirPodsDesktop.Views
                 throw new InvalidOperationException("Motion settings were not filtered");
             DemoCharge_Click(this, new RoutedEventArgs());
             if (DemoLevel.Value != 100) throw new InvalidOperationException("Motion preview not updated");
+            DemoPair_Click(this, new RoutedEventArgs());
+            await Task.Delay(250);
+            await MotionFx.ProbeComposition(RightDemo);
+            DemoBack_Click(this, new RoutedEventArgs());
             FindOption.Text = "nonexistent";
             await Task.Delay(150);
             if (SettingsHelp.Visibility != Visibility.Visible) throw new InvalidOperationException("No guidance");
@@ -359,6 +363,30 @@ namespace AirPodsDesktop.Views
             if (RightMeter.Visibility != Visibility.Collapsed || LeftMeter.Value != 30)
                 throw new InvalidOperationException("Missing preference battery rendered as zero");
             await Task.Delay(240);
+        }
+    }
+}
+
+namespace AirPodsDesktop.Services
+{
+    internal static partial class MotionFx
+    {
+        // Test the actual WinUI compositor independent of the runner's desktop animation
+        // policy. The target lives solely in the page probe, not in a shipping package.
+        internal static async Task ProbeComposition(FrameworkElement sample)
+        {
+            var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(sample);
+            var compositor = visual.Compositor;
+            var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var batch = compositor.CreateScopedBatch(Microsoft.UI.Composition.CompositionBatchTypes.Animation);
+            batch.Completed += (_, _) => completion.TrySetResult();
+            StartEntry(sample, 15, 10, 8, .2f);
+            StartPulse(sample, 1.04f, 0, false);
+            batch.End();
+            await completion.Task.WaitAsync(TimeSpan.FromSeconds(4));
+            if (Math.Abs(visual.Opacity - sample.Opacity) > .001 ||
+                System.Numerics.Vector3.Distance(visual.Scale, System.Numerics.Vector3.One) > .001f)
+                throw new InvalidOperationException("Animation did not finish at the XAML values");
         }
     }
 }
