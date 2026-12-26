@@ -37,9 +37,9 @@ internal static class MotionFx
 
     private static void Timing(KeyFrameAnimation animation, int duration, int delay)
     {
-        double factor = App.Options.MotionSpeed switch { 1 => .68, 2 => 1.36, _ => 1 };
-        animation.Duration = TimeSpan.FromMilliseconds(duration * factor);
-        animation.DelayTime = TimeSpan.FromMilliseconds(App.Options.NoDelay ? 0 : delay * factor);
+        var plan = new MotionPlan(App.Options);
+        animation.Duration = plan.Duration(duration);
+        animation.DelayTime = plan.Delay(delay);
         animation.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
         animation.StopBehavior = AnimationStopBehavior.SetToFinalValue;
     }
