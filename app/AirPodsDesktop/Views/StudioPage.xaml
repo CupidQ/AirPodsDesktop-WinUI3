@@ -24,6 +24,7 @@
                 </Button>
             </Grid>
             <HyperlinkButton x:Name="BrowseAll" Content="浏览全部工具" Click="BrowseAll_Click" Padding="0,4"/>
+            <Button x:Name="NoMatches" Content="清除筛选并返回常用检查" Visibility="Collapsed" Click="ClearFilter_Click" HorizontalAlignment="Stretch"/>
             <TextBlock x:Name="ListLabel" Style="{StaticResource SecondaryTextStyle}" />
             <ListView x:Name="Library" KeyDown="Library_KeyDown" SelectionChanged="Selected" AutomationProperties.Name="所有工具" MaxHeight="440" IsItemClickEnabled="True" ItemClick="Library_Click">
                     <ListView.ItemTemplate>

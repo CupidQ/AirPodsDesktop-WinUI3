@@ -60,6 +60,7 @@ public sealed partial class StudioPage : Page
             App.Options.PinnedTools, Recent, SafeOnly.IsChecked, Alphabetical.IsChecked);
         var selected = Library.SelectedItem as Tool;
         Library.ItemsSource = tools;
+        NoMatches.Visibility = tools.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         BrowseAll.Visibility = Section.SelectedItem as string == ToolIndex.Common && string.IsNullOrWhiteSpace(Keyword.Text) ? Visibility.Visible : Visibility.Collapsed;
         ListLabel.Text = Section.SelectedItem as string == ToolIndex.Common
             ? string.IsNullOrWhiteSpace(Keyword.Text)
@@ -87,9 +88,14 @@ public sealed partial class StudioPage : Page
         if (item != null) _lastKey = item.Key;
         GroupBadge.Text = item?.Group ?? "";
         Heading.Text = item?.Name ?? "未找到工具";
-        Interval.Visibility = item?.Group == "信号分析" || item?.Group == "充电检查" || item?.Group == "佩戴节奏" || item?.Group == "续航分析" ? Visibility.Visible : Visibility.Collapsed;
+        Interval.Visibility = item != null && Catalog.UsesSamples(item) ? Visibility.Visible : Visibility.Collapsed;
         Interval.SelectedIndex = Catalog.WindowSeconds switch { 30 => 0, 1800 => 2, 7200 => 3, _ => 1 };
-        Hint.Text = item?.Hint ?? "请尝试其他关键词。";
+        Hint.Text = item?.Hint ?? ((Section.SelectedItem as string) switch
+        {
+            ToolIndex.Pinned => "收藏夹里还没有可用工具。选择工具后按「收藏」，停用的工具会暂时隐藏。",
+            ToolIndex.Recent => "最近运行仅保存在本次使用中。试试常用检查。",
+            _ => "请尝试其他关键词，或重置筛选条件。"
+        });
         Run.IsEnabled = item != null;
         Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
         Pin.IsEnabled = item != null;

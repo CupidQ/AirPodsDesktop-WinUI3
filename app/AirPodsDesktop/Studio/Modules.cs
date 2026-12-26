@@ -36,6 +36,9 @@ internal static partial class Catalog
     public static bool NeedsSamples => Modules.Any(m => m.Samples && m.Enabled);
     private static IReadOnlyList<Tool>? _items;
     public static IReadOnlyList<Tool> Items => _items ??= Build().ToArray();
+    public static bool UsesSamples(Tool tool) =>
+        Modules.Any(module => module.Samples && module.Tools != null && module.Name == tool.Group);
+
     public static bool Available(string key) => Items.Any(t => t.Key == key);
     public static void Invalidate() => _items = null;
 }
