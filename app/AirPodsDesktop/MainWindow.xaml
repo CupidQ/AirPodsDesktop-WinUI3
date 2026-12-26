@@ -55,6 +55,9 @@
                         <FontIcon Glyph="&#xE713;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem Content="本次使用" Tag="History" ToolTipService.ToolTip="Ctrl+5">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE81C;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem Content="诊断日志" Tag="Logs" ToolTipService.ToolTip="Ctrl+4" Icon="Document" />

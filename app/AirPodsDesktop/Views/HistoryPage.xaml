@@ -1,0 +1,16 @@
+<Page x:Class="AirPodsDesktop.Views.HistoryPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer HorizontalContentAlignment="Stretch" Padding="28,24,28,32">
+        <StackPanel MaxWidth="780" Spacing="16">
+            <TextBlock Text="本次使用" Style="{StaticResource PageHeadingStyle}" />
+            <TextBlock Text="仅保留本次运行的最近 120 条变化。退出即清除，不含设备地址。" Style="{StaticResource SecondaryTextStyle}" />
+            <Border Style="{StaticResource SurfaceStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="活动时间线" FontWeight="SemiBold" FontSize="18" />
+                    <TextBlock x:Name="Activity" IsTextSelectionEnabled="True" TextWrapping="Wrap" LineHeight="28" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

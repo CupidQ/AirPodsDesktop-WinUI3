@@ -32,6 +32,7 @@ public sealed partial class MainWindow : Window
         Shortcut(Windows.System.VirtualKey.Number2, () => SelectPage("Battery"));
         Shortcut(Windows.System.VirtualKey.Number3, () => SelectPage("Control"));
         Shortcut(Windows.System.VirtualKey.Number4, () => SelectPage("Logs"));
+        Shortcut(Windows.System.VirtualKey.Number5, () => SelectPage("History"));
         Shortcut(Windows.System.VirtualKey.Left, GoBack, Windows.System.VirtualKeyModifiers.Menu);
         NavView.DisplayModeChanged += (_, _) => UpdatePageInsets();
 
@@ -39,7 +40,7 @@ public sealed partial class MainWindow : Window
         App.Core.LidToggled += OnLidToggled;
         App.Core.BothInEar += OnBothInEar;
         App.Core.LowBattery += OnLowBattery;
-        App.Core.Lost += (_, _) => UpdateTrayTooltip(null);
+        App.Core.Lost += (_, _) => OnStateUpdated(this, null);
         App.Core.Disconnected += (_, _) => UpdateTrayTooltip(null);
         App.Core.ScannerFailed += (_, _) => ScanError.IsOpen = true;
         App.Core.ScannerStatusChanged += (_, started) =>
@@ -120,6 +121,7 @@ public sealed partial class MainWindow : Window
                 "Device" => typeof(DevicePage),
                 "Battery" => typeof(BatteryPage),
                 "Control" => typeof(ControlPage),
+                "History" => typeof(HistoryPage),
                 "Logs" => typeof(LogsPage),
                 _ => typeof(DevicePage),
             };
@@ -144,6 +146,7 @@ public sealed partial class MainWindow : Window
 
     private void OnStateUpdated(object? sender, DeviceInfo? info)
     {
+        App.History.Observe(info, DateTimeOffset.Now);
         UpdateTrayTooltip(info);
     }
 
@@ -239,6 +242,7 @@ public sealed partial class MainWindow : Window
 
     private readonly Dictionary<string, string> _destinations = new()
     {
+        ["记录 · 本次使用"] = "History",
         ["设备 · 电量与信号"] = "Device", ["扫描 · 广播地址"] = "Device",
         ["偏好 · 主题与自启动"] = "Battery", ["偏好 · 入耳检测"] = "Battery",
         ["偏好 · 开盖提醒"] = "Battery", ["控制 · 降噪与通透"] = "Control",
@@ -344,7 +348,7 @@ public sealed partial class MainWindow : Window
                 XamlRoot = RootGrid.XamlRoot,
                 RequestedTheme = RootGrid.ActualTheme,
                 Title = "键盘快捷键",
-                Content = "Ctrl+K    搜索功能\nCtrl+1    我的设备\nCtrl+2    电量与偏好\nCtrl+3    耳机控制\nCtrl+4    诊断日志\nAlt+←    返回上一页\nCtrl+B    切换扫描\nCtrl+M    迷你窗口\nF1           显示此帮助",
+                Content = "Ctrl+K    搜索功能\nCtrl+1    我的设备\nCtrl+2    电量与偏好\nCtrl+3    耳机控制\nCtrl+4    诊断日志\nCtrl+5    本次使用\nAlt+←    返回上一页\nCtrl+B    切换扫描\nCtrl+M    迷你窗口\nF1           显示此帮助",
                 CloseButtonText = "关闭"
             }.ShowAsync();
         }
