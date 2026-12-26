@@ -11,10 +11,13 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
+        <StackPanel>
         <InfoBar x:Name="ScanError" Severity="Warning" Title="蓝牙扫描中断"
                  Message="请确认蓝牙已开启，再重新扫描。">
             <InfoBar.ActionButton><Button Content="重试" Click="Retry_Click" /></InfoBar.ActionButton>
         </InfoBar>
+        <InfoBar x:Name="MediaError" Severity="Informational" />
+        </StackPanel>
         <NavigationView Grid.Row="1"
             x:Name="NavView"
             IsBackButtonVisible="Visible" BackRequested="NavView_BackRequested"

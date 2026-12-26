@@ -48,6 +48,11 @@ public sealed partial class MainWindow : Window
         App.Core.Lost += (_, _) => OnStateUpdated(this, null);
         App.Core.Disconnected += (_, _) => UpdateTrayTooltip(null);
         App.Core.ScannerFailed += (_, _) => ScanError.IsOpen = true;
+        App.Playback.Notice += message =>
+        {
+            MediaError.Message = message;
+            MediaError.IsOpen = message.Length != 0;
+        };
         App.Core.ScannerStatusChanged += (_, started) =>
         {
             if (started) { _resumeAt = null; ScanError.IsOpen = false; }

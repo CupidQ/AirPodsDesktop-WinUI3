@@ -70,6 +70,8 @@ internal sealed class PlaybackService
         finally { _gate.Release(); }
     }
 
+    public event Action<string>? Notice;
+
     public async Task SendAsync(PlayerCommand command)
     {
         _revision++;
@@ -78,9 +80,11 @@ internal sealed class PlaybackService
         try
         {
             var session = await CurrentAsync();
-            if (session != null) await new Player(session).SendAsync(command);
+            if (session == null) Notice?.Invoke("没有可控制的播放器，请先在支持系统媒体控制的应用中播放。");
+            else if (!await new Player(session).SendAsync(command)) Notice?.Invoke("播放器未接受此操作。");
+            else Notice?.Invoke("");
         }
-        catch (Exception error) { Log.Warning(error, "Playback failed"); }
+        catch (Exception error) { Log.Warning(error, "Playback failed"); Notice?.Invoke("无法控制播放器，请检查播放状态。"); }
         finally { _gate.Release(); }
     }
 }
