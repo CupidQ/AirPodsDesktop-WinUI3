@@ -529,6 +529,13 @@ try
         Equal(1, TrendSeries.Extreme(data, MetricKind.Left, true));
         Equal(-1, TrendSeries.Extreme([data[0]], MetricKind.Left, false));
     });
+    Check("Status change navigation ignores radio strength and discontinuities", () =>
+    {
+        Reading[] rows = [At(0), At(1, 1), At(2, 1, signal: -91), At(30, 2), At(31, 3)];
+        Equal(4, TrendSeries.FindChange(rows, 1, 1));
+        Equal(1, TrendSeries.FindChange(rows, 4, -1));
+        Equal(-1, TrendSeries.FindChange(rows, 1, -1));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

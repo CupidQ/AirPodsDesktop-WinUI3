@@ -111,17 +111,15 @@ public sealed partial class StudioPage
         if (_chartRows.Length > 0) CursorPoint.Value = Array.IndexOf(_chartRows, _chartRows.MinBy(x => x.Signal));
     }
 
-    private void NextEdge_Click(object sender, RoutedEventArgs e)
+    private void Edge_Click(object sender, RoutedEventArgs e)
     {
-        for (int i = (int)CursorPoint.Value + 1; i < _chartRows.Length; i++)
+        bool back = sender is Button { Tag: "Back" };
+        int next = TrendSeries.FindChange(_chartRows, (int)CursorPoint.Value, back ? -1 : 1);
+        if (next < 0)
         {
-            var a = _chartRows[i-1].Device;
-            var b = _chartRows[i].Device;
-            if (a.Left == b.Left && a.Right == b.Right && a.Case == b.Case) continue;
-            CursorPoint.Value = i;
+            Hint.Text = back ? "没有更早的有效切换。" : "没有更晚的有效切换。";
             return;
         }
-        CursorPoint.Value = 0;
-        Hint.Text = "没有后续变化，已返回起点。";
+        CursorPoint.Value = next;
     }
 }

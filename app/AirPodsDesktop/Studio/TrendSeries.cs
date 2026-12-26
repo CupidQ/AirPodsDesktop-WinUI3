@@ -47,6 +47,19 @@ internal readonly record struct PlotRange(DateTimeOffset Start, DateTimeOffset E
 
 internal static class TrendSeries
 {
+    public static int FindChange(Reading[] rows, int index, int direction)
+    {
+        if (direction is not (1 or -1)) return -1;
+        for (int i = index + direction; i >= 0 && i < rows.Length; i += direction)
+        {
+            if (i == 0 || !Readings.Adjacent(rows[i - 1], rows[i])) continue;
+            var a = rows[i - 1].Device;
+            var b = rows[i].Device;
+            if (a.Left != b.Left || a.Right != b.Right || a.Case != b.Case) return i;
+        }
+        return -1;
+    }
+
     public static int Extreme(Reading[] rows, MetricKind metric, bool highest)
     {
         int best = -1;
