@@ -19,6 +19,7 @@ public sealed partial class StylePage : Page
     {
         Sections.Children.Clear();
         var p = App.Options;
+        ShowMotionStatus();
         Group("窗口");
         Choice("窗口背景", ["云母", "云母 · 强调", "桌面亚克力", "纯色"], p.Material, value => App.Options with { Material = value });
         Choice("导航位置", ["自动", "紧凑侧栏", "顶部", "仅菜单按钮"], p.Navigation, value => App.Options with { Navigation = value });
@@ -77,7 +78,7 @@ public sealed partial class StylePage : Page
 
     private void Save(DesktopPreferences options)
     {
-        try { App.SaveOptions(options); Problem.IsOpen = false; PreviewLayout(); }
+        try { App.SaveOptions(options); Problem.IsOpen = false; PreviewLayout(); ShowMotionStatus(); }
         catch (Exception ex) { Problem.Message = ex.Message; Problem.IsOpen = true; Build(); }
     }
 

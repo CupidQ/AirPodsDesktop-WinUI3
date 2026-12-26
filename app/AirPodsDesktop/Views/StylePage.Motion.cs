@@ -17,4 +17,11 @@ public sealed partial class StylePage
         MotionFx.Pop(Disc, 1.07f, 64);
         MotionFx.Arrive(DemoDetails, 130);
     }
+
+    private void ShowMotionStatus()
+    {
+        MotionStatus.Text = !Studio.Catalog.Enabled("motion") ? "动态反馈组件已关闭"
+            : App.Options.Motion == 2 ? "应用已选择静态显示"
+            : MotionFx.Enabled ? "动画已开启" : "Windows 动画或高对比度设置已停用动效";
+    }
 }
