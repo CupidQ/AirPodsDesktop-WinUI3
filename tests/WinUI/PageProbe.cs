@@ -22,6 +22,7 @@ namespace AirPodsDesktop
                 App.Core.SimulateScan(true);
                 App.Core.SimulateScan(false, 1);
                 await Task.Delay(520);
+                if (ContentFrame.Content is Views.DevicePage errorPage) errorPage.CheckSearch(false, true);
                 if (ScanProblem.Visibility != Visibility.Visible || !ScanError.Text.Contains("适配器"))
                     throw new InvalidOperationException("Radio unavailable recovery is not visible");
                 Note("APD_UI radio_unavailable");
@@ -31,7 +32,11 @@ namespace AirPodsDesktop
                 App.Core.SimulateScan(true);
                 if (ScanProblem.Visibility != Visibility.Collapsed)
                     throw new InvalidOperationException("Radio failure persisted after recovery");
+                home.CheckSearch(false, false);
+                await Task.Delay(260);
+                await RenderPreview("search");
                 home.RenderSample(fake);
+                home.CheckSearch(true, false);
                 UpdateTrayTooltip(fake);
                 await Task.Delay(850);
                 await RenderPreview("device");
@@ -130,6 +135,17 @@ namespace AirPodsDesktop.Views
     public sealed partial class DevicePage
     {
         internal void RenderSample(DeviceInfo item) => Render(item);
+
+        internal void CheckSearch(bool connected, bool failed)
+        {
+            if ((SearchCard.Visibility == Visibility.Visible) == connected ||
+                (PowerHeading.Visibility == Visibility.Visible) != connected ||
+                (BatteryTiles.Visibility == Visibility.Visible) != connected)
+                throw new InvalidOperationException("Battery and discovery views conflict");
+            if (!connected && (SearchHeadline.Text.Length == 0 || failed != (StatusBadgeText.Text == "扫描中断")))
+                throw new InvalidOperationException("Discovery action does not match radio state");
+            if (connected && _waitTimer.IsEnabled) throw new InvalidOperationException("Wait timer retained");
+        }
     }
 }
 
