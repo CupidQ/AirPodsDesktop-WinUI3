@@ -9,6 +9,7 @@
             <TextBlock Text="查看最近的运行记录，帮助排查连接问题。" Style="{StaticResource SecondaryTextStyle}" />
         </StackPanel>
         <StackPanel Grid.Row="1" Spacing="8">
+            <TextBlock x:Name="Counts" Foreground="{ThemeResource BrandBrush}" TextWrapping="Wrap" />
             <TextBox x:Name="Query" PlaceholderText="搜索日志，保留关联的多行异常" AutomationProperties.Name="搜索日志" TextChanged="Query_Changed" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <ComboBox x:Name="Severity" AutomationProperties.Name="日志级别" SelectionChanged="Severity_Changed" SelectedIndex="0">
