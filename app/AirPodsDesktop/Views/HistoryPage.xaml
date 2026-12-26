@@ -33,6 +33,7 @@
                         <ComboBoxItem Content="左右电量差"/>
                         <ComboBoxItem Content="较低电量"/>
                         <ComboBoxItem Content="信号强度"/>
+                        <ComboBoxItem Content="佩戴数量"/>
                         <!-- metrics -->
                     </ComboBox>
                     <!-- chartSettings -->
