@@ -29,6 +29,10 @@ public sealed partial class MainWindow : Window
         };
         ApplyAppearance();
         App.OptionsChanged += ApplyAppearance;
+        AppWindow.Changed += (_, args) =>
+        {
+            if (args.DidVisibilityChange && !AppWindow.IsVisible) MotionFx.Finish();
+        };
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
         RootGrid.Loaded += RootGrid_Loaded;
         AppWindow.Changed += (window, change) =>

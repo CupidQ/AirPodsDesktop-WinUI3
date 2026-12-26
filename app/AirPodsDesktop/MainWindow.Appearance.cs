@@ -7,14 +7,19 @@ namespace AirPodsDesktop;
 
 public sealed partial class MainWindow
 {
+    private (bool, bool, bool, bool) _motionLimits;
     private int? _material;
     private void ApplyAppearance()
     {
         SettingsIssue.Visibility = App.Preferences.Status == Services.PreferenceStore.State.Ready
             ? Visibility.Collapsed : Visibility.Visible;
         var p = App.Options;
-        if (!Studio.Catalog.Enabled("motion") || p.Motion == 2 || p.Travel == 2 ||
-            p.FadeLevel == 2 || p.NoPulse) Services.MotionFx.Finish();
+        var limits = (!Studio.Catalog.Enabled("motion") || p.Motion == 2, p.Travel == 2, p.FadeLevel == 2, p.NoPulse);
+        if (limits != _motionLimits)
+        {
+            Services.MotionFx.Finish();
+            _motionLimits = limits;
+        }
         if (_material != p.Material)
         {
             _material = p.Material;
