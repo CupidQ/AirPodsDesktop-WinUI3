@@ -28,7 +28,8 @@ public sealed partial class HistoryPage : Page
         DrawSignal(history.Signal);
         if (_revision == history.Revision) return;
         _revision = history.Revision;
-        var text = string.Join(Environment.NewLine, history.Events);
+        var category = (Filter.SelectedItem as ComboBoxItem)?.Content as string;
+        var text = string.Join(Environment.NewLine, history.Events.Where(e => Filter.SelectedIndex <= 0 || e.Category == category));
         Activity.Text = text.Length == 0 ? "暂无记录，打开充电盒后再看看。" : text;
     }
 
@@ -42,5 +43,12 @@ public sealed partial class HistoryPage : Page
             points.Add(new Windows.Foundation.Point(8 + width * index++ / Math.Max(1, signal.Count - 1),
                 8 + 66 * Math.Clamp((-sample - 30) / 70.0, 0, 1)));
         Trace.Points = points;
+    }
+
+    private void Filter_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        _revision = -1;
+        UpdateView();
     }
 }

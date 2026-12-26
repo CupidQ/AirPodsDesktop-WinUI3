@@ -25,6 +25,10 @@
             <Border Style="{StaticResource SurfaceStyle}">
                 <StackPanel Spacing="12">
                     <TextBlock Text="活动时间线" FontWeight="SemiBold" FontSize="18" />
+                    <ComboBox x:Name="Filter" SelectedIndex="0" HorizontalAlignment="Stretch" AutomationProperties.Name="活动类别" SelectionChanged="Filter_Changed">
+                        <ComboBoxItem Content="全部活动" /><ComboBoxItem Content="连接" /><ComboBoxItem Content="电量" />
+                        <ComboBoxItem Content="佩戴" /><ComboBoxItem Content="盒盖" />
+                    </ComboBox>
                     <TextBlock x:Name="Activity" IsTextSelectionEnabled="True" TextWrapping="Wrap" LineHeight="28" />
                 </StackPanel>
             </Border>
