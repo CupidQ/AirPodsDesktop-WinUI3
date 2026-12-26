@@ -96,6 +96,7 @@ public sealed partial class DevicePage : Page
             UpdateArtwork();
             ChargeTip.IsOpen = false;
             BalanceTip.IsOpen = false;
+            LeftBolt.Visibility = RightBolt.Visibility = CaseBolt.Visibility = Visibility.Collapsed;
             LeftBud.Opacity = RightBud.Opacity = 1;
             StatusBadgeText.Text = App.Core.IsScannerRunning ? "正在寻找" : "扫描已暂停";
             ModelText.Text = "你的 AirPods";
@@ -133,6 +134,9 @@ public sealed partial class DevicePage : Page
             BindDeviceButton.IsEnabled = true;
         }
         _renderedScannerRunning = running;
+        if (previous?.Left.IsCharging != info.Left.IsCharging) Charging(LeftBolt, info.Left.IsCharging);
+        if (previous?.Right.IsCharging != info.Right.IsCharging) Charging(RightBolt, info.Right.IsCharging);
+        if (previous?.Case.IsCharging != info.Case.IsCharging) Charging(CaseBolt, info.Case.IsCharging);
         if (previous != null && previous.Model == info.Model)
         {
             AnimateLevel(previous.Left.Percent, info.Left.Percent, LeftBatteryText, LeftBatteryBar);
@@ -331,5 +335,11 @@ public sealed partial class DevicePage : Page
         if (next == 100) MotionFx.Pop(ring, 1.075f, 65);
         if (next < 0 || old < 0) { MotionFx.Fade(caption); return; }
         MotionFx.Arrive(caption, y: next > old ? 7 : -7);
+    }
+
+    private static void Charging(Border bolt, bool on)
+    {
+        bolt.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        if (on) MotionFx.Arrive(bolt, y: 7, alpha: 0);
     }
 }

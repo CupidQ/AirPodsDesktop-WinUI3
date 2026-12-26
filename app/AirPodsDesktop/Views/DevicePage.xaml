@@ -94,6 +94,10 @@
                             <Ellipse Stroke="{ThemeResource SoftStrokeBrush}" StrokeThickness="6" Margin="4" />
                             <ProgressRing x:Name="LeftBatteryBar" Width="100" Height="100" Minimum="0" Maximum="100"
                                 IsIndeterminate="False" IsActive="True" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="左耳电量" />
+                            <Border x:Name="LeftBolt" Background="{ThemeResource SurfaceBrush}" CornerRadius="12" Width="24" Height="24"
+                                    HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed">
+                                <FontIcon Glyph="&#xE945;" FontSize="14" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="充电中"/>
+                            </Border>
                             <TextBlock x:Name="LeftBatteryText" Text="—" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" />
                         </Grid>
                         <TextBlock x:Name="LeftInEarText" HorizontalAlignment="Center" Text="等待电量" Style="{StaticResource SecondaryTextStyle}" FontSize="12" />
@@ -106,6 +110,10 @@
                             <Ellipse Stroke="{ThemeResource SoftStrokeBrush}" StrokeThickness="6" Margin="4" />
                             <ProgressRing x:Name="RightBatteryBar" Width="100" Height="100" Minimum="0" Maximum="100"
                                 IsIndeterminate="False" IsActive="True" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="右耳电量" />
+                            <Border x:Name="RightBolt" Background="{ThemeResource SurfaceBrush}" CornerRadius="12" Width="24" Height="24"
+                                    HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed">
+                                <FontIcon Glyph="&#xE945;" FontSize="14" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="充电中"/>
+                            </Border>
                             <TextBlock x:Name="RightBatteryText" Text="—" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" />
                         </Grid>
                         <TextBlock x:Name="RightInEarText" HorizontalAlignment="Center" Text="等待电量" Style="{StaticResource SecondaryTextStyle}" FontSize="12" />
@@ -118,6 +126,10 @@
                             <Ellipse Stroke="{ThemeResource SoftStrokeBrush}" StrokeThickness="6" Margin="4" />
                             <ProgressRing x:Name="CaseBatteryBar" Width="100" Height="100" Minimum="0" Maximum="100"
                                 IsIndeterminate="False" IsActive="True" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="充电盒电量" />
+                            <Border x:Name="CaseBolt" Background="{ThemeResource SurfaceBrush}" CornerRadius="12" Width="24" Height="24"
+                                    HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed">
+                                <FontIcon Glyph="&#xE945;" FontSize="14" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="充电中"/>
+                            </Border>
                             <TextBlock x:Name="CaseBatteryText" Text="—" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" />
                         </Grid>
                         <TextBlock x:Name="LidText" HorizontalAlignment="Center" Text="等待电量" Style="{StaticResource SecondaryTextStyle}" FontSize="12" />
