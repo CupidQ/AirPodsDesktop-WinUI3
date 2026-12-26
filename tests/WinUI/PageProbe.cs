@@ -41,6 +41,8 @@ namespace AirPodsDesktop
                 await Task.Delay(850);
                 await RenderPreview("device");
                 await home.ProbeBatteryCells(fake);
+                await home.ProbeDiagnosis();
+                Note("APD_UI scan_sample");
                 int writes = 0;
                 var output = new OutputVolume(request =>
                 {
@@ -151,6 +153,23 @@ namespace AirPodsDesktop.Views
             LeftTile.Clear();
             Render(null);
             Render(sample);
+        }
+
+        internal async Task ProbeDiagnosis()
+        {
+            Troubleshooting.IsExpanded = true;
+            await Task.Delay(200);
+            CheckBroadcasts_Click(this, new RoutedEventArgs());
+            if (Native.apd_get_sample(out _) != 1 || _sampleTimer?.IsEnabled != true)
+                throw new InvalidOperationException("Sample did not start");
+            ShowDiagnosis(new ScanSample { Elapsed = 13, Weak = 3, StrongestWeak = -88 });
+            if (CheckProgress.Value != 13 || !Finding.Text.Contains("-88") ||
+                InspectFilter.Visibility != Visibility.Visible)
+                throw new InvalidOperationException("Wrong filter advice");
+            Troubleshooting.IsExpanded = false;
+            await Task.Delay(500);
+            if (Native.apd_get_sample(out _) != 0 || _sampleTimer.IsEnabled || Finding.Text != "")
+                throw new InvalidOperationException("Sample retained after closing");
         }
 
         internal void CheckStopped()
