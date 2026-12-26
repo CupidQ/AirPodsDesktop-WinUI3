@@ -70,6 +70,7 @@ namespace AirPodsDesktop
                     if (page is Views.ComponentsPage modules) await modules.ProbeComponents();
                     if (page is Views.StylePage style) await style.ProbeRecovery();
                     if (page is Views.StylePage custom) await custom.ProbeStyle();
+                    if (page is Views.StylePage) Note("APD_UI composition_batch_and_interrupt");
                     if (page is Views.StylePage) await RenderPreview("style");
                     Note($"APD_UI {tag} {page.ActualWidth}x{page.ActualHeight}");
                 }
@@ -387,6 +388,13 @@ namespace AirPodsDesktop.Services
             if (Math.Abs(visual.Opacity - sample.Opacity) > .001 ||
                 System.Numerics.Vector3.Distance(visual.Scale, System.Numerics.Vector3.One) > .001f)
                 throw new InvalidOperationException("Animation did not finish at the XAML values");
+            StartPulse(sample, .94f, 0, true);
+            StartEntry(sample, 65, -8, 0, .3f);
+            await Task.Delay(65);
+            Finish();
+            if (Active.Count != 0 || Math.Abs(visual.Opacity - sample.Opacity) > .001 ||
+                System.Numerics.Vector3.Distance(visual.Scale, System.Numerics.Vector3.One) > .001f)
+                throw new InvalidOperationException("Interrupted animation left a stale visual");
         }
     }
 }
