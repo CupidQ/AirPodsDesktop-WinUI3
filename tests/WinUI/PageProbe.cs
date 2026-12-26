@@ -71,6 +71,13 @@ namespace AirPodsDesktop
                 UpdateTrayTooltip(fake);
                 await Task.Delay(850);
                 await RenderPreview("device");
+                var originalTheme = RootGrid.RequestedTheme;
+                RootGrid.RequestedTheme = ElementTheme.Dark;
+                await Task.Delay(460);
+                await RenderPreview("night");
+                RootGrid.RequestedTheme = originalTheme;
+                if (App.Core.ScanStatus.Code != 0 || _retry.Waiting || _tray.WaitingToRetry)
+                    throw new InvalidOperationException("Stale radio error or retry after theme change");
                 await home.ProbeBatteryCells(fake);
                 await home.ProbeDiagnosis();
                 Note("APD_UI scan_sample");
