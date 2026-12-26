@@ -318,6 +318,7 @@ public sealed partial class DevicePage : Page
         BatteryCell[] tiles = App.Options.InvertEars ? [RightTile, LeftTile, CaseTile] : [LeftTile, RightTile, CaseTile];
         for (var i = 0; i < tiles.Length; i++)
         {
+            tiles[i].ArrangeRow(columns == 1);
             Grid.SetRow(tiles[i], i / columns);
             Grid.SetColumn(tiles[i], i % columns);
             Grid.SetColumnSpan(tiles[i], 3 / columns);

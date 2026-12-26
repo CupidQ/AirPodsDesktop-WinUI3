@@ -102,4 +102,17 @@ public sealed partial class BatteryCell : UserControl
             value.Low(App.Options) ? "PowerLowBrush" : "BrandBrush";
         Meter.Stroke = NativeGauge.Foreground = (Brush)Application.Current.Resources[key];
     }
+
+    internal void ArrangeRow(bool row)
+    {
+        Body.ColumnSpacing = row ? 16 : 0;
+        Body.RowSpacing = row ? 5 : 10;
+        Grid.SetRow(Gauge, row ? 0 : 1);
+        Grid.SetRowSpan(Gauge, row ? 2 : 1);
+        Grid.SetColumn(Gauge, row ? 1 : 0);
+        Grid.SetRow(StateText, row ? 1 : 2);
+        Label.HorizontalAlignment = StateText.HorizontalAlignment = row ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        Label.VerticalAlignment = row ? VerticalAlignment.Bottom : VerticalAlignment.Center;
+        StateText.VerticalAlignment = row ? VerticalAlignment.Top : VerticalAlignment.Center;
+    }
 }
