@@ -275,8 +275,12 @@ public sealed partial class StudioPage : Page
             foreach (var tool in items)
             {
                 if (revision != _revision) return;
+                GroupBadge.Text = $"第 {report.Count + 1} / {items.Length} 项 · {tool.Name}";
                 try { report.Add($"{tool.Key}\n{await tool.Run()}"); }
                 catch (Exception ex) { report.Add($"{tool.Key}  ·  {ex.Message}"); }
+                if (revision != _revision) return;
+                Result.Text = string.Join("\n\n", report);
+                await Task.Yield();
             }
             if (revision != _revision) return;
             Result.Text = report.Count == 0 ? "没有可批量检查的项目" : string.Join("\n\n", report);
@@ -310,7 +314,8 @@ public sealed partial class StudioPage : Page
         Run.IsEnabled = Library.SelectedItem != null;
         Batch.IsEnabled = ToolIndex.Batch(Library.Items.OfType<Tool>()).Length > 0;
         Live.IsEnabled = Library.SelectedItem is Tool { CanRefresh: true };
-        Result.Text = "已停止等待。已发送的操作可能仍在完成。";
+        Result.Text = (Heading.Text == "批量检查" && Result.Text.Length != 0 ? Result.Text + "\n\n" : "")
+            + "已停止等待。已发送的操作可能仍在完成。";
     }
 
     private void Interval_Changed(object sender, SelectionChangedEventArgs args)
