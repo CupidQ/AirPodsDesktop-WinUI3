@@ -32,5 +32,6 @@
     <Compile Include="../../app/AirPodsDesktop/Services/NativeAudio.cs" Link="NativeAudio.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/SessionMixer.cs" Link="SessionMixer.cs" />
     <Compile Include="../../app/AirPodsDesktop/Studio/ModulePolicy.cs" Link="ModulePolicy.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/ModuleHistory.cs" Link="ModuleHistory.cs" />
   </ItemGroup>
 </Project>

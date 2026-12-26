@@ -6,9 +6,9 @@ namespace AirPodsDesktop.Views;
 
 public sealed partial class ComponentsPage
 {
-    private string[]? _previous;
+    private readonly ModuleHistory _history = new();
     private bool _applying;
-    private async void Apply(IEnumerable<string> disabled, bool batch = true)
+    private async void Apply(IEnumerable<string> disabled, bool batch = true, bool undo = false)
     {
         if (_applying) return;
         _applying = true;
@@ -27,8 +27,8 @@ public sealed partial class ComponentsPage
             if ((batch || warnings.Count > 0) && !await Confirm(previous, next, warnings)) return;
             if (!IsLoaded || !previous.SequenceEqual(App.Options.DisabledModules)) return;
             App.SaveOptions(App.Options with { DisabledModules = next });
-            _previous = previous;
-            Undo.IsEnabled = true;
+            _history.Saved(previous, undo);
+            Undo.IsEnabled = _history.Undo != null;
             Feedback.IsOpen = false;
         }
         catch (Exception ex)

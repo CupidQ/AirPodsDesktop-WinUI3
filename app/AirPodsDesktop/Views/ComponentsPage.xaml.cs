@@ -72,7 +72,7 @@ public sealed partial class ComponentsPage : Page
 
     private void Undo_Click(object sender, RoutedEventArgs e)
     {
-        if (_previous != null) Apply(_previous);
+        if (_history.Undo is { } choices) Apply(choices, undo: true);
     }
 
     private void CoreOnly_Click(object sender, RoutedEventArgs e) => SetModules(Catalog.Modules, false);
