@@ -324,4 +324,14 @@ public sealed partial class StudioPage : Page
         Keyword.Text = "";
         Populate();
     }
+
+    private void MoveBy(int amount)
+    {
+        if (Library.Items.Count == 0) return;
+        Library.SelectedIndex = (Library.SelectedIndex + amount + Library.Items.Count) % Library.Items.Count;
+        Library.ScrollIntoView(Library.SelectedItem);
+        Scroller.ChangeView(null, 0, null, true);
+    }
+    private void Next_Click(object sender, RoutedEventArgs e) => MoveBy(1);
+    private void Previous_Click(object sender, RoutedEventArgs e) => MoveBy(-1);
 }
