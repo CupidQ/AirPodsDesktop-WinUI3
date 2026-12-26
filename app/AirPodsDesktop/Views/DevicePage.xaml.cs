@@ -279,6 +279,7 @@ public sealed partial class DevicePage : Page
         ScanPanel.Header = App.Core.IsScannerRunning ? "正在扫描附近的耳机" :
             App.Core.ScanStatus.Code == 0 ? "扫描已暂停" : "扫描中断";
         if (!App.Core.IsScannerRunning) ClearDiagnosis();
+        Discover.IsEnabled = App.Core.IsScannerRunning;
         CheckBroadcasts.IsEnabled = App.Core.IsScannerRunning;
         StopScanButton.IsEnabled = App.Core.IsScannerRunning;
         var settings = App.Core.GetSettings();

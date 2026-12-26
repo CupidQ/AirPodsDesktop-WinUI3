@@ -205,10 +205,16 @@
                     <HyperlinkButton Content="精确设置信号过滤线" Click="CustomRange_Click"/>
                 </StackPanel>
             </Expander>
-            <Expander x:Name="AddressDetails" Header="高级 · 广播地址过滤" HorizontalAlignment="Stretch">
+            <Expander x:Name="AddressDetails" Header="选择耳机与广播地址锁定" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="12">
                     <TextBlock Text="附近有多副耳机时，可只读取当前设备。锁定会保存在本机，广播地址轮换后可能需要解锁。锁定不会改变 Windows 配对。" Style="{StaticResource SecondaryTextStyle}" />
                     <TextBlock x:Name="FilterStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                    <Button x:Name="Discover" Content="查找附近的耳机" Click="Discover_Click" HorizontalAlignment="Stretch"/>
+                    <StackPanel x:Name="ChoiceArea" Visibility="Collapsed" Spacing="10">
+                        <TextBlock x:Name="DiscoverHelp" TextWrapping="Wrap" Text="合上再打开自己的充电盒，观察哪一行有变化。同一副耳机可能有多个来源，信号强弱仅供参考。"/>
+                        <TextBlock x:Name="SourceTime" Style="{StaticResource SecondaryTextStyle}"/>
+                        <StackPanel x:Name="SourceRows" Spacing="8"/>
+                    </StackPanel>
                     <Button x:Name="BindDeviceButton" Content="锁定当前广播地址" Click="BindDevice_Click" Style="{StaticResource QuietButtonStyle}" />
                     <Button x:Name="UnbindDeviceButton" Content="解除锁定" Click="UnbindDevice_Click" Style="{StaticResource QuietButtonStyle}" />
                 </StackPanel>
