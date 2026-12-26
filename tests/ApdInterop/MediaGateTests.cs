@@ -49,5 +49,16 @@ internal static class MediaGateTests
                 Equal(age >= 0 && age <= 120000 ? 2 : 1, p.Commands.Count);
             }
         });
+        check("External playback cancels a later automatic resume on the same player", () =>
+        {
+            var policy = new EarPlayback();
+            var p = new FakePlayer { Playing = true };
+            policy.ApplyAsync(false, p).Wait();
+            policy.ExternalPlayback(p, true);
+            policy.ExternalPlayback(p, false);
+            policy.ExternalPlayback(p, true);
+            policy.ApplyAsync(true, p).Wait();
+            Equal(1, p.Commands.Count);
+        });
     }
 }

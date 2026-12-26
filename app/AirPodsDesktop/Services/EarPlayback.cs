@@ -21,6 +21,11 @@ internal sealed class EarPlayback
 
     private long _pausedAt;
 
+    public void ExternalPlayback(object session, bool paused)
+    {
+        if (_paused != null && (!ReferenceEquals(_paused, session) || !paused)) Reset();
+    }
+
     public void Reset()
     {
         _generation++;

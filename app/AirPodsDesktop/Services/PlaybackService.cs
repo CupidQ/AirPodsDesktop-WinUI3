@@ -178,7 +178,9 @@ internal sealed class PlaybackService
                 _observed = session;
                 if (session != null) session.PlaybackInfoChanged += PlaybackChanged;
             }
-            _indicator?.Invoke(session?.GetPlaybackInfo()?.PlaybackStatus == Status.Playing);
+            var status = session?.GetPlaybackInfo()?.PlaybackStatus;
+            if (session != null) _ears.ExternalPlayback(session, status == Status.Paused);
+            _indicator?.Invoke(status == Status.Playing);
         }
         catch (Exception ex) { Log.Warning(ex, "Unable to read playback state"); }
     }
