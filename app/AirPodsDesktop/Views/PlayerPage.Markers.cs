@@ -318,4 +318,6 @@ public sealed partial class PlayerPage
         MotionFx.Pop(SeekPanel);
         Seek.Focus(FocusState.Keyboard);
     }
+
+    private void FillTime_Click(object sender, RoutedEventArgs e) { TimeInput.Text = Stamp(_moment); TimeInput.Focus(FocusState.Keyboard); }
 }

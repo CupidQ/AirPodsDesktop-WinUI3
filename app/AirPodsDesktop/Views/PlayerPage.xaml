@@ -102,6 +102,7 @@
                     <Button Content="前进指定秒数" Click="SkipBy_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="回听指定秒数" Click="ReplayBy_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="跳至最后一分钟" Click="Tail_Click" HorizontalAlignment="Stretch"/>
+                            <Button Content="使用当前时间" Click="FillTime_Click"/>
                             <!-- fine -->
                         </StackPanel>
                     </Expander>
