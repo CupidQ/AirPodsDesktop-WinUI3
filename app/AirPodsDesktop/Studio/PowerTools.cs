@@ -103,11 +103,21 @@ internal static class PowerTools
         return $"{t}% · {rows.Count(r => alert.Check(r.Device, options) != null)} 次";
     }));
 
-    private static string FirstLow(Reading[] rows) => string.Join("\n", new[] { 30, 20, 10 }.Select(t =>
+    private static string FirstLow(Reading[] rows)
     {
-        var first = rows.FirstOrDefault(r => r.Known && !r.Charging && r.Weak <= t);
-        return first.Device == null ? $"≤ {t}%  未出现" : $"≤ {t}%  {first.At:HH:mm:ss}";
-    }));
+        static int Available(BatteryInfo side) => side.IsCharging ? -1 : side.Percent;
+        return string.Join("\n", new[] { 30, 20, 10 }.Select(limit =>
+        {
+            var first = rows.FirstOrDefault(r =>
+                Readings.LowerValid(Available(r.Device.Left), Available(r.Device.Right)) <= limit);
+            if (first.Device == null) return $"≤ {limit}%  未观察到";
+            int l = Available(first.Device.Left), r = Available(first.Device.Right);
+            var left = l >= 0 && l <= limit;
+            var right = r >= 0 && r <= limit;
+            var name = left && right ? "双耳" : left ? "左耳" : "右耳";
+            return $"≤ {limit}%  {first.At:HH:mm:ss}  {name}";
+        }));
+    }
 
     private static string Plateau(Reading[] rows) => Readings.Plateaus(rows);
 

@@ -596,6 +596,10 @@ try
     {
         Equal(true, MetricChecks.RunMetric("低电量暴露", At(0, 1, left: 10, right: -1), At(1, 1, left: 10, right: -1)).Contains("低电量 2/2"));
     });
+    Check("First low identifies specific ear without requiring its partner", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("低电量首达时间", At(0, left: -1), At(1, left: -1, right: 20)).Contains("右耳"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
