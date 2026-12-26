@@ -51,6 +51,7 @@ public sealed partial class MainWindow
             () => _ = App.Playback.SendAsync(PlayerCommand.Next));
         yield return new("操作", App.Core.IsScannerRunning ? "暂停扫描" : "开始扫描", "切换 BLE 扫描状态 · scan", ToggleScanning);
         yield return new("操作", "复制设备摘要", "只复制型号和底栏摘要 · copy", () => Copy_Click(this, new RoutedEventArgs()));
+        yield return new("操作", "清空最近命令", "立即清空本次运行的命令记录", () => _recentCommands.Clear());
     }
 
     private void Commands_Click(object sender, RoutedEventArgs e) => OpenCommands();
@@ -70,7 +71,7 @@ public sealed partial class MainWindow
             var body = new StackPanel { Spacing = 10 };
             var scope = new ComboBox
             {
-                ItemsSource = new[] { "所有功能", "页面", "工具", "操作" }, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch
+                ItemsSource = new[] { "所有功能", "页面", "工具", "操作", "最近使用" }, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch
             };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(scope, "搜索范围");
             body.Children.Add(scope);
@@ -90,6 +91,7 @@ public sealed partial class MainWindow
             void Update()
             {
                 var source = scope.SelectedIndex <= 0 ? commands.AsEnumerable() : commands.Where(c => c.Group == scope.SelectedItem as string);
+                if (scope.SelectedIndex == 4) source = commands.Where(c => _recentCommands.Contains(c.Key));
                 list.ItemsSource = QuickCommand.Match(source, query.Text).ToArray();
                 count.Text = $"{list.Items.Count} 项结果";
                 list.SelectedIndex = list.Items.Count == 0 ? -1 : 0;
