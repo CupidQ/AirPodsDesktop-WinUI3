@@ -1,4 +1,4 @@
-use super::{Request, Snapshot, Stamp};
+use super::{Edit, Request, Snapshot, Stamp};
 use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
 use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
 use windows::Win32::Media::Audio::{
@@ -85,6 +85,21 @@ pub(super) fn output(command: Request) -> Result<Snapshot, String> {
             .map(|value| value.to_string())
             .unwrap_or_default()
     };
+    let before = stamp(id.clone(), &volume)?;
+    let operation = command.check(&before)?;
+    unsafe {
+        match operation {
+            Edit::Read => {
+                return Ok(Snapshot {
+                    stamp: before,
+                    name,
+                })
+            }
+            Edit::Level(value) => volume.SetMasterVolumeLevelScalar(value, std::ptr::null()),
+            Edit::Mute(muted) => volume.SetMute(muted, std::ptr::null()),
+        }
+        .map_err(|_| "Windows 未能调整音量，请检查输出设备。")?;
+    }
     let stamp = stamp(id, &volume)?;
     Ok(Snapshot { stamp, name })
 }

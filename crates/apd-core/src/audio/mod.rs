@@ -24,6 +24,44 @@ struct Snapshot {
 #[serde(deny_unknown_fields)]
 struct Request {
     role: u8,
+    expected: Option<Stamp>,
+    level: Option<u8>,
+    mute: Option<bool>,
+}
+
+#[derive(Debug, PartialEq)]
+enum Edit {
+    Read,
+    Level(f32),
+    Mute(bool),
+}
+
+impl Request {
+    fn validate(&self) -> Result<Edit, String> {
+        match (&self.expected, self.level, self.mute) {
+            (None, None, None) => Ok(Edit::Read),
+            (Some(_), Some(level @ 0..=100), None) => Ok(Edit::Level(f32::from(level) / 100.0)),
+            (Some(_), None, Some(value)) => Ok(Edit::Mute(value)),
+            _ => Err("请先读取输出设备，每次只能调整一项。".into()),
+        }
+    }
+
+    fn check(&self, current: &Stamp) -> Result<Edit, String> {
+        let edit = self.validate()?;
+        if let Some(expected) = self.expected.as_ref() {
+            if expected.id.is_empty() || expected.id != current.id {
+                return Err("Windows 已切换输出设备。请刷新后再调整。".into());
+            }
+            if expected.muted != current.muted
+                || !expected.scalar.is_finite()
+                || !current.scalar.is_finite()
+                || (expected.scalar - current.scalar).abs() > 0.0001
+            {
+                return Err("音量或静音状态已在别处改变，请刷新后再试。".into());
+            }
+        }
+        Ok(edit)
+    }
 }
 
 fn run(input: &[u8]) -> Result<Snapshot, String> {
@@ -31,6 +69,9 @@ fn run(input: &[u8]) -> Result<Snapshot, String> {
     if command.role > 1 {
         return Err("未知音频角色".into());
     }
+    command.validate()?;
+    #[cfg(not(windows))]
+    let _ = Request::check;
     #[cfg(windows)]
     return windows::output(command);
     #[cfg(not(windows))]
@@ -63,5 +104,51 @@ mod tests {
         assert!(super::run(br#"{"role":2}"#).is_err());
         assert!(super::run(br#"{"role":0,"unexpected":true}"#).is_err());
         assert!(super::run(&[]).is_err());
+    }
+
+    use super::{Edit, Request, Stamp};
+
+    fn device(id: &str, scalar: f32, muted: bool) -> Stamp {
+        Stamp {
+            id: id.into(),
+            scalar,
+            muted,
+        }
+    }
+
+    #[test]
+    fn never_edit_a_different_output_or_override_an_external_change() {
+        let command = Request {
+            role: 0,
+            expected: Some(device("headset", 0.35, false)),
+            level: Some(20),
+            mute: None,
+        };
+        assert!(command.check(&device("speakers", 0.35, false)).is_err());
+        assert!(command.check(&device("headset", 0.60, false)).is_err());
+        assert!(command.check(&device("headset", 0.35, true)).is_err());
+        assert_eq!(
+            command.check(&device("headset", 0.35, false)),
+            Ok(Edit::Level(0.2))
+        );
+    }
+
+    #[test]
+    fn reject_out_of_range_unobserved_and_ambiguous_writes() {
+        let mut request = Request {
+            role: 0,
+            expected: None,
+            level: Some(30),
+            mute: None,
+        };
+        assert!(request.validate().is_err());
+        request.expected = Some(device("test", 0.2, true));
+        request.level = Some(101);
+        assert!(request.validate().is_err());
+        request.level = Some(0);
+        request.mute = Some(true);
+        assert!(request.validate().is_err());
+        request.level = None;
+        assert_eq!(request.validate(), Ok(Edit::Mute(true)));
     }
 }
