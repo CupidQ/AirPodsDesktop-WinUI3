@@ -167,6 +167,29 @@ try
         timer.Tick(102000, true);
         Equal(2, ended);
     });
+    Check("Journal is bounded, opt-out clears tasks and totals are independent", () =>
+    {
+        var timer = new ListeningTimer { Subject = "example" };
+        for (var i = 0; i < 65; i++)
+        {
+            timer.Start(1, 0);
+            timer.Adjust(-5);
+            timer.Tick(1000, true);
+        }
+        Equal(60, timer.Log.Count);
+        Equal("example", timer.Log.Last().Subject);
+        timer.Remove(timer.Log[0]);
+        Equal(59, timer.Log.Count);
+        timer.Record(false);
+        Equal("", timer.Subject);
+        timer.Start(1, 0);
+        timer.Adjust(-5);
+        timer.Tick(1000, true);
+        Equal(0, timer.Log.Count);
+        Equal(66, timer.CompletedRounds);
+        timer.ResetTotals();
+        Equal(0, timer.CompletedRounds);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

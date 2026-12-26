@@ -22,6 +22,7 @@
                         <Button Content="延长 5 分钟" Click="Extend_Click"/>
                     </StackPanel>
                     <Button x:Name="SkipRest" Click="SkipRest_Click" Content="结束休息，进入下一轮" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="Overall" TextAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
             <!-- timer -->
                 </StackPanel>
             </Border>
