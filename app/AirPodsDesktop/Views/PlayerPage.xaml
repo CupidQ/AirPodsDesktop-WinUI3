@@ -16,18 +16,39 @@
                     </Button>
                 </Grid>
             </Grid>
-            <Border Background="{ThemeResource HeroBrush}" Padding="22" CornerRadius="22">
+            <Border Style="{StaticResource SurfaceStyle}" Padding="24" CornerRadius="20">
                 <Grid x:Name="Stage" RowSpacing="18" ColumnSpacing="28" SizeChanged="Stage_SizeChanged">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <Grid x:Name="Jacket" Width="194" Height="194" HorizontalAlignment="Center">
-                        <Border CornerRadius="18" Background="{ThemeResource SoftStrokeBrush}" Margin="6,12,6,-5"/>
-                        <Grid x:Name="Sleeve" CornerRadius="16" Background="{ThemeResource SurfaceBrush}">
-                        <Ellipse Margin="14" Fill="{ThemeResource HeroBrush}"/>
-                        <Ellipse Margin="24" Stroke="{ThemeResource SoftStrokeBrush}" StrokeThickness="1.5"/>
-                        <Ellipse Margin="32" Stroke="{ThemeResource SoftStrokeBrush}"/>
-                        <Ellipse Margin="40" Stroke="{ThemeResource SoftStrokeBrush}"/>
-                        <FontIcon Glyph="&#xE8D6;" FontSize="64" Foreground="{ThemeResource BrandBrush}"/>
+                            <Grid x:Name="Sleeve" CornerRadius="16" Background="{ThemeResource SurfaceBrush}">
+                            <Viewbox x:Name="SleeveArt" Stretch="Uniform" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                                <Canvas Width="240" Height="240">
+                                    <Canvas.Background>
+                                        <LinearGradientBrush StartPoint="0.25,0" EndPoint="0.78,1">
+                                            <GradientStop Color="#331547" Offset="0"/>
+                                            <GradientStop Color="#A72F75" Offset="0.31"/>
+                                            <GradientStop Color="#FF6575" Offset="0.56"/>
+                                            <GradientStop Color="#FFB182" Offset="0.76"/>
+                                            <GradientStop Color="#792152" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Canvas.Background>
+                                    <Ellipse Canvas.Left="78" Canvas.Top="52" Width="118" Height="118" Fill="#25FFDDD2"/>
+                                    <Ellipse Canvas.Left="94" Canvas.Top="68" Width="86" Height="86">
+                                        <Ellipse.Fill>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                                <GradientStop Color="#FFF6D1" Offset="0"/>
+                                                <GradientStop Color="#FFA282" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                    <Path Fill="#BC3160" Data="M0,121 C51,113 94,171 172,133 C206,116 220,97 240,93 L240,240 0,240 Z"/>
+                                    <Path Fill="#7F235C" Data="M0,100 C59,116 73,186 153,157 C182,147 218,122 240,127 L240,240 0,240 Z"/>
+                                    <Path Fill="#51194B" Data="M0,159 C84,217 149,112 240,177 L240,240 0,240 Z"/>
+                                    <Path Fill="#30133B" Data="M0,157 C67,119 116,243 240,156 L240,240 0,240 Z"/>
+                                    <Path Stroke="#76FFD2AF" StrokeThickness="1" Data="M0,158 C65,120 114,244 240,157"/>
+                                </Canvas>
+                            </Viewbox>
                         <Image x:Name="LastCover" Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw"/>
                         <Image x:Name="Cover" Stretch="UniformToFill" AutomationProperties.Name="播放器提供的封面" />
                         </Grid>
