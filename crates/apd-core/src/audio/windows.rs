@@ -1,3 +1,4 @@
+pub(in crate::audio) mod mixer;
 use super::{Edit, Request, Snapshot, Stamp};
 use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
 use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
@@ -51,15 +52,34 @@ pub(crate) fn volume(endpoint: &IMMDevice) -> Result<IAudioEndpointVolume, Strin
         .map_err(|_| "输出设备不支持系统音量控制。".into())
 }
 
-fn endpoint_id(endpoint: &IMMDevice) -> Result<String, String> {
+// GetId, GetDisplayName and GetSessionInstanceIdentifier return a buffer
+// allocated with CoTaskMemAlloc, including on string conversion failure.
+fn take_string(raw: windows::core::PWSTR) -> Option<String> {
+    if raw.is_null() {
+        return None;
+    }
     unsafe {
-        let raw = endpoint.GetId().map_err(|_| "无法核对输出设备")?;
-        if raw.is_null() {
-            return Err("未找到输出标识".into());
-        }
-        let id = raw.to_string();
+        let value = raw.to_string().ok();
         CoTaskMemFree(Some(raw.0.cast()));
-        id.map_err(|_| "无法识别输出设备".into())
+        value
+    }
+}
+
+fn endpoint_id(endpoint: &IMMDevice) -> Result<String, String> {
+    unsafe { endpoint.GetId() }
+        .ok()
+        .and_then(take_string)
+        .filter(|id| !id.is_empty())
+        .ok_or_else(|| "无法核对输出设备".into())
+}
+
+fn friendly_name(endpoint: &IMMDevice) -> String {
+    unsafe {
+        endpoint
+            .OpenPropertyStore(STGM_READ)
+            .and_then(|s| s.GetValue(&PKEY_Device_FriendlyName))
+            .map(|value| value.to_string())
+            .unwrap_or_default()
     }
 }
 
@@ -89,13 +109,7 @@ pub(super) fn output(command: Request) -> Result<Snapshot, String> {
     let endpoint = default_endpoint(command.role)?;
     let volume = volume(&endpoint)?;
     let id = endpoint_id(&endpoint)?;
-    let name = unsafe {
-        endpoint
-            .OpenPropertyStore(STGM_READ)
-            .and_then(|s| s.GetValue(&PKEY_Device_FriendlyName))
-            .map(|value| value.to_string())
-            .unwrap_or_default()
-    };
+    let name = friendly_name(&endpoint);
     let channels = unsafe { volume.GetChannelCount() }.ok();
     let (mut index, mut count) = (0, 0);
     let steps = unsafe { volume.GetVolumeStepInfo(&mut index, &mut count) }

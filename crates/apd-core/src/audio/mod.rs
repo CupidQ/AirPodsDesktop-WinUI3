@@ -23,6 +23,15 @@ struct Snapshot {
     steps: Option<u32>,
 }
 
+#[derive(Serialize)]
+struct SessionInfo {
+    device: Snapshot,
+    label: String,
+    active: bool,
+    system: bool,
+    process_id: u32,
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Request {
@@ -91,6 +100,27 @@ fn run(input: &[u8]) -> Result<Snapshot, String> {
     return windows::output(command);
     #[cfg(not(windows))]
     Err("需要 Windows 音频服务".into())
+}
+
+fn list(role: u8) -> Result<Vec<SessionInfo>, String> {
+    if role > 1 {
+        return Err("未知音频角色".into());
+    }
+    #[cfg(windows)]
+    return windows::mixer::sessions(role);
+    #[cfg(not(windows))]
+    Err("需要 Windows 音频服务".into())
+}
+
+/// Return output sessions as JSON. The caller frees the reply with apd_string_free.
+#[no_mangle]
+pub extern "C" fn apd_output_sessions(role: u8) -> *mut c_char {
+    let result = std::panic::catch_unwind(|| list(role))
+        .unwrap_or_else(|_| Err("读取应用音频会话失败".into()));
+    crate::ffi::json_string(match result {
+        Ok(sessions) => serde_json::json!({"sessions":sessions, "error":null}),
+        Err(error) => serde_json::json!({"sessions":[], "error":error}),
+    })
 }
 
 /// Returns a JSON reply. Release it exactly once with apd_string_free.
