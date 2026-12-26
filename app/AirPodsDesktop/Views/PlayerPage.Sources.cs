@@ -28,7 +28,6 @@ public sealed partial class PlayerPage
     private async Task RefreshAsync()
     {
         if (!Studio.Catalog.Enabled("player")) { Message.Text = "播放器组件已停用"; return; }
-        Message.Text = "";
         int revision = ++_refreshId;
         try
         {
@@ -69,7 +68,25 @@ public sealed partial class PlayerPage
         }
     }
 
-    private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
+    private async void Refresh_Click(object sender, RoutedEventArgs e)
+    {
+        if (!RefreshSource.IsEnabled) return;
+        RefreshSource.IsEnabled = false;
+        try
+        {
+            Message.Text = "";
+            await RefreshAsync();
+            if (!IsLoaded || !string.IsNullOrEmpty(Message.Text)) return;
+            if (Current != null)
+            {
+                Tick();
+                UpdateActions();
+            }
+            if (string.IsNullOrEmpty(Message.Text)) Message.Text = Sources.Items.Count == 0 ?
+                "暂时没有找到可用的播放器" : $"已更新 {Sources.Items.Count} 个音源";
+        }
+        finally { RefreshSource.IsEnabled = true; }
+    }
     private void Source_Changed(object sender, SelectionChangedEventArgs args)
     {
         if (_updatingSources || Sources.SelectedItem is not Choice selected) return;
