@@ -197,7 +197,7 @@ public sealed partial class PlayerPage : Page
             _seeking = false;
             ResetMarks();
             ClearProgress("正在读取进度");
-            TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "播放器";
+            TrackName.Text = _private ? "曲目信息已隐藏" : (Sources.SelectedItem as Choice)?.Name ?? "播放器";
             Artist.Text = "";
             LastCover.Source = !App.Options.StaticCover && MotionFx.Enabled && !_private ? Cover.Source : null;
             Cover.Source = null;

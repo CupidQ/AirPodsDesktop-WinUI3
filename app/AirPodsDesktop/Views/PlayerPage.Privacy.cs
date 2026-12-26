@@ -36,14 +36,19 @@ public sealed partial class PlayerPage
     private void SetPrivacy(bool hide)
     {
         _private = hide;
+        if (hide)
+        {
+            Message.Text = "";
+            NoteStatus.Text = "";
+            ClearNotes.Hide();
+        }
         RefreshChapter();
-        DrawTicks();
         ApplyBookmarkPrivacy();
         _revision++;
         Privacy.Content = _private ? "显示曲目信息" : "隐藏曲目信息";
         LastCover.Source = Cover.Source = null;
         Artist.Text = "";
-        TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
+        TrackName.Text = _private ? "曲目信息已隐藏" : (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
         if (!_private && Current is { } s) _ = MetadataAsync(s, _revision);
     }
 

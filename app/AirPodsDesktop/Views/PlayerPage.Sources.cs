@@ -119,7 +119,7 @@ public sealed partial class PlayerPage
         PresentSource(Current != null);
         if (Current != null && !App.Options.StaticCover) MotionFx.Arrive(Jacket, y: 8);
         if (Current != null) MotionFx.Arrive(ActiveSource, 40, y: 6);
-        TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
+        TrackName.Text = _private ? "曲目信息已隐藏" : (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
         LastCover.Source = Cover.Source = null;
         Artist.Text = "";
         Remaining.Text = "";

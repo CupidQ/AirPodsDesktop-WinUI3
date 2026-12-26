@@ -250,7 +250,7 @@ public sealed partial class PlayerPage
     private Mark? _chapter;
     private void RefreshChapter()
     {
-        var now = _marks.Where(m => m.At <= _moment).MaxBy(m => m.At);
+        var now = _private ? null : _marks.Where(m => m.At <= _moment).MaxBy(m => m.At);
         Chapter.Visibility = now == null || _private ? Visibility.Collapsed : Visibility.Visible;
         ChapterProgress.Visibility = Chapter.Visibility;
         if (now != null)
