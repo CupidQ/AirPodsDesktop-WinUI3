@@ -68,5 +68,30 @@ internal static class MediaGateTests
             Equal(false, MediaCommandGate.ResolveToggle(false, false, true, false).HasValue);
             Equal(false, MediaCommandGate.ResolveToggle(true, true, false, false).HasValue);
         });
+        check("A reset during an outstanding pause cannot recreate automatic permission", () =>
+        {
+            var policy = new EarPlayback();
+            var player = new DelayedPause();
+            var attempt = policy.ApplyAsync(false, player);
+            policy.Reset();
+            player.Finish.SetResult(true);
+            attempt.Wait();
+            policy.ApplyAsync(true, player).Wait();
+            Equal(0, player.Starts);
+        });
+    }
+
+    private sealed class DelayedPause : IPlayer
+    {
+        public object Identity => this;
+        public TaskCompletionSource<bool> Finish { get; } = new();
+        public int Starts { get; private set; }
+        public bool Playing => !Finish.Task.IsCompleted;
+        public bool Paused => !Playing;
+        public Task<bool> SendAsync(PlayerCommand command)
+        {
+            if (command == PlayerCommand.Play) { Starts++; return Task.FromResult(true); }
+            return Finish.Task;
+        }
     }
 }
