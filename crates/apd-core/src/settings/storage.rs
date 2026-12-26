@@ -174,10 +174,15 @@ impl Store {
         if read(path)? != pending.original {
             return Err(Issue::Changed);
         }
-        if pending.repair {
-            return Err(Issue::Invalid);
-        }
-        self.bytes = pending.original;
+        self.bytes = if pending.repair {
+            let original = pending.original.as_deref().ok_or(Issue::Changed)?;
+            let fresh = encode(&pending.next, None)?;
+            archive(path, original)?;
+            write(path, &fresh)?;
+            Some(fresh)
+        } else {
+            pending.original
+        };
         self.value = pending.next;
         self.issue = None;
         Ok(Some(self.value.clone()))
@@ -247,6 +252,25 @@ pub(super) fn validate(value: &Settings) -> Result<(), Issue> {
         || !matches!(value.theme.as_str(), "light" | "dark" | "system")
     {
         return Err(Issue::Invalid);
+    }
+    Ok(())
+}
+
+fn archive(path: &Path, contents: &[u8]) -> Result<(), Issue> {
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_err(|_| Issue::Unavailable)?
+        .as_nanos();
+    let backup = path.with_extension(format!("{stamp}.invalid"));
+    let mut file = File::create_new(&backup)?;
+    if file
+        .write_all(contents)
+        .and_then(|_| file.sync_all())
+        .is_err()
+    {
+        drop(file);
+        let _ = fs::remove_file(&backup);
+        return Err(Issue::Unavailable);
     }
     Ok(())
 }
