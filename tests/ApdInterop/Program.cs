@@ -1152,6 +1152,19 @@ try
         Equal("充电盒 10%", alerts.Check(d with { Case = new(10, false, true, true) }, p)!);
         Equal<string?>(null, alerts.Check(d, p));
     });
+    Check("Single-step BLE jitter cannot repeatedly warn, a new threshold or real recovery can rearm", () =>
+    {
+        var alerts = new BatteryAlerts();
+        var p = new DesktopPreferences();
+        bool Low(int percent) => alerts.Check(new(1, "test", new(percent, false, true), new(70, false, true),
+            new(-1, false, false, false), -45), p) != null;
+        Equal(true, Low(20));
+        foreach (var x in new[] { 30, 20, -1, 20, 255, 10, 30, 20 }) Equal(false, Low(x));
+        Equal(false, Low(40));
+        Equal(true, Low(20));
+        p = p with { LeftThreshold = 30 };
+        Equal(true, Low(20));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

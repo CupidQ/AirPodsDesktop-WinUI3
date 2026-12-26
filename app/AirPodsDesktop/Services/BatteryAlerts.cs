@@ -3,6 +3,7 @@ namespace AirPodsDesktop.Services;
 internal sealed class BatteryAlerts
 {
     private readonly bool[] _warned = new bool[3];
+    private readonly int[] _thresholds = new int[3];
     private bool _charging;
     private uint? _model;
 
@@ -34,11 +35,18 @@ internal sealed class BatteryAlerts
 
     private bool Low(int index, int value, bool charging, int threshold)
     {
-        if (value < 0) return false;
-        var low = threshold > 0 && !charging && value <= threshold;
-        var notify = low && !_warned[index];
-        _warned[index] = low;
-        return notify;
+        if (_thresholds[index] != threshold || charging || threshold == 0)
+        {
+            _thresholds[index] = threshold;
+            _warned[index] = false;
+        }
+        if (value is < 0 or > 100 || threshold == 0 || charging) return false;
+        // BLE reports in ten-point increments. A single step back above the
+        // threshold may be rounding noise rather than a genuine new cycle.
+        if (value >= threshold + 20) _warned[index] = false;
+        if (value > threshold || _warned[index]) return false;
+        _warned[index] = true;
+        return true;
     }
 
     public bool FullyCharged(DeviceInfo info)
