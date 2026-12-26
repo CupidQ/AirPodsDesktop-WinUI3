@@ -241,8 +241,17 @@ namespace AirPodsDesktop
                 MiniPosition.Visibility == Visibility.Visible) throw new InvalidOperationException("Mini privacy not applied");
             ApplyMediaVisibility(false);
             App.Playback.PreviewFixture = null;
-            MiniView_Click(MiniPowerTab, new RoutedEventArgs());
-            await Task.Delay(240);
+            CycleMini();
+            await Task.Delay(300);
+            if (MiniPanel.Visibility == Visibility.Visible || ExitStrip.Visibility != Visibility.Visible ||
+                Transport.ActualWidth < 34 || _miniMode != 1)
+                throw new InvalidOperationException("Strip cannot be restored");
+            CheckBarBounds(false);
+            await RenderPreview("mini-strip");
+            CycleMini();
+            await Task.Delay(300);
+            if (MiniPowerTab.IsChecked != true || _miniMode != 0 || MiniMediaTime.Text.Length != 0 ||
+                ExitStrip.Visibility == Visibility.Visible) throw new InvalidOperationException("Did not return to battery mode");
         }
 
         private async Task ProbeMiniCells(DeviceInfo fake)
