@@ -33,6 +33,13 @@ public sealed partial class MainWindow
         {
             1 => new Thickness(8, 2, 8, 2), 2 => new Thickness(16, 14, 16, 14), _ => new Thickness(12, 8, 12, 8)
         };
+        UpdateTracks(RootGrid.ActualWidth);
         // Apply more
+    }
+
+    private void UpdateTracks(double width)
+    {
+        PreviousTrack.Visibility = NextTrack.Visibility = width < 500 || App.Options.HideTracks
+            ? Visibility.Collapsed : Visibility.Visible;
     }
 }

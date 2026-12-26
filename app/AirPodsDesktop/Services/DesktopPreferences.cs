@@ -23,6 +23,7 @@ internal sealed record DesktopPreferences
     public int Height { get; init; }
     public bool DefaultPin { get; init; }
     public int BarDensity { get; init; } = 0;
+    public bool HideTracks { get; init; }
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;

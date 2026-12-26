@@ -27,7 +27,7 @@ public sealed partial class MainWindow : Window
         _mediaClock.Tick += async (_, _) => await RefreshMediaAsync();
         RootGrid.SizeChanged += (_, e) =>
         {
-            PreviousTrack.Visibility = NextTrack.Visibility = e.NewSize.Width < 500 ? Visibility.Collapsed : Visibility.Visible;
+            UpdateTracks(e.NewSize.Width);
         };
         Shortcut(Windows.System.VirtualKey.K, () =>
         {

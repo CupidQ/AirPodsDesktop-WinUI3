@@ -28,6 +28,7 @@ public sealed partial class StylePage : Page
         Switch("启动时窗口置顶", p.DefaultPin, value => App.Options with { DefaultPin = value });
         Group("播放栏");
         Choice("底部播放栏密度", ["标准", "紧凑", "触控"], p.BarDensity, value => App.Options with { BarDensity = value });
+        Switch("隐藏上一首与下一首", p.HideTracks, value => App.Options with { HideTracks = value });
         // More controls
     }
 
