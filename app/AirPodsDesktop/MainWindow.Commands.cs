@@ -110,6 +110,7 @@ public sealed partial class MainWindow
                     return;
                 }
             };
+            list.ItemClick += (_, args) => { if (args.ClickedItem is QuickCommand command) Accept(command); };
             dialog.Opened += (_, _) => query.Focus(FocusState.Keyboard);
             Update();
             var result = await dialog.ShowAsync();
