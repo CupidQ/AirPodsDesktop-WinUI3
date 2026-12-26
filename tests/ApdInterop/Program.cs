@@ -1243,6 +1243,7 @@ try
     PlayerStageTests.Run(Check);
     MediaSourcesTests.Run(Check);
     TimelineTests.Run(Check);
+    MediaGateTests.Run(Check);
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

@@ -119,7 +119,7 @@ public sealed partial class PlayerPage
     private async void Position_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs args)
     {
         if (!_seeking || !Position.IsEnabled) return;
-        if (sender == Position && args.Key == Windows.System.VirtualKey.Enter)
+        if (ReferenceEquals(sender, Position) && args.Key == Windows.System.VirtualKey.Enter)
         {
             args.Handled = true;
             await GoToAsync(_timeline.AtPercent(Position.Value));

@@ -1,0 +1,22 @@
+using AirPodsDesktop.Services;
+using AirPodsDesktop.Studio;
+using static Verify;
+
+internal static class MediaGateTests
+{
+    public static void Run(Action<string, Action> check)
+    {
+        check("An in-flight toggle cannot be replayed; unrelated sessions remain available", () =>
+        {
+            var gate = new MediaCommandGate();
+            var player = new object();
+            var held = new TaskCompletionSource<bool>();
+            var first = gate.RunAsync(player, () => held.Task);
+            Equal(MediaResult.Busy, gate.RunAsync(player, () => throw new Exception("duplicate")).Result);
+            Equal(MediaResult.Accepted, gate.RunAsync(new object(), () => Task.FromResult(true)).Result);
+            held.SetResult(true);
+            Equal(MediaResult.Accepted, first.Result);
+            Equal(MediaResult.Rejected, gate.RunAsync(player, () => Task.FromResult(false)).Result);
+        });
+    }
+}
