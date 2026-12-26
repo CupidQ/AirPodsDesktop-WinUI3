@@ -52,7 +52,7 @@ public sealed partial class BatteryCell : UserControl
         }
         if (before is not { } old) return;
         AnimateLevel(old.Percent, value.Percent, Caption, App.Options.NativeMeter ? NativeGauge : Meter);
-        if (old.LidOpen != value.LidOpen)
+        if (old.LidOpen != value.LidOpen && !App.Options.StaticBattery)
         {
             MotionFx.Arrive(StateText, y: value.LidOpen ? 6 : -6);
             MotionFx.Pop(this, value.LidOpen ? 1.035f : .976f);
@@ -63,7 +63,7 @@ public sealed partial class BatteryCell : UserControl
     {
         if (App.Options.StaticBattery) return;
         if (old == next) return;
-        if (next == 100) MotionFx.Pop(ring, 1.075f, 65);
+        if (old >= 0 && next == 100) MotionFx.Pop(ring, 1.075f, 65);
         if (next < 0 || old < 0) { MotionFx.Fade(caption); return; }
         MotionFx.Arrive(caption, y: next > old ? 7 : -7);
     }
@@ -71,7 +71,7 @@ public sealed partial class BatteryCell : UserControl
     private static void Charging(Border bolt, bool on)
     {
         bolt.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
-        if (on) MotionFx.Arrive(bolt, y: 7, alpha: 0);
+        if (on && !App.Options.StaticBattery) MotionFx.Arrive(bolt, y: 7, alpha: 0);
     }
 
     private static void DrawMeter(Ellipse meter, ProgressRing system, int percent, string label, bool charging)
@@ -86,7 +86,7 @@ public sealed partial class BatteryCell : UserControl
         system.Visibility = Visibility.Collapsed;
         meter.Visibility = percent is > 0 and <= 100 ? Visibility.Visible : Visibility.Collapsed;
         if (meter.Visibility == Visibility.Collapsed) return;
-        if (charging) MotionFx.Fade(meter, .6f);
+        if (charging && !App.Options.StaticBattery) MotionFx.Fade(meter, .6f);
         const double circumference = Math.PI * 86 / 6;
         var length = circumference * value / 100d;
         // Round caps project half a stroke beyond each end of an open dash.
