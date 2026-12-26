@@ -48,6 +48,7 @@ public sealed partial class MainWindow
             () => _ = App.Playback.SendAsync(PlayerCommand.Previous));
         yield return new("操作", "下一首", "控制系统当前播放器 · next",
             () => _ = App.Playback.SendAsync(PlayerCommand.Next));
+        yield return new("操作", App.Core.IsScannerRunning ? "暂停扫描" : "开始扫描", "切换 BLE 扫描状态 · scan", ToggleScanning);
     }
 
     private void Commands_Click(object sender, RoutedEventArgs e) => OpenCommands();
