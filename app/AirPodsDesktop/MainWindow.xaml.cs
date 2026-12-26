@@ -313,7 +313,7 @@ public sealed partial class MainWindow : Window
         if (!Studio.Catalog.Enabled("notices")) { BatteryNotice.IsOpen = false; return; }
         if (_alerts.RestDue(App.Options.BreakReminder && App.Core.IsScannerRunning && _stripInfo?.IsAnyInEar == true, Environment.TickCount64))
             Notify("休息一下", "已连续佩戴约一小时，可以摘下耳机休息片刻。");
-        if (!App.Quiet.Muted(Environment.TickCount64)) MuteNotices.IsChecked = false;
+        RefreshMute();
         if (BatteryNotice.IsOpen && DateTimeOffset.Now >= _hideNotice) BatteryNotice.IsOpen = false;
     }
 
@@ -600,12 +600,6 @@ public sealed partial class MainWindow : Window
             MediaError.Message = "系统托盘不可用，窗口仍保持打开。";
             MediaError.IsOpen = true;
         }
-    }
-
-    private void Mute_Click(object sender, RoutedEventArgs e)
-    {
-        App.Quiet.Snooze(MuteNotices.IsChecked ? 60 : 0, Environment.TickCount64);
-        BatteryNotice.IsOpen = false;
     }
 
     private void TimerFinished()

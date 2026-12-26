@@ -309,7 +309,13 @@
                                     <MenuFlyoutItem Text="60 分钟后" Tag="60" Click="Sleep_Click"/>
                                     <MenuFlyoutItem Text="取消定时" Tag="0" Click="Sleep_Click"/>
                                 </MenuFlyoutSubItem>
-                                <ToggleMenuFlyoutItem x:Name="MuteNotices" Text="免打扰 1 小时" Click="Mute_Click" />
+                                <MenuFlyoutSubItem x:Name="MuteNotices" Text="临时免打扰">
+                                    <MenuFlyoutItem Text="15 分钟" Tag="15" Click="Mute_Click"/>
+                                    <MenuFlyoutItem Text="1 小时" Tag="60" Click="Mute_Click"/>
+                                    <MenuFlyoutItem Text="2 小时" Tag="120" Click="Mute_Click"/>
+                                    <MenuFlyoutItem Text="4 小时" Tag="240" Click="Mute_Click"/>
+                                    <MenuFlyoutItem x:Name="CancelMute" Text="取消临时免打扰" Tag="0" Click="Mute_Click" IsEnabled="False"/>
+                                </MenuFlyoutSubItem>
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
