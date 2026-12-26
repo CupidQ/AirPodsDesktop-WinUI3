@@ -50,5 +50,15 @@ internal static partial class Catalog
             return Task.FromResult($"已收到 {values.Count(v => v >= 0)}/3 路读数\n左 {d.Left.Display}   右 {d.Right.Display}   盒 {d.Case.Display}\n" +
                 (values.Any(v => v < 0) ? "缺失数据并非零电量。请打开盒盖或将耳机放回盒中。" : "三路读数均可用"));
         });
+        yield return new("播放", "联动冲突检查", "核对入耳、对话感知、音量与单耳降噪", async () =>
+        {
+            var state = await App.Controls.StateAsync();
+            var notes = new List<string>();
+            if (!App.Core.GetSettings().AutomaticEarDetection) notes.Add("入耳检测关闭，摘戴策略不会执行。");
+            if (state.DuckEnabled && state.ConversationAwareness != true) notes.Add("请先开启对话感知才能联动音量。");
+            if (App.Options.SingleEar && state.OneEarAnc == false) notes.Add("单耳播放已开启，但单耳降噪未启用。");
+            if (state.Phase != "connected") notes.Add("未连接控制通道，无法核对降噪和对话设置。");
+            return notes.Count == 0 ? "当前未发现冲突" : string.Join(Environment.NewLine, notes);
+        });
     }
 }
