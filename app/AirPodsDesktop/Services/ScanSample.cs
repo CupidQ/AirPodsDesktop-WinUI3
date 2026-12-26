@@ -10,6 +10,8 @@ internal struct ScanSample
 
     public readonly bool Finished => Elapsed >= 30;
     public readonly ulong Matched => (ulong)Changed + Repeated;
+    public readonly string Counts => $"已接收 {Matched} 次   ·   状态刷新 {Changed}   ·   重复 {Repeated}\n" +
+        $"信号不足 {Weak}   ·   地址不符 {Outside}   ·   其他 Apple 广播 {Other}";
     public readonly string Summary => Matched > 0
         ? SinceMatch > 5 ? $"曾收到耳机广播，已间隔 {SinceMatch} 秒。请靠近电脑或开合盒盖。"
         : Changed == 0 ? "耳机仍在广播，电量和佩戴等状态保持不变。"
