@@ -92,3 +92,20 @@ fn stale_or_failed_writes_do_not_replace_the_live_snapshot() {
         .flatten()
         .any(|f| f.path().extension().is_some_and(|s| s == "tmp")));
 }
+
+#[test]
+fn writer_lock_is_released_and_failure_is_retryable() {
+    let t = Temp::new("busy");
+    let mut store = t.open();
+    let guard = fs::File::create_new(t.file().with_extension("lock")).unwrap();
+    guard.try_lock().unwrap();
+    let changed = Settings {
+        theme: "light".into(),
+        ..Default::default()
+    };
+    assert_eq!(store.save(changed.clone()), Err(Issue::Busy));
+    assert_eq!(store.value, Settings::default());
+    drop(guard);
+    store.save(changed.clone()).unwrap();
+    assert_eq!(t.open().value, changed);
+}
