@@ -12,6 +12,8 @@
                 <ComboBoxItem Content="应用 · 通话输出"/>
             </ComboBox>
             <StackPanel x:Name="MixerPicker" Visibility="Collapsed" Spacing="6">
+                <TextBox x:Name="AppFilter" TextChanged="AppFilter_Changed" Visibility="Collapsed"
+                         PlaceholderText="筛选应用名称" AutomationProperties.Name="筛选应用名称"/>
                 <CheckBox Content="只显示活跃应用" x:Name="ActiveOnly" Click="FilterSessions_Click" Visibility="Collapsed"/>
                 <ComboBox x:Name="Applications" PlaceholderText="选择应用" HorizontalAlignment="Stretch"
                           SelectionChanged="Application_Changed" AutomationProperties.Name="应用音频会话"/>

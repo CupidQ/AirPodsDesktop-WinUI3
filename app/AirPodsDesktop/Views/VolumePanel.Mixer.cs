@@ -16,6 +16,8 @@ public sealed partial class VolumePanel
         ActiveOnly.Visibility = Visibility.Collapsed;
         ActiveOnly.IsChecked = false;
         _binding = true;
+        AppFilter.Text = "";
+        AppFilter.Visibility = Visibility.Collapsed;
         Applications.ItemsSource = null;
         _binding = false;
         MixerInfo.Text = "";
@@ -30,6 +32,7 @@ public sealed partial class VolumePanel
         _choices = items;
         ActiveOnly.Visibility = items.Any(i => !i.Active) ? Visibility.Visible : Visibility.Collapsed;
         if (ActiveOnly.Visibility == Visibility.Collapsed) ActiveOnly.IsChecked = false;
+        AppFilter.Visibility = items.Length > 5 || AppFilter.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         BindMixer(previous, error);
     }
 
@@ -50,7 +53,8 @@ public sealed partial class VolumePanel
     }
 
     private MixerChoice[] FilteredSessions() =>
-        _choices.Where(i => ActiveOnly.IsChecked != true || i.Active).ToArray();
+        _choices.Where(i => (ActiveOnly.IsChecked != true || i.Active) &&
+            i.Name.Contains(AppFilter.Text.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToArray();
 
     private void FilterSessions_Click(object sender, RoutedEventArgs e)
     {
@@ -89,5 +93,11 @@ public sealed partial class VolumePanel
         Applications.ItemsSource = FilteredSessions();
         Applications.SelectedItem = _choices[index];
         _binding = false;
+    }
+
+    private void AppFilter_Changed(object sender, TextChangedEventArgs e)
+    {
+        if (_perApplication && !_busy && !_binding && _choices.Length != 0)
+            BindMixer(_device?.Stamp);
     }
 }
