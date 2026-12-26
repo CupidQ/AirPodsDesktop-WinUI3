@@ -150,4 +150,9 @@ public sealed partial class PlayerPage
     {
         if (_origin is { } at) await GoToAsync(at);
     }
+
+    private async void SkipBy_Click(object sender, RoutedEventArgs e)
+    {
+        if (double.IsFinite(OffsetSeconds.Value)) await GoToAsync(_moment + TimeSpan.FromSeconds(OffsetSeconds.Value));
+    }
 }
