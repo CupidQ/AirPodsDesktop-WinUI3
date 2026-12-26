@@ -24,7 +24,6 @@
                     <SolidColorBrush x:Key="SoftStrokeBrush" Color="#E9E7EC" />
                     <SolidColorBrush x:Key="BrandBrush" Color="#BD1745" />
                     <SolidColorBrush x:Key="AccentButtonBackground" Color="#BD1745" />
-                    <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#BD1745" />
                     <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#BD1745" />
                     <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#A4113B" />
                     <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#891137" />
@@ -52,7 +51,6 @@
                     <SolidColorBrush x:Key="SoftStrokeBrush" Color="#39383F" />
                     <SolidColorBrush x:Key="BrandBrush" Color="#FF809B" />
                     <SolidColorBrush x:Key="AccentButtonBackground" Color="#FF809B" />
-                    <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#FF809B" />
                     <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#FF809B" />
                     <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FF99AF" />
                     <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#E96E88" />
@@ -78,7 +76,6 @@
                     <SolidColorBrush x:Key="SoftStrokeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
                     <SolidColorBrush x:Key="BrandBrush" Color="{ThemeResource SystemColorHotlightColor}" />
                     <SolidColorBrush x:Key="AccentButtonBackground" Color="{ThemeResource SystemColorHighlightColor}" />
-                    <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="{ThemeResource SystemColorHotlightColor}" />
                     <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="{ThemeResource SystemColorHotlightColor}" />
                     <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="{ThemeResource SystemColorHighlightColor}" />
                     <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="{ThemeResource SystemColorHighlightColor}" />
