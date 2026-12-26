@@ -6,15 +6,18 @@ internal sealed class ScanCycle
     private enum Phase { Idle, Starting, Active, Stopping }
     private Phase _phase;
     private int _serial;
+    private bool _restart;
     public int Serial => Volatile.Read(ref _serial);
     public bool Active => _phase == Phase.Active;
-    public bool Requested => _phase is Phase.Starting or Phase.Active;
+    public bool Requested => _phase is Phase.Starting or Phase.Active || _restart;
     public bool Pending => _phase is Phase.Starting or Phase.Stopping;
 
     public bool RequestStart()
     {
+        if (_phase == Phase.Stopping) _restart = true;
         if (_phase != Phase.Idle) return false;
         Interlocked.Increment(ref _serial);
+        _restart = false;
         _phase = Phase.Starting;
         return true;
     }
@@ -28,7 +31,8 @@ internal sealed class ScanCycle
 
     public bool RequestStop()
     {
-        if (!Requested) return false;
+        _restart = false;
+        if (_phase is Phase.Idle or Phase.Stopping) return false;
         _phase = Phase.Stopping;
         return true;
     }
@@ -39,4 +43,6 @@ internal sealed class ScanCycle
         _phase = Phase.Idle;
         return true;
     }
+
+    public bool CanResume(int serial) => serial == Serial && _phase == Phase.Idle && _restart;
 }
