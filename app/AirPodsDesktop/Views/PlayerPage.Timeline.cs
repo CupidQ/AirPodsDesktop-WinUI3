@@ -35,18 +35,18 @@ public sealed partial class PlayerPage
                 DrawTicks();
             }
             RefreshChapter();
-            Clock.Text = Stamp(elapsed);
-            DrawDuration(elapsed);
             Remaining.Text = _timeline.UntilEnd() is { } left ? $"按当前速度还需 {Stamp(left)}" : "";
             if (_seeking) { PreviewClock(); return; }
+            Clock.Text = Stamp(elapsed);
+            DrawDuration(elapsed);
             _autoPosition = true;
             Position.Value = 100 * elapsed.TotalSeconds / length.TotalSeconds;
-            _autoPosition = false;
         }
         catch { ClearProgress("会话不可用"); }
         finally { _autoPosition = false; }
     }
 
+    private TimeSpan? _lastPreview;
     private bool _autoPosition;
     private bool _seeking
     {
@@ -54,6 +54,7 @@ public sealed partial class PlayerPage
         set
         {
             if (value == _seeking) return;
+            _lastPreview = null;
             SeekPanel.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
             if (value) MotionFx.Arrive(SeekPanel, y: -5);
         }
@@ -83,6 +84,7 @@ public sealed partial class PlayerPage
     private void TimeMode_Click(object sender, RoutedEventArgs args)
     {
         _remainingTime = !_remainingTime;
+        _lastPreview = null;
         if (_seeking) PreviewClock(); else DrawDuration(_moment);
         MotionFx.Fade(DurationText);
     }
@@ -93,6 +95,8 @@ public sealed partial class PlayerPage
         var selected = _timeline.Seekable
             ? TimeSpan.FromTicks(Math.Clamp(proposed.Ticks, _timeline.Minimum.Ticks, _timeline.Maximum.Ticks)) : proposed;
         Seek.Content = selected == proposed ? "跳到此处" : "跳到边界";
+        if (_lastPreview == selected && Clock.Text.Length > 0) return;
+        _lastPreview = selected;
         Clock.Text = (selected == proposed ? "预览  " : "可跳到  ") + Stamp(selected);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Seek, "跳到 " + Stamp(selected));
         DrawDuration(selected);
