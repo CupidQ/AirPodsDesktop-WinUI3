@@ -14,6 +14,7 @@ public sealed partial class BatteryCell : UserControl
         Unloaded += (_, _) => _details?.Hide();
     }
 
+    private (bool Large, bool Native, bool Low, string? Rule) _appearance;
     private BatteryReading? _reading;
 
     internal void Clear()
@@ -34,7 +35,11 @@ public sealed partial class BatteryCell : UserControl
         _reading = value;
         if (!sameDevice) _details?.Hide();
         else if (_details != null) RefreshDetails(value);
-        if (before == value) return;
+        var appearance = (App.Options.LargeNumbers, App.Options.NativeMeter,
+            value.Low(App.Options), Studio.Catalog.Enabled("notices") ? value.WarningRule(App.Options) : "通知组件已关闭");
+        if (before == value && _appearance == appearance) return;
+        bool meterChanged = _appearance.Native != appearance.NativeMeter;
+        _appearance = appearance;
         Label.Text = value.Name;
         Caption.Text = value.Level;
         StateText.Text = value.State;
@@ -42,10 +47,10 @@ public sealed partial class BatteryCell : UserControl
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Surface, value.AccessibleLabel);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(Surface, "查看电量详情和提醒设置");
         ToolTipService.SetToolTip(Surface, value.AccessibleLabel + "\n" +
-            (Studio.Catalog.Enabled("notices") ? value.WarningRule(App.Options) : "通知组件已关闭"));
+            _appearance.Rule);
         UpdateColors(value);
         if (before?.Charging != value.Charging) Charging(Bolt, value.Charging);
-        if (before?.Percent != value.Percent || before?.Charging != value.Charging)
+        if (meterChanged || before?.Percent != value.Percent || before?.Charging != value.Charging)
         {
             Track.Visibility = App.Options.NativeMeter && value.Known ? Visibility.Collapsed : Visibility.Visible;
             NativeGauge.IsActive = value.Known && App.Options.NativeMeter;
