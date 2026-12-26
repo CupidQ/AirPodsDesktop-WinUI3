@@ -628,10 +628,12 @@ public sealed partial class MainWindow : Window
 
     private void Volume_Click(object sender, RoutedEventArgs e) => OpenVolume();
 
-    private void OpenVolume()
+    private void OpenVolume() => OpenVolume(false);
+
+    private void OpenVolume(bool mixer)
     {
         if (!Studio.Catalog.Enabled("volume")) return;
-        var panel = new Flyout { Content = new VolumePanel() };
+        var panel = new Flyout { Content = new VolumePanel(mixer) };
         panel.ShowAt(_restoreSize.HasValue ? MiniPin : VolumeButton);
     }
 }

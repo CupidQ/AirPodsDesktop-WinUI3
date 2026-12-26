@@ -15,6 +15,18 @@ public sealed partial class VolumePanel : UserControl
 
     public VolumePanel() : this(App.Volume) { }
 
+    internal VolumePanel(bool mixer) : this(App.Volume)
+    {
+        if (mixer && Studio.Catalog.Enabled("mixer"))
+        {
+            _perApplication = true;
+            Role.SelectedIndex = 2;
+            MixerPicker.Visibility = MixerSettings.Visibility = ReturnMaster.Visibility = Visibility.Visible;
+            Refresh.Content = "刷新应用列表";
+            VolumeTitle.Text = "应用混音器";
+        }
+    }
+
     internal VolumePanel(OutputVolume volume)
     {
         _volume = volume;
@@ -131,6 +143,8 @@ public sealed partial class VolumePanel : UserControl
         _undo = null;
         _role = Role.SelectedIndex % 2;
         _perApplication = Role.SelectedIndex >= 2;
+        Refresh.Content = _perApplication ? "刷新应用列表" : "刷新输出";
+        VolumeTitle.Text = _perApplication ? "应用混音器" : "系统音量";
         MixerPicker.Visibility = _perApplication ? Visibility.Visible : Visibility.Collapsed;
         MixerSettings.Visibility = MixerPicker.Visibility;
         ReturnMaster.Visibility = MixerPicker.Visibility;
