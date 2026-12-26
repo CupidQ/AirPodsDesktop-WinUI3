@@ -163,9 +163,8 @@ public sealed partial class StudioPage : Page
             if (_last != null)
             {
                 Changes.Visibility = Visibility.Visible;
-                var diff = result.Split('\n').Except(_last.Split('\n')).ToArray();
-                Delta.Text = _last == result ? "与上次一致" : diff.Length == 0 ? "部分内容已移除或调整顺序" :
-                    "新变化\n" + string.Join(Environment.NewLine, diff.Take(5));
+                Delta.Text = ToolComparison.Compare(_last, result, Catalog.UsesSamples(item),
+                    KeepBaseline.IsChecked == true);
             }
             if (KeepBaseline.IsChecked != true) _last = result;
             KeepBaseline.IsEnabled = true;

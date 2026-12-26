@@ -472,6 +472,17 @@ try
         Equal(ok, items.Single());
         Equal(8, ToolIndex.Batch(Enumerable.Range(0, 10).Select(i => TestTool(i.ToString()))).Length);
     });
+    Check("Compare actual results, ignoring only generated sample headers", () =>
+    {
+        var before = "当前记录 · 01\n有效观察 3 秒\n60%";
+        var after = "当前记录 · 02\n有效观察 4 秒\n60%";
+        Equal("与固定基准一致", ToolComparison.Compare(before, after, true, true));
+        var changed = ToolComparison.Compare(before, after.Replace("60%", "70%"), true, false);
+        Equal(true, changed.Contains("－ 60%"));
+        Equal(true, changed.Contains("＋ 70%"));
+        Equal(false, ToolComparison.Compare(before, after, false, false).Contains("一致"));
+        Equal(true, ToolComparison.Compare("佩戴", "未佩戴", true, false).Contains("－ 佩戴"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
