@@ -52,7 +52,7 @@ public sealed class TrayIconService : IDisposable
     public event EventHandler? SettingsRequested;
     public event EventHandler? ExitRequested;
 
-    public bool Scanning { get; set; }
+    public string ScanAction { get; set; } = "开始扫描";
     public bool EarDetectionChecked { get; set; } = true;
 
     public void Initialize()
@@ -167,7 +167,7 @@ public sealed class TrayIconService : IDisposable
         AppendMenuW(hMenu, MF_STRING, 103, "暂停媒体");
         AppendMenuW(hMenu, MF_STRING, 104, "播放媒体");
         AppendMenuW(hMenu, MF_SEPARATOR, 0, string.Empty);
-        AppendMenuW(hMenu, MF_STRING, 106, Scanning ? "暂停扫描" : "开始扫描");
+        AppendMenuW(hMenu, MF_STRING, 106, ScanAction);
         AppendMenuW(hMenu, MF_STRING, 107, "上一首");
         AppendMenuW(hMenu, MF_STRING, 108, "下一首");
         AppendMenuW(hMenu, MF_STRING, 109, "切换迷你窗口");
