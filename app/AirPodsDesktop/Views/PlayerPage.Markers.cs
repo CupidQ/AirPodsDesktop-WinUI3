@@ -65,4 +65,14 @@ public sealed partial class PlayerPage
     {
         AddMark(_length * (Position.Value / 100));
     }
+
+    private void RenameMark_Click(object sender, RoutedEventArgs e)
+    {
+        if (MarkList.SelectedItem is not Mark m) return;
+        var index = _marks.IndexOf(m);
+        _marks[index] = m with { Note = Note.Text.Trim() };
+        Note.Text = "";
+        ShowMarks();
+        MarkList.SelectedItem = _marks[index];
+    }
 }
