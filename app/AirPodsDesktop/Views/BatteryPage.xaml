@@ -122,6 +122,10 @@
                     <Expander x:Name="ScheduleEditor" Header="设置免打扰时段" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="12">
                             <TextBlock x:Name="QuietDescription" TextWrapping="Wrap"/>
+                            <ComboBox x:Name="QuietPattern" Header="重复" HorizontalAlignment="Stretch" SelectionChanged="QuietPattern_Changed">
+                                <ComboBoxItem Content="每天"/><ComboBoxItem Content="周一至周五"/>
+                                <ComboBoxItem Content="周末"/><ComboBoxItem Content="自选星期"/>
+                            </ComboBox>
                             <TimePicker x:Name="QuietStart" Header="开始" ClockIdentifier="24HourClock" MinuteIncrement="15" HorizontalAlignment="Stretch"/>
                             <TimePicker x:Name="QuietEnd" Header="结束" ClockIdentifier="24HourClock" MinuteIncrement="15" HorizontalAlignment="Stretch"/>
                             <TextBlock Text="按 Windows 本地时间执行。开始和结束相同表示从开始时刻起连续 24 小时。" Style="{StaticResource SecondaryTextStyle}"/>

@@ -10,6 +10,7 @@ public sealed partial class BatteryPage
     {
         if (_loading)
         {
+            QuietPattern.SelectedIndex = App.Options.QuietDays switch { 127 => 0, 62 => 1, 65 => 2, _ => 3 };
             QuietStart.Time = TimeSpan.FromMinutes(App.Options.QuietFrom);
             QuietEnd.Time = TimeSpan.FromMinutes(App.Options.QuietUntil);
         }
@@ -33,5 +34,12 @@ public sealed partial class BatteryPage
         if (value is < 0 or >= 1440 || value % 15 != 0) return;
         var next = sender == QuietStart ? p with { QuietFrom = value } : p with { QuietUntil = value };
         if (next != p) SaveDesktop(next);
+    }
+
+    private void QuietPattern_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+        int days = QuietPattern.SelectedIndex switch { 0 => 127, 1 => 62, 2 => 65, _ => App.Options.QuietDays };
+        if (days != App.Options.QuietDays) SaveDesktop(App.Options with { QuietDays = days });
     }
 }
