@@ -37,6 +37,8 @@ public sealed partial class MainWindow
             yield return new("工具", tool.Key, tool.Hint + " " + Studio.ToolIndex.Aliases(tool.Group),
                 () => OpenTool(new(Key: tool.Key)));
         }
+        if (Studio.Catalog.Enabled("volume"))
+            yield return new("操作", "系统音量", "输出、通话、静音 · volume mute", OpenVolume);
         yield return new("操作", "实时电量面板", "显示三路电量 · battery", ShowBatteryPopup);
         yield return new("操作", "迷你窗口", "打开或还原 · mini", ToggleMini);
         yield return new("操作", "播放或暂停", "控制系统当前播放器 · play pause",

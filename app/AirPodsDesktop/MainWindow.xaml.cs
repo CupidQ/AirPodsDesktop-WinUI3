@@ -132,6 +132,7 @@ public sealed partial class MainWindow : Window
         };
 
         UpdateScanButton();
+        Shortcut(Windows.System.VirtualKey.V, OpenVolume, Windows.System.VirtualKeyModifiers.Control | Windows.System.VirtualKeyModifiers.Menu);
         Shortcut(Windows.System.VirtualKey.B, ToggleScanning);
         Shortcut(Windows.System.VirtualKey.P, OpenCommands, Windows.System.VirtualKeyModifiers.Control | Windows.System.VirtualKeyModifiers.Shift);
         Shortcut(Windows.System.VirtualKey.J, () => SelectPage("Focus"));
@@ -625,10 +626,12 @@ public sealed partial class MainWindow : Window
             (t.Paused ? "暂停  " : t.Waiting ? "等待  " : t.Resting ? "休息  " : "专注  ") + t.Clock;
     }
 
-    private void Volume_Click(object sender, RoutedEventArgs e)
+    private void Volume_Click(object sender, RoutedEventArgs e) => OpenVolume();
+
+    private void OpenVolume()
     {
         if (!Studio.Catalog.Enabled("volume")) return;
         var panel = new Flyout { Content = new VolumePanel() };
-        panel.ShowAt((FrameworkElement)sender);
+        panel.ShowAt(_restoreSize.HasValue ? MiniPin : VolumeButton);
     }
 }
