@@ -54,6 +54,7 @@ internal sealed record DesktopPreferences
     public bool StaticSignal { get; init; }
     public bool StaticMini { get; init; }
     public bool SystemTitle { get; init; }
+    public bool PlainTitle { get; init; }
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;

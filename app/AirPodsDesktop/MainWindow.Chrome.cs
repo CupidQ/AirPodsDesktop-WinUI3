@@ -36,7 +36,7 @@ public sealed partial class MainWindow
         if (_restoreSize != null) WindowLabel.Text = "AirPods Desktop";
         else if (NavView.SelectedItem is NavigationViewItem item) WindowLabel.Text = "AirPods Desktop   /   " + item.Content;
         var width = RootGrid.ActualWidth;
-        TitleActions.Visibility = width >= 520 && _restoreSize == null ? Visibility.Visible : Visibility.Collapsed;
+        TitleActions.Visibility = width >= 520 && _restoreSize == null && !App.Options.PlainTitle ? Visibility.Visible : Visibility.Collapsed;
         TitleNavigation.Visibility = width >= 410 && _restoreSize == null ? Visibility.Visible : Visibility.Collapsed;
         TitleFind.Visibility = width >= 610 ? Visibility.Visible : Visibility.Collapsed;
         TitleBattery.Visibility = width >= 560 ? Visibility.Visible : Visibility.Collapsed;

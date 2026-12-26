@@ -28,6 +28,7 @@ public sealed partial class StylePage : Page
         Choice("启动窗口尺寸", ["标准", "小屏", "宽屏", "恢复上次大小"], p.WindowSize, value => App.Options with { WindowSize = value });
         Switch("启动时窗口置顶", p.DefaultPin, value => App.Options with { DefaultPin = value });
         Switch("使用系统原始标题栏", p.SystemTitle, value => App.Options with { SystemTitle = value });
+        Switch("精简标题栏，隐藏快捷操作", p.PlainTitle, value => App.Options with { PlainTitle = value });
         Group("播放栏");
         Choice("底部播放栏密度", ["标准", "紧凑", "触控"], p.BarDensity, value => App.Options with { BarDensity = value });
         Switch("隐藏上一首与下一首", p.HideTracks, value => App.Options with { HideTracks = value });
