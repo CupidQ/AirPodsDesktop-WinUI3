@@ -122,4 +122,13 @@ public sealed partial class MainWindow
         if (sender is MenuFlyoutItem item && Enum.TryParse<PlayerCommand>(item.Tag?.ToString(), out var command))
             _ = App.Playback.SendAsync(command);
     }
+
+    private void CycleMini_Click(object sender, RoutedEventArgs e) => CycleMini();
+
+    private void CycleMini()
+    {
+        if (_restoreSize == null) return;
+        _miniMode = _miniMode switch { 0 when Studio.Catalog.Enabled("focus") => 2, 0 or 2 => 3, _ => 0 };
+        OpenMini();
+    }
 }
