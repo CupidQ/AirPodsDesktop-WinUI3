@@ -64,6 +64,7 @@
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button Content="复用本轮" Click="Reapply_Click" x:Name="Reapply"/>
                         <Button Content="复制回顾" Click="CopyReview_Click"/>
+                        <Button Content="移除" Click="RemoveRound_Click"/>
                         <!-- reviewButtons -->
                     </StackPanel>
                     <TextBlock x:Name="ReviewMessage" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>

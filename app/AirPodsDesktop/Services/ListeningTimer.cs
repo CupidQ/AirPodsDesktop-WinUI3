@@ -112,4 +112,6 @@ internal sealed class ListeningTimer
         Duration += delta;
         Changed?.Invoke();
     }
+
+    public void Remove(Entry entry) => _log.Remove(entry);
 }

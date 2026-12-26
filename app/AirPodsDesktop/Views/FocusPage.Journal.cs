@@ -78,4 +78,12 @@ public sealed partial class FocusPage
         }
         catch { ReviewMessage.Text = "无法访问剪贴板"; }
     }
+
+    private void RemoveRound_Click(object sender, RoutedEventArgs e)
+    {
+        if (RoundList.SelectedItem is not Entry row) { ReviewMessage.Text = "请先选择一轮"; return; }
+        Timer.Remove(row);
+        RenderJournal(true);
+        ReviewMessage.Text = "已移除该项，累计计时保持不变。";
+    }
 }
