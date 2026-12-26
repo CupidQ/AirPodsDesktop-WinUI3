@@ -39,4 +39,19 @@ public sealed partial class StylePage
         var value = AppearanceProfile.Capture(PresetName.Text.Trim(), App.Options);
         Store([.. App.Options.Profiles, value], value.Name, "已保存当前布局");
     }
+
+    private void ApplyProfile(AppearanceProfile profile)
+    {
+        var previous = App.Options;
+        Save(profile.Apply(previous));
+        if (Problem.IsOpen) return;
+        Build();
+        PresetStatus.Text = $"已应用 {profile.Name}，启动设置将在下次打开应用时生效。";
+    }
+
+    private void ApplyLayout_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectedProfile != null) ApplyProfile(SelectedProfile);
+        else PresetStatus.Text = "请先选择布局";
+    }
 }
