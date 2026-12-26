@@ -38,5 +38,9 @@ internal sealed class SessionHistory
             old?.Case.Percent != next.Case.Percent || old.Left.IsCharging != next.Left.IsCharging ||
             old.Right.IsCharging != next.Right.IsCharging || old.Case.IsCharging != next.Case.IsCharging)
             Add(now, "电量", $"左 {next.Left.Display}   右 {next.Right.Display}   盒 {next.Case.Display}");
+        if (old?.Left.IsInEar != next.Left.IsInEar || old?.Right.IsInEar != next.Right.IsInEar)
+            Add(now, "佩戴", next.IsBothInEar ? "双耳" : next.Left.IsInEar ? "左耳" : next.Right.IsInEar ? "右耳" : "未佩戴");
+        if (old?.Case.IsLidOpened != next.Case.IsLidOpened)
+            Add(now, "盒盖", next.Case.IsLidOpened ? "已打开" : "已合上");
     }
 }
