@@ -2,12 +2,6 @@ using AirPodsDesktop.Services;
 
 namespace AirPodsDesktop.Studio;
 
-internal sealed record Tool(string Group, string Name, string Hint, Func<Task<string>> Run, bool ReadOnly = true)
-{
-    public string Key => $"{Group} · {Name}";
-    public override string ToString() => Key;
-}
-
 internal static partial class Catalog
 {
     internal static readonly IReadOnlyList<Tool> Items = Build().ToArray();
@@ -31,6 +25,7 @@ internal static partial class Catalog
     private static IEnumerable<Tool> Build()
     {
         foreach (var item in SignalTools()) yield return item;
+        foreach (var item in PowerTools()) yield return item;
         const string group = "设备";
         yield return new(group, "连接检查", "核对蓝牙扫描、信号过滤与绑定状态", () =>
         {

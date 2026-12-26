@@ -123,6 +123,7 @@ try
         Equal(2, AirPodsDesktop.Studio.Readings.Longest(samples, r => r.Signal > -60));
         Equal(0, AirPodsDesktop.Studio.Readings.Longest(samples, r => r.Signal < -80));
     });
+    Check("Run analytical tools on synthetic sessions", AirPodsDesktop.Studio.Catalog.Exercise);
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

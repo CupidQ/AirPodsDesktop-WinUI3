@@ -15,5 +15,8 @@
     <Compile Include="../../app/AirPodsDesktop/Services/DesktopPreferences.cs" Link="DesktopPreferences.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/LogExplorer.cs" Link="LogExplorer.cs" />
     <Compile Include="../../app/AirPodsDesktop/Studio/Readings.cs" Link="Readings.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/Tool.cs" Link="Tool.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/SignalTools.cs" Link="SignalTools.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/PowerTools.cs" Link="PowerTools.cs" />
   </ItemGroup>
 </Project>

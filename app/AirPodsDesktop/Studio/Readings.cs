@@ -5,6 +5,13 @@ namespace AirPodsDesktop.Studio;
 internal readonly record struct Reading(DateTimeOffset At, DeviceInfo Device, int Segment)
 {
     public int Signal => Device.Rssi;
+    public int L => Device.Left.Percent;
+    public int R => Device.Right.Percent;
+    public int C => Device.Case.Percent;
+    public bool Known => L >= 0 && R >= 0;
+    public int Gap => Math.Abs(L - R);
+    public int Weak => Math.Min(L, R);
+    public bool Charging => Device.Left.IsCharging || Device.Right.IsCharging;
 }
 
 internal static partial class Readings
@@ -25,5 +32,15 @@ internal static partial class Readings
             longest = Math.Max(longest, count);
         }
         return longest;
+    }
+
+    public static string Channels(Reading[] rows, Func<int[], string> render)
+    {
+        string Summarize(Func<Reading,int> get)
+        {
+            var values = rows.Select(get).Where(v => v >= 0).ToArray();
+            return values.Length == 0 ? "未报告" : render(values);
+        }
+        return $"左耳 {Summarize(r => r.L)}\n右耳 {Summarize(r => r.R)}\n充电盒 {Summarize(r => r.C)}";
     }
 }

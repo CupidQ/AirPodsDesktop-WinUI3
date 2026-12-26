@@ -48,7 +48,7 @@ public sealed partial class StudioPage : Page
         _revision++;
         var item = Library.SelectedItem as Tool;
         Heading.Text = item?.Name ?? "未找到工具";
-        Interval.Visibility = item?.Group == "信号分析" ? Visibility.Visible : Visibility.Collapsed;
+        Interval.Visibility = item?.Group == "信号分析" || item?.Group == "续航分析" ? Visibility.Visible : Visibility.Collapsed;
         Interval.SelectedIndex = Catalog.WindowSeconds switch { 30 => 0, 1800 => 2, 7200 => 3, _ => 1 };
         Hint.Text = item?.Hint ?? "请尝试其他关键词。";
         Run.IsEnabled = item != null;
@@ -232,7 +232,10 @@ public sealed partial class StudioPage : Page
         if (rows.Length < 2 || !App.History.Recording) { Chart.Visibility = Visibility.Collapsed; return; }
         Chart.Visibility = Visibility.Visible;
         var width = Math.Max(100, Heading.ActualWidth - 16);
-        var values = rows.Select(r => (double)r.Signal).ToArray();
+        var group = (Library.SelectedItem as Tool)?.Group;
+        var power = group == "续航分析";
+        var values = rows.Select(r => (double)(power ? r.Weak : r.Signal)).Where(x => !power || x >= 0).ToArray();
+        if (values.Length < 2) { Chart.Visibility = Visibility.Collapsed; return; }
         var low = values.Min();
         var high = values.Max();
         var points = new Microsoft.UI.Xaml.Media.PointCollection();
@@ -243,6 +246,6 @@ public sealed partial class StudioPage : Page
             points.Add(new Windows.Foundation.Point(8 + width * i / (values.Length - 1), y));
         }
         Series.Points = points;
-        Legend.Text = $"信号   {low:0} 至 {high:0} dBm    ·    每秒采样，横轴按采样顺序";
+        Legend.Text = power ? $"双耳较低电量 {low:0}–{high:0}% · 仅展示有效点" : $"信号   {low:0} 至 {high:0} dBm    ·    每秒采样，横轴按采样顺序";
     }
 }
