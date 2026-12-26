@@ -96,6 +96,7 @@ public sealed partial class MainWindow
         if (!App.Media.ShowByDefault)
         {
             MiniPosition.Visibility = Visibility.Collapsed;
+            MiniHeading.Text = "播放器";
             MiniTitle.Text = "媒体信息已隐藏";
             MiniByline.Text = "仍可在下方控制播放";
             return;

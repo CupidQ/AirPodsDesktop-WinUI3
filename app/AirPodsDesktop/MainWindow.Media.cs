@@ -47,6 +47,10 @@ public sealed partial class MainWindow
         _panelMedia.Clear();
         if (_mediaClock.IsEnabled)
         {
+            SetPanelTransport(null);
+            PanelSkip.Visibility = Visibility.Collapsed;
+            PanelState.Text = "系统播放器";
+            ToolTipService.SetToolTip(PlaybackProgress, null);
             MediaTitle.Text = "正在切换…";
             MediaArtist.Text = TimeCode.Text = "";
             PlaybackProgress.Visibility = Visibility.Collapsed;
@@ -55,6 +59,7 @@ public sealed partial class MainWindow
         if (_restoreSize.HasValue && _miniMode == 3 && App.Media.ShowByDefault)
         {
             MiniTitle.Text = "正在切换…";
+            MiniHeading.Text = "播放器";
             MiniByline.Text = "";
             MiniPosition.Visibility = Visibility.Collapsed;
             _ = RefreshMiniAsync();
