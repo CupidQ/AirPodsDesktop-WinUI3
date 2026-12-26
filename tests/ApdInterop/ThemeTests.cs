@@ -16,6 +16,25 @@ internal static class ThemeTests
                     Contrast(colors, "AccentButtonBackground" + phase, "AccentButtonForeground" + phase, 4.5);
             }
         });
+        check("Battery and link ink stays clear on card, page and badge surfaces", () =>
+        {
+            foreach (var colors in Palettes())
+            {
+                foreach (var background in new[] { "PageBackgroundBrush", "SurfaceBrush", "HeroBrush" })
+                    Contrast(colors, background, "BrandBrush", 4.5);
+                foreach (var role in new[] { "PowerOkBrush", "PowerLowBrush", "BrandBrush" })
+                    Contrast(colors, "SurfaceBrush", role, 3);
+            }
+        });
+        check("High contrast preserves all relevant semantic brushes and uses Windows colors", () =>
+        {
+            var dict = Document().Descendants().Single(e => (string?)e.Attribute(X + "Key") == "HighContrast");
+            var set = dict.Elements().ToDictionary(e => e.Attribute(X + "Key")!.Value, e => e.Attribute("Color")!.Value);
+            foreach (var key in new[] { "PageBackgroundBrush", "SurfaceBrush", "BrandBrush", "PowerOkBrush", "PowerLowBrush", "DeviceStageBrush", "SoftStrokeBrush" })
+                Equal(true, set[key].StartsWith("{ThemeResource SystemColor", StringComparison.Ordinal));
+            Equal("{ThemeResource SystemColorHighlightTextColor}", set["OnBrandBrush"]);
+            Equal("{ThemeResource SystemColorHighlightColor}", set["ActionBackgroundBrush"]);
+        });
     }
 
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
@@ -53,24 +72,5 @@ internal static class ThemeTests
         var b = colors[foreground];
         double ratio = (Math.Max(a, b) + .05) / (Math.Min(a, b) + .05);
         if (ratio < minimum) throw new InvalidOperationException($"{background}/{foreground} = {ratio:F2}");
-        check("Battery and link ink stays clear on card, page and badge surfaces", () =>
-        {
-            foreach (var colors in Palettes())
-            {
-                foreach (var background in new[] { "PageBackgroundBrush", "SurfaceBrush", "HeroBrush" })
-                    Contrast(colors, background, "BrandBrush", 4.5);
-                foreach (var role in new[] { "PowerOkBrush", "PowerLowBrush", "BrandBrush" })
-                    Contrast(colors, "SurfaceBrush", role, 3);
-            }
-        });
-        check("High contrast preserves all relevant semantic brushes and uses Windows colors", () =>
-        {
-            var dict = Document().Descendants().Single(e => (string?)e.Attribute(X + "Key") == "HighContrast");
-            var set = dict.Elements().ToDictionary(e => e.Attribute(X + "Key")!.Value, e => e.Attribute("Color")!.Value);
-            foreach (var key in new[] { "PageBackgroundBrush", "SurfaceBrush", "BrandBrush", "PowerOkBrush", "PowerLowBrush", "DeviceStageBrush", "SoftStrokeBrush" })
-                Equal(true, set[key].StartsWith("{ThemeResource SystemColor", StringComparison.Ordinal));
-            Equal("{ThemeResource SystemColorHighlightTextColor}", set["OnBrandBrush"]);
-            Equal("{ThemeResource SystemColorHighlightColor}", set["ActionBackgroundBrush"]);
-        });
     }
 }
