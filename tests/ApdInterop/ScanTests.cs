@@ -72,5 +72,24 @@ internal static class ScanTests
             Equal(true, c.Complete(c.Serial));
             Equal(false, c.Active);
         });
+        check("Rapid toggles respect the final intent including a snooze before the restart", () =>
+        {
+            var c = new ScanCycle();
+            for (int i = 1; i <= 50; i++)
+            {
+                if (!c.Pending) c.RequestStart();
+                int id = c.Serial;
+                c.RequestStop();
+                for (int j = 0; j < i; j++)
+                {
+                    if (c.Requested) c.RequestStop();
+                    else c.RequestStart();
+                }
+                Equal(true, c.Complete(id));
+                Equal(i % 2 == 1, c.CanResume(id));
+                c.RequestStop();
+                Equal(false, c.CanResume(id));
+            }
+        });
     }
 }
