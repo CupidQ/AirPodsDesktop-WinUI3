@@ -14,6 +14,10 @@ internal readonly record struct Reading(DateTimeOffset At, DeviceInfo Device, in
     public int Gap => Math.Abs(L - R);
     public int Weak => Math.Min(L, R);
     public bool Charging => Device.Left.IsCharging || Device.Right.IsCharging;
+    public int Charge => (Device.Left.IsCharging ? 1 : 0) | (Device.Right.IsCharging ? 2 : 0);
+    public bool Power => Device.Case.IsCharging;
+    public bool Docked => Device.Case.IsBothPodsInCase;
+    public string ChargeLabel => Charge switch { 1 => "只充左耳", 2 => "只充右耳", 3 => "双耳充电", _ => "未报告耳机充电" };
 }
 
 internal static partial class Readings
@@ -72,5 +76,12 @@ internal static partial class Readings
     {
         var list = spans.TakeLast(8).Select(s => $"{s.First.At:HH:mm:ss}  {s.First.Side}  ·  {s.Count} 点").ToArray();
         return list.Length > 0 ? string.Join("\\n", list) : "没有匹配时段";
+    }
+
+    public static string ChargeEvents(Reading[] data, Func<Reading, Reading,bool> condition)
+    {
+        var list = Pairs(data).Where(p=>condition(p.A,p.B)).Select(p=>p.B).ToArray();
+        return list.Length == 0 ? "没有匹配的变化" : $"共 {list.Length} 次，最近记录\\n" + string.Join("\\n",
+            list.TakeLast(6).Select(r=>$"{r.At:HH:mm:ss}  {r.ChargeLabel}  ·  盒 {r.Device.Case.Display}"));
     }
 }

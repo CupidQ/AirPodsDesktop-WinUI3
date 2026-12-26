@@ -27,6 +27,7 @@ internal static partial class Catalog
         foreach (var item in SignalTools()) yield return item;
         foreach (var item in PowerTools()) yield return item;
         foreach (var item in WearTools()) yield return item;
+        foreach (var item in ChargeTools()) yield return item;
         const string group = "设备";
         yield return new(group, "连接检查", "核对蓝牙扫描、信号过滤与绑定状态", () =>
         {
