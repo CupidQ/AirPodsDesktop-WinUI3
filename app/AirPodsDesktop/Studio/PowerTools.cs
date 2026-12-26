@@ -10,5 +10,9 @@ internal static partial class Catalog
         yield return new(group, "双耳续航曲线", "按较低电量画图并标注三路初末读数", () => Measure(rows => Readings.Channels(rows, v => $"{v[0]}% → {v[^1]}%  ({v[^1]-v[0]:+0;-0;0} 个百分点)")));
         yield return new(group, "电量区间", "识别使用期间各部件上下限", () => Measure(rows => Readings.Channels(rows, v => $"最低 {v.Min()}%   最高 {v.Max()}%   振幅 {v.Max()-v.Min()} 个百分点")));
         yield return new(group, "读数可信度", "统计缺失比例，防止把无数据当成耗尽", () => Measure(rows => Readings.Channels(rows, v => $"有效 {v.Length / (double)rows.Length:P1} · 缺失 {rows.Length-v.Length} 点")));
+        yield return new(group, "放电分账", "排除充电和跳时，分别累计左右耳下降的百分点", () => Measure(rows => {
+            var p = Readings.Pairs(rows).Where(p => p.A.Known && p.B.Known && !p.A.Charging && !p.B.Charging).ToArray();
+            return $"可比 {p.Length} 对 · 累计下降（百分点）\n左耳 {p.Sum(p => Math.Max(0, p.A.L-p.B.L))}   右耳 {p.Sum(p => Math.Max(0, p.A.R-p.B.R))}";
+        }));
     }
 }
