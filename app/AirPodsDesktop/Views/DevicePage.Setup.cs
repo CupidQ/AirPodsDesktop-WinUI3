@@ -38,6 +38,7 @@ public sealed partial class DevicePage
         if (_guideStep == 1) PairHint();
         RetryCheck.Visibility = _guideStep == 2 && !App.Core.IsScannerRunning ? Visibility.Visible : Visibility.Collapsed;
         JumpSetting.Content = _guideStep == 3 ? "打开声音设置" : "打开蓝牙设置";
+        if (_guideStep == 4) JumpSetting.Content = "前往耳机控制";
         GuideBack.IsEnabled = _guideStep > 0;
         GuideNext.Content = _guideStep == GuideSteps.Length - 1 ? "完成" : "继续";
     }
@@ -116,6 +117,7 @@ public sealed partial class DevicePage
 
     private async void JumpSetting_Click(object sender, RoutedEventArgs e)
     {
+        if (_guideStep == 4) { (App.MainWindow as MainWindow)?.SelectPage("Control"); return; }
         try
         {
             if (!await Windows.System.Launcher.LaunchUriAsync(new Uri(_guideStep == 3 ? "ms-settings:sound" : "ms-settings:bluetooth")))
