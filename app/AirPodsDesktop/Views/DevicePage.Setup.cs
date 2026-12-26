@@ -24,6 +24,8 @@ public sealed partial class DevicePage
     private void GuideAt(int index)
     {
         _guideStep = Math.Clamp(index, 0, GuideSteps.Length - 1);
+        MotionFx.Pop(GuideIcon, 1.15f);
+        MotionFx.Arrive(GuideTip, 40, y: 5);
         _guideEpoch++;
         var step = GuideSteps[_guideStep];
         GuideTitle.Text = $"{_guideStep + 1} / {GuideSteps.Length}    {step.Title}";
