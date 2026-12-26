@@ -64,4 +64,18 @@ internal static class MotionFx
         Timing(fade, 220, delay);
         visual.StartAnimation("Opacity", fade);
     }
+
+    public static void Pop(FrameworkElement target, float peak = 1.04f, int delay = 0)
+    {
+        if (!Ready(target)) return;
+        var visual = ElementCompositionPreview.GetElementVisual(target);
+        visual.CenterPoint = new Vector3((float)target.ActualWidth / 2, (float)target.ActualHeight / 2, 0);
+        var c = visual.Compositor;
+        var pop = c.CreateVector3KeyFrameAnimation();
+        pop.InsertKeyFrame(0, Vector3.One);
+        pop.InsertKeyFrame(.36f, new Vector3(peak, peak, 1), Ease(c));
+        pop.InsertKeyFrame(1, Vector3.One, Ease(c));
+        Timing(pop, 390, delay);
+        visual.StartAnimation("Scale", pop);
+    }
 }

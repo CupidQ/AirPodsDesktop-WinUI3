@@ -10,6 +10,7 @@ public sealed partial class DevicePage : Page
     private DeviceInfo? _renderedState;
     private bool? _renderedScannerRunning;
     private short? _pendingRssi;
+    private bool _wasSearching;
     private short? _displayedRssi;
 
     public DevicePage()
@@ -84,6 +85,7 @@ public sealed partial class DevicePage : Page
         }
         if (info is null)
         {
+            _wasSearching = true;
             ClearRenderedState();
             UpdateArtwork();
             ChargeTip.IsOpen = false;
@@ -106,7 +108,17 @@ public sealed partial class DevicePage : Page
 
         var previous = _renderedState;
         _renderedState = info;
-        if (previous?.Model != info.Model) UpdateArtwork();
+        if (previous?.Model != info.Model)
+        {
+            UpdateArtwork();
+            if (previous != null || _wasSearching)
+            {
+                MotionFx.Arrive(ModelText, y: 7);
+                MotionFx.Pop(EarbudsArtwork, 1.065f);
+                MotionFx.Pop(MaxArtwork, 1.065f);
+            }
+        }
+        _wasSearching = false;
         var running = App.Core.IsScannerRunning;
         if (previous is null || _renderedScannerRunning != running)
         {
