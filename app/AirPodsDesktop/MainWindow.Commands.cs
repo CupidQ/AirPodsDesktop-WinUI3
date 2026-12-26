@@ -18,6 +18,15 @@ public sealed partial class MainWindow
             var name = id == "Focus" ? "专注聆听" : item.Content?.ToString() ?? id;
             yield return new("页面", name, id, () => SelectPage(id));
         }
+        foreach (var tool in Studio.Catalog.Items)
+        {
+            yield return new("工具", tool.Key, tool.Hint, () =>
+            {
+                StudioPage.Requested = tool.Key;
+                if (ContentFrame.Content is StudioPage current) current.OpenRequested();
+                SelectPage("Studio");
+            });
+        }
     }
 
     private void Commands_Click(object sender, RoutedEventArgs e) => OpenCommands();
