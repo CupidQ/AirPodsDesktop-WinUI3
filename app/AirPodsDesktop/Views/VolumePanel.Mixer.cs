@@ -116,4 +116,10 @@ public sealed partial class VolumePanel
         if (_perApplication && !_busy && !_binding && _choices.Length != 0)
             BindMixer(_device?.Stamp);
     }
+
+    private void ReturnMaster_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy || !_perApplication) return;
+        Role.SelectedIndex = _role;
+    }
 }

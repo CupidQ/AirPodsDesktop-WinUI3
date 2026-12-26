@@ -96,6 +96,7 @@ public sealed partial class VolumePanel : UserControl
     private void SetBusy(bool busy)
     {
         Refresh.IsEnabled = !busy;
+        ReturnMaster.IsEnabled = !busy;
         if (busy) Status.Text = "正在核对音频输出…";
         Role.IsEnabled = AppFilter.IsEnabled = ActiveOnly.IsEnabled = Applications.IsEnabled = !busy;
         Mute.IsEnabled = !busy;
@@ -132,6 +133,7 @@ public sealed partial class VolumePanel : UserControl
         _perApplication = Role.SelectedIndex >= 2;
         MixerPicker.Visibility = _perApplication ? Visibility.Visible : Visibility.Collapsed;
         MixerSettings.Visibility = MixerPicker.Visibility;
+        ReturnMaster.Visibility = MixerPicker.Visibility;
         ClearMixer();
         _device = null;
         Controls.Visibility = Visibility.Collapsed;

@@ -3,6 +3,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer MaxHeight="420" HorizontalContentAlignment="Stretch">
         <StackPanel x:Name="Body" Width="280" Spacing="10" Padding="4">
+            <Button x:Name="ReturnMaster" Click="ReturnMaster_Click" Content="返回系统音量"
+                    Visibility="Collapsed" Style="{StaticResource SubtleButtonStyle}"/>
             <TextBlock Text="系统音量" FontSize="20" FontWeight="SemiBold"/>
             <ComboBox x:Name="Role" SelectedIndex="0" SelectionChanged="Role_Changed"
                       AutomationProperties.Name="要调整的输出" HorizontalAlignment="Stretch">
