@@ -49,5 +49,19 @@ internal static class BookmarkTests
             Equal(row.At, restored.At);
             Equal(false, b.CanRestoreMove);
         });
+        check("Combining same-second notes uses earliest time and skips overlong merges", () =>
+        {
+            var b = new BookmarkBook();
+            b.Add(TimeSpan.FromSeconds(.9), "later");
+            var first = b.Add(TimeSpan.FromSeconds(.2), "early")!;
+            b.Add(TimeSpan.FromSeconds(.6), "early");
+            b.Add(TimeSpan.FromSeconds(1), new string('x', 700));
+            b.Add(TimeSpan.FromSeconds(1.5), new string('y', 700));
+            Equal(2, b.Combine());
+            Equal(3, b.Rows.Count);
+            Equal(first.Id, b.Rows[0].Id);
+            Equal("early / later", b.Rows[0].Note);
+            Equal(700, b.Rows[2].Note.Length);
+        });
     }
 }

@@ -15,7 +15,7 @@ internal sealed class BookmarkBook
 
     public Mark? Add(TimeSpan at, string note)
     {
-        if (_rows.Length >= Limit || at < TimeSpan.Zero) return null;
+        if (_rows.Length >= Limit || at < TimeSpan.Zero || note.Length > NoteLimit) return null;
         var row = new Mark(++_next, at, note.Trim());
         Set(_rows.Append(row));
         return row;
@@ -23,7 +23,7 @@ internal sealed class BookmarkBook
 
     private void Set(IEnumerable<Mark> rows) => _rows = rows.OrderBy(x => x.At).ThenBy(x => x.Id).ToArray();
 
-    public Mark? Rename(Mark row, string note) => Update(row, row with { Note = note.Trim() });
+    public Mark? Rename(Mark row, string note) => note.Length > NoteLimit ? null : Update(row, row with { Note = note.Trim() });
 
     private Mark? Update(Mark selected, Mark replacement)
     {
@@ -68,5 +68,21 @@ internal sealed class BookmarkBook
         var result = Update(row, row with { At = previous.At });
         _move = null;
         return result;
+    }
+
+    public const int NoteLimit = 1024;
+
+    public int Combine()
+    {
+        var result = new List<Mark>(_rows.Length);
+        foreach (var group in _rows.GroupBy(m => m.At.Ticks / TimeSpan.TicksPerSecond))
+        {
+            string note = string.Join(" / ", group.Select(m => m.Note).Where(x => x.Length > 0).Distinct());
+            if (note.Length > NoteLimit) result.AddRange(group);
+            else result.Add(group.First() with { Note = note });
+        }
+        int count = _rows.Length - result.Count;
+        if (count > 0) Set(result);
+        return count;
     }
 }
