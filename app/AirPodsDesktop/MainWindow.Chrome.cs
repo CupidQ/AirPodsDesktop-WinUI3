@@ -33,11 +33,11 @@ public sealed partial class MainWindow
     private void UpdateCaptionInsets()
     {
         if (!_customTitle) return;
-        if (_restoreSize != null) WindowLabel.Text = "AirPods Desktop";
+        if (_restoreBounds != null) WindowLabel.Text = "AirPods Desktop";
         else if (NavView.SelectedItem is NavigationViewItem item) WindowLabel.Text = "AirPods Desktop   /   " + item.Content;
         var width = RootGrid.ActualWidth;
-        TitleActions.Visibility = width >= 520 && _restoreSize == null && !App.Options.PlainTitle ? Visibility.Visible : Visibility.Collapsed;
-        TitleNavigation.Visibility = width >= 410 && _restoreSize == null ? Visibility.Visible : Visibility.Collapsed;
+        TitleActions.Visibility = width >= 520 && _restoreBounds == null && !App.Options.PlainTitle ? Visibility.Visible : Visibility.Collapsed;
+        TitleNavigation.Visibility = width >= 410 && _restoreBounds == null ? Visibility.Visible : Visibility.Collapsed;
         TitleFind.Visibility = width >= 610 ? Visibility.Visible : Visibility.Collapsed;
         TitleBattery.Visibility = width >= 560 ? Visibility.Visible : Visibility.Collapsed;
         var bar = AppWindow.TitleBar;
@@ -98,7 +98,7 @@ public sealed partial class MainWindow
     private void ArrangeWindow_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not MenuFlyoutItem { Tag: string layout } || AppWindow.Presenter is not OverlappedPresenter presenter) return;
-        if (_restoreSize.HasValue) ToggleMini();
+        if (_restoreBounds.HasValue) ToggleMini();
         if (presenter.State == OverlappedPresenterState.Maximized) presenter.Restore();
         var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         _previousBounds = new RectInt32(AppWindow.Position.X, AppWindow.Position.Y, AppWindow.Size.Width, AppWindow.Size.Height);
@@ -126,7 +126,7 @@ public sealed partial class MainWindow
     private void UndoArrange_Click(object sender, RoutedEventArgs e)
     {
         if (_previousBounds is not { } last) return;
-        if (_restoreSize.HasValue) ToggleMini();
+        if (_restoreBounds.HasValue) ToggleMini();
         if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Maximized } p) p.Restore();
         AppWindow.MoveAndResize(last);
         _previousBounds = null;

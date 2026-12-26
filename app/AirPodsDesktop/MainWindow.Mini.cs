@@ -53,7 +53,7 @@ public sealed partial class MainWindow
 
     private void MiniReadings()
     {
-        if (_restoreSize == null) return;
+        if (_restoreBounds == null) return;
         if (_miniMode == 3) return;
         if (_miniMode == 1) return;
         if (_miniMode == 2) { MiniFocusTick(); return; }
@@ -75,7 +75,7 @@ public sealed partial class MainWindow
 
     private void RenderMiniCells()
     {
-        if (_miniMode != 0 || !_restoreSize.HasValue) return;
+        if (_miniMode != 0 || !_restoreBounds.HasValue) return;
         MiniCells.Visibility = Show(_stripInfo != null);
         MiniDiscovery.Visibility = Show(_stripInfo == null);
         if (_stripInfo is not { } info)
@@ -166,19 +166,19 @@ public sealed partial class MainWindow
     private void MiniView_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string id } || !int.TryParse(id, out var mode)) return;
-        if (_restoreSize.HasValue && _miniMode == mode)
+        if (_restoreBounds.HasValue && _miniMode == mode)
         {
             SyncMiniTabs();
             return;
         }
         _miniMode = mode;
-        if (_restoreSize == null) { _nextMiniMode = mode; ToggleMini(); }
+        if (_restoreBounds == null) { _nextMiniMode = mode; ToggleMini(); }
         else OpenMini();
     }
 
     private void MiniFocusTick()
     {
-        if (_restoreSize == null || _miniMode != 2) return;
+        if (_restoreBounds == null || _miniMode != 2) return;
         var timer = App.Timer;
         MiniHold.Content = !timer.Active ? "前往专注" : timer.Paused ? "继续计时" : "暂停计时";
         MiniHeading.Text = timer.Active ? $"{(timer.Resting ? "休息" : "专注")}  {timer.Round} / {timer.Rounds}" : "专注聆听";
@@ -200,7 +200,7 @@ public sealed partial class MainWindow
 
     private readonly MediaPreview _miniMedia = new();
     private bool _miniExposed;
-    private bool MiniExposed => _restoreSize.HasValue && _miniMode == 3 && AppWindow.IsVisible &&
+    private bool MiniExposed => _restoreBounds.HasValue && _miniMode == 3 && AppWindow.IsVisible &&
         AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized };
     private bool _miniBusy;
     private int _miniVersion;
@@ -261,14 +261,14 @@ public sealed partial class MainWindow
 
     private void CycleMini()
     {
-        if (_restoreSize == null) return;
+        if (_restoreBounds == null) return;
         _miniMode = MiniLayout.Cycle(_miniMode, Studio.Catalog.Enabled("focus"));
         OpenMini();
         var target = _miniMode switch
         {
             2 => (Control)MiniFocusTab, 3 => MiniMediaTab, 1 => Transport, _ => MiniPowerTab
         };
-        DispatcherQueue.TryEnqueue(() => { if (_restoreSize.HasValue) target.Focus(FocusState.Keyboard); });
+        DispatcherQueue.TryEnqueue(() => { if (_restoreBounds.HasValue) target.Focus(FocusState.Keyboard); });
     }
 
     private void HideMiniTrack_Click(object sender, RoutedEventArgs e)
@@ -291,10 +291,10 @@ public sealed partial class MainWindow
 
     private void MessageStack_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        if (!_restoreSize.HasValue || Math.Abs(e.NewSize.Height - e.PreviousSize.Height) < 1) return;
+        if (!_restoreBounds.HasValue || Math.Abs(e.NewSize.Height - e.PreviousSize.Height) < 1) return;
         DispatcherQueue.TryEnqueue(() =>
         {
-            if (!_exiting && _restoreSize.HasValue) ResizeMini();
+            if (!_exiting && _restoreBounds.HasValue) ResizeMini();
         });
     }
 
@@ -322,7 +322,7 @@ public sealed partial class MainWindow
         var text = MiniPin.IsChecked == true ? "取消窗口置顶" : "将窗口置顶";
         ToolTipService.SetToolTip(MiniPin, text);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(MiniPin, text);
-        if (_restoreSize.HasValue && !App.Options.StaticMini) MotionFx.Pop(MiniPin, 1.06f);
+        if (_restoreBounds.HasValue && !App.Options.StaticMini) MotionFx.Pop(MiniPin, 1.06f);
     }
 
     private void SyncMiniTabs()
@@ -335,10 +335,10 @@ public sealed partial class MainWindow
         MiniFocusTab.IsChecked = _miniMode == 2;
         MiniMediaTab.IsChecked = _miniMode == 3;
         MiniHideMedia.Visibility = Show(_miniMode == 3);
-        bool strip = _restoreSize.HasValue && _miniMode == 1;
+        bool strip = _restoreBounds.HasValue && _miniMode == 1;
         MoreToggleMini.Visibility = Show(!strip);
         ExitStrip.Visibility = NextStripMode.Visibility = Show(strip);
-        MoreToggleMini.Text = _restoreSize.HasValue ? "恢复主窗口    Ctrl+M" : "切换迷你窗口    Ctrl+M";
+        MoreToggleMini.Text = _restoreBounds.HasValue ? "恢复主窗口    Ctrl+M" : "切换迷你窗口    Ctrl+M";
     }
 
     private void MiniOpenPlayer_Click(object sender, RoutedEventArgs e)

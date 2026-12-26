@@ -33,7 +33,7 @@ public sealed partial class MainWindow
             PlaybackProgress.Visibility = Visibility.Collapsed;
         }
         if (NowPlayingPanel.IsOpen) NowPlayingPanel.Hide();
-        if (_restoreSize.HasValue && _miniMode == 3) _ = RefreshMiniAsync();
+        if (_restoreBounds.HasValue && _miniMode == 3) _ = RefreshMiniAsync();
     }
 
     private void ShieldMedia_Click(object sender, RoutedEventArgs e) => ApplyMediaVisibility(ShieldMedia.IsChecked);

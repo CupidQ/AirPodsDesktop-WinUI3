@@ -61,7 +61,7 @@ public sealed partial class MainWindow
         }
         if (QuietReason() == QuietHours.Reason.Focusing) _notices.OnlyTimer();
         if (_notices.Take(Environment.TickCount64) is not { } item) return;
-        if ((_restoreSize != null || !AppWindow.IsVisible || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
+        if ((_restoreBounds != null || !AppWindow.IsVisible || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
             && _tray.Notify(item.Title, item.Detail))
         {
             _trayReady = Environment.TickCount64 + 5000;

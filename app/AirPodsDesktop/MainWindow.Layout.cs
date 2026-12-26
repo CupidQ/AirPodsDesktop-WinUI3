@@ -33,4 +33,10 @@ public sealed partial class MainWindow
         if (target != CurrentBounds && target.Width > 0 && target.Height > 0)
             AppWindow.MoveAndResize(NativeBounds(target));
     }
+
+    private void RestoreBounds(WindowRect saved)
+    {
+        var screen = DisplayArea.GetFromRect(NativeBounds(saved), DisplayAreaFallback.Nearest);
+        Place(saved.Inside(WorkArea(screen)));
+    }
 }

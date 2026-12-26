@@ -56,7 +56,7 @@ public sealed partial class MainWindow
         var description = _retry.Describe(Environment.TickCount64);
         if (RetrySchedule.Text != description) RetrySchedule.Text = description;
         RetrySchedule.Visibility = description.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        if (_restoreSize.HasValue && _miniMode == 0 && _stripInfo == null) MiniReadings();
+        if (_restoreBounds.HasValue && _miniMode == 0 && _stripInfo == null) MiniReadings();
     }
 
     private void CancelRetry()

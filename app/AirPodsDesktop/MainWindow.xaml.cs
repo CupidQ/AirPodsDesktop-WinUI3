@@ -36,7 +36,7 @@ public sealed partial class MainWindow : Window
         {
             if ((args.DidVisibilityChange || args.DidPresenterChange || args.DidSizeChange) &&
                 ContentFrame.Content is PlayerPage page)
-                page.SetPlayerVisible(AppWindow.IsVisible && !_restoreSize.HasValue &&
+                page.SetPlayerVisible(AppWindow.IsVisible && !_restoreBounds.HasValue &&
                     AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized });
             if ((args.DidSizeChange || args.DidPresenterChange) &&
                 AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } &&
@@ -54,7 +54,7 @@ public sealed partial class MainWindow : Window
         AppWindow.Changed += (window, change) =>
         {
             if ((change.DidVisibilityChange || change.DidPresenterChange || change.DidSizeChange) &&
-                _restoreSize.HasValue && _miniMode == 3 && _miniExposed != MiniExposed)
+                _restoreBounds.HasValue && _miniMode == 3 && _miniExposed != MiniExposed)
             {
                 _miniExposed = MiniExposed;
                 _miniMedia.Clear();
@@ -117,7 +117,7 @@ public sealed partial class MainWindow : Window
         _tray.ExitRequested += (_, _) => { _exiting = true; Close(); };
         AppWindow.Closing += (_, args) =>
         {
-            if (App.Options.WindowSize == 3 && _restoreSize == null && RootGrid.XamlRoot is { } root &&
+            if (App.Options.WindowSize == 3 && _restoreBounds == null && RootGrid.XamlRoot is { } root &&
                 AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored })
             {
                 try
@@ -189,7 +189,7 @@ public sealed partial class MainWindow : Window
         var escape = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = Windows.System.VirtualKey.Escape };
         escape.Invoked += (_, args) =>
         {
-            if (_restoreSize == null || Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(RootGrid.XamlRoot).Count > 0) return;
+            if (_restoreBounds == null || Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(RootGrid.XamlRoot).Count > 0) return;
             args.Handled = true;
             ToggleMini();
         };
@@ -226,7 +226,7 @@ public sealed partial class MainWindow : Window
         CheckRetry();
         CheckResume();
         CheckSleep();
-        if (_miniMode == 3 && _restoreSize.HasValue) _ = RefreshMiniAsync();
+        if (_miniMode == 3 && _restoreBounds.HasValue) _ = RefreshMiniAsync();
         App.Timer.Tick(Environment.TickCount64, _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning);
         ExpireNotice();
     }
@@ -424,7 +424,7 @@ public sealed partial class MainWindow : Window
     {
         if (tag == "Focus" && !Studio.Catalog.Enabled("focus")) tag = "Components";
         if (tag == "Player" && !Studio.Catalog.Enabled("player")) tag = "Components";
-        if (_restoreSize != null) ToggleMini();
+        if (_restoreBounds != null) ToggleMini();
         var item = NavView.MenuItems.Concat(NavView.FooterMenuItems)
             .OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag as string == tag);
         if (item != null) NavView.SelectedItem = item;
@@ -500,16 +500,15 @@ public sealed partial class MainWindow : Window
         MiniPin.IsChecked = PinWindow.IsChecked;
     }
 
-    private PointInt32 _restorePosition;
     private bool _wasMaximized;
-    private SizeInt32? _restoreSize;
+    private WindowRect? _restoreBounds;
     private void Compact_Click(object sender, RoutedEventArgs e) => ToggleMini();
     private void ToggleMini()
     {
         if (AppWindow.Presenter is not OverlappedPresenter presenter) return;
-        if (_restoreSize is { } size)
+        if (_restoreBounds is { } saved)
         {
-            _restoreSize = null;
+            _restoreBounds = null;
             SyncMiniTabs();
             if (MiniPin.FocusState == FocusState.Keyboard || MiniRestore.FocusState == FocusState.Keyboard)
                 DispatcherQueue.TryEnqueue(() => Transport.Focus(FocusState.Keyboard));
@@ -523,8 +522,7 @@ public sealed partial class MainWindow : Window
             NavView.Visibility = Visibility.Visible;
             if (ContentFrame.Content is PlayerPage page) page.SetPlayerVisible(true);
             UpdateCaptionInsets();
-            AppWindow.Resize(size);
-            AppWindow.Move(_restorePosition);
+            RestoreBounds(saved);
             if (_wasMaximized) presenter.Maximize();
             if (!App.Options.StaticMini) MotionFx.Arrive(NavView, y: 10);
             return;
@@ -533,8 +531,7 @@ public sealed partial class MainWindow : Window
         if (_wasMaximized) presenter.Restore();
         _miniMode = _nextMiniMode ?? Math.Clamp(App.Options.MiniView, 0, 3);
         _nextMiniMode = null;
-        _restorePosition = AppWindow.Position;
-        _restoreSize = AppWindow.Size;
+        _restoreBounds = CurrentBounds;
         NavView.Visibility = Visibility.Collapsed;
         OpenMini();
     }

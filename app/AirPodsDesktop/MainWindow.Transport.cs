@@ -171,7 +171,7 @@ public sealed partial class MainWindow
         if (!Studio.Catalog.Enabled("volume")) return;
         var panel = new Flyout { Content = new VolumePanel(mixer) };
         FrameworkElement anchor = VolumeButton.Visibility == Visibility.Visible ? VolumeButton : MoreButton;
-        if (_restoreSize.HasValue && MiniPanel.Visibility == Visibility.Visible && _miniMode != 1) anchor = MiniPin;
+        if (_restoreBounds.HasValue && MiniPanel.Visibility == Visibility.Visible && _miniMode != 1) anchor = MiniPin;
         panel.ShowAt(anchor);
     }
 }
