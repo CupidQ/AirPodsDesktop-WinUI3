@@ -8,6 +8,7 @@ public sealed partial class BatteryPage
 {
     private StackPanel[] _sections = [];
     private int _selected = -1;
+    private readonly double[] _offsets = new double[4];
 
     private void SetupSections()
     {
@@ -24,11 +25,21 @@ public sealed partial class BatteryPage
     internal void SelectArea(int index)
     {
         if (index == _selected || index < 0 || index >= _sections.Length) return;
-        if (_selected >= 0) _sections[_selected].Visibility = Visibility.Collapsed;
+        if (_selected >= 0)
+        {
+            _offsets[_selected] = PageScroll.VerticalOffset;
+            _sections[_selected].Visibility = Visibility.Collapsed;
+        }
         _selected = index;
         AreaTabs.SelectedItem = AreaTabs.Items[index];
         SmallTabs.SelectedIndex = index;
         _sections[index].Visibility = Visibility.Visible;
-        PageScroll.ChangeView(null, 0, null, true);
+        if (!IsLoaded) return;
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (!IsLoaded || index != _selected) return;
+            PageScroll.ChangeView(null, _offsets[index], null, true);
+            MotionFx.Arrive(_sections[index], y: 7, alpha: .65f);
+        });
     }
 }
