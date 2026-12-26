@@ -70,6 +70,8 @@ public sealed partial class MainWindow : Window
         _tray.PreviousRequested += (_, _) => _ = App.Playback.SendAsync(PlayerCommand.Previous);
         _tray.NextRequested += (_, _) => _ = App.Playback.SendAsync(PlayerCommand.Next);
         _tray.MiniRequested += (_, _) => { RestoreWindow(); ToggleMini(); };
+        _tray.ControlsRequested += (_, _) => { RestoreWindow(); SelectPage("Control"); };
+        _tray.SettingsRequested += (_, _) => { RestoreWindow(); SelectPage("Battery"); };
         _tray.ExitRequested += (_, _) => Close();
         Closed += (_, _) =>
         {

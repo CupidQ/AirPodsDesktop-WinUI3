@@ -48,6 +48,8 @@ public sealed class TrayIconService : IDisposable
     public event EventHandler? PreviousRequested;
     public event EventHandler? NextRequested;
     public event EventHandler? MiniRequested;
+    public event EventHandler? ControlsRequested;
+    public event EventHandler? SettingsRequested;
     public event EventHandler? ExitRequested;
 
     public bool Scanning { get; set; }
@@ -155,6 +157,9 @@ public sealed class TrayIconService : IDisposable
         AppendMenuW(hMenu, MF_STRING, 107, "上一首");
         AppendMenuW(hMenu, MF_STRING, 108, "下一首");
         AppendMenuW(hMenu, MF_STRING, 109, "切换迷你窗口");
+        AppendMenuW(hMenu, MF_STRING, 110, "耳机控制");
+        AppendMenuW(hMenu, MF_STRING, 111, "电量与偏好");
+        AppendMenuW(hMenu, MF_SEPARATOR, 0, string.Empty);
         AppendMenuW(hMenu, MF_STRING, 105, "退出");
 
         GetCursorPos(out var pt);
@@ -175,6 +180,8 @@ public sealed class TrayIconService : IDisposable
             case 107: PreviousRequested?.Invoke(this, EventArgs.Empty); break;
             case 108: NextRequested?.Invoke(this, EventArgs.Empty); break;
             case 109: MiniRequested?.Invoke(this, EventArgs.Empty); break;
+            case 110: ControlsRequested?.Invoke(this, EventArgs.Empty); break;
+            case 111: SettingsRequested?.Invoke(this, EventArgs.Empty); break;
             case 105: ExitRequested?.Invoke(this, EventArgs.Empty); break;
         }
     }
