@@ -22,7 +22,7 @@ public sealed partial class MainWindow
         if (_miniMode != 0) ClearMiniCells();
         MiniDiscovery.Visibility = Visibility.Collapsed;
         MiniFocus.Visibility = _miniMode == 2 ? Visibility.Visible : Visibility.Collapsed;
-        MiniMedia.Visibility = _miniMode == 3 ? Visibility.Visible : Visibility.Collapsed;
+        MiniMediaFrame.Visibility = Show(_miniMode == 3);
         MiniTitle.Text = MiniByline.Text = "";
         MiniPosition.Visibility = Visibility.Collapsed;
         _miniMedia.Clear();
@@ -218,6 +218,9 @@ public sealed partial class MainWindow
             if (!Valid() || frame == null) return;
             MiniPosition.Visibility = Show(frame.Time.Available);
             MiniPosition.Value = frame.Progress;
+            MiniMediaTime.Text = frame.Clock;
+            MiniSeekControls.Visibility = Show(frame.Time.Seekable);
+            MiniByline.Visibility = Show(frame.Caption.Artist.Length != 0);
             MiniHeading.Text = frame.State + frame.Rate;
             ChangeReading(MiniTitle, frame.Caption.Title);
             ChangeReading(MiniByline, frame.Caption.Artist);

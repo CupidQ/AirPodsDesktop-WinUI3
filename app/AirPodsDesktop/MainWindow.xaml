@@ -281,17 +281,26 @@
                             Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" Padding="12,9"/>
                 </Grid>
             </Border>
-            <StackPanel Grid.Row="1" x:Name="MiniMedia" Visibility="Collapsed" VerticalAlignment="Center" Spacing="7">
+            <Border x:Name="MiniMediaFrame" Grid.Row="1" Visibility="Collapsed" Background="{ThemeResource SurfaceBrush}"
+                    CornerRadius="14" Padding="14,8" BorderThickness="1" BorderBrush="{ThemeResource SoftStrokeBrush}">
+                <StackPanel x:Name="MiniMedia" VerticalAlignment="Center" Spacing="6">
                 <TextBlock x:Name="MiniTitle" FontWeight="SemiBold" FontSize="18" TextTrimming="CharacterEllipsis"/>
                 <TextBlock x:Name="MiniByline" Style="{StaticResource SecondaryTextStyle}" MaxLines="1" TextTrimming="CharacterEllipsis"/>
                 <ProgressBar x:Name="MiniPosition" Visibility="Collapsed" AutomationProperties.Name="迷你播放进度" Foreground="{ThemeResource BrandBrush}"/>
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Button Content="后退 15 秒" Click="Transport_Click" Tag="Rewind"/>
-                    <Button Content="前进 15 秒" Click="Transport_Click" Tag="Forward"/>
+                    <Grid ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="MiniMediaTime" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"
+                                   Typography.NumeralAlignment="Tabular" MaxLines="1" TextTrimming="CharacterEllipsis"/>
+                        <StackPanel x:Name="MiniSeekControls" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button Content="−15 s" Click="Transport_Click" Tag="Rewind" AutomationProperties.Name="后退 15 秒" Padding="10,4"/>
+                            <Button Content="+15 s" Click="Transport_Click" Tag="Forward" AutomationProperties.Name="前进 15 秒" Padding="10,4"/>
+                        </StackPanel>
+                    </Grid>
                 </StackPanel>
-                <!-- miniMedia -->
-            </StackPanel>
-            <!-- miniPanel -->
+            </Border>
         </Grid>
         <Border x:Name="BottomBar" Grid.Row="2" Background="{ThemeResource BarSurfaceBrush}"
                 BorderThickness="0,1,0,0" BorderBrush="{ThemeResource SoftStrokeBrush}" Padding="12,8">
