@@ -148,4 +148,16 @@ public sealed partial class LogsPage : Page
     }
 
     private void Options_Click(object sender, RoutedEventArgs e) => Render();
+
+    private void CopyMasked_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
+            package.SetText(LogExplorer.Redact(LogText.Text));
+            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
+            Counts.Text = "已复制，分享前请复查其他敏感信息。";
+        }
+        catch { Counts.Text = "无法访问剪贴板"; }
+    }
 }
