@@ -39,6 +39,7 @@
                     <Button Content="跳到选中书签" Click="Recall_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="把进度预览存为书签" Click="FromSlider_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="用备注更新选中项" Click="RenameMark_Click" HorizontalAlignment="Stretch"/>
+                    <Button Content="移除选中书签" Click="RemoveMark_Click" HorizontalAlignment="Stretch"/>
                     <!-- actions -->
                 </StackPanel>
             </Expander>

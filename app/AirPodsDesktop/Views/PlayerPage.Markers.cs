@@ -75,4 +75,9 @@ public sealed partial class PlayerPage
         ShowMarks();
         MarkList.SelectedItem = _marks[index];
     }
+
+    private void RemoveMark_Click(object sender, RoutedEventArgs e)
+    {
+        if (MarkList.SelectedItem is Mark m) { _marks.Remove(m); ShowMarks(); }
+    }
 }
