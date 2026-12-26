@@ -12,7 +12,7 @@ internal sealed record StyleOption(
     public bool Matches(string[] terms) => terms.All(t =>
         (Section + " " + Title + " " + string.Join(" ", Choices ?? [])).Contains(t, StringComparison.OrdinalIgnoreCase));
 
-    public bool Private => Section == "媒体隐私";
+    public bool Private => Key is nameof(DesktopPreferences.ConcealTracks) or nameof(DesktopPreferences.NoCovers);
     public int DefaultValue => Read(Defaults);
 
     public static DesktopPreferences Restore(DesktopPreferences current, DesktopPreferences source,
@@ -95,7 +95,7 @@ internal sealed record StyleOption(
             p => p.StaticSignal ? 1 : 0, (p, v) => p with { StaticSignal = v == 1 }),
         new(nameof(DesktopPreferences.StaticMini), "动画", "关闭迷你视图切换动画", null,
             p => p.StaticMini ? 1 : 0, (p, v) => p with { StaticMini = v == 1 }),
-        new(nameof(DesktopPreferences.ConcealTracks), "媒体隐私", "打开播放器时隐藏曲目信息", null,
+        new(nameof(DesktopPreferences.ConcealTracks), "媒体隐私", "默认隐藏播放器、底栏和迷你窗中的曲目", null,
             p => p.ConcealTracks ? 1 : 0, (p, v) => p with { ConcealTracks = v == 1 }),
         new(nameof(DesktopPreferences.NoCovers), "媒体隐私", "不加载媒体封面", null,
             p => p.NoCovers ? 1 : 0, (p, v) => p with { NoCovers = v == 1 }),
