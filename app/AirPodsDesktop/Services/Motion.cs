@@ -81,6 +81,18 @@ internal static class MotionFx
         var visual = ElementCompositionPreview.GetElementVisual(target);
         visual.CenterPoint = new Vector3((float)target.ActualWidth / 2, (float)target.ActualHeight / 2, 0);
         var c = visual.Compositor;
+        if (App.Options.Elastic && delay == 0)
+        {
+            var spring = c.CreateSpringVector3Animation();
+            var momentum = Math.Clamp(peak - 1, -.1f, .1f) * 60;
+            spring.InitialValue = Vector3.One;
+            spring.FinalValue = Vector3.One;
+            spring.InitialVelocity = new Vector3(momentum, momentum, 0);
+            spring.Period = TimeSpan.FromMilliseconds(App.Options.MotionSpeed switch { 1 => 210, 2 => 390, _ => 285 });
+            spring.DampingRatio = .65f;
+            visual.StartAnimation("Scale", spring);
+            return;
+        }
         var pop = c.CreateVector3KeyFrameAnimation();
         pop.InsertKeyFrame(0, Vector3.One);
         pop.InsertKeyFrame(.36f, new Vector3(peak, peak, 1), Ease(c));

@@ -50,6 +50,7 @@ public sealed partial class StylePage : Page
         Switch("所有元素同时出现", p.NoDelay, value => App.Options with { NoDelay = value });
         Choice("淡入对比度", ["标准", "轻柔", "不淡入"], p.FadeLevel, value => App.Options with { FadeLevel = value });
         Choice("运动曲线", ["迅速进入", "柔和加减速", "匀速"], p.Easing, value => App.Options with { Easing = value });
+        Switch("使用物理弹簧反馈", p.Elastic, value => App.Options with { Elastic = value });
         Group("媒体显示");
         Switch("打开播放器时隐藏曲目信息", p.ConcealTracks, value => App.Options with { ConcealTracks = value });
         Switch("不加载媒体封面", p.NoCovers, value => App.Options with { NoCovers = value });
