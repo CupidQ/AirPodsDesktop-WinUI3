@@ -66,6 +66,8 @@ namespace AirPodsDesktop
                     if (page is Views.StudioPage tools) tools.ProbeLibrary();
                     if (page is Views.ComponentsPage modules) await modules.ProbeComponents();
                     if (page is Views.StylePage style) await style.ProbeRecovery();
+                    if (page is Views.StylePage custom) await custom.ProbeStyle();
+                    if (page is Views.StylePage) await RenderPreview("style");
                     Note($"APD_UI {tag} {page.ActualWidth}x{page.ActualHeight}");
                 }
                 SelectPage("Device");
@@ -247,6 +249,28 @@ namespace AirPodsDesktop.Views
 {
     public sealed partial class StylePage
     {
+        internal async Task ProbeStyle()
+        {
+            int groups = Sections.Children.Count;
+            FindOption.Text = "窗口 云母";
+            await Task.Delay(150);
+            if (Sections.Children.Count != 1 || Sections.Children[0] is not Expander { IsExpanded: true } ||
+                !MatchCount.Text.StartsWith("1 ")) throw new InvalidOperationException("Material lookup failed");
+            FindOption.Text = "位移幅度";
+            await Task.Delay(180);
+            if (!MotionDemo.IsExpanded || MotionControls.Children.Count != 1)
+                throw new InvalidOperationException("Motion settings were not filtered");
+            DemoCharge_Click(this, new RoutedEventArgs());
+            if (DemoLevel.Value != 100) throw new InvalidOperationException("Motion preview not updated");
+            FindOption.Text = "nonexistent";
+            await Task.Delay(150);
+            if (SettingsHelp.Visibility != Visibility.Visible) throw new InvalidOperationException("No guidance");
+            ResetSearch_Click(this, new RoutedEventArgs());
+            await Task.Delay(200);
+            if (Sections.Children.Count != groups || MotionDemo.IsExpanded)
+                throw new InvalidOperationException("Filtered state was not cleared");
+        }
+
         internal async Task ProbeRecovery()
         {
             Recovery.IsExpanded = true;
