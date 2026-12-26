@@ -35,6 +35,7 @@
                         <Button.Flyout><MenuFlyout>
                             <MenuFlyoutItem Text="低刺激" Click="MotionLow_Click"/>
                             <MenuFlyoutItem Text="快速响应" Click="MotionQuick_Click"/>
+                            <MenuFlyoutItem Text="流畅舒展" Click="MotionDelicate_Click"/>
                             <!-- ease -->
                         </MenuFlyout></Button.Flyout>
                     </Button>

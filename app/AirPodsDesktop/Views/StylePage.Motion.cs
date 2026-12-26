@@ -71,4 +71,7 @@ public sealed partial class StylePage
 
     private void MotionQuick_Click(object sender, RoutedEventArgs e) =>
         PresetMotion(App.Options with { Motion = 3, MotionSpeed = 1, Travel = 1, NoPulse = false, NoDelay = true, FadeLevel = 1, Easing = 0, StaticBattery = false, StaticCover = false, StaticSignal = true, StaticMini = true, Elastic = false });
+
+    private void MotionDelicate_Click(object sender, RoutedEventArgs e) =>
+        PresetMotion(App.Options with { Motion = 0, MotionSpeed = 2, Travel = 0, NoPulse = false, NoDelay = false, FadeLevel = 0, Easing = 1, Elastic = true, StaticBattery = false, StaticCover = false, StaticSignal = false, StaticMini = false });
 }
