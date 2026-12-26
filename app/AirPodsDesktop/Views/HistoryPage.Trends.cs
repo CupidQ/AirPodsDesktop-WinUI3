@@ -41,6 +41,10 @@ public sealed partial class HistoryPage
         _points = TrendSeries.Build(_rows, Metric.SelectedIndex, WindowSeconds, (int)(width / 3));
         TrendInfo.Text = _points.Length == 0 ? "等待可用采样" :
             $"{_points[0].At:HH:mm:ss} — {_points[^1].At:HH:mm:ss}  ·  {_points.Sum(p => p.Count)} 个采样";
+        TrendCursor.IsEnabled = _points.Length > 1;
+        TrendCursor.Maximum = Math.Max(1, _points.Length - 1);
+        TrendCursor.Value = Math.Max(0, _points.Length - 1);
+        Inspect();
         if (_points.Length == 0) return;
         var (low, high, unit) = Domain;
         if (ScaleTrend.IsChecked == true)
@@ -84,4 +88,16 @@ public sealed partial class HistoryPage
         }
     }
     private void ScaleTrend_Click(object sender, RoutedEventArgs e) => PlotTrend();
+
+    private void Cursor_Changed(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs args)
+    {
+        if (IsLoaded) Inspect();
+    }
+
+    private void Inspect()
+    {
+        if (_points.Length == 0) { Readout.Text = ""; return; }
+        var p = _points[Math.Clamp((int)TrendCursor.Value, 0, _points.Length - 1)];
+        Readout.Text = $"{p.At:HH:mm:ss}   ·   平均 {p.Mean:0.#}{Domain.Unit}  ·  {p.Count} 点  ·  {p.Low} 至 {p.High}{Domain.Unit}";
+    }
 }

@@ -45,6 +45,8 @@
                     <Canvas x:Name="TrendPlot" Height="140" Background="{ThemeResource HeroBrush}" SizeChanged="TrendPlot_SizeChanged" AutomationProperties.Name="历史趋势图"/>
                     <TextBlock x:Name="TrendInfo" TextWrapping="Wrap"/>
                     <Button Content="读取最新采样" Click="TrendRefresh_Click"/>
+                    <Slider x:Name="TrendCursor" Minimum="0" Maximum="1" StepFrequency="1" AutomationProperties.Name="选择趋势采样" ValueChanged="Cursor_Changed"/>
+                    <TextBlock x:Name="Readout" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.LiveSetting="Polite"/>
                     <!-- cursor -->
                     <!-- TrendCard -->
                 </StackPanel>
