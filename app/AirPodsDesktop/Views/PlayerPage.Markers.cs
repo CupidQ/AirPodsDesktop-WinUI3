@@ -21,15 +21,17 @@ public sealed partial class PlayerPage
         ShowMarks();
     }
 
-    private void ShowMarks()
+    private void ShowMarks(Mark? select = null)
     {
         UndoEdit.IsEnabled = _book.CanUndo;
         RedoEdit.IsEnabled = _book.CanRedo;
         UndoStatus.Text = "";
         RefreshChapter();
-        long? selected = (MarkList.SelectedItem as Mark)?.Id;
+        long? selected = select?.Id ?? (MarkList.SelectedItem as Mark)?.Id;
         MarkList.ItemsSource = _book.Filter(FilterMarks.Text);
         if (selected.HasValue) MarkList.SelectedItem = MarkList.Items.OfType<Mark>().FirstOrDefault(m => m.Id == selected);
+        if (MarkList.SelectedItem is Mark visible && select != null) MarkList.ScrollIntoView(visible);
+        if (select != null && MarkList.SelectedItem == null) NoteStatus.Text = "已保存，当前被关键词过滤";
         MarksCount.Text = $"当前列表 {MarkList.Items.Count} 条  ·  已使用 {_marks.Count} / 80";
         bool empty = MarkList.Items.Count == 0;
         EmptyMarks.Text = _marks.Count == 0 ? "在喜欢的片段按 Ctrl+D 添加书签" : "没有符合条件的书签";
@@ -48,13 +50,8 @@ public sealed partial class PlayerPage
         Note.Text = "";
         Message.Text = "已标记 " + Stamp(mark.At);
         MotionFx.Pop(QuickMark);
-        ShowMarks();
-        if (MarkList.Items.Contains(mark))
-        {
-            MarkList.SelectedItem = mark;
-            MarkList.ScrollIntoView(mark);
-        }
-        else Message.Text = "已保存，当前被关键词过滤";
+        ShowMarks(mark);
+        if (MarkList.SelectedItem == null) Message.Text = NoteStatus.Text;
     }
 
     private void Capture_Click(object sender, RoutedEventArgs e)
@@ -99,8 +96,7 @@ public sealed partial class PlayerPage
         if (MarkList.SelectedItem is not Mark m) return;
         if (_book.Rename(m, Note.Text) is not { } row) return;
         Note.Text = "";
-        ShowMarks();
-        MarkList.SelectedItem = row;
+        ShowMarks(row);
     }
 
     private void RemoveMark_Click(object sender, RoutedEventArgs e)
@@ -111,8 +107,7 @@ public sealed partial class PlayerPage
     private void UndoRemove_Click(object sender, RoutedEventArgs e)
     {
         if (_book.RestoreRemoved() is not { } row) return;
-        ShowMarks();
-        MarkList.SelectedItem = row;
+        ShowMarks(row);
     }
 
     private async void Earlier_Click(object sender, RoutedEventArgs e)
@@ -273,8 +268,7 @@ public sealed partial class PlayerPage
         { NoteStatus.Text = "请先选中有效书签"; return; }
         var target = TimeSpan.FromTicks(Math.Clamp(at.Ticks, 0, _length.Ticks));
         if (_book.Move(row, target) is not { } changed) return;
-        ShowMarks();
-        MarkList.SelectedItem = changed;
+        ShowMarks(changed);
     }
 
     private void MoveMark_Click(object sender, RoutedEventArgs e)
@@ -291,8 +285,7 @@ public sealed partial class PlayerPage
     private void RestoreMove_Click(object sender, RoutedEventArgs e)
     {
         if (_book.RestoreMove() is not { } old) { NoteStatus.Text = "无可撤销的位置更改"; return; }
-        ShowMarks();
-        MarkList.SelectedItem = old;
+        ShowMarks(old);
     }
 
     private void SelectChapter_Click(object sender, RoutedEventArgs e)
