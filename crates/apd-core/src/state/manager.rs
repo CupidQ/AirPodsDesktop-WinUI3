@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 
 use parking_lot::Mutex;
 
-use super::sample::{Sample, ScanSample};
+use super::sample::{Record, Sample, ScanSample};
 use crate::protocol::airpods::AirPodsPacket;
 use crate::protocol::{AirPodsModel, Side};
 use crate::state::battery::BatteryState;
@@ -121,6 +121,12 @@ struct Inner {
 }
 
 impl Inner {
+    fn note(&mut self, record: Record) {
+        if let Some(sample) = &mut self.sample {
+            sample.note(record, Instant::now());
+        }
+    }
+
     fn reset(&mut self) -> Option<Arc<Vec<Listener>>> {
         self.cached.take()?;
         self.left = None;
@@ -204,7 +210,12 @@ impl Manager {
     ) -> Option<UpdateEvent> {
         let (update, listeners) = {
             let mut g = self.inner.lock();
-            if rssi < g.rssi_min || g.bound_address.is_some_and(|bound| address != bound) {
+            if g.bound_address.is_some_and(|bound| address != bound) {
+                g.note(Record::Outside);
+                return None;
+            }
+            if rssi < g.rssi_min {
+                g.note(Record::Weak(rssi));
                 return None;
             }
 

@@ -17,6 +17,13 @@ pub struct ScanSample {
     pub since_match: i32,
 }
 
+pub(super) enum Record {
+    Other,
+    Weak(i16),
+    Outside,
+    Accepted(bool),
+}
+
 pub(crate) struct Sample {
     start: Instant,
     counts: ScanSample,
@@ -48,5 +55,29 @@ impl Sample {
                 .map_or(-1, |at| (elapsed - at.min(elapsed)) as i32),
             ..self.counts
         }
+    }
+
+    pub fn note(&mut self, record: Record, now: Instant) {
+        let elapsed = now.saturating_duration_since(self.start).as_secs();
+        if elapsed >= SECONDS.into() {
+            return;
+        }
+        let count = match record {
+            Record::Other => &mut self.counts.other,
+            Record::Weak(rssi) => {
+                self.counts.strongest_weak = self.counts.strongest_weak.max(rssi.into());
+                &mut self.counts.weak
+            }
+            Record::Outside => &mut self.counts.outside,
+            Record::Accepted(changed) => {
+                self.matched_at = Some(elapsed as u32);
+                if changed {
+                    &mut self.counts.changed
+                } else {
+                    &mut self.counts.repeated
+                }
+            }
+        };
+        *count = count.saturating_add(1);
     }
 }
