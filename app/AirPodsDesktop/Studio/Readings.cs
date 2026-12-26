@@ -69,19 +69,19 @@ internal static partial class Readings
     }
 
     public static string Durations(Reading[] rows, Func<Reading,string> key) =>
-        string.Join("\\n", Pairs(rows).GroupBy(p => key(p.A)).Select(g =>
+        string.Join("\n", Pairs(rows).GroupBy(p => key(p.A)).Select(g =>
             $"{g.Key} · {g.Sum(p => (p.B.At-p.A.At).TotalSeconds):0.#} 秒")) is { Length: > 0 } result ? result : "缺少连续采样";
 
     public static string Timeline(IEnumerable<Span> spans)
     {
         var list = spans.TakeLast(8).Select(s => $"{s.First.At:HH:mm:ss}  {s.First.Side}  ·  {s.Count} 点").ToArray();
-        return list.Length > 0 ? string.Join("\\n", list) : "没有匹配时段";
+        return list.Length > 0 ? string.Join("\n", list) : "没有匹配时段";
     }
 
     public static string ChargeEvents(Reading[] data, Func<Reading, Reading,bool> condition)
     {
         var list = Pairs(data).Where(p=>condition(p.A,p.B)).Select(p=>p.B).ToArray();
-        return list.Length == 0 ? "没有匹配的变化" : $"共 {list.Length} 次，最近记录\\n" + string.Join("\\n",
+        return list.Length == 0 ? "没有匹配的变化" : $"共 {list.Length} 次，最近记录\n" + string.Join("\n",
             list.TakeLast(6).Select(r=>$"{r.At:HH:mm:ss}  {r.ChargeLabel}  ·  盒 {r.Device.Case.Display}"));
     }
 }

@@ -55,7 +55,7 @@ internal static partial class Catalog
             var first = rows.FirstOrDefault(r => r.Known && !r.Charging && r.Weak <= t);
             return first.Device == null ? $"≤ {t}%  未出现" : $"≤ {t}%  {first.At:HH:mm:ss}";
         }))));
-        yield return new(group, "电量平台期", "查看三路最近一次稳定读数持续的采样数", () => Measure(rows => Readings.Channels(rows, v => $"{v[^1]}% · 最近 {v.Reverse().TakeWhile(x=>x==v[^1]).Count()} 个有效点未变")));
+        yield return new(group, "电量平台期", "查看三路最近一次稳定读数持续的采样数", () => Measure(rows => Readings.Channels(rows, v => $"{v[^1]}% · 最近 {Enumerable.Reverse(v).TakeWhile(x=>x==v[^1]).Count()} 个有效点未变")));
         yield return new(group, "耗电档位分布", "比较双耳较低电量所在区间的频率", () => Measure(rows => !rows.Any(r=>r.Known) ? "暂无读数" : string.Join("\n", rows.Where(r => r.Known)
             .GroupBy(r=>r.Weak).OrderByDescending(g=>g.Key).Select(g=>$"{g.Key}%   {g.Count()} 点"))));
         yield return new(group, "充电盒读数断档", "计算最长连续未知区间并给出恢复建议", () => Measure(rows => {
@@ -69,8 +69,9 @@ internal static partial class Catalog
             return $"差距 {v[0].Gap} → {v[^1].Gap} 个百分点 · {(delta == 0 ? "持平" : delta > 0 ? "扩大" : "缩小")}";
         }));
         yield return new(group, "放电速率", "仅计算连续双耳使用至少 20 分钟且下降两档的区间", () => Measure(rows => {
-            var n = rows.TakeLast(Readings.Longest(rows.Reverse().TakeWhile(r=>r.Known && r.Device.IsBothInEar && !r.Charging)
-                .Reverse().ToArray(), _=>true)).ToArray();
+            var n = Enumerable.Reverse(rows)
+                .TakeWhile(r => r.Known && r.Device.IsBothInEar && !r.Charging)
+                .Reverse().ToArray();
             if (n.Length < 2 || Readings.Pairs(n).Count() != n.Length-1) return "需要连续双耳使用样本";
             var hours = (n[^1].At-n[0].At).TotalHours;
             var drop = n[0].Weak-n[^1].Weak;

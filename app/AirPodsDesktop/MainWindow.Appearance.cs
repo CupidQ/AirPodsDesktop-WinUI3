@@ -60,7 +60,7 @@ public sealed partial class MainWindow
         if (!enabled)
         {
             App.Playback.StopListening();
-            TransportGlyph.Glyph = "\\uE768";
+            TransportGlyph.Glyph = "\uE768";
             ToolTipService.SetToolTip(Transport, "播放或暂停");
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Transport, "播放或暂停");
             return;
