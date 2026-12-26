@@ -19,5 +19,15 @@ internal static class LayoutTests
                 Equal(w >= 680, plan.Center);
             }
         });
+        check("Audio access survives small mini widths ahead of secondary controls", () =>
+        {
+            var basic = new DesktopPreferences();
+            Equal(true, BarLayout.Fit(302, basic, true, true, false).Volume);
+            Equal(false, BarLayout.Fit(302, basic, true, true, false).Scan);
+            var wide = BarLayout.Fit(790, basic, true, true, true);
+            Equal(true, wide.Center && wide.Tracks && wide.NowPlaying && wide.Sleep && wide.DeviceIcon);
+            var tiny = BarLayout.Fit(200, basic, true, true, false);
+            Equal(false, tiny.Name || tiny.Sleep || tiny.Volume || tiny.Tracks);
+        });
     }
 }
