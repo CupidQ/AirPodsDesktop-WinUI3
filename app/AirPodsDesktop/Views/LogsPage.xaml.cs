@@ -137,6 +137,8 @@ public sealed partial class LogsPage : Page
         Reader.HorizontalScrollMode = NoWrap.IsChecked ? ScrollMode.Enabled : ScrollMode.Disabled;
         Reader.HorizontalScrollBarVisibility = NoWrap.IsChecked ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
         LogText.Text = rows.Length == 0 ? "没有匹配的记录" : string.Join(Environment.NewLine, rows);
+        if (Pinned.IsChecked) DispatcherQueue.TryEnqueue(() =>
+            Reader.ChangeView(null, Newest.IsChecked ? 0 : Reader.ScrollableHeight, null, true));
     }
 
     private void Severity_Changed(object sender, SelectionChangedEventArgs e) => Render();
