@@ -26,6 +26,7 @@
             </Border>
             <Border Style="{StaticResource SurfaceStyle}">
                 <StackPanel Spacing="12">
+                    <InfoBar x:Name="Capabilities" IsClosable="False" IsOpen="True" Title="等待控制通道" />
                     <TextBlock x:Name="ModeText" Text="当前听音模式：等待耳机回传" TextWrapping="Wrap" />
                     <Grid x:Name="ModeSelector" ColumnSpacing="8" RowSpacing="8" SizeChanged="Modes_SizeChanged">
                         <Grid.ColumnDefinitions>

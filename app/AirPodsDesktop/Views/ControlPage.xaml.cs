@@ -68,6 +68,11 @@ public sealed partial class ControlPage : Page
         {
             AdaptiveOption.IsEnabled = state.AdaptiveSupported;
             ConnectionText.Text = state.Device is null ? state.Message : $"{state.Device.Name}：{state.Message}";
+            Capabilities.Severity = state.Phase == "connected" ? InfoBarSeverity.Success : InfoBarSeverity.Informational;
+            Capabilities.Title = state.Phase == "connected" ? "耳机回传能力" : "等待控制通道";
+            Capabilities.Message = state.Phase != "connected" ? "只看电量不需要驱动。" :
+                $"听音模式 {Support(state.ListeningMode != null)}  ·  自适应 {Support(state.AdaptiveSupported)}  ·  " +
+                $"对话感知 {Support(state.ConversationAwareness != null)}  ·  单耳降噪 {Support(state.OneEarAnc != null)}";
             ModeText.Text = "当前听音模式：" + (state.ListeningMode switch
             { 1 => "关闭", 2 => "降噪", 3 => "通透", 4 => "自适应", _ => "等待耳机回传" });
             ShowMode(state.ListeningMode);
@@ -199,4 +204,6 @@ public sealed partial class ControlPage : Page
     {
         if (_previousMode is int mode) await SetAsync(0, (uint)mode);
     }
+
+    private static string Support(bool known) => known ? "可用" : "未确认";
 }
