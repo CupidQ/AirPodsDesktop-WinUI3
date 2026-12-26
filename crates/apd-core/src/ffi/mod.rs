@@ -347,6 +347,26 @@ pub extern "C" fn apd_start_scanner() -> i32 {
     }
 }
 
+/// List anonymized advertising sources only during an explicit selection.
+#[no_mangle]
+pub extern "C" fn apd_find_nearby(enabled: u8) {
+    app().manager.find_nearby(enabled != 0);
+}
+
+#[no_mangle]
+pub extern "C" fn apd_nearby() -> *mut c_char {
+    app()
+        .manager
+        .nearby()
+        .map_or(std::ptr::null_mut(), json_string)
+}
+
+/// Validate the selected token again immediately before the user-authorized bind.
+#[no_mangle]
+pub extern "C" fn apd_resolve_candidate(token: u64) -> u64 {
+    app().manager.resolve_candidate(token).unwrap_or(0)
+}
+
 /// Begin a fresh 30-second count, or discard the current count. Does not start the radio.
 #[no_mangle]
 pub extern "C" fn apd_sample_broadcasts(enable: u8) {
