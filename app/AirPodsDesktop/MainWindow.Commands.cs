@@ -86,9 +86,21 @@ public sealed partial class MainWindow
             }
             query.TextChanged += (_, _) => Update();
             scope.SelectionChanged += (_, _) => Update();
+            QuickCommand? chosen = null;
+            void Accept(QuickCommand command)
+            {
+                chosen = command;
+                dialog.Hide();
+            }
             query.KeyDown += (_, args) =>
             {
                 if (list.Items.Count == 0) return;
+                if (args.Key == VirtualKey.Enter && list.SelectedItem is QuickCommand command)
+                {
+                    args.Handled = true;
+                    Accept(command);
+                    return;
+                }
                 if (args.Key is VirtualKey.Down or VirtualKey.Up)
                 {
                     args.Handled = true;
@@ -100,8 +112,9 @@ public sealed partial class MainWindow
             };
             dialog.Opened += (_, _) => query.Focus(FocusState.Keyboard);
             Update();
-            if (await dialog.ShowAsync() == ContentDialogResult.Primary && list.SelectedItem is QuickCommand selected)
-                DispatcherQueue.TryEnqueue(() => selected.Invoke());
+            var result = await dialog.ShowAsync();
+            if (result == ContentDialogResult.Primary) chosen = list.SelectedItem as QuickCommand;
+            if (chosen != null) DispatcherQueue.TryEnqueue(() => chosen.Invoke());
         }
         catch (Exception error) { Serilog.Log.Warning(error, "Command dialog unavailable"); }
         finally { _commandsOpen = false; }
