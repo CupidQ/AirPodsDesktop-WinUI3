@@ -128,4 +128,7 @@ public sealed partial class DevicePage
             panel.StartBringIntoView();
         });
     }
+
+    private void CustomRange_Click(object sender, RoutedEventArgs e) =>
+        (App.MainWindow as MainWindow)?.ShowPreferences(3);
 }

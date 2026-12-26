@@ -249,6 +249,7 @@
                         <ComboBoxItem Content="均衡 · −80 dBm" Tag="-80" />
                         <ComboBoxItem Content="扩大搜索 · −100 dBm" Tag="-100" />
                     </ComboBox>
+                    <HyperlinkButton Content="精确设置信号过滤线" Click="CustomRange_Click"/>
                 </StackPanel>
             </Expander>
             <Expander x:Name="AddressDetails" Header="高级 · 广播地址过滤" HorizontalAlignment="Stretch">

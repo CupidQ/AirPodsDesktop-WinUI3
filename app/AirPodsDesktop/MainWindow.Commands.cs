@@ -158,7 +158,7 @@ public sealed partial class MainWindow
         finally { _commandsOpen = false; }
     }
 
-    private void ShowPreferences(int area)
+    internal void ShowPreferences(int area)
     {
         SelectPage("Battery");
         DispatcherQueue.TryEnqueue(() =>
