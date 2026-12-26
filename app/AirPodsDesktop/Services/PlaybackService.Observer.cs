@@ -1,0 +1,68 @@
+using Serilog;
+using Windows.Media.Control;
+using Session = Windows.Media.Control.GlobalSystemMediaTransportControlsSession;
+using Status = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionPlaybackStatus;
+
+namespace AirPodsDesktop.Services;
+
+internal sealed partial class PlaybackService
+{
+    private int _listenerId;
+    private Session? _observed;
+    private Microsoft.UI.Dispatching.DispatcherQueue? _dispatcher;
+    private Action<bool>? _indicator;
+
+    public async void Listen(Microsoft.UI.Dispatching.DispatcherQueue dispatcher, Action<bool> indicator)
+    {
+        StopListening();
+        int id = _listenerId;
+        _dispatcher = dispatcher;
+        _indicator = indicator;
+        try
+        {
+            await CurrentAsync();
+            if (id != _listenerId || _dispatcher == null || _manager == null) return;
+            _manager.CurrentSessionChanged += SessionChanged;
+            UpdateIndicator();
+        }
+        catch (Exception ex) { Log.Warning(ex, "Media status unavailable"); }
+    }
+
+    private void SessionChanged(GlobalSystemMediaTransportControlsSessionManager sender, CurrentSessionChangedEventArgs args)
+        => _dispatcher?.TryEnqueue(() => { Reset(); UpdateIndicator(); });
+
+    private void PlaybackChanged(Session sender, PlaybackInfoChangedEventArgs args)
+        => _dispatcher?.TryEnqueue(UpdateIndicator);
+
+    private void UpdateIndicator()
+    {
+        if (_dispatcher == null) return;
+        try
+        {
+            var session = _manager?.GetCurrentSession();
+            if (!ReferenceEquals(_observed, session))
+            {
+                if (_observed != null) _observed.PlaybackInfoChanged -= PlaybackChanged;
+                _observed = session;
+                if (session != null) session.PlaybackInfoChanged += PlaybackChanged;
+            }
+            var status = session?.GetPlaybackInfo()?.PlaybackStatus;
+            if (session != null) _ears.ExternalPlayback(session, status == Status.Paused);
+            _indicator?.Invoke(status == Status.Playing);
+        }
+        catch (Exception ex) { Log.Warning(ex, "Unable to read playback state"); }
+    }
+
+    public void StopListening()
+    {
+        _listenerId++;
+        _dispatcher = null;
+        _indicator = null;
+        try
+        {
+            if (_manager != null) _manager.CurrentSessionChanged -= SessionChanged;
+            if (_observed != null) _observed.PlaybackInfoChanged -= PlaybackChanged;
+        }
+        catch (Exception ex) { Log.Warning(ex, "Media session closed"); }
+    }
+}
