@@ -54,6 +54,12 @@ public sealed partial class MainWindow
     private void PresentNext()
     {
         if (Environment.TickCount64 < _trayReady) return;
+        if (QuietReason() is QuietHours.Reason.Scheduled or QuietHours.Reason.Manual)
+        {
+            ClearNotices();
+            return;
+        }
+        if (QuietReason() == QuietHours.Reason.Focusing) _notices.OnlyTimer();
         if (_notices.Take(Environment.TickCount64) is not { } item) return;
         if ((_restoreSize != null || !AppWindow.IsVisible || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
             && _tray.Notify(item.Title, item.Detail))
@@ -125,10 +131,11 @@ public sealed partial class MainWindow
 
     private void CancelNotice(NoticeKind kind)
     {
-        if (_notices.Count == 0 && _notices.Current == null) return;
+        if (_notices.Count == 0 && _notices.Current?.Kind != kind) return;
+        int previous = _notices.Count;
         bool visible = _notices.Current?.Kind == kind;
         _notices.Cancel(kind);
-        UpdatePending();
+        if (_notices.Count != previous) UpdatePending();
         if (visible) HideNotice();
     }
 

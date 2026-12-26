@@ -56,7 +56,12 @@ internal sealed class NoticeQueue
 
     public void Cancel(NoticeKind kind)
     {
-        _pending.RemoveAll(item => item.Kind == kind);
+        for (int i = 0; i < _pending.Count; i++)
+        {
+            if (_pending[i].Kind != kind) continue;
+            _pending.RemoveAt(i);
+            break;
+        }
         if (Current?.Kind == kind) Dismiss();
     }
 
