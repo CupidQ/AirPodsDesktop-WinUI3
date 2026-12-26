@@ -117,7 +117,7 @@ public sealed partial class StudioPage : Page
         KeepBaseline.IsChecked = false;
         Changes.Visibility = Visibility.Collapsed;
         Live.IsOn = false;
-        Live.IsEnabled = item?.ReadOnly == true;
+        Live.IsEnabled = item?.CanRefresh == true;
         Result.Text = "";
     }
 
@@ -245,7 +245,7 @@ public sealed partial class StudioPage : Page
 
     private void Live_Toggled(object sender, RoutedEventArgs args)
     {
-        if (Live.IsOn && Library.SelectedItem is Tool { ReadOnly: true }) _refresh.Start();
+        if (Live.IsOn && Library.SelectedItem is Tool { CanRefresh: true }) _refresh.Start();
         else _refresh.Stop();
     }
 
@@ -257,7 +257,7 @@ public sealed partial class StudioPage : Page
         Chart.Visibility = Changes.Visibility = ResultTime.Visibility = Visibility.Collapsed;
         _last = null;
         KeepBaseline.IsChecked = false;
-        var items = Library.Items.OfType<Tool>().Where(t => t.ReadOnly).Take(8).ToArray();
+        var items = ToolIndex.Batch(Library.Items.OfType<Tool>());
         Batch.IsEnabled = false;
         var revision = ++_revision;
         Cancel.Visibility = Running.Visibility = Visibility.Visible;

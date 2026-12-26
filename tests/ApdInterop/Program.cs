@@ -465,6 +465,13 @@ try
         Equal(sound, ToolIndex.Filter([scan, sound], ToolIndex.Common, "没声音", [], [], false, false).Single());
         Equal(scan, ToolIndex.Filter([scan, sound], ToolIndex.Common, "rssi 平稳", [], [], false, false).Single());
     });
+    Check("Automatic batches avoid settings, manual snapshots and duplicates", () =>
+    {
+        var ok = TestTool("ok");
+        var items = ToolIndex.Batch([TestTool("launch", false), TestTool("snapshot") with { Manual = true }, ok, ok]);
+        Equal(ok, items.Single());
+        Equal(8, ToolIndex.Batch(Enumerable.Range(0, 10).Select(i => TestTool(i.ToString()))).Length);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

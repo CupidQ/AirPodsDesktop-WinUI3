@@ -53,6 +53,9 @@ internal static class ToolIndex
         _ => ""
     };
 
+    public static Tool[] Batch(IEnumerable<Tool> tools) =>
+        tools.Where(t => t.CanRefresh).DistinctBy(t => t.Key).Take(8).ToArray();
+
     private static int Rank(string name, string query) =>
         name.Equals(query, StringComparison.OrdinalIgnoreCase) ? 0 :
         name.StartsWith(query, StringComparison.OrdinalIgnoreCase) ? 1 :
