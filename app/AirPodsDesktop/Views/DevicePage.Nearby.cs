@@ -11,6 +11,7 @@ public sealed partial class DevicePage
     private readonly Dictionary<ulong, SourceView> _sources = [];
     private sealed record SourceView(Button Button, TextBlock Name, TextBlock Detail, int Number);
     private int _nextNumber;
+    private int _searchEpoch;
 
 
     private void Discover_Click(object sender, RoutedEventArgs e)
@@ -33,6 +34,7 @@ public sealed partial class DevicePage
 
     private void EndSearch()
     {
+        _searchEpoch++;
         _sourceTimer?.Stop();
         App.Core.SelectSource(false);
         SourceRows.Children.Clear();
@@ -105,6 +107,7 @@ public sealed partial class DevicePage
     {
         if (_confirming || !IsLoaded || !App.Core.IsScannerRunning) return;
         _confirming = true;
+        int epoch = _searchEpoch;
         try
         {
             var settings = App.Core.GetSettings();
@@ -121,7 +124,7 @@ public sealed partial class DevicePage
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary || !IsLoaded) return;
             var address = resolve();
-            if (!App.Core.IsScannerRunning || address == 0 || App.Core.GetSettings() != settings)
+            if (epoch != _searchEpoch || !App.Core.IsScannerRunning || address == 0 || App.Core.GetSettings() != settings)
             {
                 FilterStatus.Text = "来源已过期或筛选有更改，请重新选择。";
                 return;
