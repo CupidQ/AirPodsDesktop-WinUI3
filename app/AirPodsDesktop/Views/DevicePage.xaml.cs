@@ -66,6 +66,7 @@ public sealed partial class DevicePage : Page
         {
             ClearRenderedState();
             UpdateArtwork();
+            LeftBud.Opacity = RightBud.Opacity = 1;
             StatusBadgeText.Text = App.Core.IsScannerRunning ? "正在寻找" : "扫描已暂停";
             ModelText.Text = "你的 AirPods";
             DeviceHintText.Text = "打开充电盒，让耳机靠近电脑。";
@@ -87,7 +88,6 @@ public sealed partial class DevicePage : Page
         if (previous is null || _renderedScannerRunning != running)
         {
             StatusBadgeText.Text = running ? "设备已发现" : "扫描已暂停";
-            DeviceHintText.Text = "电量和佩戴状态会在这里更新。";
             StatusText.Text = running ? "正在接收设备广播，电量会自动更新。" : "扫描已暂停，显示最后收到的电量。";
             BindDeviceButton.IsEnabled = true;
         }
@@ -114,6 +114,14 @@ public sealed partial class DevicePage : Page
             RightInEarText.Text = info.Right.IsInEar ? "正在佩戴" : info.Right.IsCharging ? "充电中" : info.Right.IsAvailable ? "未佩戴" : "等待电量";
         if (previous?.Case != info.Case)
             LidText.Text = (info.Case.IsCharging ? "充电中 · " : "") + (info.Case.IsLidOpened ? "已开盖" : "已合盖");
+
+        if (previous?.Left.IsInEar != info.Left.IsInEar || previous?.Right.IsInEar != info.Right.IsInEar)
+        {
+            LeftBud.Opacity = info.IsAnyInEar && !info.Left.IsInEar ? 0.36 : 1;
+            RightBud.Opacity = info.IsAnyInEar && !info.Right.IsInEar ? 0.36 : 1;
+            DeviceHintText.Text = info.IsBothInEar ? "双耳佩戴中" : info.Left.IsInEar ? "正在使用左耳" :
+                info.Right.IsInEar ? "正在使用右耳" : "当前未佩戴";
+        }
 
         // Only RSSI display is throttled; battery, lid and ear state stay immediate.
         _pendingRssi = info.Rssi;
