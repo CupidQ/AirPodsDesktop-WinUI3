@@ -225,12 +225,9 @@ public sealed partial class DevicePage : Page
         if (previous?.Case.Percent != info.Case.Percent || previous?.Case.IsCharging != info.Case.IsCharging)
             CaseBatteryText.Text = info.Case.IsAvailable ? $"{info.Case.Percent}%" : "—";
 
-        if (previous?.Left != info.Left)
-            LeftInEarText.Text = info.Left.IsInEar ? "正在佩戴" : info.Left.IsCharging ? "充电中" : info.Left.IsAvailable ? "未佩戴" : "等待电量";
-        if (previous?.Right != info.Right)
-            RightInEarText.Text = info.Right.IsInEar ? "正在佩戴" : info.Right.IsCharging ? "充电中" : info.Right.IsAvailable ? "未佩戴" : "等待电量";
-        if (previous?.Case != info.Case)
-            LidText.Text = (info.Case.IsCharging ? "充电中 · " : "") + (info.Case.IsLidOpened ? "已开盖" : "已合盖");
+        if (previous?.Left != info.Left) LeftInEarText.Text = BatteryReading.Left(info).State;
+        if (previous?.Right != info.Right) RightInEarText.Text = BatteryReading.Right(info).State;
+        if (previous?.Case != info.Case) LidText.Text = BatteryReading.Case(info).State;
 
         if (previous?.Left.IsInEar != info.Left.IsInEar || previous?.Right.IsInEar != info.Right.IsInEar)
         {
