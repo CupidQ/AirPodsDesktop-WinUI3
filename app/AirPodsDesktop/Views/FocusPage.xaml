@@ -1,32 +1,59 @@
 <Page x:Class="AirPodsDesktop.Views.FocusPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ScrollViewer HorizontalContentAlignment="Stretch" Padding="24,18,24,32">
-        <StackPanel MaxWidth="760" Spacing="16">
-            <TextBlock Text="专注聆听" Style="{StaticResource PageHeadingStyle}" />
-            <Border Background="{ThemeResource HeroBrush}" Padding="20" CornerRadius="22">
-                <StackPanel Spacing="16">
-                    <TextBlock x:Name="Phase" TextAlignment="Center" FontSize="18" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
-                    <Grid HorizontalAlignment="Center">
-                        <ProgressRing x:Name="Ring" IsIndeterminate="False" IsActive="True" Width="200" Height="200" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="本轮进度"/>
-                        <TextBlock x:Name="Time" Text="25:00" HorizontalAlignment="Center" FontSize="42" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    </Grid>
-                    <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="8">
+    <ScrollViewer x:Name="Scroller" HorizontalContentAlignment="Stretch" Padding="24,18,24,32">
+        <StackPanel MaxWidth="890" Spacing="18">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="专注聆听" Style="{StaticResource PageHeadingStyle}"/>
+                <Button Grid.Column="1" x:Name="Mini" Click="Mini_Click" VerticalAlignment="Center"
+                        ToolTipService.ToolTip="在迷你窗口中查看计时" AutomationProperties.Name="打开迷你专注窗口">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE8A7;" FontSize="14"/>
+                        <TextBlock x:Name="MiniLabel" Text="迷你窗口"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <Grid x:Name="Stage" Background="{ThemeResource DeviceStageBrush}" CornerRadius="20"
+                  Padding="24,20" ColumnSpacing="24" RowSpacing="0" SizeChanged="Stage_SizeChanged">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid x:Name="Dial" Width="176" Height="176" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Ellipse Stroke="{ThemeResource BrandBrush}" Opacity="0.2" StrokeThickness="5" Margin="6"/>
+                    <ProgressRing x:Name="Ring" IsIndeterminate="False" IsActive="True" Width="176" Height="176"
+                                  Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="本轮进度"/>
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock x:Name="Time" Text="25:00" HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular"
+                                   FontSize="36" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="DialCaption" Text="分钟" HorizontalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
+                    </StackPanel>
+                </Grid>
+                <StackPanel x:Name="Session" Grid.Column="1" VerticalAlignment="Center" Spacing="10">
+                    <TextBlock x:Name="Phase" FontSize="23" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="Due" Style="{StaticResource SecondaryTextStyle}"/>
+                    <StackPanel x:Name="Actions" Orientation="Horizontal" Spacing="8">
                         <Button x:Name="Launch" Content="开始专注" Click="Launch_Click" Style="{StaticResource PrimaryButtonStyle}" />
-                        <Button x:Name="Hold" Click="Hold_Click" />
-                        <Button x:Name="Finish" Content="结束" Click="Finish_Click" />
+                        <Button x:Name="Hold" Click="Hold_Click" Style="{StaticResource PrimaryButtonStyle}" />
+                        <Button x:Name="Finish" Content="结束" Click="Finish_Click" Padding="16,10" CornerRadius="10"/>
                     </StackPanel>
-                            <TextBlock x:Name="Due" TextAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
-                    <StackPanel x:Name="Adjustments" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-                        <Button x:Name="Shorten" Content="缩短 5 分钟" Click="Shorten_Click"/>
-                        <Button x:Name="Extend" Content="延长 5 分钟" Click="Extend_Click"/>
+                    <StackPanel x:Name="Adjustments" Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="Shorten" Content="− 5 分钟" Click="Shorten_Click" AutomationProperties.Name="缩短五分钟"/>
+                        <Button x:Name="Extend" Content="+ 5 分钟" Click="Extend_Click" AutomationProperties.Name="延长五分钟"/>
                     </StackPanel>
-                    <Button x:Name="IgnoreWear" Click="IgnoreWear_Click" Content="本次改为普通计时" HorizontalAlignment="Center" Visibility="Collapsed"/>
-                    <Button x:Name="SkipRest" Click="SkipRest_Click" Content="结束休息，进入下一轮" HorizontalAlignment="Center"/>
-                    <TextBlock x:Name="Overall" TextAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
-            <!-- timer -->
+                    <Button x:Name="IgnoreWear" Click="IgnoreWear_Click" Content="本次改为普通计时" Visibility="Collapsed"/>
+                    <Button x:Name="SkipRest" Click="SkipRest_Click" Content="结束休息，进入下一轮"/>
+                    <TextBlock x:Name="Overall" Style="{StaticResource SecondaryTextStyle}"/>
                 </StackPanel>
-            </Border>
+            </Grid>
             <StackPanel x:Name="Plan" Spacing="12">
                 <ComboBox Header="专注计划" PlaceholderText="套用计划" SelectionChanged="Preset_Changed" HorizontalAlignment="Stretch">
                     <ComboBoxItem Content="短阅读 · 15 分钟"/>

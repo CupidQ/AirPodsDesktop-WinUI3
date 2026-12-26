@@ -354,4 +354,11 @@ public sealed partial class MainWindow
     {
         if (Studio.Catalog.Enabled("player")) SelectPage("Player");
     }
+
+    internal void OpenFocusMini()
+    {
+        if (!Studio.Catalog.Enabled("focus")) return;
+        MiniView_Click(MiniFocusTab, new RoutedEventArgs());
+        DispatcherQueue.TryEnqueue(() => { if (_restoreBounds.HasValue && _miniMode == 2) MiniHold.Focus(FocusState.Keyboard); });
+    }
 }
