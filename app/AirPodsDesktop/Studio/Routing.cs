@@ -12,6 +12,7 @@ internal static partial class Catalog
     {
         const string group = "音频路由";
         yield return new(group, "当前声音去向", "确认系统默认播放设备，不改变路由", () => Route(true,false));
+        yield return new(group, "通话音频对照", "核对通话时输出和输入是否切到其他设备", async () => $"通话扬声器  {await Route(true,true)}\n通话麦克风  {await Route(false,true)}");
     }
 
     private static async Task<DeviceInformation[]> AudioDevices(bool output) =>
