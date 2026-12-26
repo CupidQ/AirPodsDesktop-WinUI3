@@ -60,4 +60,14 @@ public sealed partial class FocusPage : Page
     private void Extend_Click(object sender, RoutedEventArgs e) => Timer.Adjust(5);
     private void Shorten_Click(object sender, RoutedEventArgs e) => Timer.Adjust(-5);
     private void SkipRest_Click(object sender, RoutedEventArgs e) => Timer.SkipRest(Environment.TickCount64);
+
+    private void Preset_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || Timer.Active || sender is not ComboBox { SelectedIndex: >= 0 } box) return;
+        (Minutes.Value, Cycles.Value, Rest.Value) = box.SelectedIndex switch
+        {
+            0 => (15d, 1d, 0d), 1 => (25d, 4d, 5d), _ => (50d, 2d, 10d)
+        };
+        box.SelectedIndex = -1;
+    }
 }
