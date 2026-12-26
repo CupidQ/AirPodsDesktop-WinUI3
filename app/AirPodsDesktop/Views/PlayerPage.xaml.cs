@@ -80,6 +80,14 @@ public sealed partial class PlayerPage : Page
         Rate.Header = $"播放速度 · 当前 {info?.PlaybackRate ?? 1:0.##}×";
         Shuffle.Content = info?.IsShuffleActive == true ? "关闭随机播放" : "开启随机播放";
         Shuffle.IsEnabled = controls?.IsShuffleEnabled == true;
+        Loop.IsEnabled = controls?.IsRepeatEnabled == true;
+        Loop.Header = info?.AutoRepeatMode switch
+        {
+            Windows.Media.MediaPlaybackAutoRepeatMode.Track => "循环 · 单曲",
+            Windows.Media.MediaPlaybackAutoRepeatMode.List => "循环 · 列表",
+            Windows.Media.MediaPlaybackAutoRepeatMode.None => "循环 · 关闭",
+            _ => "循环 · 未提供"
+        };
         // Capabilities
     }
 
@@ -206,4 +214,16 @@ public sealed partial class PlayerPage : Page
 
     private async void Shuffle_Click(object sender, RoutedEventArgs e) =>
         await Command(async s => await s.TryChangeShuffleActiveAsync(s.GetPlaybackInfo().IsShuffleActive != true));
+
+    private async void Loop_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (Loop.SelectedIndex < 0) return;
+        var mode = Loop.SelectedIndex switch
+        {
+            1 => Windows.Media.MediaPlaybackAutoRepeatMode.Track, 2 => Windows.Media.MediaPlaybackAutoRepeatMode.List,
+            _ => Windows.Media.MediaPlaybackAutoRepeatMode.None
+        };
+        Loop.SelectedIndex = -1;
+        await Command(async s => await s.TryChangeAutoRepeatModeAsync(mode));
+    }
 }

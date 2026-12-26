@@ -33,6 +33,7 @@
                 <Button Content="取消定位，回到当前进度" Click="ResetSeek_Click" />
                 <ComboBox x:Name="Rate" Header="播放速度" PlaceholderText="选择倍速" HorizontalAlignment="Stretch" SelectionChanged="Rate_Changed"/>
                 <Button x:Name="Shuffle" Content="随机播放" Click="Shuffle_Click" HorizontalAlignment="Stretch"/>
+                <ComboBox x:Name="Loop" Header="循环模式" PlaceholderText="切换循环" HorizontalAlignment="Stretch" SelectionChanged="Loop_Changed"><ComboBoxItem Content="关闭"/><ComboBoxItem Content="单曲"/><ComboBoxItem Content="列表"/></ComboBox>
             </StackPanel>
         </StackPanel>
     </ScrollViewer>
