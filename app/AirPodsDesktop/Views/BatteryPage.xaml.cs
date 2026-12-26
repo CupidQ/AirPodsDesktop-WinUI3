@@ -130,6 +130,11 @@ public sealed partial class BatteryPage : Page
     {
         // Stack controls under their labels when the content area is narrow.
         var compact = e.NewSize.Width < 540;
+        bool shortWindow = e.NewSize.Height < 430;
+        BatterySummary.Visibility = shortWindow ? Visibility.Collapsed : Visibility.Visible;
+        PreferenceTitle.FontSize = compact || shortWindow ? 23 : 30;
+        PreferencesContent.Padding = compact ? new Thickness(14, 12, 12, 8) : new Thickness(24, 18, 24, 12);
+        Levels.ColumnSpacing = compact ? 8 : 20;
         AreaTabs.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
         SmallTabs.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
         Grid[] rows = [PreferenceRow0, PreferenceRow1, PreferenceRow2, PreferenceRow3, PreferenceRow4];

@@ -7,7 +7,14 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <StackPanel Spacing="10">
-            <TextBlock Text="电量与偏好" Style="{StaticResource PageHeadingStyle}"/>
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="PreferenceTitle" Text="电量与偏好" Style="{StaticResource PageHeadingStyle}"/>
+                <Button Grid.Column="1" Style="{StaticResource SubtleButtonStyle}" Click="InspectLink_Click"
+                        ToolTipService.ToolTip="查看设备与连接" AutomationProperties.Name="查看设备与连接">
+                    <FontIcon Glyph="&#xE7F6;" FontSize="18"/>
+                </Button>
+            </Grid>
             <Border x:Name="BatterySummary" CornerRadius="14" Background="{ThemeResource HeroBrush}" Padding="16,12">
                 <Grid>
                     <TextBlock x:Name="BatteryEmptyText" Text="等待耳机电量" Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center"/>
