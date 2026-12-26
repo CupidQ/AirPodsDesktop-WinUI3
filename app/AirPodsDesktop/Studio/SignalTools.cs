@@ -51,5 +51,9 @@ internal static partial class Catalog
             var jumps = Readings.Pairs(rows).Where(p => Math.Abs(p.B.Signal - p.A.Signal) >= 10).ToArray();
             return $"突变 {jumps.Length} 次\n" + string.Join("\n", jumps.TakeLast(5).Select(p => $"{p.B.At:HH:mm:ss}   {p.A.Signal} → {p.B.Signal} dBm"));
         }));
+        yield return new(group, "采样缺口", "找出系统休眠或计时器阻塞产生的间隙", () => Measure(rows => {
+            var gaps = rows.Zip(rows.Skip(1), (a, b) => (b.At - a.At).TotalSeconds).Where(t => t > 3).ToArray();
+            return $"间隔超过 3 秒 {gaps.Length} 次 · 最大 {gaps.DefaultIfEmpty().Max():0.0} 秒。不是蓝牙丢包率。";
+        }));
     }
 }
