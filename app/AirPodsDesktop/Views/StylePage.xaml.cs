@@ -45,22 +45,24 @@ public sealed partial class StylePage : Page
         if (filtering) MotionDemo.IsExpanded = MotionDemo.Visibility == Visibility.Visible;
         foreach (var group in matches.GroupBy(o => o.Section))
         {
-            if (group.Key == "动画") _panel = MotionControls;
-            else Group(group.Key);
-            foreach (var option in group)
+            var items = group.ToArray();
+            if (group.Key == "动画")
             {
-                if (option.Choices != null)
-                    Choice(option.Title, option.Choices, option.Read(p), value => option.Change(App.Options, value));
-                else Switch(option.Title, option.Read(p) == 1, value => option.Change(App.Options, value ? 1 : 0));
+                _panel = MotionControls;
+                Fill(items);
             }
+            else Sections.Children.Add(MakeGroup(group.Key, items, filtering));
         }
     }
 
-    private void Group(string heading)
+    private void Fill(StyleOption[] items)
     {
-        _panel = new StackPanel { Spacing = 14 };
-        _panel.Children.Add(new TextBlock { Text = heading, FontSize = 18, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
-        Sections.Children.Add(new Border { Style = (Style)Application.Current.Resources["SurfaceStyle"], Child = _panel });
+        foreach (var option in items)
+        {
+            if (option.Choices != null)
+                Choice(option.Title, option.Choices, option.Read(App.Options), value => option.Change(App.Options, value));
+            else Switch(option.Title, option.Read(App.Options) == 1, value => option.Change(App.Options, value ? 1 : 0));
+        }
     }
 
     private void Choice(string title, string[] values, int selected, Func<int, DesktopPreferences> change)
