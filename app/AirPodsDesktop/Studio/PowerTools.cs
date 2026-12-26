@@ -56,5 +56,7 @@ internal static partial class Catalog
             return first.Device == null ? $"≤ {t}%  未出现" : $"≤ {t}%  {first.At:HH:mm:ss}";
         }))));
         yield return new(group, "电量平台期", "查看三路最近一次稳定读数持续的采样数", () => Measure(rows => Readings.Channels(rows, v => $"{v[^1]}% · 最近 {v.Reverse().TakeWhile(x=>x==v[^1]).Count()} 个有效点未变")));
+        yield return new(group, "耗电档位分布", "比较双耳较低电量所在区间的频率", () => Measure(rows => !rows.Any(r=>r.Known) ? "暂无读数" : string.Join("\n", rows.Where(r => r.Known)
+            .GroupBy(r=>r.Weak).OrderByDescending(g=>g.Key).Select(g=>$"{g.Key}%   {g.Count()} 点"))));
     }
 }
