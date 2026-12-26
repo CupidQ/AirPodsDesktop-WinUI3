@@ -128,7 +128,13 @@ public sealed partial class MainWindow : Window
         _tray.EarDetectionToggled += (_, on) =>
         {
             var s = App.Core.GetSettings();
-            App.Core.SetSettings(s with { AutomaticEarDetection = on });
+            try { App.Core.SetSettings(s with { AutomaticEarDetection = on }); }
+            catch (IOException error)
+            {
+                _tray.EarDetectionChecked = s.AutomaticEarDetection;
+                if (AppWindow.IsVisible || !_tray.Notify("入耳检测未更改", error.Message))
+                    ShowSettingsError(error.Message);
+            }
         };
         _tray.EarDetectionChecked = App.Core.GetSettings().AutomaticEarDetection;
         App.Core.SettingsChanged += (_, settings) =>

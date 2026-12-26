@@ -185,8 +185,7 @@ public sealed class TrayIconService : IDisposable
         {
             case 100: OpenRequested?.Invoke(this, EventArgs.Empty); break;
             case 101:
-                EarDetectionChecked = !EarDetectionChecked;
-                EarDetectionToggled?.Invoke(this, EarDetectionChecked);
+                EarDetectionToggled?.Invoke(this, !EarDetectionChecked);
                 break;
             case 103: PauseRequested?.Invoke(this, EventArgs.Empty); break;
             case 104: PlayRequested?.Invoke(this, EventArgs.Empty); break;
