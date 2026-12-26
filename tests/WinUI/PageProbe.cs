@@ -220,6 +220,9 @@ namespace AirPodsDesktop
 
         private async Task ProbeMiniModes()
         {
+            int generation = _miniVersion;
+            MiniView_Click(MiniPowerTab, new RoutedEventArgs());
+            if (generation != _miniVersion) throw new InvalidOperationException("Active tab recreated the window");
             MiniView_Click(MiniFocusTab, new RoutedEventArgs());
             await Task.Delay(290);
             if (MiniFocus.Visibility != Visibility.Visible || MiniFocusTab.IsChecked != true ||
@@ -270,6 +273,10 @@ namespace AirPodsDesktop
             _miniCells[2].CheckReading("60%", false);
             foreach (var tile in _miniCells) tile.CheckCompactGeometry();
             await RenderPreview("mini");
+            var anchor = MiniRestore.TransformToVisual(MiniHeader).TransformPoint(default).X;
+            if (anchor + MiniRestore.ActualWidth > MiniHeader.ActualWidth + 1 ||
+                MiniMediaTab.ActualWidth < 32 || MiniPowerTab.IsChecked != true)
+                throw new InvalidOperationException("Mini navigation is clipped");
             var original = App.Options;
             try
             {
