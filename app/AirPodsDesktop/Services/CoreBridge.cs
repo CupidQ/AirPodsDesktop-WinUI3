@@ -6,7 +6,7 @@ namespace AirPodsDesktop.Services;
 /// Bridges the Rust core to the UI thread. Holds the native callback alive
 /// and raises C# events on the WinUI dispatcher.
 /// </summary>
-public sealed unsafe class CoreBridge : IDisposable
+public sealed unsafe partial class CoreBridge : IDisposable
 {
     private static CoreBridge? _instance;
     public static CoreBridge Instance => _instance ??= new CoreBridge();

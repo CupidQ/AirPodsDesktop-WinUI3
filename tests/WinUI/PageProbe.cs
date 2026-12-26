@@ -22,10 +22,12 @@ namespace AirPodsDesktop
                 var fake = new DeviceInfo(9, "AirPods Pro 2", new(80, false, true), new(70, false, true),
                     new(60, false, false, true), -54);
                 if (ContentFrame.Content is not Views.DevicePage home) throw new InvalidOperationException("No device page");
+                App.Core.SimulateScan(true);
                 home.RenderSample(fake);
                 UpdateTrayTooltip(fake);
                 await Task.Delay(850);
                 await RenderPreview("device");
+                App.Core.SimulateScan(false);
                 foreach (var item in NavView.MenuItems.Concat(NavView.FooterMenuItems).OfType<NavigationViewItem>())
                 {
                     if (item.Visibility == Visibility.Collapsed || item.Tag is not string tag) continue;
@@ -34,6 +36,7 @@ namespace AirPodsDesktop
                     if (ContentFrame.Content is not Page page || page.GetType().Name != tag + "Page" ||
                         !page.IsLoaded || page.ActualWidth < 100 || page.ActualHeight < 100)
                         throw new InvalidOperationException("Failed to load " + tag);
+                    if (page is Views.StudioPage tools) tools.ProbeLibrary();
                     Note($"APD_UI {tag} {page.ActualWidth}x{page.ActualHeight}");
                 }
                 SelectPage("Device");
@@ -76,5 +79,34 @@ namespace AirPodsDesktop.Views
     public sealed partial class DevicePage
     {
         internal void RenderSample(DeviceInfo item) => Render(item);
+    }
+}
+
+namespace AirPodsDesktop.Services
+{
+    public sealed partial class CoreBridge
+    {
+        internal void SimulateScan(bool active)
+        {
+            IsScannerRunning = active;
+            ScannerStatusChanged?.Invoke(this, active);
+        }
+    }
+}
+
+namespace AirPodsDesktop.Views
+{
+    public sealed partial class StudioPage
+    {
+        internal void ProbeLibrary()
+        {
+            if (Library.Items.Count is 0 or > 8) throw new InvalidOperationException("Invalid common tools");
+            Open(new(Key: "设备 · 连接检查"));
+            if (Heading.Text != "连接检查") throw new InvalidOperationException("Tool shortcut failed");
+            Open(new(Group: "充电检查"));
+            if (Library.Items.Count == 0 || Library.Items.OfType<Studio.Tool>().Any(t => t.Group != "充电检查"))
+                throw new InvalidOperationException("Tool category failed");
+            ClearFilter_Click(this, new RoutedEventArgs());
+        }
     }
 }
