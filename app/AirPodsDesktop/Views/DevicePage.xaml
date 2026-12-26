@@ -94,6 +94,7 @@
                     </Grid>
                     <TextBlock x:Name="SearchWait" Visibility="Collapsed" TextWrapping="Wrap"
                                Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
+                    <HyperlinkButton x:Name="TroubleLink" Content="排查扫描问题" Click="Trouble_Click" Visibility="Collapsed"/>
                     <Grid x:Name="SearchButtons" ColumnSpacing="8" RowSpacing="8" SizeChanged="SearchButtons_SizeChanged">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -223,7 +224,7 @@
                     <!-- Guide -->
                 </StackPanel>
             </Expander>
-            <Expander Header="找不到耳机？" HorizontalAlignment="Stretch">
+            <Expander x:Name="Troubleshooting" Header="找不到耳机？" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="12">
                     <TextBlock x:Name="Advice" TextWrapping="Wrap" />
                     <Button x:Name="ResetRange" Content="只恢复默认扫描范围" Click="DefaultRange_Click" HorizontalAlignment="Stretch"/>

@@ -463,7 +463,6 @@ public sealed partial class DevicePage : Page
 
     private void OpenGuide_Click(object sender, RoutedEventArgs e)
     {
-        Guide.IsExpanded = true;
-        DispatcherQueue.TryEnqueue(() => { Guide.Focus(FocusState.Keyboard); Guide.StartBringIntoView(); });
+        Reveal(Guide);
     }
 }

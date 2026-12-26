@@ -14,6 +14,7 @@ public sealed partial class DevicePage
         {
             _waitTimer.Stop();
             SearchWait.Visibility = Visibility.Collapsed;
+            TroubleLink.Visibility = Visibility.Collapsed;
         }
         else if (!_waitTimer.IsEnabled && SearchWait.Visibility != Visibility.Visible) _waitTimer.Start();
         if (!found)
@@ -59,9 +60,7 @@ public sealed partial class DevicePage
         if (_action is SearchAction.Address or SearchAction.Range)
         {
             var panel = _action == SearchAction.Range ? RangeDetails : AddressDetails;
-            panel.IsExpanded = true;
-            panel.Focus(FocusState.Keyboard);
-            panel.StartBringIntoView();
+            Reveal(panel);
             return;
         }
         if (_action == SearchAction.None) return;
@@ -106,6 +105,7 @@ public sealed partial class DevicePage
             if (!IsLoaded || _renderedState != null || !App.Core.IsScannerRunning) return;
             SearchWait.Text = "还没有收到广播。若耳机已经配对，请尝试合盖后重新打开，或暂时断开其他正在使用它的设备。";
             SearchWait.Visibility = Visibility.Visible;
+            TroubleLink.Visibility = Visibility.Visible;
             MotionFx.Arrive(SearchWait, y: 5);
         };
     }
@@ -114,5 +114,18 @@ public sealed partial class DevicePage
     {
         var s = App.Core.GetSettings();
         if (s.RssiMin != -80) App.Core.SetSettings(s with { RssiMin = -80 });
+    }
+
+    private void Trouble_Click(object sender, RoutedEventArgs e) => Reveal(Troubleshooting);
+
+    private void Reveal(Expander panel)
+    {
+        panel.IsExpanded = true;
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (!IsLoaded || !panel.IsExpanded || panel.Visibility != Visibility.Visible) return;
+            panel.Focus(FocusState.Keyboard);
+            panel.StartBringIntoView();
+        });
     }
 }
