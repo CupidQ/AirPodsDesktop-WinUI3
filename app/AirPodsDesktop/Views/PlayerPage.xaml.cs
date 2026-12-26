@@ -335,7 +335,7 @@ public sealed partial class PlayerPage : Page
 
     private void CopyMetadata_Click(object sender, RoutedEventArgs e)
     {
-        if (Current == null || !Studio.Catalog.Enabled("mediaInfo")) return;
+        if (Current == null || _private || !Studio.Catalog.Enabled("mediaInfo")) { Message.Text = "没有可复制的媒体信息"; return; }
         try
         {
             var data = new Windows.ApplicationModel.DataTransfer.DataPackage();

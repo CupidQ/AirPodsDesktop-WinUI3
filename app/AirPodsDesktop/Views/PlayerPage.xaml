@@ -45,6 +45,9 @@
                     </StackPanel>
                 </Grid>
             </Border>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button Content="隐藏曲目信息" x:Name="Privacy" Click="Privacy_Click" />
+            </StackPanel>
             <ToggleSwitch x:Name="Simple" Header="精简显示" OnContent="只显示可用控制" OffContent="显示全部" Toggled="Simple_Toggled" />
             <TextBlock Text="这里的按钮只控制所选播放器。底栏与入耳联动跟随系统当前会话。" Style="{StaticResource SecondaryTextStyle}" />
             <ProgressBar x:Name="Working" IsIndeterminate="False" Visibility="Collapsed" AutomationProperties.Name="等待播放器确认" />
@@ -96,7 +99,6 @@
                 <Button Content="选中系统当前会话" Click="UseCurrent_Click" />
                 <Button Content="复制标题和艺人" Click="CopyMetadata_Click" />
                 <TextBlock x:Name="Support" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}"/>
-                <Button Content="隐藏曲目信息" x:Name="Privacy" Click="Privacy_Click" />
             </StackPanel>
             </Expander>
         </StackPanel>
