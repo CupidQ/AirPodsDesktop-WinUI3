@@ -60,6 +60,7 @@ internal sealed record DesktopPreferences
     public int BoxThreshold { get; init; } = -1;
     public bool CriticalReminder { get; init; }
     public bool WornAlertsOnly { get; init; }
+    public int ChargeGoal { get; init; } = 100;
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;
@@ -87,6 +88,7 @@ internal sealed record DesktopPreferences
         Travel = Index(Travel, 2),
         FadeLevel = Index(FadeLevel, 2),
         Easing = Index(Easing, 2),
+        ChargeGoal = ChargeGoal is 50 or 60 or 70 or 80 or 90 or 100 ? ChargeGoal : 100,
         LeftThreshold = Threshold(LeftThreshold),
         RightThreshold = Threshold(RightThreshold),
         BoxThreshold = Threshold(BoxThreshold),

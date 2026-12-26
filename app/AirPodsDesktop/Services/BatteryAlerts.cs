@@ -6,6 +6,7 @@ internal sealed class BatteryAlerts
     private readonly Level[] _warned = new Level[3];
     private readonly int[] _thresholds = new int[3];
     private bool _charging;
+    private int _target;
     private uint? _model;
 
     internal static (int Left, int Right, int Case) Limits(DesktopPreferences p)
@@ -54,9 +55,14 @@ internal sealed class BatteryAlerts
         return true;
     }
 
-    public bool FullyCharged(DeviceInfo info)
+    public bool FullyCharged(DeviceInfo info, int target = 100)
     {
-        var full = info.Left.Percent == 100 && info.Right.Percent == 100;
+        if (_target != target)
+        {
+            _charging = false;
+            _target = target;
+        }
+        var full = info.Left.Percent >= target && info.Right.Percent >= target;
         var notify = full && _charging;
         if (full) _charging = false;
         else if (info.Left.IsCharging || info.Right.IsCharging) _charging = true;

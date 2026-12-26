@@ -254,8 +254,9 @@ public sealed partial class MainWindow : Window
         App.Playback.Observe(info, _detect && App.Core.IsScannerRunning);
         if (info != null && _alerts.Check(info, App.Options) is { } warning)
             Notify("电量偏低", warning);
-        if (info != null && App.Options.FullAlert && _alerts.FullyCharged(info))
-            Notify("双耳已充满", "左耳和右耳均已达到 100%。");
+        if (info != null && App.Options.FullAlert && _alerts.FullyCharged(info, App.Options.ChargeGoal))
+            Notify(App.Options.ChargeGoal == 100 ? "双耳已充满" : "已达到目标电量",
+                $"左耳和右耳均已达到 {App.Options.ChargeGoal}%。");
         App.History.Observe(info, DateTimeOffset.Now);
         UpdateTrayTooltip(info);
     }

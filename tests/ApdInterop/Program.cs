@@ -1187,6 +1187,16 @@ try
         Equal<string?>(null, alerts.Check(d with { Left = new(80, true, false) }, p));
         Equal("左耳 10%", alerts.Check(d with { Left = d.Left with { IsInEar = true } }, p)!);
     });
+    Check("Custom charge target requires a prior charge below the target, first discovery never fires", () =>
+    {
+        var a = new BatteryAlerts();
+        var d = new DeviceInfo(1, "test", new(80, true, false), new(90, true, false), default, -50);
+        Equal(false, a.FullyCharged(d, 80));
+        Equal(false, a.FullyCharged(d with { Left = new(70, true, false) }, 80));
+        Equal(true, a.FullyCharged(d, 80));
+        Equal(false, a.FullyCharged(d, 80));
+        Equal(false, a.FullyCharged(d, 70));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
