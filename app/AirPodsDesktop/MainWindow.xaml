@@ -272,7 +272,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="7" VerticalAlignment="Center">
-                        <TextBlock x:Name="MiniPhase" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource BrandBrush}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="MiniPhase" AutomationProperties.LiveSetting="Polite" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource BrandBrush}" TextTrimming="CharacterEllipsis"/>
 
                         <TextBlock x:Name="MiniClock" Typography.NumeralAlignment="Tabular" FontSize="26" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                 <ProgressBar x:Name="MiniProgress" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="当前专注进度"/>

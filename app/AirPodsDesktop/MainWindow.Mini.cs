@@ -185,11 +185,14 @@ public sealed partial class MainWindow
             timer.Waiting ? "等待佩戴耳机" : timer.Resting ? "让耳朵休息" : "专注剩余";
         MiniClock.Text = timer.Active ? timer.Clock : $"{App.Options.FocusWork} 分钟";
         MiniProgress.Visibility = Show(timer.Active);
+        ToolTipService.SetToolTip(MiniClock, timer.Active ? $"{MiniPhase.Text}  ·  {timer.Clock}" : "打开专注页调整计时");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(MiniClock, MiniPhase.Text + " " + MiniClock.Text);
         MiniProgress.Value = timer.Duration == 0 ? 0 : (timer.Duration - timer.Left) * 100d / timer.Duration;
     }
 
     private void MiniHold_Click(object sender, RoutedEventArgs e)
     {
+        if (!Studio.Catalog.Enabled("focus")) return;
         if (App.Timer.Active) App.Timer.Pause(Environment.TickCount64);
         else SelectPage("Focus");
     }
