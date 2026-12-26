@@ -44,8 +44,10 @@ public sealed class TrayIconService : IDisposable
     public event EventHandler<bool>? EarDetectionToggled;
     public event EventHandler? PauseRequested;
     public event EventHandler? PlayRequested;
+    public event EventHandler? ScanRequested;
     public event EventHandler? ExitRequested;
 
+    public bool Scanning { get; set; }
     public bool EarDetectionChecked { get; set; } = true;
 
     public void Initialize()
@@ -146,6 +148,7 @@ public sealed class TrayIconService : IDisposable
         AppendMenuW(hMenu, MF_STRING, 103, "暂停媒体");
         AppendMenuW(hMenu, MF_STRING, 104, "播放媒体");
         AppendMenuW(hMenu, MF_SEPARATOR, 0, string.Empty);
+        AppendMenuW(hMenu, MF_STRING, 106, Scanning ? "暂停扫描" : "开始扫描");
         AppendMenuW(hMenu, MF_STRING, 105, "退出");
 
         GetCursorPos(out var pt);
@@ -162,6 +165,7 @@ public sealed class TrayIconService : IDisposable
                 break;
             case 103: PauseRequested?.Invoke(this, EventArgs.Empty); break;
             case 104: PlayRequested?.Invoke(this, EventArgs.Empty); break;
+            case 106: ScanRequested?.Invoke(this, EventArgs.Empty); break;
             case 105: ExitRequested?.Invoke(this, EventArgs.Empty); break;
         }
     }

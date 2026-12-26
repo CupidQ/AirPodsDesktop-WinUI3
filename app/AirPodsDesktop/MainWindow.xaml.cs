@@ -66,6 +66,7 @@ public sealed partial class MainWindow : Window
         // Wire tray
         _tray.Initialize();
         _tray.OpenRequested += (_, _) => Activate();
+        _tray.ScanRequested += (_, _) => ToggleScanning();
         _tray.ExitRequested += (_, _) => Close();
         Closed += (_, _) =>
         {
@@ -297,6 +298,7 @@ public sealed partial class MainWindow : Window
     private void UpdateScanButton()
     {
         var running = App.Core.IsScannerRunning;
+        _tray.Scanning = running;
         var label = running ? "暂停扫描" : "开始扫描";
         ScanGlyph.Glyph = running ? "\uE769" : "\uE768";
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ScanToggle, label);
