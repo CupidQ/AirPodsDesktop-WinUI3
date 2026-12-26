@@ -1,9 +1,8 @@
-using System.Text.Json;
-
 namespace AirPodsDesktop.Services;
 
 internal sealed record DesktopPreferences
 {
+    public int Schema { get; init; } = 1;
     public bool CloseToTray { get; init; }
     public bool StartHidden { get; init; }
     public int LowThreshold { get; init; } = 20;
@@ -60,9 +59,6 @@ internal sealed record DesktopPreferences
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;
 
-    private static string FilePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AirPodsDesktop", "desktop.json");
-
     private static int Index(int value, int max) => value >= 0 && value <= max ? value : 0;
 
     private DesktopPreferences ValidateChoices() => this with
@@ -105,30 +101,4 @@ internal sealed record DesktopPreferences
 
     private static string[] CleanList(string[]? source, int max, int count) =>
         (source ?? []).Where(s => ValidName(s, max)).Select(s => s.Trim()).Distinct().Take(count).ToArray();
-
-    public static DesktopPreferences Load()
-    {
-        try
-        {
-            if (File.Exists(FilePath))
-            {
-                var p = JsonSerializer.Deserialize<DesktopPreferences>(File.ReadAllText(FilePath)) ?? new();
-                return p.Validated();
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
-        return new();
-    }
-
-    public void Save()
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-        var temp = FilePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            File.WriteAllText(temp, JsonSerializer.Serialize(this));
-            File.Move(temp, FilePath, overwrite: true);
-        }
-        finally { if (File.Exists(temp)) File.Delete(temp); }
-    }
 }

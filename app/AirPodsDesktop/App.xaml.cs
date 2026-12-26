@@ -10,12 +10,13 @@ public partial class App : Application
     public static Window? MainWindow { get; private set; }
     public static CoreBridge Core => CoreBridge.Instance;
     internal static SessionHistory History { get; } = new();
-    internal static DesktopPreferences Options { get; private set; } = DesktopPreferences.Load();
+    internal static PreferenceStore Preferences { get; } = PreferenceStore.ForDesktop();
+    internal static DesktopPreferences Options { get; private set; } = Preferences.Load();
     internal static event Action? OptionsChanged;
     internal static void SaveOptions(DesktopPreferences options)
     {
         if (Options == options) return;
-        options.Save();
+        Preferences.Save(options);
         if (!Options.DisabledModules.SequenceEqual(options.DisabledModules)) Studio.Catalog.Invalidate();
         Options = options;
         OptionsChanged?.Invoke();

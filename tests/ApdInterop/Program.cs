@@ -869,6 +869,20 @@ try
         Equal("future,journal", string.Join(",", clean.DisabledModules));
         Equal(0, clean.PinnedTools.Length);
     });
+    Check("Unversioned UTF8 preferences load, version upgrades stay read only", () =>
+    {
+        var path = Path.Combine(directory, "versions.json");
+        var store = new PreferenceStore(path);
+        File.WriteAllText(path, "{\"StartHidden\":true}", new UTF8Encoding(true));
+        Equal(true, store.Load().StartHidden);
+        const string newer = "{\"Schema\":9,\"Unknown\":1}";
+        File.WriteAllText(path, newer);
+        store.Load();
+        Equal(true, store.Status == PreferenceStore.State.Newer);
+        try { store.Save(new()); throw new Exception("overwrote newer settings"); }
+        catch (IOException) { }
+        Equal(newer, File.ReadAllText(path));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
