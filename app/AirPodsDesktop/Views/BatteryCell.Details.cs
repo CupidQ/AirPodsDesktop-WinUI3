@@ -16,8 +16,14 @@ public sealed partial class BatteryCell
     private void Open_Click(object sender, RoutedEventArgs e)
     {
         if (_reading is not { } cell || _details != null) return;
-        var content = new StackPanel { Spacing = 10, MaxWidth = 280 };
-        var popup = new Flyout { Content = content };
+        var content = new StackPanel { Spacing = _compact ? 7 : 10, MaxWidth = _compact ? 230 : 280 };
+        var popup = new Flyout { Content = _compact ? new ScrollViewer
+        {
+            Content = content,
+            MaxHeight = Math.Max(90, (XamlRoot?.Size.Height ?? 240) - 72),
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+        } : content };
         _details = popup;
         _readout = new TextBlock
         {
