@@ -16,6 +16,14 @@ public sealed partial class StylePage : Page
     {
         InitializeComponent();
         CreateThemeChoices();
+        var escape = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = Windows.System.VirtualKey.Escape };
+        escape.Invoked += (_, e) =>
+        {
+            if (!_trial.Active || Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(XamlRoot).Count != 0) return;
+            e.Handled = true;
+            CompleteTheme(false);
+        };
+        KeyboardAccelerators.Add(escape);
         ActualThemeChanged += (_, _) => { if (IsLoaded) UpdateThemeChoices(); };
         TransferArea.Collapsed += (_, _) => IncludeName.IsChecked = false;
         MotionDemo.Expanding += (_, _) => LoadMotionEditors();
@@ -66,6 +74,8 @@ public sealed partial class StylePage : Page
         SettingsHelp.Text = terms.Length == 0 ? "所有外观选项均保持默认。" :
             "未找到设置。可尝试“云母”“动画”或“播放栏”。设备相关设置在“电量与偏好”中。";
         bool filtering = terms.Length != 0 || ModifiedOnly.IsChecked == true;
+        if (filtering && _trial.Active) CompleteTheme(false);
+        ThemeChoices.Visibility = !filtering ? Visibility.Visible : Visibility.Collapsed;
         ResetSearch.Visibility = filtering ? Visibility.Visible : Visibility.Collapsed;
         DefaultAction.Visibility = filtering ? Visibility.Collapsed : Visibility.Visible;
         if (!filtering && App.Preferences.Status != PreferenceStore.State.Ready)
