@@ -70,6 +70,7 @@ internal static class MotionFx
 
     public static void Pop(FrameworkElement target, float peak = 1.04f, int delay = 0)
     {
+        if (App.Options.NoPulse) return;
         if (!Ready(target)) return;
         var visual = ElementCompositionPreview.GetElementVisual(target);
         visual.CenterPoint = new Vector3((float)target.ActualWidth / 2, (float)target.ActualHeight / 2, 0);

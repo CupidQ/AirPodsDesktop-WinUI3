@@ -46,6 +46,7 @@ public sealed partial class StylePage : Page
         Choice("页面切换效果", ["滑入", "淡入", "关闭全部应用动效", "水平滑动"], p.Motion, value => App.Options with { Motion = value });
         Choice("反馈节奏", ["自然", "轻快", "舒展"], p.MotionSpeed, value => App.Options with { MotionSpeed = value });
         Choice("位移幅度", ["正常", "微动", "仅淡入"], p.Travel, value => App.Options with { Travel = value });
+        Switch("关闭缩放回弹", p.NoPulse, value => App.Options with { NoPulse = value });
         Group("媒体显示");
         Switch("打开播放器时隐藏曲目信息", p.ConcealTracks, value => App.Options with { ConcealTracks = value });
         Switch("不加载媒体封面", p.NoCovers, value => App.Options with { NoCovers = value });
