@@ -7,14 +7,25 @@ namespace AirPodsDesktop.Views;
 public sealed partial class ComponentsPage
 {
     private string[]? _previous;
+    private bool _applying;
     private async void Apply(IEnumerable<string> disabled, bool batch = true)
     {
+        if (_applying) return;
+        _applying = true;
         try
         {
             var previous = App.Options.DisabledModules;
             var next = disabled.Distinct().Order(StringComparer.Ordinal).ToArray();
+            if (next.ToHashSet().SetEquals(previous))
+            {
+                Feedback.Severity = InfoBarSeverity.Informational;
+                Feedback.Message = "当前配置已符合选择。";
+                Feedback.IsOpen = true;
+                return;
+            }
             var warnings = Warnings(previous, next);
             if ((batch || warnings.Count > 0) && !await Confirm(previous, next, warnings)) return;
+            if (!IsLoaded || !previous.SequenceEqual(App.Options.DisabledModules)) return;
             App.SaveOptions(App.Options with { DisabledModules = next });
             _previous = previous;
             Undo.IsEnabled = true;
@@ -26,7 +37,11 @@ public sealed partial class ComponentsPage
             Feedback.Message = ex.Message;
             Feedback.IsOpen = true;
         }
-        finally { DispatcherQueue.TryEnqueue(Render); }
+        finally
+        {
+            _applying = false;
+            DispatcherQueue.TryEnqueue(() => { if (IsLoaded) Render(); });
+        }
     }
 
     private async Task<bool> Confirm(string[] previous, string[] next, List<string> warnings)
