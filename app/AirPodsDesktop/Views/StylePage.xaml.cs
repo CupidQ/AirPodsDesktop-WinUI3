@@ -39,7 +39,11 @@ public sealed partial class StylePage : Page
             Build();
             if (App.Preferences.Status != PreferenceStore.State.Ready) Recovery.IsExpanded = true;
         };
-        Unloaded += (_, _) => MotionFx.AvailabilityChanged -= RefreshMotion;
+        Unloaded += (_, _) =>
+        {
+            MotionFx.AvailabilityChanged -= RefreshMotion;
+            CompleteTheme(false);
+        };
     }
 
     private void Build()

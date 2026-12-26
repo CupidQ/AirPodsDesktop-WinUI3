@@ -27,6 +27,7 @@ public sealed partial class StylePage
                 Content = new StackPanel { Spacing = 6,
                     Children = { new FontIcon { Glyph = icon, FontSize = 20 }, label, mark } }
             };
+            button.Click += PreviewTheme_Click;
             ToolTipService.SetToolTip(button, "试用" + title + "主题");
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, title);
             Grid.SetColumn(button, _themes.Count);
@@ -50,5 +51,47 @@ public sealed partial class StylePage
             selected == "system"
             ? ActualTheme == ElementTheme.Dark ? "跟随 Windows · 当前为深色" : "跟随 Windows · 当前为浅色"
             : "可试用其他主题，确认后才保存。";
+    }
+
+    private DispatcherTimer? _trialTimer;
+    private void PreviewTheme_Click(object sender, RoutedEventArgs args)
+    {
+        if (sender is not Button { Tag: string value } || !IsLoaded || MotionFx.HighContrast) return;
+        if (!_trial.Preview(App.Core.GetTheme(), value, Environment.TickCount64)) return;
+        App.ApplyTheme(value);
+        UpdateThemeChoices();
+        if (!_trial.Active) { _trialTimer?.Stop(); return; }
+        if (_trialTimer == null)
+        {
+            _trialTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+            _trialTimer.Tick += (_, _) => TrialTick();
+        }
+        _trialTimer.Start();
+        TrialTick();
+    }
+
+    private void TrialTick()
+    {
+        if (_trial.Remaining(Environment.TickCount64) == 0) CompleteTheme(false);
+    }
+
+    private void CompleteTheme(bool accept)
+    {
+        if (!_trial.Active) return;
+        _trialTimer?.Stop();
+        var current = App.Core.GetTheme();
+        var next = _trial.Finish(current, Environment.TickCount64, accept);
+        try
+        {
+            if (next != null) App.Core.SetTheme(next);
+            else App.ApplyTheme(current);
+        }
+        catch (IOException error)
+        {
+            App.ApplyTheme(current);
+            Problem.Message = error.Message;
+            Problem.IsOpen = true;
+        }
+        if (IsLoaded) UpdateThemeChoices();
     }
 }
