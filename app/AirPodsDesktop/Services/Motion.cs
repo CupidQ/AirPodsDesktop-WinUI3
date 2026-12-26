@@ -35,7 +35,7 @@ internal static class MotionFx
     {
         double factor = App.Options.MotionSpeed switch { 1 => .68, 2 => 1.36, _ => 1 };
         animation.Duration = TimeSpan.FromMilliseconds(duration * factor);
-        animation.DelayTime = TimeSpan.FromMilliseconds(delay * factor);
+        animation.DelayTime = TimeSpan.FromMilliseconds(App.Options.NoDelay ? 0 : delay * factor);
         animation.DelayBehavior = AnimationDelayBehavior.SetInitialValueBeforeDelay;
         animation.StopBehavior = AnimationStopBehavior.SetToFinalValue;
     }
