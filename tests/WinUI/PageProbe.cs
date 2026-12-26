@@ -203,6 +203,11 @@ namespace AirPodsDesktop
                         Note("APD_UI player_layout");
                     }
                     if (page is Views.BatteryPage battery) await battery.ProbeAlerts();
+                    if (page is Views.FocusPage session)
+                    {
+                        session.ProbeFocusTiming();
+                        Note("APD_UI focus_timing");
+                    }
                     if (page is Views.BatteryPage) await RenderPreview("preferences");
                     if (page is Views.StudioPage tools) tools.ProbeLibrary();
                     if (page is Views.ComponentsPage modules) await modules.ProbeComponents();
@@ -1061,6 +1066,41 @@ namespace AirPodsDesktop.Views
             Minutes.Value = 120;
             if (!Schedule.IsEnabled || !Until.Text.Contains("预计"))
                 throw new InvalidOperationException("Valid timer rejected");
+        }
+    }
+}
+
+namespace AirPodsDesktop.Views
+{
+    public sealed partial class FocusPage
+    {
+        internal void ProbeFocusTiming()
+        {
+            var t = App.Timer;
+            var original = (t.WearOnly, t.Quiet, t.PauseMedia);
+            try
+            {
+                t.WearOnly = t.Quiet = true;
+                t.PauseMedia = false;
+                long now = Environment.TickCount64;
+                t.Start(5, now, 2, 1);
+                if (IgnoreWear.Visibility != Visibility.Visible || !t.Waiting || Shorten.IsEnabled)
+                    throw new InvalidOperationException("Wear gate or shortening rules unavailable");
+                IgnoreWear_Click(this, new RoutedEventArgs());
+                if (t.Waiting || !Due.Text.Contains("计划至"))
+                    throw new InvalidOperationException("Could not resume without Bluetooth");
+                Extend_Click(this, new RoutedEventArgs());
+                if (!Shorten.IsEnabled || t.WorkLeft != 15 * 60_000)
+                    throw new InvalidOperationException("Extension affected subsequent rounds");
+                t.Tick(now + 20_000, true);
+                if (!t.Paused || !Phase.Text.Contains("系统中断"))
+                    throw new InvalidOperationException("Suspension is not explained");
+            }
+            finally
+            {
+                (t.WearOnly, t.Quiet, t.PauseMedia) = original;
+                t.Stop();
+            }
         }
     }
 }
