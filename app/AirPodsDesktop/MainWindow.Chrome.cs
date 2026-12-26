@@ -76,4 +76,5 @@ public sealed partial class MainWindow
         UpdateHistoryButtons();
     }
     private void TitleFind_Click(object sender, RoutedEventArgs e) { NavView.IsPaneOpen = true; DispatcherQueue.TryEnqueue(() => Search.Focus(FocusState.Keyboard)); }
+    private void TitleBattery_Click(object sender, RoutedEventArgs e) { ShowBatteryPopup(); }
 }
