@@ -66,6 +66,15 @@ public sealed partial class MainWindow
             if (_miniCells != null) foreach (var tile in _miniCells) tile.Clear();
             MiniAdvice.Text = App.Core.IsScannerRunning ? "打开充电盒或戴上耳机，靠近这台电脑。" : "扫描已暂停，不再显示上次的电量。";
             MiniDiscover.Content = App.Core.IsScannerRunning ? "查看查找进度" : "开始扫描";
+            MiniRadio.Glyph = App.Core.IsScannerRunning ? "\uE702" : "\uE769";
+            if (!App.Core.IsScannerRunning && App.Core.ScanStatus.Code != 0)
+            {
+                MiniHeading.Text = "扫描中断";
+                MiniRadio.Glyph = "\uE7BA";
+                MiniAdvice.Text = App.Core.ScanStatus.Message;
+                MiniDiscover.Content = "查看解决方法";
+            }
+            ToolTipService.SetToolTip(MiniAdvice, MiniAdvice.Text);
             _miniDevice = null;
             return;
         }
@@ -199,7 +208,7 @@ public sealed partial class MainWindow
 
     private void MiniDiscover_Click(object sender, RoutedEventArgs e)
     {
-        if (App.Core.IsScannerRunning) SelectPage("Device");
+        if (App.Core.IsScannerRunning || App.Core.ScanStatus.Code != 0) SelectPage("Device");
         else ToggleScanning();
     }
 }
