@@ -45,7 +45,7 @@ public sealed partial class DevicePage : Page
             App.Core.SettingsChanged += OnSettings;
             UpdateActions();
             Render(App.Core.GetState());
-            if (MotionFx.PageInMotion)
+            if (_renderedState == null || MotionFx.PageInMotion)
             {
                 MotionFx.Fade(DeviceHero, .76f, 35);
                 return;
@@ -115,6 +115,7 @@ public sealed partial class DevicePage : Page
             if (_renderedState != null)
             {
                 MotionFx.Fade(ModelText);
+                MotionFx.Arrive(SearchCard, y: -6);
                 MotionFx.Arrive(StatusBadgeText, y: -4);
             }
             _wasSearching = true;
@@ -155,6 +156,12 @@ public sealed partial class DevicePage : Page
             UpdateArtwork();
             if (previous != null || _wasSearching)
             {
+                if (previous == null)
+                {
+                    MotionFx.Arrive(LeftTile, App.Options.InvertEars ? 64 : 24, y: 9);
+                    MotionFx.Arrive(RightTile, App.Options.InvertEars ? 24 : 64, y: 9);
+                    MotionFx.Arrive(CaseTile, 104, y: 9);
+                }
                 MotionFx.Arrive(ModelText, y: 7);
                 MotionFx.Pop(EarbudsArtwork, 1.065f);
                 MotionFx.Pop(MaxArtwork, 1.065f);
