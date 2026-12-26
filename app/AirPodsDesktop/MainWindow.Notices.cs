@@ -166,7 +166,9 @@ public sealed partial class MainWindow
     {
         if (_notices.Current is not { } item) return;
         CloseNotice_Click(sender, e);
-        SelectPage(item.Kind switch { NoticeKind.Focus => "Focus", NoticeKind.Lost => "Device", _ => "Battery" });
+        if (item.Kind == NoticeKind.Focus) SelectPage("Focus");
+        else if (item.Kind == NoticeKind.Lost) SelectPage("Device");
+        else ShowPreferences(1);
     }
 
     private void ClearNotices_Click(object sender, RoutedEventArgs e) => ClearNotices();

@@ -37,6 +37,10 @@ public sealed partial class MainWindow
             yield return new("工具", tool.Key, tool.Hint + " " + Studio.ToolIndex.Aliases(tool.Group),
                 () => OpenTool(new(Key: tool.Key)));
         }
+        yield return new("设置", "摘戴与自动播放", "入耳检测 单耳 延迟 暂停", () => ShowPreferences(0));
+        yield return new("设置", "低电量和补电目标", "充电盒 阈值 设备提醒", () => ShowPreferences(1));
+        yield return new("设置", "免打扰排程", "工作日 夜间 静音", () => ShowPreferences(2));
+        yield return new("设置", "启动和扫描范围", "过滤线 RSSI 登录 托盘", () => ShowPreferences(3));
         if (Studio.Catalog.Enabled("volume") && Studio.Catalog.Enabled("mixer"))
             yield return new("操作", "应用混音器", "按应用调整音量 · mixer session", () => OpenVolume(true));
         if (Studio.Catalog.Enabled("notices"))
@@ -152,5 +156,14 @@ public sealed partial class MainWindow
         }
         catch (Exception error) { Serilog.Log.Warning(error, "Command dialog unavailable"); }
         finally { _commandsOpen = false; }
+    }
+
+    private void ShowPreferences(int area)
+    {
+        SelectPage("Battery");
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (ContentFrame.Content is BatteryPage page) page.SelectArea(area);
+        });
     }
 }
