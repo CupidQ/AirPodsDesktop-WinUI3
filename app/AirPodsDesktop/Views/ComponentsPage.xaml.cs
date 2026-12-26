@@ -15,10 +15,13 @@ public sealed partial class ComponentsPage : Page
     private void Render()
     {
         Collection.Text = Catalog.NeedsSamples ? "分析组件共享一份采样，仅在本次使用记录开启时采集。" : "已暂停分析采样，保留已有记录。";
+        int paused = Catalog.Modules.Count(m => m.Suspended);
+        Scope.Text = paused == 0 ? "关闭组件会隐藏入口并停用相应任务。" :
+            $"{paused} 个组件因依赖项暂停，启用所需组件后自动恢复。";
         Total.Text = $"已启用 {Catalog.Modules.Count(m => m.Enabled)} / {Catalog.Modules.Count}";
         Cards.Children.Clear();
         var modules = Catalog.Modules.AsEnumerable();
-        modules = modules.Where(m => (m.Name + m.Detail).Contains(Find.Text.Trim(), StringComparison.OrdinalIgnoreCase));
+        modules = modules.Where(m => (m.Name + m.Detail + m.Category).Contains(Find.Text.Trim(), StringComparison.OrdinalIgnoreCase));
         modules = modules.Where(m => StateFilter.SelectedIndex switch { 1 => m.Enabled, 2 => !m.Enabled && !m.Suspended, 3 => m.Samples, 4 => m.Suspended, _ => true });
         if (!modules.Any()) Cards.Children.Add(new TextBlock { Text = "没有符合条件的组件" });
         foreach (var m in modules)
