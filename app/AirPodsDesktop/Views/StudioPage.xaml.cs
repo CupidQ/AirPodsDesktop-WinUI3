@@ -260,9 +260,15 @@ public sealed partial class StudioPage : Page
         }
     }
 
+    private Reading[] _chartRows = [];
+
     private void DrawChart(Reading[] rows)
     {
         if (rows.Length < 2 || !App.History.Recording) { Chart.Visibility = Visibility.Collapsed; return; }
+        _chartRows = rows;
+        CursorPoint.Maximum = rows.Length - 1;
+        CursorPoint.Value = rows.Length - 1;
+        ShowPoint();
         Chart.Visibility = Visibility.Visible;
         var width = Math.Max(100, Heading.ActualWidth - 16);
         var group = (Library.SelectedItem as Tool)?.Group;
@@ -341,5 +347,13 @@ public sealed partial class StudioPage : Page
         var seconds = box.SelectedIndex switch { 0 => 2, 2 => 30, _ => 5 };
         _refresh.Interval = TimeSpan.FromSeconds(seconds);
         Live.OnContent = $"每 {seconds} 秒更新";
+    }
+
+    private void Cursor_Changed(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs args) => ShowPoint();
+    private void ShowPoint()
+    {
+        if (_chartRows.Length == 0) return;
+        var row = _chartRows[Math.Clamp((int)CursorPoint.Value, 0, _chartRows.Length - 1)];
+        PointLabel.Text = $"{row.At:HH:mm:ss}  ·  {row.Signal} dBm  ·  {row.Side}\n左 {row.Device.Left.Display}    右 {row.Device.Right.Display}    盒 {row.Device.Case.Display}";
     }
 }
