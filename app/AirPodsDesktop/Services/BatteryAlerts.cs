@@ -15,14 +15,24 @@ internal sealed class BatteryAlerts
         return (Limit(p.LeftThreshold), Limit(p.RightThreshold), p.CaseAlert ? Limit(p.BoxThreshold) : 0);
     }
 
+    public void Reset()
+    {
+        Array.Clear(_warned);
+        _model = null;
+        _charging = false;
+        _wornSince = null;
+    }
+
+    private void SelectModel(uint model)
+    {
+        if (_model == model) return;
+        Reset();
+        _model = model;
+    }
+
     public string? Check(DeviceInfo device, DesktopPreferences options)
     {
-        if (_model != device.Model)
-        {
-            Array.Clear(_warned);
-            _charging = false;
-            _model = device.Model;
-        }
+        SelectModel(device.Model);
         var limits = Limits(options);
         var left = Low(0, device.Left.Percent, device.Left.IsCharging, limits.Left,
             options.CriticalReminder, !options.WornAlertsOnly || device.Left.IsInEar);
@@ -57,6 +67,7 @@ internal sealed class BatteryAlerts
 
     public bool FullyCharged(DeviceInfo info, int target = 100)
     {
+        SelectModel(info.Model);
         if (_target != target)
         {
             _charging = false;

@@ -249,6 +249,7 @@ public sealed partial class MainWindow : Window
 
     private void OnStateUpdated(object? sender, DeviceInfo? info)
     {
+        if (App.Core.Rebinding) _alerts.Reset();
         if (info == null && !App.Core.Rebinding && App.Options.LostAlert && _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning)
             Notify("暂时失去耳机信号", "已停止接收电量广播，请检查蓝牙和扫描范围。");
         App.Playback.Observe(info, _detect && App.Core.IsScannerRunning);

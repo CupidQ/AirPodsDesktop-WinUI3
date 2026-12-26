@@ -1209,6 +1209,18 @@ try
         Equal(false, a.FullyCharged(d with { Left = new(100, false, true) }));
         Equal(false, a.FullyCharged(d));
     });
+    Check("Charging and low thresholds do not cross model or binding changes", () =>
+    {
+        var a = new BatteryAlerts();
+        var d = new DeviceInfo(1, "test", new(70, true, false), new(100, true, false), default, -50);
+        Equal(false, a.FullyCharged(d));
+        Equal(false, a.FullyCharged(d with { Model = 2, Left = new(100, true, false) }));
+        var low = d with { Left = new(10, false, false), Case = new(-1, false, false, false) };
+        Equal(true, a.Check(low, new()) != null);
+        Equal<string?>(null, a.Check(low, new()));
+        a.Reset();
+        Equal(true, a.Check(low, new()) != null);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
