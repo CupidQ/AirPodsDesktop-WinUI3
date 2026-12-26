@@ -87,3 +87,35 @@ pub(in crate::audio) fn sessions(role: u8) -> Result<Vec<SessionInfo>, String> {
         })
         .collect())
 }
+
+pub(super) fn adjust(request: crate::audio::Request) -> Result<Snapshot, String> {
+    use crate::audio::Edit;
+    let _apartment = Apartment::open()?;
+    let endpoint = default_endpoint(request.role)?;
+    let id = endpoint_id(&endpoint)?;
+    let expected = request.expected.as_ref().ok_or("未选择应用")?;
+    if id != expected.id {
+        return Err("系统输出已变化，请刷新应用列表。".into());
+    }
+    let session = enumerate(&endpoint)?
+        .into_iter()
+        .find(|s| Some(s.id.as_str()) == expected.session.as_deref())
+        .ok_or("此应用的音频会话已结束。请刷新后再选择。")?;
+    let name = friendly_name(&endpoint);
+    let before = session.read(&id, &name).ok_or("无法核对所选会话")?;
+    let edit = request.check(&before.stamp)?;
+    unsafe {
+        match edit {
+            Edit::Read => return Ok(before),
+            Edit::Level(scalar) => session.volume.SetMasterVolume(scalar, std::ptr::null()),
+            Edit::Mute(value) => session.volume.SetMute(value, std::ptr::null()),
+        }
+        .map_err(|_| "所选应用未接受音量调整")?;
+    }
+    if endpoint_id(&default_endpoint(request.role)?)? != id {
+        return Err("调整期间系统切换了输出，请检查 Windows 音量合成器。".into());
+    }
+    session
+        .read(&id, &name)
+        .ok_or_else(|| "调整后会话已结束，请重新读取。".into())
+}

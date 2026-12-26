@@ -103,7 +103,7 @@ fn stamp(id: String, volume: &IAudioEndpointVolume) -> Result<Stamp, String> {
 
 pub(super) fn output(command: Request) -> Result<Snapshot, String> {
     if command.application {
-        return Err("应用混音尚未就绪".into());
+        return mixer::adjust(command);
     }
     let _apartment = Apartment::open()?;
     let endpoint = default_endpoint(command.role)?;
