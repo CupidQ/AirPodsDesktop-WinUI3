@@ -46,7 +46,9 @@ public sealed partial class ControlPage : Page
         FocusScene.IsEnabled = TalkScene.IsEnabled = AncOption.IsEnabled && ConversationCheck.IsEnabled;
         Reconnect.Visibility = _lastDevice != null && !connected ? Visibility.Visible : Visibility.Collapsed;
         Reconnect.IsEnabled = !_busy;
-        BusyRing.IsActive = _busy;
+        BusyRing.IsActive = _busy && MotionFx.Enabled;
+        BusyRing.Visibility = BusyRing.IsActive ? Visibility.Visible : Visibility.Collapsed;
+        RefreshButton.Content = _busy ? "处理中…" : "刷新设备";
     }
 
     private void ControlActions_SizeChanged(object sender, SizeChangedEventArgs e)
