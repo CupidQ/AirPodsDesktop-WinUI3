@@ -63,6 +63,15 @@ internal sealed record DesktopPreferences
     private static string FilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AirPodsDesktop", "desktop.json");
 
+    internal DesktopPreferences Validated() => this with
+    {
+        LowThreshold = LowThreshold is 0 or 10 or 20 or 30 ? LowThreshold : 20,
+        DelayMs = DelayMs is 250 or 650 or 1500 ? DelayMs : 650,
+        FocusWork = FocusWork is >= 1 and <= 180 ? FocusWork : 25,
+        FocusRest = FocusRest is >= 0 and <= 60 ? FocusRest : 5,
+        FocusCycles = FocusCycles is >= 1 and <= 12 ? FocusCycles : 1,
+    };
+
     public static DesktopPreferences Load()
     {
         try
@@ -70,7 +79,7 @@ internal sealed record DesktopPreferences
             if (File.Exists(FilePath))
             {
                 var p = JsonSerializer.Deserialize<DesktopPreferences>(File.ReadAllText(FilePath)) ?? new();
-                return p with
+                return p.Validated() with
                 {
                     Profiles = (p.Profiles ?? []).Where(x => x != null && !string.IsNullOrWhiteSpace(x.Name))
                         .DistinctBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Take(24).ToArray(),

@@ -828,6 +828,20 @@ try
         history.Saved(["9"], ModuleHistory.Operation.Change);
         Equal(true, history.Redo == null);
     });
+    Check("Unsafe reminder and timer choices reset independently of other preferences", () =>
+    {
+        var clean = (new DesktopPreferences
+        {
+            LowThreshold = 37, DelayMs = -1, FocusWork = int.MaxValue,
+            FocusRest = 0, FocusCycles = 99, PauseOnly = true
+        }).Validated();
+        Equal(20, clean.LowThreshold);
+        Equal(650, clean.DelayMs);
+        Equal(25, clean.FocusWork);
+        Equal(1, clean.FocusCycles);
+        Equal(0, clean.FocusRest);
+        Equal(true, clean.PauseOnly);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
