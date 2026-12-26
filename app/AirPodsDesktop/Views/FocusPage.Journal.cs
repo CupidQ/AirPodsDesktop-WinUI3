@@ -112,4 +112,12 @@ public sealed partial class FocusPage
         }
         catch { PlanStatus.Text = "无法保存，请检查设置目录的权限。"; }
     }
+
+    private void Reload_Click(object sender, RoutedEventArgs e)
+    {
+        Minutes.Value = App.Options.FocusWork;
+        Cycles.Value = App.Options.FocusCycles;
+        Rest.Value = App.Options.FocusRest;
+        PlanStatus.Text = "已恢复默认计划";
+    }
 }
