@@ -21,8 +21,15 @@ public sealed partial class MainWindow
     private void MiniReadings()
     {
         if (_restoreSize == null) return;
-        MiniLeft.Text = _stripInfo?.Left.Display ?? "—";
-        MiniRight.Text = _stripInfo?.Right.Display ?? "—";
-        MiniCase.Text = _stripInfo?.Case.Display ?? "—";
+        ChangeReading(MiniLeft, _stripInfo?.Left.Display ?? "—");
+        ChangeReading(MiniRight, _stripInfo?.Right.Display ?? "—");
+        ChangeReading(MiniCase, _stripInfo?.Case.Display ?? "—");
+    }
+
+    private static void ChangeReading(TextBlock text, string next)
+    {
+        if (text.Text == next) return;
+        text.Text = next;
+        MotionFx.Arrive(text, y: 4);
     }
 }
