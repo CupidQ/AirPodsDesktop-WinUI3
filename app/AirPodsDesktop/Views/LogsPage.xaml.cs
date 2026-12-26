@@ -126,6 +126,7 @@ public sealed partial class LogsPage : Page
     {
         if (!_isLoaded) return;
         var rows = LogExplorer.Filter(_entries, Query.Text, Severity.SelectedIndex).ToArray();
+        if (Newest.IsChecked) Array.Reverse(rows);
         Counts.Text = $"匹配 {rows.Length} / {_entries.Length}    警告 {rows.Count(x => LogExplorer.Level(x) == 1)}    错误 {rows.Count(x => LogExplorer.Level(x) == 2)}";
         LogText.Text = rows.Length == 0 ? "没有匹配的记录" : string.Join(Environment.NewLine, rows);
     }
@@ -142,4 +143,6 @@ public sealed partial class LogsPage : Page
         if (Follow.IsChecked) _follow.Start();
         else _follow.Stop();
     }
+
+    private void Options_Click(object sender, RoutedEventArgs e) => Render();
 }
