@@ -77,4 +77,5 @@ public sealed partial class MainWindow
     }
     private void TitleFind_Click(object sender, RoutedEventArgs e) { NavView.IsPaneOpen = true; DispatcherQueue.TryEnqueue(() => Search.Focus(FocusState.Keyboard)); }
     private void TitleBattery_Click(object sender, RoutedEventArgs e) { ShowBatteryPopup(); }
+    private void TitleCompact_Click(object sender, RoutedEventArgs e) { ToggleMini(); }
 }
