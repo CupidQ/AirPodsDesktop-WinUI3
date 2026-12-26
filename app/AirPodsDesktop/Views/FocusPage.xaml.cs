@@ -14,6 +14,9 @@ public sealed partial class FocusPage : Page
         GoalName.Visibility = Timer.Journal ? Visibility.Visible : Visibility.Collapsed;
         GoalName.Text = Timer.Subject;
         RenderJournal(true);
+        Minutes.Value = App.Options.FocusWork;
+        Cycles.Value = App.Options.FocusCycles;
+        Rest.Value = App.Options.FocusRest;
         if (Timer.Active)
         {
             Minutes.Value = Timer.WorkMinutes;

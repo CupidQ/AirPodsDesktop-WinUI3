@@ -97,4 +97,19 @@ public sealed partial class FocusPage
         ConfirmReview.Hide();
     }
     private void ResetStats_Click(object sender, RoutedEventArgs e) => Timer.ResetTotals();
+
+    private void SavePlan_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            App.SaveOptions(App.Options with
+            {
+                FocusWork = Work,
+                FocusCycles = Cycles.Value >= 1 ? (int)Cycles.Value : 1,
+                FocusRest = Rest.Value >= 0 ? (int)Rest.Value : 5
+            });
+            PlanStatus.Text = "已记住时长、轮数和休息时间，不保存任务名。";
+        }
+        catch { PlanStatus.Text = "无法保存，请检查设置目录的权限。"; }
+    }
 }

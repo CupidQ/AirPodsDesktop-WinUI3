@@ -40,6 +40,8 @@
                 <TextBlock Text="系统挂起或超过 10 秒无响应后自动暂停。退出应用将结束计时。" Style="{StaticResource SecondaryTextStyle}"/>
                 <TextBlock x:Name="Estimate" FontWeight="SemiBold"/>
                 <TextBox x:Name="GoalName" Header="本轮任务（选填，仅留在本次回顾）" MaxLength="48"/>
+                <Button Content="设为默认计划" Click="SavePlan_Click"/>
+                <TextBlock x:Name="PlanStatus" Style="{StaticResource SecondaryTextStyle}"/>
             <!-- plan -->
             </StackPanel>
             <TextBlock x:Name="Total" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}"/>

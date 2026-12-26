@@ -35,6 +35,9 @@ internal sealed record DesktopPreferences
     public bool InvertEars { get; init; }
     public bool VerticalTiles { get; init; }
     public bool NoImbalance { get; init; }
+    public int FocusWork { get; init; } = 25;
+    public int FocusCycles { get; init; } = 1;
+    public int FocusRest { get; init; } = 5;
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;
