@@ -23,5 +23,16 @@ internal static class ArtworkTests
             Equal(new SleeveTint(12, 125, 240), SleeveTint.FromPixels([240, 125, 12, 255, 0, 0, 0, 255, 255, 255]));
             Equal(new SleeveTint(125, 0, 125), SleeveTint.FromPixels([250, 0, 0, 255, 0, 0, 250, 255]));
         });
+        check("Scaled image plans cannot round beyond either source or the edge ceiling", () =>
+        {
+            var rng = new Random(842);
+            for (int i = 0; i < 1024; i++)
+            {
+                uint width = (uint)rng.Next(1, 50000), height = (uint)rng.Next(1, 50000);
+                var size = CoverPlan.For(width, height, rng.NextDouble() * 3000);
+                Equal(true, size.Width > 0 && size.Width <= width && size.Width <= CoverPlan.MaxEdge);
+                Equal(true, size.Height > 0 && size.Height <= height && size.Height <= CoverPlan.MaxEdge);
+            }
+        });
     }
 }
