@@ -99,22 +99,25 @@ internal sealed partial class PlaybackService
         }
     }
 
+    private int _noticeId;
     public event Action<string>? Notice;
 
     public async Task SendAsync(PlayerCommand command)
     {
+        int id = ++_noticeId;
         InvalidateAutomatic();
         try
         {
             var session = await CurrentAsync();
+            if (id != _noticeId) return;
             if (session == null) { Notice?.Invoke("请先在支持系统媒体控制的应用中播放。"); return; }
             var result = await _commands.RunAsync(session, () => new Player(session).SendAsync(command));
-            Notice?.Invoke(MediaCommandGate.Describe(result));
+            if (id == _noticeId) Notice?.Invoke(MediaCommandGate.Describe(result));
         }
         catch (Exception error)
         {
             Log.Warning(error, "Playback failed");
-            Notice?.Invoke(MediaCommandGate.Describe(MediaResult.Unavailable));
+            if (id == _noticeId) Notice?.Invoke(MediaCommandGate.Describe(MediaResult.Unavailable));
         }
     }
 

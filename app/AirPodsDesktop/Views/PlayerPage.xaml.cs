@@ -12,6 +12,7 @@ public sealed partial class PlayerPage : Page
 {
     private int _revision;
     private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
+    private const string PendingCommand = "正在等待播放器响应…";
     private int _commandId;
     private bool _busy;
     private bool? _playing;
@@ -52,7 +53,8 @@ public sealed partial class PlayerPage : Page
         catch { Message.Text = "会话已关闭，请刷新。"; }
         Working.IsIndeterminate = _busy && MotionFx.Enabled;
         Working.Visibility = _busy ? Visibility.Visible : Visibility.Collapsed;
-        if (_busy) Message.Text = "正在等待播放器响应…";
+        if (_busy) Message.Text = PendingCommand;
+        else if (Message.Text == PendingCommand) Message.Text = "";
         var controls = _busy ? null : info?.Controls;
         var playing = info?.PlaybackStatus == Status.Playing;
         PlaybackState.Text = info?.PlaybackStatus switch
