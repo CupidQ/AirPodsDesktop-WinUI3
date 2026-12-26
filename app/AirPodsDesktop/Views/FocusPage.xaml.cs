@@ -137,7 +137,30 @@ public sealed partial class FocusPage : Page
 
     private bool ReadPlan(out FocusPlan plan) => FocusPlan.TryRead(Minutes.Value, Cycles.Value, Rest.Value, out plan);
     private int Work => ReadPlan(out var plan) ? plan.Work : 0;
-    private void Minutes_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args) { if (IsLoaded) Update(); }
+    private bool _applying;
+    private void ApplyPlan(FocusPlan plan)
+    {
+        _applying = true;
+        try { (Minutes.Value, Cycles.Value, Rest.Value) = (plan.Work, plan.Rounds, plan.Rest); }
+        finally { _applying = false; }
+        if (IsLoaded)
+        {
+            RefreshPlan();
+            MotionFx.Arrive(Estimate, y: 4);
+        }
+    }
+
+    private void Minutes_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args)
+    {
+        if (IsLoaded && !_applying) RefreshPlan();
+    }
+
+    private void RefreshPlan()
+    {
+        PlanStatus.Visibility = Visibility.Collapsed;
+        if (!Timer.Active && Timer.Duration > 0) Timer.Stop();
+        else Update();
+    }
     private void Extend_Click(object sender, RoutedEventArgs e)
     {
         if (Timer.Duration <= 175 * 60_000) Timer.Adjust(5);
@@ -151,10 +174,10 @@ public sealed partial class FocusPage : Page
     private void Preset_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!IsLoaded || Timer.Active || sender is not ComboBox { SelectedIndex: >= 0 } box) return;
-        (Minutes.Value, Cycles.Value, Rest.Value) = box.SelectedIndex switch
+        ApplyPlan(box.SelectedIndex switch
         {
-            0 => (15d, 1d, 0d), 1 => (25d, 4d, 5d), _ => (50d, 2d, 10d)
-        };
+            0 => new(15, 1, 0), 1 => new(25, 4, 5), _ => new FocusPlan(50, 2, 10)
+        });
         box.SelectedIndex = -1;
     }
 

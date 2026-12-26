@@ -117,10 +117,8 @@ public sealed partial class FocusPage
 
     private void Reload_Click(object sender, RoutedEventArgs e)
     {
+        ApplyPlan(new(App.Options.FocusWork, App.Options.FocusCycles, App.Options.FocusRest));
         PlanStatus.Visibility = Visibility.Visible;
-        Minutes.Value = App.Options.FocusWork;
-        Cycles.Value = App.Options.FocusCycles;
-        Rest.Value = App.Options.FocusRest;
         PlanStatus.Text = "已恢复默认计划";
     }
 }
