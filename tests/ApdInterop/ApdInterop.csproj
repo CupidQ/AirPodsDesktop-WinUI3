@@ -19,6 +19,7 @@
     <Compile Include="../../app/AirPodsDesktop/Services/CoverPlan.cs" Link="CoverPlan.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/SleeveTint.cs" Link="SleeveTint.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/BookmarkBook.cs" Link="BookmarkBook.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/ChapterLayout.cs" Link="ChapterLayout.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../app/AirPodsDesktop/Services/Native.cs" Link="Native.cs" />
