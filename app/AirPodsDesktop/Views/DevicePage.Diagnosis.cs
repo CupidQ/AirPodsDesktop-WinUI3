@@ -12,6 +12,8 @@ public sealed partial class DevicePage
     private void CheckBroadcasts_Click(object sender, RoutedEventArgs e)
     {
         if (!App.Core.IsScannerRunning) return;
+        if (_sampleTimer?.IsEnabled == true) { ClearDiagnosis(); return; }
+        CheckBroadcasts.Content = "结束检查并清除";
         Native.apd_sample_broadcasts(1);
         Diagnosis.Visibility = Visibility.Visible;
         if (_sampleTimer == null)
@@ -29,6 +31,7 @@ public sealed partial class DevicePage
         ShowDiagnosis(data);
         if (data.Finished)
         {
+            CheckBroadcasts.Content = "重新检查 30 秒";
             Native.apd_sample_broadcasts(0);
             _sampleTimer?.Stop();
         }
@@ -40,5 +43,15 @@ public sealed partial class DevicePage
         if (SampleCounts.Text != sample.Counts) SampleCounts.Text = sample.Counts;
         CheckProgress.Value = sample.Elapsed;
         ElapsedCheck.Text = sample.Finished ? "30 秒检查完成" : $"正在接收   ·   还剩 {30 - sample.Elapsed} 秒";
+    }
+
+    private void ClearDiagnosis()
+    {
+        if (Diagnosis.Visibility != Visibility.Visible) return;
+        _sampleTimer?.Stop();
+        Native.apd_sample_broadcasts(0);
+        Diagnosis.Visibility = Visibility.Collapsed;
+        Finding.Text = SampleCounts.Text = ElapsedCheck.Text = "";
+        CheckBroadcasts.Content = "检查 30 秒广播";
     }
 }
