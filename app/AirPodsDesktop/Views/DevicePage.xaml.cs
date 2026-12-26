@@ -278,6 +278,12 @@ public sealed partial class DevicePage : Page
     private void ShowTransition()
     {
         if (App.Core.TransitionText is not { } message) return;
+        if (!App.Core.IsScannerRunning)
+        {
+            _waitTimer.Stop();
+            ClearDiagnosis();
+            if (_sourceTimer?.IsEnabled == true) EndSearch();
+        }
         ScanPanel.Header = message;
         StartScanButton.IsEnabled = !App.Core.ScanWanted;
         StopScanButton.IsEnabled = App.Core.ScanWanted;

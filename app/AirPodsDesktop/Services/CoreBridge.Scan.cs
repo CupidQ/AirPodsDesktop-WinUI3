@@ -42,12 +42,15 @@ public sealed unsafe partial class CoreBridge
 
     public void StopScanner()
     {
+        if (!_started) return;
         if (!_scan.RequestStop()) { ScanTransition?.Invoke(); return; }
+        SelectSource(false);
+        App.Playback.Reset();
         ScanTransition?.Invoke();
         var id = _scan.Serial;
         var result = Native.apd_stop_scanner();
         Log.Information("stop_scanner → {Result}", result);
-        if (_started) FinishIfMissing(id, result == 0 ? 0 : -4);
+        FinishIfMissing(id, result == 0 ? 0 : -4);
     }
 
     private void FinishIfMissing(int serial, int error, bool starting = false)
