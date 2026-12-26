@@ -21,6 +21,7 @@ public sealed partial class PlayerPage : Page
     public PlayerPage()
     {
         InitializeComponent();
+        SetTint(SleeveTint.Sunset);
         PresentSource(false);
         Artist.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) =>
             Artist.Visibility = string.IsNullOrWhiteSpace(Artist.Text) ? Visibility.Collapsed : Visibility.Visible);

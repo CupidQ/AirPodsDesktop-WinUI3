@@ -48,4 +48,11 @@ public sealed partial class PlayerPage
         Position.Visibility = hasTimeline ? Visibility.Visible : Visibility.Collapsed;
         if (!Position.IsEnabled && !_busy) _seeking = false;
     }
+
+    private void SetTint(SleeveTint tint)
+    {
+        StageTint.Visibility = MotionFx.HighContrast ? Visibility.Collapsed : Visibility.Visible;
+        TintColor.Color = Windows.UI.Color.FromArgb(31, tint.Red, tint.Green, tint.Blue);
+        TintEnd.Color = Windows.UI.Color.FromArgb(0, tint.Red, tint.Green, tint.Blue);
+    }
 }

@@ -34,8 +34,17 @@
             </Grid>
             <TextBlock x:Name="SourceScope" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}"
                        Margin="0,-6,0,0" AutomationProperties.LiveSetting="Polite"/>
-            <Border Style="{StaticResource SurfaceStyle}" Padding="24" CornerRadius="20">
-                <Grid x:Name="Stage" RowSpacing="18" ColumnSpacing="28" SizeChanged="Stage_SizeChanged">
+            <Border Style="{StaticResource SurfaceStyle}" Padding="0" CornerRadius="20">
+                <Grid CornerRadius="19">
+                    <Border x:Name="StageTint" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.75">
+                                <GradientStop x:Name="TintColor" Color="#20D32F67" Offset="0"/>
+                                <GradientStop x:Name="TintEnd" Color="#00D32F67" Offset="0.85"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                <Grid x:Name="Stage" Margin="24" RowSpacing="18" ColumnSpacing="28" SizeChanged="Stage_SizeChanged">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
@@ -120,6 +129,7 @@
                             </StackPanel>
                         </StackPanel>
                     </StackPanel>
+                </Grid>
                 </Grid>
             </Border>
             <ProgressBar x:Name="Working" IsIndeterminate="False" Visibility="Collapsed" AutomationProperties.Name="等待播放器确认"/>
