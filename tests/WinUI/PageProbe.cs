@@ -226,6 +226,21 @@ namespace AirPodsDesktop
                 MiniCells.Visibility == Visibility.Visible || MiniClock.Text.Length == 0)
                 throw new InvalidOperationException("Mini focus view not ready");
             await RenderPreview("mini-focus");
+            App.Playback.PreviewFixture = new(new("日落之后", "示例艺人"),
+                new(default, TimeSpan.FromSeconds(240), TimeSpan.FromSeconds(120), default, TimeSpan.FromSeconds(240), 1),
+                "正在播放", true);
+            CycleMini();
+            await Task.Delay(300);
+            if (MiniMediaTab.IsChecked != true || MiniMediaFrame.Visibility != Visibility.Visible ||
+                MiniSeekControls.Visibility != Visibility.Visible || MiniPosition.Value != 50 ||
+                MiniTitle.Text != "日落之后" || MiniMediaTime.Text != "2:00 / 4:00")
+                throw new InvalidOperationException("Mini player or clock incorrect");
+            await RenderPreview("mini-player");
+            HideMedia();
+            if (MiniTitle.Text != "媒体信息已隐藏" || MiniMediaTime.Text.Length != 0 ||
+                MiniPosition.Visibility == Visibility.Visible) throw new InvalidOperationException("Mini privacy not applied");
+            ApplyMediaVisibility(false);
+            App.Playback.PreviewFixture = null;
             MiniView_Click(MiniPowerTab, new RoutedEventArgs());
             await Task.Delay(240);
         }
