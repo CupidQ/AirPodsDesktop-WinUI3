@@ -34,6 +34,7 @@ public sealed partial class MainWindow
             1 => new Thickness(8, 2, 8, 2), 2 => new Thickness(16, 14, 16, 14), _ => new Thickness(12, 8, 12, 8)
         };
         UpdateTracks(RootGrid.ActualWidth);
+        ScanToggle.Visibility = p.HideScan ? Visibility.Collapsed : Visibility.Visible;
         // Apply more
     }
 
