@@ -19,6 +19,7 @@ public sealed partial class MainWindow
     private async Task SetSleepAsync(int minutes, bool follow = false)
     {
         int revision = ++_sleepGeneration;
+        var previous = _sleep;
         _sleep = null;
         _sleepPending = minutes > 0 && !follow;
         UpdateSleepControls();
@@ -27,7 +28,11 @@ public sealed partial class MainWindow
         if (revision != _sleepGeneration || _exiting) return;
         _sleepPending = false;
         if (!follow && target == null)
-            ShowSettingsError("请先开始播放，或在自定义定时中选择跟随系统播放源。");
+        {
+            if (previous?.Deadline > Environment.TickCount64) _sleep = previous;
+            ShowSettingsError(_sleep != null ? "无法锁定当前播放源。已保留原定时。" :
+                "请先开始播放，或在自定义定时中选择跟随系统播放源。");
+        }
         else _sleep = SleepPlan.Start(minutes, Environment.TickCount64, target);
         UpdateSleepControls();
     }
