@@ -19,6 +19,10 @@
                     <!-- timer -->
                 </StackPanel>
             </Border>
+            <StackPanel x:Name="Plan" Spacing="12">
+                <NumberBox x:Name="Minutes" Header="每轮专注（分钟）" Minimum="1" Maximum="180" Value="25" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed" />
+                <!-- plan -->
+            </StackPanel>
             <!-- sections -->
         </StackPanel>
     </ScrollViewer>

@@ -17,14 +17,15 @@ public sealed partial class FocusPage : Page
 
     private void Launch_Click(object sender, RoutedEventArgs e)
     {
-        if (Studio.Catalog.Enabled("focus")) Timer.Start(25, Environment.TickCount64);
+        if (Studio.Catalog.Enabled("focus")) Timer.Start(Work, Environment.TickCount64);
     }
 
     private void Update()
     {
         Phase.Text = Timer.Active ? "正在专注" : Timer.Duration > 0 ? "专注完成" : "准备好了";
-        Time.Text = Timer.Duration > 0 ? Timer.Clock : "25:00";
+        Time.Text = Timer.Duration > 0 ? Timer.Clock : $"{Work:00}:00";
         Launch.IsEnabled = !Timer.Active;
+        foreach (var field in Plan.Children.OfType<Control>()) field.IsEnabled = !Timer.Active;
         Ring.Value = Timer.Duration == 0 ? 0 : (Timer.Duration - Timer.Left) * 100d / Timer.Duration;
         Finish.IsEnabled = Hold.IsEnabled = Timer.Active;
         Hold.Content = Timer.Paused ? "继续" : "暂停";
@@ -34,4 +35,7 @@ public sealed partial class FocusPage : Page
     private void Hold_Click(object sender, RoutedEventArgs e) => Timer.Pause(Environment.TickCount64);
 
     private void Finish_Click(object sender, RoutedEventArgs e) => Timer.Stop();
+
+    private int Work => Minutes.Value >= 1 ? (int)Minutes.Value : 25;
+    private void Minutes_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args) { if (IsLoaded) Update(); }
 }
