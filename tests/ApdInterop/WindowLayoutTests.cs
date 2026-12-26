@@ -43,5 +43,23 @@ internal static class WindowLayoutTests
             Equal(false, new WindowRect(1190, 200, 660, 520).TitleVisible(area));
             Equal(true, new WindowRect(730, 80, 660, 700).TitleVisible(area));
         });
+        check("All placements stay inside portrait, landscape and offset work areas", () =>
+        {
+            var original = new WindowRect(2134, -1400, 1326, 800);
+            foreach (var area in new WindowRect[] { new(-1824, -1080, 1824, 1032), new(0, 1200, 720, 1280), new(80, 0, 4095, 2160) })
+            foreach (string mode in new[] { "Left", "Right", "Center", "Sidebar" })
+            foreach (double scale in new[] { 1, 1.25, 1.5, 2.5, 4 })
+            {
+                var next = original.Arrange(area, mode, scale);
+                Equal(next, next.Inside(area));
+                Equal(true, next.TitleVisible(area));
+                foreach (string anchor in new[] { "LT", "RT", "LB", "RB" })
+                {
+                    var docked = original.Dock(area, anchor, scale);
+                    Equal(docked, docked.Inside(area));
+                    Equal(docked, docked.Dock(area, anchor, scale));
+                }
+            }
+        });
     }
 }
