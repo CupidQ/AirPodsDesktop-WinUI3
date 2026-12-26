@@ -143,6 +143,11 @@ namespace AirPodsDesktop
                     if (page is Views.BatteryPage) await RenderPreview("preferences");
                     if (page is Views.StudioPage tools) tools.ProbeLibrary();
                     if (page is Views.ComponentsPage modules) await modules.ProbeComponents();
+                    if (page is Views.StylePage themes)
+                    {
+                        await themes.ProbeThemeTrial();
+                        Note("APD_UI theme_trial");
+                    }
                     if (page is Views.StylePage style) await style.ProbeRecovery();
                     if (page is Views.StylePage custom) await custom.ProbeStyle();
                     if (page is Views.StylePage) Note("APD_UI composition_batch_and_interrupt");
@@ -499,6 +504,25 @@ namespace AirPodsDesktop.Views
 {
     public sealed partial class StylePage
     {
+        internal async Task ProbeThemeTrial()
+        {
+            if (MotionFx.HighContrast) return;
+            var saved = App.Core.GetTheme();
+            var pending = saved == "dark" ? "light" : "dark";
+            var choice = _themes.Single(x => (string)x.Button.Tag == pending);
+            PreviewTheme_Click(choice.Button, new RoutedEventArgs());
+            await Task.Delay(320);
+            if (App.Core.GetTheme() != saved || _trial.Pending != pending ||
+                (pending == "dark") != (ActualTheme == ElementTheme.Dark) ||
+                ThemeActions.Visibility != Visibility.Visible || !KeepTheme.IsEnabled)
+                throw new InvalidOperationException("Theme trial was not temporary");
+            CancelThemePreview();
+            await Task.Delay(210);
+            if (_trial.Active || _trialTimer?.IsEnabled == true || App.Core.GetTheme() != saved ||
+                ThemeActions.Visibility == Visibility.Visible)
+                throw new InvalidOperationException("Theme preview remained active");
+        }
+
         internal async Task ProbeStyle()
         {
             Presets.IsExpanded = true;
