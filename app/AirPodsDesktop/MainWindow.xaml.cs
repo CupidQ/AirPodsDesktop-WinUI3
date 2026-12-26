@@ -36,6 +36,9 @@ public sealed partial class MainWindow : Window
                 ContentFrame.Content is PlayerPage page)
                 page.SetPlayerVisible(AppWindow.IsVisible && !_restoreSize.HasValue &&
                     AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized });
+            if ((args.DidSizeChange || args.DidPresenterChange) &&
+                AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } &&
+                NowPlayingPanel.IsOpen) NowPlayingPanel.Hide();
             if (args.DidVisibilityChange && !AppWindow.IsVisible && ContentFrame.Content is StylePage style)
                 style.CancelThemePreview();
             if (args.DidVisibilityChange && !AppWindow.IsVisible)

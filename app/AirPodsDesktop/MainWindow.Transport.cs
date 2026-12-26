@@ -120,7 +120,7 @@ public sealed partial class MainWindow
     private bool _readingMedia;
     private async Task RefreshMediaAsync()
     {
-        if (!App.Media.CanShow(App.Media.Version, _panelRevealed)) return;
+        if (!_mediaClock.IsEnabled || !App.Media.CanShow(App.Media.Version, _panelRevealed)) return;
         if (_readingMedia) return;
         _readingMedia = true;
         int request = _panelVersion, privacy = App.Media.Version;

@@ -56,7 +56,7 @@ public sealed partial class MainWindow
             PlaybackProgress.Visibility = Visibility.Collapsed;
             _ = RefreshMediaAsync();
         }
-        if (_restoreSize.HasValue && _miniMode == 3 && App.Media.ShowByDefault)
+        if (MiniExposed && App.Media.ShowByDefault)
         {
             MiniTitle.Text = "正在切换…";
             MiniHeading.Text = "播放器";
