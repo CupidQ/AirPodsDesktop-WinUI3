@@ -365,6 +365,10 @@ try
     {
         Equal(true, Catalog.RunMetric("开盒后佩戴", At(0), At(1, open: true), At(8, 3)).Contains("未观察到佩戴"));
     });
+    Check("Dock event after an outage must not count", () =>
+    {
+        Equal(true, Catalog.RunMetric("摘下后归盒", At(0, 3), At(1), At(9, docked: true)).Contains("未收到双耳在盒标志"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
