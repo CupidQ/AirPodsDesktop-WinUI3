@@ -106,8 +106,10 @@ public sealed partial class StylePage
         if (Differences == null) return;
         if (SelectedProfile is not { } selected) { Differences.Text = ""; return; }
         var scoped = Scoped(selected);
-        var delta = AppearanceProfile.Capture(selected.Name, scoped).Differences(App.Options).ToArray();
-        Differences.Text = delta.Length == 0 ? "与当前布局一致" : $"{delta.Length} 处不同   ·   " + string.Join("、", delta);
+        var delta = StyleOption.All.Where(o => o.Read(scoped) != o.Read(App.Options))
+            .Select(o => $"{o.Title}   ·   {o.Label(App.Options)} → {o.Label(scoped)}").ToArray();
+        Differences.Text = delta.Length == 0 ? "与当前布局一致" : string.Join("\n", delta);
+        PreviewChanges.Header = $"预览更改  ·  {delta.Length} 项";
     }
     private void Scope_Click(object sender, RoutedEventArgs e) => PreviewLayout();
 
