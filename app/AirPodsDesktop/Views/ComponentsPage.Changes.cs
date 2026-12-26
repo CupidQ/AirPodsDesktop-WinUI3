@@ -30,7 +30,10 @@ public sealed partial class ComponentsPage
             _history.Saved(previous, operation);
             Redo.IsEnabled = _history.Redo != null;
             Undo.IsEnabled = _history.Undo != null;
-            Feedback.IsOpen = false;
+            int hidden = Catalog.Modules.Where(m => !m.Enabled).Sum(m => m.Pins);
+            Feedback.Severity = InfoBarSeverity.Success;
+            Feedback.Message = hidden == 0 ? "组件选择已保存。" : $"已保存，{hidden} 项收藏暂时隐藏。";
+            Feedback.IsOpen = true;
         }
         catch (Exception ex)
         {
@@ -75,6 +78,8 @@ public sealed partial class ComponentsPage
             warnings.Add("本次专注回顾和主题将清空，撤销设置无法恢复这些记录。");
         if (Stopping("commands"))
             warnings.Add("最近使用的命令将清空。");
+        var hidden = Catalog.Modules.Where(m => Stopping(m.Id)).Sum(m => m.Pins);
+        if (hidden > 0) warnings.Add($"将暂时隐藏 {hidden} 项收藏，启用后自动恢复。");
         return warnings;
     }
 }
