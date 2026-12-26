@@ -56,6 +56,13 @@
                     <Button Content="书签间距" Click="Range_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="查看章节目录" Click="Timeline_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="合并同秒书签" Click="Combine_Click" HorizontalAlignment="Stretch"/>
+                    <Button Content="清空临时笔记">
+                        <Button.Flyout>
+                            <Flyout x:Name="ClearNotes">
+                                <Button Content="确认清空本曲全部标记" Click="ForgetMarks_Click"/>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
                     <!-- actions -->
                 </StackPanel>
             </Expander>

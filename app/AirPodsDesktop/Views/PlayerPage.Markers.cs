@@ -189,4 +189,11 @@ public sealed partial class PlayerPage
         _marks.AddRange(merged);
         ShowMarks();
     }
+
+    private void ForgetMarks_Click(object sender, RoutedEventArgs e)
+    {
+        ClearNotes.Hide();
+        ResetMarks();
+        Tick();
+    }
 }
