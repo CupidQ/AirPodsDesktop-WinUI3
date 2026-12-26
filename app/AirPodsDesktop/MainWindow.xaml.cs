@@ -73,6 +73,7 @@ public sealed partial class MainWindow : Window
         App.Core.LowBattery += OnLowBattery;
         App.Core.Lost += (_, _) => OnStateUpdated(this, null);
         WireScanner();
+        App.Core.SettingsAvailabilityChanged += UpdateSettingsIssue;
         App.Playback.Notice += message =>
         {
             MediaError.Message = message;

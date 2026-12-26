@@ -42,7 +42,7 @@
             </Grid>
             <Button x:Name="SettingsIssue" Click="SettingsIssue_Click" Visibility="Collapsed"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="16,8">
-                <TextBlock TextWrapping="Wrap" Text="桌面设置暂时只读  ·  查看恢复选项" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock x:Name="SettingsIssueText" TextWrapping="Wrap" Text="桌面设置暂时只读  ·  查看恢复选项" AutomationProperties.LiveSetting="Polite"/>
             </Button>
         <Border x:Name="ScanProblem" Visibility="Collapsed" Padding="16,10" Background="{ThemeResource SurfaceBrush}">
             <Grid ColumnSpacing="10">

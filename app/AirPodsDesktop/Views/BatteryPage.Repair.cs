@@ -51,4 +51,16 @@ public sealed partial class BatteryPage
     }
 
     private void FileAvailability() => ShowDeviceFile(App.Core.SettingsIssue);
+
+    internal void OpenDeviceFile()
+    {
+        SelectArea(3);
+        DeviceSettings.IsExpanded = true;
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (!IsLoaded || _selected != 3) return;
+            CheckDeviceFile.Focus(FocusState.Keyboard);
+            DeviceSettings.StartBringIntoView();
+        });
+    }
 }

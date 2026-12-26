@@ -11,8 +11,7 @@ public sealed partial class MainWindow
     private int? _material;
     private void ApplyAppearance()
     {
-        SettingsIssue.Visibility = App.Preferences.Status == Services.PreferenceStore.State.Ready
-            ? Visibility.Collapsed : Visibility.Visible;
+        UpdateSettingsIssue();
         var p = App.Options;
         var limits = (!Studio.Catalog.Enabled("motion") || p.Motion == 2, p.Travel == 2, p.FadeLevel == 2, p.NoPulse);
         if (limits != _motionLimits)
@@ -111,5 +110,27 @@ public sealed partial class MainWindow
 
     }
 
-    private void SettingsIssue_Click(object sender, RoutedEventArgs e) => SelectPage("Style");
+    private void UpdateSettingsIssue()
+    {
+        var issue = App.Core.SettingsIssue;
+        bool desktop = App.Preferences.Status != Services.PreferenceStore.State.Ready;
+        SettingsIssue.Visibility = issue != 0 || desktop ? Visibility.Visible : Visibility.Collapsed;
+        SettingsIssueText.Text = issue == 0 ? "桌面设置暂时只读  ·  查看恢复选项" :
+            Services.CoreSettings.Message(issue) + "  查看设备设置";
+    }
+
+    private void SettingsIssue_Click(object sender, RoutedEventArgs e)
+    {
+        if (App.Core.SettingsIssue != 0) ReviewDeviceFile();
+        else SelectPage("Style");
+    }
+
+    internal void ReviewDeviceFile()
+    {
+        ShowPreferences(3);
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (ContentFrame.Content is Views.BatteryPage page) page.OpenDeviceFile();
+        });
+    }
 }
