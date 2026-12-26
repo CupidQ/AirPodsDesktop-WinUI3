@@ -6,6 +6,12 @@
             <TextBlock Text="个性化" Style="{StaticResource PageHeadingStyle}" />
             <TextBox x:Name="FindOption" PlaceholderText="查找设置，如云母、封面、切换" TextChanged="FindOption_Changed"
                      AutomationProperties.Name="搜索个性化选项"/>
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <CheckBox x:Name="ModifiedOnly" Content="只看已修改" Click="ChangeFilter_Click"/>
+                <TextBlock Grid.Column="1" x:Name="MatchCount" Style="{StaticResource SecondaryTextStyle}"
+                           VerticalAlignment="Center" HorizontalAlignment="Right" AutomationProperties.LiveSetting="Polite"/>
+            </Grid>
             <InfoBar x:Name="Problem" Severity="Error" />
             <Expander x:Name="Recovery" Header="本地设置与恢复" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="10">

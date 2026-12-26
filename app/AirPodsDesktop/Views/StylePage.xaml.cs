@@ -23,7 +23,10 @@ public sealed partial class StylePage : Page
         ShowMotionStatus();
         MotionControls.Children.Clear();
         var terms = FindOption.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        foreach (var group in StyleOption.All.Where(o => o.Matches(terms)).GroupBy(o => o.Section))
+        var matches = StyleOption.All.Where(o => o.Matches(terms) &&
+            (ModifiedOnly.IsChecked != true || o.Modified(p))).ToArray();
+        MatchCount.Text = matches.Length == 0 ? "没有匹配项" : $"{matches.Length} 项设置";
+        foreach (var group in matches.GroupBy(o => o.Section))
         {
             if (group.Key == "动画") _panel = MotionControls;
             else Group(group.Key);
@@ -108,4 +111,6 @@ public sealed partial class StylePage : Page
     {
         if (IsLoaded) Build();
     }
+
+    private void ChangeFilter_Click(object sender, RoutedEventArgs args) => Build();
 }
