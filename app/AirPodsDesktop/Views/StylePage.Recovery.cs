@@ -24,7 +24,11 @@ public sealed partial class StylePage
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot, Title = title,
-            Content = new TextBlock { Text = details, TextWrapping = TextWrapping.Wrap },
+            Content = new ScrollViewer
+            {
+                MaxHeight = 320,
+                Content = new TextBlock { Text = details, TextWrapping = TextWrapping.Wrap }
+            },
             PrimaryButtonText = "继续", CloseButtonText = "取消", DefaultButton = ContentDialogButton.Close
         };
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
@@ -52,9 +56,15 @@ public sealed partial class StylePage
         catch (Exception ex) { SettingsStatus.Text = ex.Message; }
     }
 
-    private static string Summary(DesktopPreferences value) =>
-        $"含 {value.Profiles.Length} 套布局、{value.PinnedTools.Length} 项收藏，停用 {value.DisabledModules.Length} 个组件。" +
-        "将替换当前桌面设置，包括隐私、播放和提醒。停用专注或回顾会结束计时或清空记录。";
+    private static string Summary(DesktopPreferences value)
+    {
+        var changes = Studio.Catalog.Modules.Select(m => Studio.ModulePolicy.Describe(m.Id, m.Name,
+            App.Options.DisabledModules, value.DisabledModules)).Where(line => line != null);
+        string media = value.ConcealTracks ? "隐藏曲目" : "允许显示曲目";
+        string cover = value.NoCovers ? "关闭封面" : "允许加载封面";
+        return $"含 {value.Profiles.Length} 套布局、{value.PinnedTools.Length} 项收藏。{media}，{cover}。\n" +
+            "将替换当前桌面设置。关闭专注或回顾会结束计时或清空回顾。\n\n" + string.Join("\n", changes);
+    }
 
     private async void RepairSettings_Click(object sender, RoutedEventArgs e)
     {
