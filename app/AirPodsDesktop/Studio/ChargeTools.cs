@@ -13,5 +13,6 @@ internal static partial class Catalog
         yield return new(group, "充电中断", "找出未满电且仍在盒内时停止充电的时刻", () => Measure(rows => Readings.ChargeEvents(rows,(a,b)=>a.Charging && !b.Charging && b.Docked && b.Known && b.Weak<100)));
         yield return new(group, "接触波动", "识别在盒状态下充电标志反复切换", () => Measure(rows => {var n=Readings.Pairs(rows).Count(p=>p.A.Docked && p.B.Docked && p.A.Charge!=p.B.Charge);return $"充电组合切换 {n} 次 · "+(n>=4?"建议检查耳机是否放稳。此现象也可能来自电量管理。":"暂未观察到频繁切换");}));
         yield return new(group, "归盒启动延迟", "从双耳放回到第一次充电信号的间隔", () => Measure(rows => {var p=Readings.Pairs(rows).LastOrDefault(p=>!p.A.Docked && p.B.Docked);if(p.B.Device==null)return "未观察到双耳归盒";var r=rows.Where(r=>r.At>=p.B.At).TakeWhile(r=>r.Docked).FirstOrDefault(r=>r.Charging);return r.Device==null?"归盒后未报告充电，满电时可能正常":$"归盒后约 {(r.At-p.B.At).TotalSeconds:0} 秒开始补电";}));
+        yield return new(group, "充电盒外部供电", "汇总充电盒本身的充电时段", () => Measure(rows => Readings.Durations(rows,r=>r.Power?"盒正在充电":"盒未报告充电")));
     }
 }
