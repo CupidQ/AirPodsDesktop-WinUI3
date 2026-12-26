@@ -173,4 +173,11 @@ public sealed partial class PlayerPage
         var end = _marks.Where(x=>x.At > m.At).MinBy(x=>x.At)?.At ?? _length;
         NoteStatus.Text = $"至下一标记或片尾还剩 {Stamp(end-m.At)}";
     }
+
+    private void Timeline_Click(object sender, RoutedEventArgs e)
+    {
+        var sorted = _marks.OrderBy(m=>m.At).ToArray();
+        NoteStatus.Text = string.Join(Environment.NewLine, sorted.Select((m,i)=>
+            $"{i+1}. {m}   ·   {Stamp((i+1<sorted.Length?sorted[i+1].At:_length)-m.At)}"));
+    }
 }
