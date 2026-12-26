@@ -60,7 +60,12 @@ public sealed partial class MainWindow : Window
                 _miniMedia.Clear();
                 _miniVersion++;
                 if (_miniExposed) _ = RefreshMiniAsync();
-                else { MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = ""; MiniPosition.Visibility = Visibility.Collapsed; }
+                else
+                {
+                    MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = "";
+                    ToolTipService.SetToolTip(MiniMediaTime, null);
+                    MiniPosition.Visibility = MiniSeekControls.Visibility = Visibility.Collapsed;
+                }
             }
         };
         _mediaClock.Tick += async (_, _) => await RefreshMediaAsync();

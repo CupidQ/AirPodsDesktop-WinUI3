@@ -28,7 +28,8 @@ public sealed partial class MainWindow
         if (!media.ShowByDefault)
         {
             _panelVersion++;
-            MediaTitle.Text = MediaArtist.Text = TimeCode.Text = "";
+            MediaTitle.Text = MediaArtist.Text = TimeCode.Text = PanelState.Text = "";
+            ToolTipService.SetToolTip(PlaybackProgress, null);
             PlaybackProgress.Visibility = Visibility.Collapsed;
         }
         if (NowPlayingPanel.IsOpen) NowPlayingPanel.Hide();

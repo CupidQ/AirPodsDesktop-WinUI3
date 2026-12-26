@@ -205,7 +205,7 @@ public sealed partial class MainWindow
     private int _miniVersion;
     private async Task RefreshMiniAsync()
     {
-        if (_miniBusy || !MiniExposed) return;
+        if (!MiniExposed) return;
         if (!App.Media.ShowByDefault)
         {
             MiniPosition.Visibility = Visibility.Collapsed;
@@ -218,6 +218,7 @@ public sealed partial class MainWindow
             MiniByline.Text = "仍可在下方控制播放";
             return;
         }
+        if (_miniBusy) return;
         _miniBusy = true;
         var revision = _miniVersion;
         int privacy = App.Media.Version;
