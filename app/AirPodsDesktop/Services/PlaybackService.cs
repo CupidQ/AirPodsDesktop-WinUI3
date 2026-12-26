@@ -20,12 +20,8 @@ internal sealed class PlaybackService
 
         private async Task<bool> SeekAsync(int seconds)
         {
-            var line = session.GetTimelineProperties();
-            if (line == null || line.MaxSeekTime <= line.MinSeekTime ||
-                !session.GetPlaybackInfo().Controls.IsPlaybackPositionEnabled) return false;
-            var position = line.StartTime + Progress().Position;
-            var target = Math.Clamp((position + TimeSpan.FromSeconds(seconds)).Ticks, line.MinSeekTime.Ticks, line.MaxSeekTime.Ticks);
-            return await session.TryChangePlaybackPositionAsync(target);
+            var target = WindowsTimeline.Read(session).SeekBy(TimeSpan.FromSeconds(seconds));
+            return target.HasValue && await session.TryChangePlaybackPositionAsync(target.Value);
         }
 
         public async Task<bool> SendAsync(PlayerCommand command) => command switch
