@@ -39,6 +39,11 @@ impl Sessions {
         }
     }
 
+    pub fn ordered(&self, process: impl FnOnce()) {
+        let _guard = self.state.lock();
+        process();
+    }
+
     pub fn stop(&self, id: u64, clear: impl FnOnce()) {
         let mut state = self.state.lock();
         if state.0 == id && state.1 != Phase::Stopped {
@@ -65,6 +70,7 @@ mod tests {
         scan.receive(first, || panic!("late packet"));
         let mut delivered = false;
         scan.receive(next, || delivered = true);
+        scan.ordered(|| assert!(delivered));
         assert!(delivered);
         scan.stop(next, || {});
         scan.stop(next, || panic!("duplicate stop"));

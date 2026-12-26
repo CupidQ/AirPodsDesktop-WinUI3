@@ -400,7 +400,11 @@ pub extern "C" fn apd_get_device_address() -> u64 {
 /// Request the core to poll lost-detection (call from a UI timer ~1 Hz).
 #[no_mangle]
 pub extern "C" fn apd_tick() {
-    app().manager.tick();
+    let ctx = app();
+    #[cfg(windows)]
+    ctx.sessions.ordered(|| ctx.manager.tick());
+    #[cfg(not(windows))]
+    ctx.manager.tick();
 }
 
 // ---------------------------------------------------------------------------
@@ -463,8 +467,14 @@ pub extern "C" fn apd_set_settings(settings: ApdSettings) -> i32 {
         s.show_popup_on_connect = settings.show_popup_on_connect != 0;
     });
     let s = store.get();
-    manager.set_rssi_min(s.rssi_min);
-    manager.set_bound_address(s.bound_device_address);
+    let apply = || {
+        manager.set_rssi_min(s.rssi_min);
+        manager.set_bound_address(s.bound_device_address);
+    };
+    #[cfg(windows)]
+    ctx.sessions.ordered(apply);
+    #[cfg(not(windows))]
+    apply();
     0
 }
 
