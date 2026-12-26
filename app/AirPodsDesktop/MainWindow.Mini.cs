@@ -299,5 +299,9 @@ public sealed partial class MainWindow
         MiniFocusTab.IsChecked = _miniMode == 2;
         MiniMediaTab.IsChecked = _miniMode == 3;
         MiniHideMedia.Visibility = Show(_miniMode == 3);
+        bool strip = _restoreSize.HasValue && _miniMode == 1;
+        MoreToggleMini.Visibility = Show(!strip);
+        ExitStrip.Visibility = NextStripMode.Visibility = Show(strip);
+        MoreToggleMini.Text = _restoreSize.HasValue ? "恢复主窗口    Ctrl+M" : "切换迷你窗口    Ctrl+M";
     }
 }

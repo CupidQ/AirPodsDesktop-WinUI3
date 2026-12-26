@@ -380,6 +380,8 @@
                         <Button.Flyout>
                             <MenuFlyout>
                                 <MenuFlyoutItem x:Name="MorePlaying" Text="正在播放" Click="NowPlaying_Click"/>
+                                <MenuFlyoutItem x:Name="ExitStrip" Text="恢复主窗口    Esc" Visibility="Collapsed" Click="Compact_Click" />
+                                <MenuFlyoutItem x:Name="NextStripMode" Text="返回电量速览" Visibility="Collapsed" Tag="0" Click="MiniView_Click"/>
                                 <MenuFlyoutItem x:Name="MorePrevious" Icon="Previous" Text="上一首" Tag="Previous" Click="Transport_Click"/>
                                 <MenuFlyoutItem x:Name="MoreNext" Icon="Next" Text="下一首" Tag="Next" Click="Transport_Click"/>
                                 <MenuFlyoutItem x:Name="MoreVolume" Icon="Volume" Text="系统音量" Click="MiniVolume_Click"/>
@@ -414,7 +416,7 @@
                                 </MenuFlyoutSubItem>
                                 <MenuFlyoutItem x:Name="CancelResume" Text="取消自动恢复" Visibility="Collapsed" Click="CancelResume_Click"/>
                                 <MenuFlyoutSeparator/>
-                                <MenuFlyoutItem Text="切换迷你窗口    Ctrl+M" Click="Compact_Click" />
+                                <MenuFlyoutItem x:Name="MoreToggleMini" Text="切换迷你窗口    Ctrl+M" Click="Compact_Click" />
                                 <MenuFlyoutSubItem Text="选择迷你视图">
                                     <MenuFlyoutItem Text="正在播放" Tag="3" Click="MiniView_Click"/>
                                     <MenuFlyoutItem x:Name="MoreMiniFocus" Text="专注倒计时" Tag="2" Click="MiniView_Click"/>

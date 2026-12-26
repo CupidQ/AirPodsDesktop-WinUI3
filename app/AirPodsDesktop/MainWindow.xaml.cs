@@ -500,6 +500,7 @@ public sealed partial class MainWindow : Window
         if (_restoreSize is { } size)
         {
             _restoreSize = null;
+            SyncMiniTabs();
             HeaderMessages.MaxHeight = double.PositiveInfinity;
             _miniMedia.Clear();
             _miniVersion++;
