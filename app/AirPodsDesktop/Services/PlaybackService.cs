@@ -14,14 +14,8 @@ internal sealed class PlaybackService
         public bool Paused => session.GetPlaybackInfo()?.PlaybackStatus == Status.Paused;
         public (TimeSpan Position, TimeSpan Duration) Progress()
         {
-            var line = session.GetTimelineProperties();
-            if (line == null || line.EndTime <= line.StartTime) return default;
-            var elapsed = DateTimeOffset.UtcNow - line.LastUpdatedTime;
-            var position = line.Position - line.StartTime;
-            if (Playing && line.LastUpdatedTime != default && elapsed > TimeSpan.Zero)
-                position += elapsed * (session.GetPlaybackInfo().PlaybackRate ?? 1);
-            var length = line.EndTime - line.StartTime;
-            return (TimeSpan.FromTicks(Math.Clamp(position.Ticks, 0, length.Ticks)), length);
+            var line = WindowsTimeline.Read(session);
+            return (line.Position, line.Duration);
         }
 
         private async Task<bool> SeekAsync(int seconds)

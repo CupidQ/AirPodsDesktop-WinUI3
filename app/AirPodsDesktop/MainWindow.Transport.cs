@@ -106,7 +106,7 @@ public sealed partial class MainWindow
             MediaArtist.Text = info.Artist;
             PlaybackProgress.Visibility = duration > TimeSpan.Zero ? Visibility.Visible : Visibility.Collapsed;
             PlaybackProgress.Value = duration > TimeSpan.Zero ? 100 * position.TotalSeconds / duration.TotalSeconds : 0;
-            TimeCode.Text = duration == TimeSpan.Zero ? "" : $"{(int)position.TotalMinutes}:{position.Seconds:D2} / {(int)duration.TotalMinutes}:{duration.Seconds:D2}";
+            TimeCode.Text = duration == TimeSpan.Zero ? "" : $"{MediaTime.Format(position)} / {MediaTime.Format(duration)}";
         }
         finally { _readingMedia = false; }
     }
