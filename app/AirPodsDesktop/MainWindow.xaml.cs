@@ -294,30 +294,6 @@ public sealed partial class MainWindow : Window
             $"{info.ModelName}  左 {info.Left.Display}  右 {info.Right.Display}  盒 {info.Case.Display}");
     }
 
-    private DateTimeOffset _hideNotice;
-    private void Notify(string title, string detail, bool timerBoundary = false)
-    {
-        if (!Studio.Catalog.Enabled("notices")) return;
-        var reason = QuietReason();
-        if (reason != QuietHours.Reason.None && !(timerBoundary && reason == QuietHours.Reason.Focusing)) return;
-        if ((!AppWindow.IsVisible || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
-            && _tray.Notify(title, detail)) return;
-        BatteryNotice.Title = title;
-        BatteryNotice.Message = detail;
-        BatteryNotice.IsOpen = true;
-        _hideNotice = DateTimeOffset.Now.AddSeconds(8);
-    }
-
-    private void ExpireNotice()
-    {
-        if (!Studio.Catalog.Enabled("notices")) { BatteryNotice.IsOpen = false; return; }
-        if (_alerts.RestDue(App.Options.BreakReminder && App.Core.IsScannerRunning && _stripInfo?.IsAnyInEar == true, Environment.TickCount64))
-            Notify("休息一下", "已连续佩戴约一小时，可以摘下耳机休息片刻。");
-        RefreshMute();
-        if (BatteryNotice.IsOpen && (DateTimeOffset.Now >= _hideNotice ||
-            QuietReason() is QuietHours.Reason.Scheduled or QuietHours.Reason.Manual)) BatteryNotice.IsOpen = false;
-    }
-
     private void OnLidToggled(object? sender, bool opened)
     {
         Log.Information("Lid {State}", opened ? "opened" : "closed");
