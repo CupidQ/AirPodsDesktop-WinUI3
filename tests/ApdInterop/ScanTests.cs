@@ -207,5 +207,16 @@ internal static class ScanTests
             r.Cancel();
             Equal("", r.Describe(4001));
         });
+        check("Sleep past a deadline forgets the retry, unlike an explicit scheduled resume", () =>
+        {
+            var r = new ScanRetry();
+            r.Started(0);
+            r.Stopped(20, new(2), true, false);
+            Equal(false, r.TakeDue(903020));
+            Equal(false, r.Waiting);
+            var pause = new ScanPause();
+            pause.Schedule(0, 5);
+            Equal(true, pause.TakeDue(903020));
+        });
     }
 }

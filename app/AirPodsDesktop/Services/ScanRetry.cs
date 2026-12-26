@@ -50,6 +50,12 @@ internal sealed class ScanRetry
 
     public bool TakeDue(long now)
     {
+        // A sleep/resume gap should not silently act on an old decision.
+        if (_due is long deadline && now - deadline > 60_000)
+        {
+            Cancel();
+            return false;
+        }
         if (!_due.HasValue || now < _due.Value) return false;
         _due = null;
         _attempting = true;

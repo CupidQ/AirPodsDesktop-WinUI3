@@ -50,6 +50,7 @@ public sealed partial class MainWindow
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(CloseScanProblem, action);
             ToolTipService.SetToolTip(CloseScanProblem, action);
             if (!_retry.Waiting) ScanRepair.Content = App.Core.ScanStatus.SettingsPage != null ? "蓝牙设置" : "重试";
+            if (!_retry.Waiting && !_exiting) UpdateTrayTooltip(App.Core.GetState(), force: true);
         }
         var description = _retry.Describe(Environment.TickCount64);
         if (RetrySchedule.Text != description) RetrySchedule.Text = description;
@@ -61,6 +62,5 @@ public sealed partial class MainWindow
         if (!_retry.Waiting && !_retry.Exhausted) return;
         _retry.Cancel();
         ShowRetry();
-        if (!_exiting) UpdateTrayTooltip(App.Core.GetState(), force: true);
     }
 }
