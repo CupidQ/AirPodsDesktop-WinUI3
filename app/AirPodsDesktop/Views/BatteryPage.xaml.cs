@@ -24,6 +24,7 @@ public sealed partial class BatteryPage : Page
             App.Core.StateUpdated += OnState;
             App.Core.Lost += OnLost;
             App.Core.SettingsChanged += OnSettings;
+            App.Core.ScannerStatusChanged += ScanStateChanged;
             LoadSettings();
             Render(App.Core.GetState());
         };
@@ -32,10 +33,12 @@ public sealed partial class BatteryPage : Page
             App.Core.StateUpdated -= OnState;
             App.Core.Lost -= OnLost;
             App.Core.SettingsChanged -= OnSettings;
+            App.Core.ScannerStatusChanged -= ScanStateChanged;
         };
     }
 
     private void OnState(object? sender, DeviceInfo? info) => Render(info);
+    private void ScanStateChanged(object? sender, bool running) => Render(running ? App.Core.GetState() : null);
     private void OnLost(object? sender, EventArgs args) => Render(null);
     private void OnSettings(object? sender, AppSettings settings) => LoadSettings();
 
@@ -103,7 +106,8 @@ public sealed partial class BatteryPage : Page
         if (info == null)
         {
             _renderedBattery = null;
-            BatteryEmptyText.Text = App.Core.IsScannerRunning ? "等待耳机电量，试试打开充电盒。" : "扫描已暂停，仍可调整偏好。";
+            BatteryEmptyText.Text = App.Core.IsScannerRunning ? "等待耳机电量，试试打开充电盒。" :
+                App.Core.ScanStatus.Code != 0 ? App.Core.ScanStatus.Message : "扫描已暂停，仍可调整偏好。";
             return;
         }
         var battery = (info.Left.Percent, info.Left.IsCharging, info.Right.Percent, info.Right.IsCharging,
