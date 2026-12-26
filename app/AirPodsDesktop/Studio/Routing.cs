@@ -18,6 +18,7 @@ internal static partial class Catalog
         yield return new(group, "默认角色冲突", "检查媒体和通话的输入输出是否分别指向不同端点", () => Task.FromResult($"输出 {(Endpoint(true,false)==Endpoint(true,true)?"共用":"各自独立")} · 输入 {(Endpoint(false,false)==Endpoint(false,true)?"共用":"各自独立")}"));
         yield return new(group, "耳机播放路径", "按设备名寻找 AirPods 与 Beats 输出并标出当前默认设备", async () => {var list=(await AudioDevices(true)).Where(d=>IsHeadsetName(d.Name)).ToArray();return list.Length==0?"未匹配到名称。改名后的耳机请查看全部输出。":string.Join("\n",list.Select(d=>d.Name+(d.Id==Endpoint(true,false)?"  ·  默认播放":"  ·  非默认")));});
         yield return new(group, "立体声与免提", "按输出名称识别免提或双声道路径，提示音质变化线索", async () => {var current=await Route(true,false);return current+"\n"+(IsHandsFree(current)?"当前名称带有免提特征，使用蓝牙麦克风时音质可能降低。":"未发现明显免提标记，名称不能确认编码。");});
+        yield return new(group, "可替代麦克风", "列出非耳机且非免提名称的其他输入选项", async () => {var names=(await AudioDevices(false)).Where(d=>d.IsEnabled&&!IsHeadsetName(d.Name)&&!IsHandsFree(d.Name)).Select(x=>x.Name).ToArray();return names.Length==0?"没有匹配的替代输入":string.Join("\n",names);});
     }
 
     private static async Task<DeviceInformation[]> AudioDevices(bool output) =>
