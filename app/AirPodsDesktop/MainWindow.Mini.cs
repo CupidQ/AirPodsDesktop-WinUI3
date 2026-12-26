@@ -31,10 +31,7 @@ public sealed partial class MainWindow
         MiniPanel.Visibility = _miniMode == 1 ? Visibility.Collapsed : Visibility.Visible;
         MiniCells.Visibility = _miniMode == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (AppWindow.Presenter is OverlappedPresenter p) MiniPin.IsChecked = PinWindow.IsChecked = p.IsAlwaysOnTop;
-        var scale = RootGrid.XamlRoot.RasterizationScale;
-        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
-        var size = MiniLayout.For(_miniMode, App.Options, _customTitle).AtScale(scale, area.Width, area.Height);
-        AppWindow.ResizeClient(new SizeInt32(size.Width, size.Height));
+        ResizeMini();
         MiniReadings();
         if (!App.Options.StaticMini)
         {
@@ -253,5 +250,24 @@ public sealed partial class MainWindow
         if (_retry.Waiting) { CancelRetry(); MiniReadings(); return; }
         if (App.Core.IsScannerRunning || App.Core.ScanStatus.Code != 0) SelectPage("Device");
         else ToggleScanning();
+    }
+
+    private void MessageStack_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (!_restoreSize.HasValue || Math.Abs(e.NewSize.Height - e.PreviousSize.Height) < 1) return;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!_exiting && _restoreSize.HasValue) ResizeMini();
+        });
+    }
+
+    private void ResizeMini()
+    {
+        var scale = RootGrid.XamlRoot.RasterizationScale;
+        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var layout = MiniLayout.For(_miniMode, App.Options, _customTitle);
+        int space = (int)Math.Ceiling(Math.Min(MessageStack.ActualHeight, HeaderMessages.MaxHeight));
+        var size = (layout with { Height = layout.Height + space }).AtScale(scale, area.Width, area.Height);
+        AppWindow.ResizeClient(new SizeInt32(size.Width, size.Height));
     }
 }

@@ -44,7 +44,7 @@
             </Grid>
             <ScrollViewer x:Name="HeaderMessages" HorizontalContentAlignment="Stretch"
                           HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" VerticalScrollMode="Auto">
-                <StackPanel x:Name="MessageStack">
+                <StackPanel x:Name="MessageStack" SizeChanged="MessageStack_SizeChanged">
             <Button x:Name="SettingsIssue" Click="SettingsIssue_Click" Visibility="Collapsed"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="16,8">
                 <TextBlock x:Name="SettingsIssueText" TextWrapping="Wrap" Text="桌面设置暂时只读  ·  查看恢复选项" AutomationProperties.LiveSetting="Polite"/>
