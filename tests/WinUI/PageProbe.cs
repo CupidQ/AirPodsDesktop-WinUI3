@@ -40,6 +40,7 @@ namespace AirPodsDesktop
                 UpdateTrayTooltip(fake);
                 await Task.Delay(850);
                 await RenderPreview("device");
+                await home.ProbeBatteryCells(fake);
                 int writes = 0;
                 var output = new OutputVolume(request =>
                 {
@@ -137,6 +138,20 @@ namespace AirPodsDesktop.Views
     public sealed partial class DevicePage
     {
         internal void RenderSample(DeviceInfo item) => Render(item);
+
+        internal async Task ProbeBatteryCells(DeviceInfo sample)
+        {
+            await LeftTile.ProbeDetails();
+            Render(sample with { Left = new(-1, false, false) });
+            LeftTile.CheckReading("—", false);
+            Render(sample with { Left = new(0, false, true) });
+            LeftTile.CheckReading("0%", false);
+            Render(sample with { Left = new(100, true, false) });
+            LeftTile.CheckReading("100%", true);
+            LeftTile.Clear();
+            Render(null);
+            Render(sample);
+        }
 
         internal void CheckStopped()
         {
@@ -421,6 +436,27 @@ namespace AirPodsDesktop.Services
             if (Active.Count != 0 || Math.Abs(visual.Opacity - sample.Opacity) > .001 ||
                 System.Numerics.Vector3.Distance(visual.Scale, System.Numerics.Vector3.One) > .001f)
                 throw new InvalidOperationException("Interrupted animation left a stale visual");
+        }
+    }
+}
+
+namespace AirPodsDesktop.Views
+{
+    public sealed partial class BatteryCell
+    {
+        internal async Task ProbeDetails()
+        {
+            Open_Click(this, new RoutedEventArgs());
+            await Task.Delay(250);
+            if (_details == null || _readout?.Text.Contains("80%") != true)
+                throw new InvalidOperationException("Missing battery details");
+            _details.Hide();
+        }
+
+        internal void CheckReading(string level, bool charge)
+        {
+            if (Caption.Text != level || (Bolt.Visibility == Visibility.Visible) != charge)
+                throw new InvalidOperationException("Unexpected cell value");
         }
     }
 }
