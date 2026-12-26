@@ -36,7 +36,12 @@ public sealed partial class PlayerPage
             if (_manager == null)
             {
                 manager.SessionsChanged += SessionsChanged;
-                manager.CurrentSessionChanged += CurrentSessionChanged;
+                try { manager.CurrentSessionChanged += CurrentSessionChanged; }
+                catch
+                {
+                    manager.SessionsChanged -= SessionsChanged;
+                    throw;
+                }
                 _manager = manager;
             }
             var active = _sourceList.Reconcile(manager.GetSessions());
@@ -67,7 +72,9 @@ public sealed partial class PlayerPage
         }
         catch
         {
-            if (revision == _refreshId) Message.Text = "暂时无法获取系统播放器。请检查应用是否仍在运行，再刷新。";
+            if (revision != _refreshId) return;
+            ReleaseManager();
+            Message.Text = "暂时无法获取系统播放器。请检查应用是否仍在运行，再刷新。";
         }
     }
 
@@ -205,6 +212,16 @@ public sealed partial class PlayerPage
         Subscribe(null);
         Current = _systemSource = null;
         LastCover.Source = Cover.Source = null;
+        ReleaseManager();
+        _sourceList.Reconcile([]);
+        _descriptions.Clear();
+        Sources.ItemsSource = null;
+        FollowSystem.IsChecked = false;
+        ResetMarks();
+    }
+
+    private void ReleaseManager()
+    {
         if (_manager != null)
         {
             try { _manager.SessionsChanged -= SessionsChanged; }
@@ -213,10 +230,5 @@ public sealed partial class PlayerPage
             catch { /* No source remains to watch. */ }
             _manager = null;
         }
-        _sourceList.Reconcile([]);
-        _descriptions.Clear();
-        Sources.ItemsSource = null;
-        FollowSystem.IsChecked = false;
-        ResetMarks();
     }
 }
