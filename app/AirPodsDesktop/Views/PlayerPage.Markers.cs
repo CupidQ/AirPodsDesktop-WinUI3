@@ -90,4 +90,11 @@ public sealed partial class PlayerPage
         _removed = null;
         ShowMarks();
     }
+
+    private async void Earlier_Click(object sender, RoutedEventArgs e)
+    {
+        var point = _marks.Where(x=>x.At < _moment-TimeSpan.FromSeconds(1)).MaxBy(x=>x.At);
+        if (point != null) await GoToAsync(point.At);
+        else Message.Text = "前面没有标记";
+    }
 }
