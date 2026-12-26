@@ -317,10 +317,11 @@ public sealed partial class DevicePage : Page
             settings.BoundDeviceAddress != 0 ? "耳机地址可能已更换。解除锁定后重新打开充电盒。" :
             settings.RssiMin > -80 ? "当前只接收较强信号，可以调低门槛或靠近电脑。" :
             "请在 Windows 蓝牙设置中完成配对，再打开充电盒。附近有其他耳机时请先移开。";
+        FilterStatus.Text = settings.BoundDeviceAddress == 0 ? "当前接收所有匹配的广播" : "只接收已锁定的广播";
         UnbindDeviceButton.IsEnabled = settings.BoundDeviceAddress != 0;
         if (!BoundNotice.IsOpen && UnbindDeviceButton.IsEnabled) BringNotice(BoundNotice);
         SetNotice(BoundNotice, UnbindDeviceButton.IsEnabled);
-        BoundNotice.Title = $"只接收地址尾号 {settings.BoundDeviceAddress & 0xffff:X4} 的广播";
+        BoundNotice.Title = "已开启广播地址锁定";
         FilterText.Text = $"只接收 ≥ {settings.RssiMin} dBm 的广播。信号强度不能精确代表距离。";
         RangePreset.SelectedItem = RangePreset.Items.OfType<ComboBoxItem>()
             .FirstOrDefault(item => item.Tag?.ToString() == settings.RssiMin.ToString());
