@@ -44,9 +44,16 @@ public sealed partial class HistoryPage
         if (_points.Length == 0) return;
         var (low, high, unit) = Domain;
         TrendInfo.Text += $"  ·  最低 {_points.Min(p => p.Low)}{unit}  ·  最高 {_points.Max(p => p.High)}{unit}";
+        TrendInfo.Text += $"  ·  纵轴 {low} 至 {high}{unit}";
         var end = _rows[^1].At;
         var start = end.AddSeconds(-WindowSeconds);
         var brush = (Brush)Application.Current.Resources["BrandBrush"];
+        for (int index = 0; index <= 4; index++)
+        {
+            var y = 10 + index * 30;
+            TrendPlot.Children.Add(new Line { X1 = 8, X2 = width + 12, Y1 = y, Y2 = y,
+                Stroke = brush, Opacity = .16, StrokeThickness = 1 });
+        }
         foreach (var group in _points.GroupBy(b => b.Segment))
         {
             var line = new Polyline { Stroke = brush, StrokeThickness = 2, StrokeLineJoin = PenLineJoin.Round };
