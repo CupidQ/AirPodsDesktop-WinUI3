@@ -115,6 +115,7 @@ public sealed partial class MainWindow : Window
         {
             App.OptionsChanged -= ApplyAppearance;
             MotionFx.Disconnect();
+            RetryWindowClosed();
             _tickTimer?.Stop();
             App.Timer.Finished -= TimerFinished;
             App.Timer.Changed -= TimerChanged;

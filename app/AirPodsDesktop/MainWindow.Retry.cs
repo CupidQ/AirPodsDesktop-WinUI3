@@ -7,10 +7,17 @@ public sealed partial class MainWindow
 {
     private readonly ScanRetry _retry = new();
     private bool _retrying;
+    private void RetryWindowClosed()
+    {
+        _retry.Cancel();
+        _tray.WaitingToRetry = false;
+    }
+
 
     private void UpdateRetry(bool started)
     {
         var now = Environment.TickCount64;
+        if (_exiting) { RetryWindowClosed(); return; }
         if (started) _retry.Started(now);
         else _retry.Stopped(now, App.Core.ScanStatus, App.Options.RetryScanning && !_scanPause.Active,
             App.Core.LastStopRequested);
