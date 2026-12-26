@@ -37,6 +37,7 @@ public sealed partial class DevicePage
         Family.Visibility = _guideStep == 1 ? Visibility.Visible : Visibility.Collapsed;
         if (_guideStep == 1) PairHint();
         RetryCheck.Visibility = _guideStep == 2 && !App.Core.IsScannerRunning ? Visibility.Visible : Visibility.Collapsed;
+        JumpSetting.Content = _guideStep == 3 ? "打开声音设置" : "打开蓝牙设置";
         GuideBack.IsEnabled = _guideStep > 0;
         GuideNext.Content = _guideStep == GuideSteps.Length - 1 ? "完成" : "继续";
     }
@@ -109,8 +110,8 @@ public sealed partial class DevicePage
     {
         try
         {
-            if (!await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:bluetooth")))
-                SetupDetail.Text = "请在 Windows 设置中打开蓝牙与设备。";
+            if (!await Windows.System.Launcher.LaunchUriAsync(new Uri(_guideStep == 3 ? "ms-settings:sound" : "ms-settings:bluetooth")))
+                SetupDetail.Text = "请手动进入 Windows 设置核对。";
         }
         catch { SetupDetail.Text = "系统暂时无法打开设置，请手动进入。"; }
     }
