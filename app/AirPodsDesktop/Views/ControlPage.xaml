@@ -49,6 +49,7 @@
                             <StackPanel Spacing="6"><FontIcon Glyph="&#xE945;"/><TextBlock Text="自适应" HorizontalAlignment="Center"/></StackPanel>
                         </ToggleButton>
                     </Grid>
+                    <Button x:Name="RestoreMode" IsEnabled="False" Content="切回上一模式" Click="RestoreMode_Click" />
                     <CheckBox x:Name="ConversationCheck" Content="对话感知" IsChecked="{x:Null}" IsEnabled="False" Click="Conversation_Click" />
                     <CheckBox x:Name="OneEarCheck" Content="只戴一只耳机时允许降噪" IsChecked="{x:Null}" IsEnabled="False" Click="OneEar_Click" />
                     <CheckBox x:Name="DuckCheck" Content="对话时降低 Windows 输出音量" IsEnabled="False" Click="Duck_Click" />

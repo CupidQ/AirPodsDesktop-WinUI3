@@ -10,6 +10,7 @@ public sealed partial class ControlPage : Page
     private readonly DispatcherTimer _pollTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _loaded, _busy, _polling, _rendering;
     private int _version;
+    private int? _previousMode;
     private ControlSnapshot? _snapshot;
 
     public ControlPage()
@@ -38,6 +39,8 @@ public sealed partial class ControlPage : Page
         ConversationCheck.IsEnabled = !_busy && connected && _snapshot?.ConversationAwareness != null;
         OneEarCheck.IsEnabled = !_busy && connected && _snapshot?.OneEarAnc != null;
         DuckCheck.IsEnabled = !_busy && connected && _snapshot?.ConversationAwareness == true;
+        RestoreMode.IsEnabled = !_busy && connected && _previousMode is >= 1 and <= 4 &&
+            (_previousMode != 4 || _snapshot?.AdaptiveSupported == true);
         BusyRing.IsActive = _busy;
     }
 
@@ -56,6 +59,9 @@ public sealed partial class ControlPage : Page
     private void Render(ControlSnapshot state)
     {
         if (!_loaded) return;
+        if (state.Phase != "connected" || _snapshot?.Device?.Path != state.Device?.Path) _previousMode = null;
+        else if (state.ListeningMode != null && _snapshot?.ListeningMode is int previous && previous != state.ListeningMode)
+            _previousMode = previous;
         _snapshot = state;
         _rendering = true;
         try
@@ -188,4 +194,9 @@ public sealed partial class ControlPage : Page
 
     private async void DriverHelp_Click(object sender, RoutedEventArgs e)
         => await Windows.System.Launcher.LaunchUriAsync(new Uri("https://help.magicpods.app/fun-magicaap/"));
+
+    private async void RestoreMode_Click(object sender, RoutedEventArgs e)
+    {
+        if (_previousMode is int mode) await SetAsync(0, (uint)mode);
+    }
 }
