@@ -65,4 +65,17 @@ public sealed partial class FocusPage
         ReviewMessage.Text = "已填入时长及任务名，点击开始即可复用。";
         Launch.Focus(FocusState.Keyboard);
     }
+
+    private void CopyReview_Click(object sender, RoutedEventArgs e)
+    {
+        if (_filtered.Length == 0) { ReviewMessage.Text = "暂无记录可复制"; return; }
+        try
+        {
+            var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
+            data.SetText(Summary.Text + Environment.NewLine + string.Join(Environment.NewLine, _filtered.Select(row => row.ToString())));
+            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
+            ReviewMessage.Text = "已复制当前筛选的回顾";
+        }
+        catch { ReviewMessage.Text = "无法访问剪贴板"; }
+    }
 }
