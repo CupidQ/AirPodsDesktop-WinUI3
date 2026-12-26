@@ -1,0 +1,84 @@
+using AirPodsDesktop.Services;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
+
+namespace AirPodsDesktop.Views;
+
+public sealed partial class BatteryCell : UserControl
+{
+    public BatteryCell() => InitializeComponent();
+
+    private BatteryReading? _reading;
+
+    internal void Clear()
+    {
+        _reading = null;
+        ToolTipService.SetToolTip(Surface, null);
+    }
+
+    internal void Show(BatteryReading value, bool sameDevice)
+    {
+        var before = sameDevice ? _reading : null;
+        _reading = value;
+        if (before == value) return;
+        Label.Text = value.Name;
+        Caption.Text = value.Level;
+        StateText.Text = value.State;
+        Caption.FontSize = App.Options.LargeNumbers ? 26 : 20;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Surface, value.AccessibleLabel);
+        ToolTipService.SetToolTip(Surface, value.AccessibleLabel);
+        if (before?.Charging != value.Charging) Charging(Bolt, value.Charging);
+        if (before?.Percent != value.Percent || before?.Charging != value.Charging)
+        {
+            NativeGauge.Value = value.Known ? value.Percent : 0;
+            DrawMeter(Meter, NativeGauge, value.Percent, value.Name, value.Charging);
+        }
+        if (before is not { } old) return;
+        AnimateLevel(old.Percent, value.Percent, Caption, App.Options.NativeMeter ? NativeGauge : Meter);
+        if (old.LidOpen != value.LidOpen)
+        {
+            MotionFx.Arrive(StateText, y: value.LidOpen ? 6 : -6);
+            MotionFx.Pop(this, value.LidOpen ? 1.035f : .976f);
+        }
+    }
+
+    private static void AnimateLevel(int old, int next, TextBlock caption, FrameworkElement ring)
+    {
+        if (App.Options.StaticBattery) return;
+        if (old == next) return;
+        if (next == 100) MotionFx.Pop(ring, 1.075f, 65);
+        if (next < 0 || old < 0) { MotionFx.Fade(caption); return; }
+        MotionFx.Arrive(caption, y: next > old ? 7 : -7);
+    }
+
+    private static void Charging(Border bolt, bool on)
+    {
+        bolt.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        if (on) MotionFx.Arrive(bolt, y: 7, alpha: 0);
+    }
+
+    private static void DrawMeter(Ellipse meter, ProgressRing system, int percent, string label, bool charging)
+    {
+        var value = Math.Clamp(percent, 0, 100);
+        if (App.Options.NativeMeter)
+        {
+            meter.Visibility = Visibility.Collapsed;
+            system.Visibility = Visibility.Visible;
+            return;
+        }
+        system.Visibility = Visibility.Collapsed;
+        meter.Visibility = value == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (value <= 0) return;
+        if (charging) MotionFx.Fade(meter, .6f);
+        meter.Stroke = (Brush)Application.Current.Resources[charging || value == 100 ? "PowerOkBrush" : value <= 20 ? "PowerLowBrush" : "BrandBrush"];
+        const double circumference = Math.PI * 86 / 6;
+        var length = circumference * value / 100d;
+        // Round caps project half a stroke beyond each end of an open dash.
+        meter.StrokeDashArray = value == 100 ? new DoubleCollection() :
+            new DoubleCollection { Math.Max(.01, length - 1), circumference + 1 };
+        meter.StrokeDashOffset = value == 100 ? 0 : -.5;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(meter, $"{label}电量 {value}%");
+    }
+}

@@ -124,10 +124,10 @@ public sealed partial class DevicePage : Page
             UpdateArtwork();
             SetNotice(ChargeTip, false);
             ChargeSummary.Text = "";
-            LeftMeter.Visibility = RightMeter.Visibility = CaseMeter.Visibility = Visibility.Collapsed;
-            foreach (var tile in new[] { LeftTile, RightTile, CaseTile }) ToolTipService.SetToolTip(tile, "等待电量广播");
+            LeftTile.Clear();
+            RightTile.Clear();
+            CaseTile.Clear();
             SetNotice(BalanceTip, false);
-            LeftBolt.Visibility = RightBolt.Visibility = CaseBolt.Visibility = Visibility.Collapsed;
             LeftBud.Opacity = RightBud.Opacity = 1;
             ModelText.Text = "你的 AirPods";
             DeviceHintText.Text = App.Core.IsScannerRunning
@@ -138,9 +138,6 @@ public sealed partial class DevicePage : Page
             StatusText.Text = App.Core.IsScannerRunning
                 ? "正在接收附近的广播，发现设备后会自动更新。"
                 : App.Core.ScanStatus.Code == 0 ? "开始扫描，查看附近 AirPods 的电量。" : App.Core.ScanStatus.Message;
-            LeftBatteryBar.Value = RightBatteryBar.Value = CaseBatteryBar.Value = 0;
-            LeftBatteryText.Text = RightBatteryText.Text = CaseBatteryText.Text = "—";
-            LeftInEarText.Text = RightInEarText.Text = LidText.Text = "等待电量";
             BindDeviceButton.IsEnabled = false;
             return;
         }
@@ -183,54 +180,11 @@ public sealed partial class DevicePage : Page
             ChargeSummary.Text = charging > 0 ? $"{charging} 项充电中" :
                 info.Left.Percent == 100 && info.Right.Percent == 100 ? "双耳已满" : "";
         }
-        if (previous?.Left.IsCharging != info.Left.IsCharging) Charging(LeftBolt, info.Left.IsCharging);
-        if (previous?.Right.IsCharging != info.Right.IsCharging) Charging(RightBolt, info.Right.IsCharging);
-        if (previous?.Case.IsCharging != info.Case.IsCharging) Charging(CaseBolt, info.Case.IsCharging);
-        if (previous != null && previous.Model == info.Model)
-        {
-            AnimateLevel(previous.Left.Percent, info.Left.Percent, LeftBatteryText, App.Options.NativeMeter ? LeftBatteryBar : LeftMeter);
-            AnimateLevel(previous.Right.Percent, info.Right.Percent, RightBatteryText, App.Options.NativeMeter ? RightBatteryBar : RightMeter);
-            AnimateLevel(previous.Case.Percent, info.Case.Percent, CaseBatteryText, App.Options.NativeMeter ? CaseBatteryBar : CaseMeter);
-        }
-        if (previous != null && previous.Case.IsLidOpened != info.Case.IsLidOpened)
-        {
-            MotionFx.Arrive(LidText, y: info.Case.IsLidOpened ? 6 : -6);
-            MotionFx.Pop(CaseTile, info.Case.IsLidOpened ? 1.035f : .976f);
-        }
+        bool sameDevice = previous?.Model == info.Model;
+        if (!sameDevice || previous!.Left != info.Left) LeftTile.Show(BatteryReading.Left(info), sameDevice);
+        if (!sameDevice || previous!.Right != info.Right) RightTile.Show(BatteryReading.Right(info), sameDevice);
+        if (!sameDevice || previous!.Case != info.Case) CaseTile.Show(BatteryReading.Case(info), sameDevice);
         if (previous?.ModelName != info.ModelName) ModelText.Text = info.ModelName;
-
-        if (previous?.Left.Percent != info.Left.Percent || previous?.Left.IsCharging != info.Left.IsCharging)
-        {
-            LeftBatteryBar.Value = info.Left.IsAvailable ? info.Left.Percent : 0;
-            DrawMeter(LeftMeter, LeftBatteryBar, info.Left.Percent, "左耳", info.Left.IsCharging);
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(LeftTile, BatteryReading.Left(info).AccessibleLabel);
-            ToolTipService.SetToolTip(LeftTile, info.Left.IsAvailable ? $"左耳剩余 {info.Left.Display}" : "耳机没有报告此项电量");
-        }
-        if (previous?.Right.Percent != info.Right.Percent || previous?.Right.IsCharging != info.Right.IsCharging)
-        {
-            RightBatteryBar.Value = info.Right.IsAvailable ? info.Right.Percent : 0;
-            DrawMeter(RightMeter, RightBatteryBar, info.Right.Percent, "右耳", info.Right.IsCharging);
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(RightTile, BatteryReading.Right(info).AccessibleLabel);
-            ToolTipService.SetToolTip(RightTile, info.Right.IsAvailable ? $"右耳剩余 {info.Right.Display}" : "耳机没有报告此项电量");
-        }
-        if (previous?.Case.Percent != info.Case.Percent || previous?.Case.IsCharging != info.Case.IsCharging)
-        {
-            CaseBatteryBar.Value = info.Case.IsAvailable ? info.Case.Percent : 0;
-            DrawMeter(CaseMeter, CaseBatteryBar, info.Case.Percent, "充电盒", info.Case.IsCharging);
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(CaseTile, BatteryReading.Case(info).AccessibleLabel);
-            ToolTipService.SetToolTip(CaseTile, info.Case.IsAvailable ? $"充电盒剩余 {info.Case.Display}" : "耳机没有报告此项电量");
-        }
-
-        if (previous?.Left.Percent != info.Left.Percent || previous?.Left.IsCharging != info.Left.IsCharging)
-            LeftBatteryText.Text = info.Left.IsAvailable ? $"{info.Left.Percent}%" : "—";
-        if (previous?.Right.Percent != info.Right.Percent || previous?.Right.IsCharging != info.Right.IsCharging)
-            RightBatteryText.Text = info.Right.IsAvailable ? $"{info.Right.Percent}%" : "—";
-        if (previous?.Case.Percent != info.Case.Percent || previous?.Case.IsCharging != info.Case.IsCharging)
-            CaseBatteryText.Text = info.Case.IsAvailable ? $"{info.Case.Percent}%" : "—";
-
-        if (previous?.Left != info.Left) LeftInEarText.Text = BatteryReading.Left(info).State;
-        if (previous?.Right != info.Right) RightInEarText.Text = BatteryReading.Right(info).State;
-        if (previous?.Case != info.Case) LidText.Text = BatteryReading.Case(info).State;
 
         if (previous?.Left.IsInEar != info.Left.IsInEar || previous?.Right.IsInEar != info.Right.IsInEar)
         {
@@ -360,7 +314,7 @@ public sealed partial class DevicePage : Page
             MotionFx.Arrive(BatteryTiles, y: columns == 3 ? 5 : -5, alpha: .72f);
         }
         _lastColumns = columns;
-        Border[] tiles = App.Options.InvertEars ? [RightTile, LeftTile, CaseTile] : [LeftTile, RightTile, CaseTile];
+        BatteryCell[] tiles = App.Options.InvertEars ? [RightTile, LeftTile, CaseTile] : [LeftTile, RightTile, CaseTile];
         for (var i = 0; i < tiles.Length; i++)
         {
             Grid.SetRow(tiles[i], i / columns);
@@ -425,25 +379,9 @@ public sealed partial class DevicePage : Page
         PageBody.Spacing = p.DeviceDensity switch { 1 => 8, 2 => 24, _ => 16 };
         UpdateArtwork();
         Signal.Visibility = RssiText.Visibility = p.NoSignal ? Visibility.Collapsed : Visibility.Visible;
-        LeftBatteryText.FontSize = RightBatteryText.FontSize = CaseBatteryText.FontSize = p.LargeNumbers ? 26 : 20;
         _lastColumns = 0;
         ArrangeTiles(BatteryTiles.ActualWidth);
         // Apply more
-    }
-
-    private static void AnimateLevel(int old, int next, TextBlock caption, FrameworkElement ring)
-    {
-        if (App.Options.StaticBattery) return;
-        if (old == next) return;
-        if (next == 100) MotionFx.Pop(ring, 1.075f, 65);
-        if (next < 0 || old < 0) { MotionFx.Fade(caption); return; }
-        MotionFx.Arrive(caption, y: next > old ? 7 : -7);
-    }
-
-    private static void Charging(Border bolt, bool on)
-    {
-        bolt.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
-        if (on) MotionFx.Arrive(bolt, y: 7, alpha: 0);
     }
 
     private static void SetNotice(InfoBar notice, bool show)
