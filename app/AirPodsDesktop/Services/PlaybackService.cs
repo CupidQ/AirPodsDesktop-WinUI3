@@ -28,7 +28,7 @@ internal sealed partial class PlaybackService
         {
             PlayerCommand.Play => await session.TryPlayAsync(),
             PlayerCommand.Pause => await session.TryPauseAsync(),
-            PlayerCommand.Toggle => await session.TryTogglePlayPauseAsync(),
+            PlayerCommand.Toggle => await ToggleAsync(session),
             PlayerCommand.Previous => await session.TrySkipPreviousAsync(),
             PlayerCommand.Next => await session.TrySkipNextAsync(),
             PlayerCommand.Rewind => await SeekAsync(-15),
@@ -146,5 +146,20 @@ internal sealed partial class PlaybackService
     {
         try { return await CurrentAsync() is { } session ? new Player(session).Progress() : default; }
         catch { return default; }
+    }
+
+    internal static async Task<bool> ToggleAsync(Session session)
+    {
+        var info = session.GetPlaybackInfo();
+        if (info?.Controls is not { } controls) return false;
+        var action = MediaCommandGate.ResolveToggle(info.PlaybackStatus == Status.Playing, controls.IsPlayEnabled,
+            controls.IsPauseEnabled, controls.IsPlayPauseToggleEnabled);
+        return action switch
+        {
+            PlayerCommand.Play => await session.TryPlayAsync(),
+            PlayerCommand.Pause => await session.TryPauseAsync(),
+            PlayerCommand.Toggle => await session.TryTogglePlayPauseAsync(),
+            _ => false
+        };
     }
 }

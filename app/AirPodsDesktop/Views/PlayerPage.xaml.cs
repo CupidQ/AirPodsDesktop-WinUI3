@@ -70,7 +70,8 @@ public sealed partial class PlayerPage : Page
         var label = playing ? "暂停" : "播放";
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PlayButton, label);
         ToolTipService.SetToolTip(PlayButton, label);
-        PlayButton.IsEnabled = playing ? controls?.IsPauseEnabled == true : controls?.IsPlayEnabled == true;
+        PlayButton.IsEnabled = controls != null && MediaCommandGate.ResolveToggle(playing, controls.IsPlayEnabled,
+            controls.IsPauseEnabled, controls.IsPlayPauseToggleEnabled).HasValue;
         Prev.IsEnabled = controls?.IsPreviousEnabled == true;
         Next.IsEnabled = controls?.IsNextEnabled == true;
         SyncSeeking(_timeline.Seekable && controls?.IsPlaybackPositionEnabled == true);
@@ -92,6 +93,7 @@ public sealed partial class PlayerPage : Page
             "播放器允许：" + string.Join(" · ", new[]
             {
                 (controls.IsPlayEnabled,"播放"),(controls.IsPauseEnabled,"暂停"),(controls.IsNextEnabled,"下一首"),
+                (controls.IsPlayPauseToggleEnabled && !controls.IsPlayEnabled && !controls.IsPauseEnabled,"播放或暂停"),
                 (controls.IsPreviousEnabled,"上一首"),(controls.IsRepeatEnabled,"循环"),(controls.IsShuffleEnabled,"随机"),
                 (controls.IsPlaybackRateEnabled,"倍速"),(controls.IsPlaybackPositionEnabled,"进度")
             }.Where(x=>x.Item1).Select(x=>x.Item2));
@@ -131,7 +133,7 @@ public sealed partial class PlayerPage : Page
     }
 
     private async void Play_Click(object sender, RoutedEventArgs e) =>
-        await Command(async s => s.GetPlaybackInfo().PlaybackStatus == Status.Playing ? await s.TryPauseAsync() : await s.TryPlayAsync());
+        await Command(PlaybackService.ToggleAsync);
 
     private async Task MetadataAsync(Session session, int revision)
     {
