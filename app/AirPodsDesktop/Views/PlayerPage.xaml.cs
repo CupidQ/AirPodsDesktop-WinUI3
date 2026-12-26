@@ -147,7 +147,12 @@ public sealed partial class PlayerPage : Page
         try
         {
             var accepted = await send(session);
-            if (revision == _revision) Message.Text = accepted ? "播放器已接受操作" : "播放器没有接受此操作";
+            if (revision == _revision)
+            {
+                Message.Text = accepted ? "播放器已接受操作" : "播放器没有接受此操作";
+                if (accepted) MotionFx.Fade(Message);
+                else MotionFx.Arrive(Message, y: 0, x: -7);
+            }
         }
         catch (Exception ex) { if (revision == _revision) Message.Text = ex.Message; }
         finally { _busy = false; if (IsLoaded) UpdateActions(); }
