@@ -27,6 +27,11 @@ public sealed partial class ComponentsPage : Page
         if (!modules.Any()) Cards.Children.Add(new TextBlock { Text = "没有符合条件的组件" });
         foreach (var group in modules.GroupBy(m => m.Category))
             Cards.Children.Add(CreateSection(group.Key, group.ToArray()));
+        if (_focusId != null)
+        {
+            _focusId = null;
+            StateFilter.Focus(FocusState.Keyboard);
+        }
     }
 
     private string[]? _previous;

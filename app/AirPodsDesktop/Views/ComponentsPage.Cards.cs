@@ -6,6 +6,7 @@ namespace AirPodsDesktop.Views;
 
 public sealed partial class ComponentsPage
 {
+    private string? _focusId;
     private readonly HashSet<string> _expanded = [];
 
     private bool Filtering => !string.IsNullOrWhiteSpace(Find.Text) || StateFilter.SelectedIndex > 0;
@@ -53,11 +54,17 @@ public sealed partial class ComponentsPage
             OffContent = "关闭"
         };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, m.Name);
+        if (_focusId == m.Id)
+        {
+            _focusId = null;
+            toggle.Loaded += (_, _) => toggle.Focus(FocusState.Keyboard);
+        }
         toggle.Toggled += (_, _) =>
         {
             var off = App.Options.DisabledModules.ToHashSet();
             if (toggle.IsOn) off.Remove(m.Id);
             else off.Add(m.Id);
+            _focusId = m.Id;
             Apply(off);
         };
         var line = new Grid { ColumnSpacing = 6 };
