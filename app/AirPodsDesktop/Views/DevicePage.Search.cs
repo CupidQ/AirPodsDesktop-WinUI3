@@ -35,6 +35,7 @@ public sealed partial class DevicePage
             SearchPrimary.Visibility = prompt.Action == SearchAction.None ? Visibility.Collapsed : Visibility.Visible;
             SearchPrimary.Content = prompt.Action switch
             {
+                SearchAction.Settings => "检查设备设置",
                 SearchAction.Address => "查看锁定",
                 SearchAction.Range => "查看范围",
                 SearchAction.Bluetooth => "蓝牙设置",
@@ -56,6 +57,7 @@ public sealed partial class DevicePage
 
     private async void SearchPrimary_Click(object sender, RoutedEventArgs e)
     {
+        if (_action == SearchAction.Settings) { (App.MainWindow as MainWindow)?.ReviewDeviceFile(); return; }
         if (_action == SearchAction.Start) { App.Core.StartScanner(); return; }
         if (_action is SearchAction.Address or SearchAction.Range)
         {
