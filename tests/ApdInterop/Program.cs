@@ -645,6 +645,10 @@ try
         Equal(true, MetricChecks.RunMetric("自动恢复窗口", Trace(120)).Contains("约 1 次"));
         Equal(true, MetricChecks.RunMetric("自动恢复窗口", Trace(121)).Contains("约 0 次"));
     });
+    Check("Solo use is weighted by time rather than number of samples", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("单耳习惯", At(0, 1), At(3, 2), At(4)).Contains("左耳 3 秒"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

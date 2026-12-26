@@ -50,8 +50,11 @@ internal static class WearTools
 
     private static string SoloShare(Reading[] rows)
     {
-        var v = rows.Where(r => r.Wear is 1 or 2).ToArray();
-        return v.Length == 0 ? "未独立使用单耳" : $"单耳使用中，左 {v.Count(r => r.Wear == 1) / (double)v.Length:P0} · 右 {v.Count(r => r.Wear == 2) / (double)v.Length:P0}";
+        var spans = Readings.Pairs(rows).Where(p => p.A.Wear is 1 or 2).ToArray();
+        if (spans.Length == 0) return "暂无可确认的单耳使用时长";
+        double Seconds(int ear) => spans.Where(p => p.A.Wear == ear).Sum(p => (p.B.At - p.A.At).TotalSeconds);
+        double left = Seconds(1), right = Seconds(2);
+        return $"左耳 {left:0.#} 秒（{left / (left + right):P0}） · 右耳 {right:0.#} 秒（{right / (left + right):P0}）";
     }
 
     private static string Swap(Reading[] rows)
