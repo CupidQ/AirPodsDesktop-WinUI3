@@ -15,6 +15,7 @@ internal readonly record struct BarLayout(bool Center, bool Name, bool Tracks, b
         }
         bool center = width >= 680;
         bool name = Take(112);
+        if (!name) return default;
         bool sound = volume && Take(46);
         bool scanner = !options.HideScan && Take(46);
         bool skip = !options.HideTracks && Take(92);

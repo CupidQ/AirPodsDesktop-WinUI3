@@ -29,5 +29,13 @@ internal static class LayoutTests
             var tiny = BarLayout.Fit(200, basic, true, true, false);
             Equal(false, tiny.Name || tiny.Sleep || tiny.Volume || tiny.Tracks);
         });
+        check("No secondary controls reappear when width drops below the text minimum", () =>
+        {
+            for (int w = 96; w < 224; w++)
+            {
+                var row = BarLayout.Fit(w, new(), true, true, true);
+                Equal(default(BarLayout), row);
+            }
+        });
     }
 }
