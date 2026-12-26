@@ -1,10 +1,30 @@
 namespace AirPodsDesktop.Studio;
 
+internal enum MetricKind
+{
+    Left, Right, Case, Gap, LowerBattery, Signal, WearCount, ChargeCount, WearSide, ChargeSide
+}
+
 internal readonly record struct TrendBucket(DateTimeOffset At, int Segment, int Low, int High, double Mean, int Count);
 
 internal static class TrendSeries
 {
-    public static TrendBucket[] Build(IReadOnlyList<Reading> source, int metric, int seconds, int width)
+    public static int? Value(Reading row, MetricKind metric) => metric switch
+    {
+        MetricKind.Left => row.L >= 0 ? row.L : null,
+        MetricKind.Right => row.R >= 0 ? row.R : null,
+        MetricKind.Case => row.C >= 0 ? row.C : null,
+        MetricKind.Gap => row.Known ? row.Gap : null,
+        MetricKind.LowerBattery => row.Known ? row.Weak : null,
+        MetricKind.Signal => row.Signal,
+        MetricKind.WearCount => row.Wear == 3 ? 2 : row.Wear == 0 ? 0 : 1,
+        MetricKind.ChargeCount => row.Charge == 3 ? 2 : row.Charge == 0 ? 0 : 1,
+        MetricKind.WearSide => row.Wear,
+        MetricKind.ChargeSide => row.Charge,
+        _ => null
+    };
+
+    public static TrendBucket[] Build(IReadOnlyList<Reading> source, MetricKind metric, int seconds, int width)
     {
         if (source.Count == 0) return [];
         var end = source[^1].At;
@@ -17,17 +37,7 @@ internal static class TrendSeries
         foreach (var row in source)
         {
             if (row.At < start || row.At > end) continue;
-            int? value = metric switch
-            {
-                1 => row.R >= 0 ? row.R : null,
-                2 => row.C >= 0 ? row.C : null,
-                3 => row.Known ? row.Gap : null,
-                4 => row.Known ? row.Weak : null,
-                5 => row.Signal,
-                6 => row.Wear == 3 ? 2 : row.Wear == 0 ? 0 : 1,
-                7 => row.Charge == 3 ? 2 : row.Charge == 0 ? 0 : 1,
-                _ => row.L >= 0 ? row.L : null
-            };
+            var value = Value(row, metric);
             if (!value.HasValue) { previous = null; continue; }
             if (previous == null || !Readings.Adjacent(previous.Value, row)) segment++;
             var column = (int)((row.At - start) / (end - start) * (capacity - 1));

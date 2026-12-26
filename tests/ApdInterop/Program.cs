@@ -224,7 +224,7 @@ try
         var origin = DateTimeOffset.UnixEpoch;
         foreach (var item in new [] { (0,40), (1,80), (2,-1), (3,65), (15,70) })
             source.Add(new(origin.AddSeconds(item.Item1), d with { Left = new(item.Item2, false, true) }, 1));
-        var values = AirPodsDesktop.Studio.TrendSeries.Build(source, 0, 60, 2);
+        var values = AirPodsDesktop.Studio.TrendSeries.Build(source, MetricKind.Left, 60, 2);
         Equal(3, values.Length);
         Equal(80, values[0].High);
         Equal(40, values[0].Low);
@@ -482,6 +482,15 @@ try
         Equal(true, changed.Contains("＋ 70%"));
         Equal(false, ToolComparison.Compare(before, after, false, false).Contains("一致"));
         Equal(true, ToolComparison.Compare("佩戴", "未佩戴", true, false).Contains("－ 佩戴"));
+    });
+    Check("Partial battery, charging and left/right states have independent chart values", () =>
+    {
+        var item = At(0, 2, left: -1);
+        Equal(null, TrendSeries.Value(item, MetricKind.LowerBattery));
+        Equal(70, TrendSeries.Value(item, MetricKind.Right));
+        Equal(1, TrendSeries.Value(item, MetricKind.WearCount));
+        Equal(2, TrendSeries.Value(item, MetricKind.WearSide));
+        Equal(3, TrendSeries.Value(At(0, charging: true), MetricKind.ChargeSide));
     });
     Check("FFI layouts", () =>
     {

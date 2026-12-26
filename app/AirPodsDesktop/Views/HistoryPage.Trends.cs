@@ -45,7 +45,7 @@ public sealed partial class HistoryPage
         Comparison.Text = "";
         double width = Math.Max(1, TrendPlot.ActualWidth - 20);
         TrendPlot.Children.Clear();
-        _points = TrendSeries.Build(_rows, Metric.SelectedIndex, WindowSeconds, (int)(width / 3));
+        _points = TrendSeries.Build(_rows, (MetricKind)Math.Max(0, Metric.SelectedIndex), WindowSeconds, (int)(width / 3));
         TrendInfo.Text = _points.Length == 0 ? "等待可用采样" :
             $"{_points[0].At:HH:mm:ss} — {_points[^1].At:HH:mm:ss}  ·  {_points.Sum(p => p.Count)} 个采样";
         TrendCursor.IsEnabled = _points.Length > 1;
