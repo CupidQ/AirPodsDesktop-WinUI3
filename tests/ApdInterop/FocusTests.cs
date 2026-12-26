@@ -170,5 +170,23 @@ internal static class FocusTests
             Equal((true, true), states[1]);
             Equal((false, true), states[2]);
         });
+        check("A full twelve-round plan stays exact through irregular event intervals", () =>
+        {
+            var t = new ListeningTimer();
+            int boundaries = 0;
+            t.Finished += _ => boundaries++;
+            t.Start(1, 0, 12, 1);
+            long ms = 0;
+            for (int i = 0; i < 5000 && t.Active; i++)
+            {
+                ms += 941 + i % 71;
+                t.Tick(ms, false);
+                Equal(Math.Max(0L, 23 * 60_000L - ms), t.Remaining);
+            }
+            Equal(23, boundaries);
+            Equal(12, t.CompletedRounds);
+            Equal(12 * 60_000L, t.CompletedMs);
+            Equal(12, t.Log.Count);
+        });
     }
 }
