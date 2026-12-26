@@ -65,4 +65,20 @@ public sealed partial class MainWindow
         _previousLayout = null;
         UndoLayout.IsEnabled = false;
     }
+
+    private string? _dockCorner;
+    private WindowRect? _lastDocked;
+
+    private void Dock_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_restoreBounds.HasValue || sender is not MenuFlyoutItem { Tag: string corner }) return;
+        _dockCorner = corner;
+        PositionMini();
+    }
+
+    private void PositionMini()
+    {
+        Place(CurrentBounds.Dock(WorkArea(CurrentScreen), _dockCorner, RootGrid.XamlRoot.RasterizationScale));
+        _lastDocked = _dockCorner == null ? null : CurrentBounds;
+    }
 }

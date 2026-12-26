@@ -509,6 +509,8 @@ public sealed partial class MainWindow : Window
         if (_restoreBounds is { } saved)
         {
             _restoreBounds = null;
+            _lastDocked = null;
+            _dockCorner = null;
             SyncMiniTabs();
             if (MiniPin.FocusState == FocusState.Keyboard || MiniRestore.FocusState == FocusState.Keyboard)
                 DispatcherQueue.TryEnqueue(() => Transport.Focus(FocusState.Keyboard));

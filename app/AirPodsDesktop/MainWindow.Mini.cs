@@ -241,16 +241,6 @@ public sealed partial class MainWindow
         finally { _miniBusy = false; }
     }
 
-    private void Dock_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not MenuFlyoutItem { Tag: string corner }) return;
-        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
-        var gap = (int)(RootGrid.XamlRoot.RasterizationScale * 16);
-        var x = corner.StartsWith('R') ? area.X + area.Width - AppWindow.Size.Width - gap : area.X + gap;
-        var y = corner.EndsWith('B') ? area.Y + area.Height - AppWindow.Size.Height - gap : area.Y + gap;
-        AppWindow.Move(new PointInt32(Math.Max(area.X, x), Math.Max(area.Y, y)));
-    }
-
     private void MiniTransport_Click(object sender, RoutedEventArgs e)
     {
         if (sender is MenuFlyoutItem item && Enum.TryParse<PlayerCommand>(item.Tag?.ToString(), out var command))
@@ -306,6 +296,7 @@ public sealed partial class MainWindow
         int space = (int)Math.Ceiling(Math.Min(MessageStack.ActualHeight, HeaderMessages.MaxHeight));
         var size = (layout with { Height = layout.Height + space }).AtScale(scale, area.Width, area.Height);
         AppWindow.ResizeClient(new SizeInt32(size.Width, size.Height));
+        PositionMini();
     }
 
     private void MiniPanel_SizeChanged(object sender, SizeChangedEventArgs e)
