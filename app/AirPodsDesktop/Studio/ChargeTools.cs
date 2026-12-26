@@ -26,5 +26,6 @@ internal static partial class Catalog
         yield return new(group, "取出时电量", "列出最近从盒中取出时左右耳可用电量", () => Measure(rows => {var v=Readings.Pairs(rows).Where(p=>p.A.Docked&&!p.B.Docked).Select(p=>p.B).TakeLast(5).ToArray();return v.Length==0?"未观察到取出事件":string.Join("\n",v.Select(r=>$"{r.At:HH:mm:ss} · 左 {r.Device.Left.Display} 右 {r.Device.Right.Display}"));}));
         yield return new(group, "充电期间意外下跌", "定位持续充电中同一侧电量反向下降的时刻", () => Measure(rows => Readings.ChargeEvents(rows,(a,b)=>a.Known&&b.Known&&((a.Device.Left.IsCharging&&b.Device.Left.IsCharging&&b.L<a.L)||(a.Device.Right.IsCharging&&b.Device.Right.IsCharging&&b.R<a.R)))));
         yield return new(group, "低电量盒供电", "统计充电盒电量偏低时仍在给耳机充电的时段", () => Measure(rows => $"盒电量 ≤20% 且仍供电 {rows.Count(r=>r.C is >=0 and <=20 && r.Charging && !r.Power)} 点 · 最长连续 {Readings.Longest(rows,r=>r.C is >=0 and <=20 && r.Charging && !r.Power)} 点"));
+        yield return new(group, "充电触点自检", "结合当前电量、在盒状态和稳定采样给出检查步骤", () => Measure(rows => {var r=rows[^1];if(!r.Docked)return "先将左右耳放回充电盒，保持盒盖打开。";if(!r.Known)return "等待两侧电量回传。";if(r.Weak==100)return "双耳已满电，不宜用充电状态判断触点。";if(r.C==0&&!r.Power)return "请先给充电盒供电。";if(rows.TakeLast(5).Count(x=>x.Docked&&x.Charge==r.Charge)<5)return "保持耳机在盒中，再观察 5 秒。";return (r.L<100&&!r.Device.Left.IsCharging)||(r.R<100&&!r.Device.Right.IsCharging)?"有未满电的一侧尚未报告充电，重新放置后复测。":"未满电的耳机都报告正在充电。";}));
     }
 }
