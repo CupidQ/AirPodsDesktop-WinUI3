@@ -16,7 +16,7 @@ public sealed partial class MainWindow
     {
         App.Quiet.Snooze(minutes, Environment.TickCount64);
         RefreshMute();
-        if (minutes > 0) BatteryNotice.IsOpen = false;
+        if (minutes > 0) ClearNotices();
         if (ContentFrame.Content is Views.BatteryPage page) page.RefreshQuietStatus();
     }
 
@@ -64,15 +64,26 @@ public sealed partial class MainWindow
     {
         RefreshMute();
         if (ContentFrame.Content is Views.BatteryPage page) page.RefreshQuietStatus();
-        if (!Studio.Catalog.Enabled("notices")) { BatteryNotice.IsOpen = false; return; }
+        if (!Studio.Catalog.Enabled("notices")) return;
         if (_alerts.RestDue(App.Options.BreakReminder && App.Core.IsScannerRunning && _stripInfo?.IsAnyInEar == true, Environment.TickCount64))
             Notify(NoticeKind.Break, "休息一下", "已连续佩戴约一小时，可以摘下耳机休息片刻。");
-        if (BatteryNotice.IsOpen && (Environment.TickCount64 >= _hideNotice ||
-            QuietReason() is QuietHours.Reason.Scheduled or QuietHours.Reason.Manual)) BatteryNotice.IsOpen = false;
+        if ((_notices.Current != null || _notices.Count > 0) &&
+            QuietReason() is QuietHours.Reason.Manual or QuietHours.Reason.Scheduled)
+        {
+            ClearNotices();
+            return;
+        }
+        if (BatteryNotice.IsOpen && Environment.TickCount64 >= _hideNotice) BatteryNotice.IsOpen = false;
         if (!BatteryNotice.IsOpen && (_notices.Current != null || _notices.Count > 0))
         {
             _notices.Dismiss();
             PresentNext();
         }
+    }
+
+    private void ClearNotices()
+    {
+        _notices.Clear();
+        BatteryNotice.IsOpen = false;
     }
 }

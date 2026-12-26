@@ -55,7 +55,7 @@ public sealed partial class MainWindow
         if (!Studio.Catalog.Enabled("notices"))
         {
             _alerts.Reset();
-            BatteryNotice.IsOpen = false;
+            ClearNotices();
         }
         else if (!p.FullAlert) _alerts.StopCharging();
         if (!Studio.Catalog.Enabled("commands")) _recentCommands.Clear();
