@@ -78,6 +78,7 @@
                                 <MenuFlyoutItem Text="书签间距" Click="Range_Click"/>
                                 <MenuFlyoutItem Text="查看章节目录" Click="Timeline_Click"/>
                                 <MenuFlyoutItem Text="合并同秒书签" Click="Combine_Click"/>
+                                <MenuFlyoutItem Text="取出选中书签的备注" Click="EditNote_Click"/>
                                 <!-- editMenu -->
                             </MenuFlyout>
                         </Button.Flyout>

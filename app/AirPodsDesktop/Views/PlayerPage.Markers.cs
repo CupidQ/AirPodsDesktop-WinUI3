@@ -258,4 +258,11 @@ public sealed partial class PlayerPage
             if (now != null) MotionFx.Arrive(Chapter, y: 4);
         }
     }
+
+    private void EditNote_Click(object sender, RoutedEventArgs e)
+    {
+        if (MarkList.SelectedItem is not Mark row) { NoteStatus.Text = "请先选中书签"; return; }
+        Note.Text = row.Note;
+        DispatcherQueue.TryEnqueue(() => { Note.Focus(FocusState.Keyboard); Note.SelectAll(); });
+    }
 }
