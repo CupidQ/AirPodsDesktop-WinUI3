@@ -22,6 +22,10 @@ public sealed partial class MainWindow : Window
         SyncChrome();
         RootGrid.ActualThemeChanged += (_, _) => UpdateTitleColors();
         RootGrid.Loaded += (_, _) => RootGrid.XamlRoot.Changed += (_, _) => UpdateCaptionInsets();
+        Activated += (_, args) =>
+        {
+            WindowLabel.Opacity = args.WindowActivationState == WindowActivationState.Deactivated ? .65 : 1;
+        };
         ApplyAppearance();
         App.OptionsChanged += ApplyAppearance;
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
