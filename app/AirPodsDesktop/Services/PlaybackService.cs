@@ -129,4 +129,57 @@ internal sealed class PlaybackService
         try { return await CurrentAsync() is { } session ? new Player(session).Progress() : default; }
         catch { return default; }
     }
+
+    private Session? _observed;
+    private Microsoft.UI.Dispatching.DispatcherQueue? _dispatcher;
+    private Action<bool>? _indicator;
+
+    public async void Listen(Microsoft.UI.Dispatching.DispatcherQueue dispatcher, Action<bool> indicator)
+    {
+        _dispatcher = dispatcher;
+        _indicator = indicator;
+        try
+        {
+            await CurrentAsync();
+            if (_dispatcher == null || _manager == null) return;
+            _manager.CurrentSessionChanged += SessionChanged;
+            UpdateIndicator();
+        }
+        catch (Exception ex) { Log.Warning(ex, "Media status unavailable"); }
+    }
+
+    private void SessionChanged(GlobalSystemMediaTransportControlsSessionManager sender, CurrentSessionChangedEventArgs args)
+        => _dispatcher?.TryEnqueue(() => { Reset(); UpdateIndicator(); });
+
+    private void PlaybackChanged(Session sender, PlaybackInfoChangedEventArgs args)
+        => _dispatcher?.TryEnqueue(UpdateIndicator);
+
+    private void UpdateIndicator()
+    {
+        if (_dispatcher == null) return;
+        try
+        {
+            var session = _manager?.GetCurrentSession();
+            if (!ReferenceEquals(_observed, session))
+            {
+                if (_observed != null) _observed.PlaybackInfoChanged -= PlaybackChanged;
+                _observed = session;
+                if (session != null) session.PlaybackInfoChanged += PlaybackChanged;
+            }
+            _indicator?.Invoke(session?.GetPlaybackInfo()?.PlaybackStatus == Status.Playing);
+        }
+        catch (Exception ex) { Log.Warning(ex, "Unable to read playback state"); }
+    }
+
+    public void StopListening()
+    {
+        _dispatcher = null;
+        _indicator = null;
+        try
+        {
+            if (_manager != null) _manager.CurrentSessionChanged -= SessionChanged;
+            if (_observed != null) _observed.PlaybackInfoChanged -= PlaybackChanged;
+        }
+        catch (Exception ex) { Log.Warning(ex, "Media session closed"); }
+    }
 }

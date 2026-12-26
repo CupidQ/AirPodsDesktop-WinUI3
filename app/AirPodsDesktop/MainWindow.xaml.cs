@@ -71,6 +71,8 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             _tickTimer?.Stop();
+            _mediaClock.Stop();
+            App.Playback.StopListening();
             App.Playback.Reset();
             App.Core.Dispose();
             _tray.Dispose();
@@ -113,6 +115,13 @@ public sealed partial class MainWindow : Window
     private void RootGrid_Loaded(object sender, RoutedEventArgs e)
     {
         RootGrid.Loaded -= RootGrid_Loaded;
+        App.Playback.Listen(DispatcherQueue, playing =>
+        {
+            TransportGlyph.Glyph = playing ? "\uE769" : "\uE768";
+            var name = playing ? "暂停播放" : "开始播放";
+            ToolTipService.SetToolTip(Transport, name + "  Ctrl+P");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Transport, name);
+        });
 
         // XAML uses effective pixels; AppWindow sizes use physical pixels.
         var scale = RootGrid.XamlRoot.RasterizationScale;
@@ -427,7 +436,7 @@ public sealed partial class MainWindow : Window
         finally { _readingMedia = false; }
     }
 
-    private void NowPlaying_Closed(object sender, object args)
+    private void NowPlaying_Closed(object? sender, object args)
     {
         _mediaClock.Stop();
         MediaTitle.Text = MediaArtist.Text = TimeCode.Text = "";

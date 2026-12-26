@@ -109,7 +109,7 @@
                 </StackPanel>
             </Flyout>
         </FlyoutBase.AttachedFlyout>
-                        <FontIcon Glyph="&#xE768;" FontSize="16" />
+                        <FontIcon x:Name="TransportGlyph" Glyph="&#xE768;" FontSize="16" />
                     </Button>
                     <Button x:Name="NextTrack" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="下一首"
                             AutomationProperties.Name="下一首" Tag="Next" Click="Transport_Click" Padding="6">
