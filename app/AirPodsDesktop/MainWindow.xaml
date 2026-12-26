@@ -258,6 +258,8 @@
                                 <MenuFlyoutItem Text="切换迷你窗口    Ctrl+M" Click="Compact_Click" />
                                 <MenuFlyoutSubItem Text="窗口布局">
                                     <MenuFlyoutItem Text="居中显示" Tag="Center" Click="ArrangeWindow_Click"/>
+                                    <MenuFlyoutItem Text="左半屏" Tag="Left" Click="ArrangeWindow_Click"/>
+                                    <MenuFlyoutItem Text="右半屏" Tag="Right" Click="ArrangeWindow_Click"/>
                                     <!-- arrange -->
                                 </MenuFlyoutSubItem>
                                 <MenuFlyoutItem Text="键盘快捷键    F1" Click="Help_Click" />

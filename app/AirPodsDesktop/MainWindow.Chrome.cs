@@ -96,6 +96,13 @@ public sealed partial class MainWindow
         var height = Math.Min(area.Height, AppWindow.Size.Height);
         var x = area.X + (area.Width - width) / 2;
         var y = area.Y + (area.Height - height) / 2;
+        if (layout is "Left" or "Right")
+        {
+            width = area.Width / 2;
+            height = area.Height;
+            x = layout == "Left" ? area.X : area.X + area.Width - width;
+            y = area.Y;
+        }
         AppWindow.MoveAndResize(new RectInt32(x, y, width, height));
     }
 }
