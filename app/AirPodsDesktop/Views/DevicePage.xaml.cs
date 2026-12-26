@@ -153,7 +153,7 @@ public sealed partial class DevicePage : Page
     }
 
     private void DeviceHero_SizeChanged(object sender, SizeChangedEventArgs e)
-        => EarbudsArtwork.Visibility = e.NewSize.Width >= 440 ? Visibility.Visible : Visibility.Collapsed;
+        => EarbudsArtwork.Visibility = e.NewSize.Width >= 490 ? Visibility.Visible : Visibility.Collapsed;
 
     private void BatteryTiles_SizeChanged(object sender, SizeChangedEventArgs e)
     {

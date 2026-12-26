@@ -4,14 +4,21 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer Padding="28,20,28,28" HorizontalContentAlignment="Stretch">
         <StackPanel MaxWidth="780" Spacing="16">
-            <StackPanel Spacing="6">
-                <TextBlock Text="我的设备" Style="{StaticResource PageHeadingStyle}" />
-                <TextBlock Text="电量、佩戴状态，一眼就好。" Style="{StaticResource SecondaryTextStyle}" />
-            </StackPanel>
             <InfoBar x:Name="BoundNotice" Severity="Informational" IsClosable="False">
                 <InfoBar.ActionButton><Button Content="解除锁定" Click="UnbindDevice_Click" /></InfoBar.ActionButton>
             </InfoBar>
-            <Border Background="{ThemeResource HeroBrush}" CornerRadius="24" Padding="24,20">
+            <Border Background="{ThemeResource HeroBrush}" CornerRadius="22" Padding="24,16">
+                <Border.Resources>
+                    <LinearGradientBrush x:Key="Ceramic" StartPoint="0,0" EndPoint="1,0.45">
+                        <GradientStop Color="#C6C6D0" Offset="0"/><GradientStop Color="#FFFFFF" Offset="0.24"/>
+                        <GradientStop Color="#FBFCFF" Offset="0.5"/><GradientStop Color="#E9E9F1" Offset="0.78"/>
+                        <GradientStop Color="#BABCCA" Offset="1"/>
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="Steel" StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#747382" Offset="0"/><GradientStop Color="#E1E2ED" Offset="0.38"/>
+                        <GradientStop Color="#9799AC" Offset="0.86"/><GradientStop Color="#626470" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Resources>
                 <Grid x:Name="DeviceHero" ColumnSpacing="16" SizeChanged="DeviceHero_SizeChanged">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel Spacing="12" VerticalAlignment="Center">
@@ -21,21 +28,40 @@
                                 <TextBlock x:Name="StatusBadgeText" Text="等待设备" FontSize="12" Foreground="{ThemeResource BrandBrush}" />
                             </StackPanel>
                         </Border>
-                        <TextBlock x:Name="ModelText" Text="你的 AirPods" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="ModelText" Text="你的 AirPods" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap" />
                         <TextBlock x:Name="DeviceHintText" Text="打开充电盒，让耳机靠近电脑。" Style="{StaticResource SecondaryTextStyle}" />
                         <TextBlock x:Name="RssiText" Text="尚未收到设备信号" Style="{StaticResource SecondaryTextStyle}" FontSize="12" />
                     </StackPanel>
                     <!-- Decorative artwork; all device status comes from the core. -->
-                    <Viewbox x:Name="EarbudsArtwork" Grid.Column="1" Width="132" Height="132" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
-                        <Canvas Width="160" Height="160">
-                            <Ellipse Canvas.Left="8" Canvas.Top="14" Width="144" Height="132" Fill="{ThemeResource SurfaceBrush}" Opacity="0.35" />
-                            <Ellipse Canvas.Left="25" Canvas.Top="128" Width="112" Height="12" Fill="#172A24" Opacity="0.08" />
-                            <Path Data="M 51,30 C 29,30 23,39 23,51 C 23,65 35,71 48,68 L 48,113 C 48,121 53,124 59,121 C 63,119 64,115 64,110 L 64,53 C 64,39 62,30 51,30 Z" Fill="#FFFFFF" Stroke="#CAD5D1" StrokeThickness="1.5" />
-                            <Ellipse Canvas.Left="29" Canvas.Top="41" Width="12" Height="17" Fill="#34423E" />
-                            <Rectangle Canvas.Left="52" Canvas.Top="109" Width="8" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="#A4B3AD" />
-                            <Path Data="M 109,40 C 131,40 137,49 137,61 C 137,75 125,81 112,78 L 112,123 C 112,131 107,134 101,131 C 97,129 96,125 96,120 L 96,63 C 96,49 98,40 109,40 Z" Fill="#FFFFFF" Stroke="#CAD5D1" StrokeThickness="1.5" />
-                            <Ellipse Canvas.Left="119" Canvas.Top="51" Width="12" Height="17" Fill="#34423E" />
-                            <Rectangle Canvas.Left="100" Canvas.Top="119" Width="8" Height="3" RadiusX="1.5" RadiusY="1.5" Fill="#A4B3AD" />
+                    <Viewbox x:Name="EarbudsArtwork" Grid.Column="1" Width="196" Height="150" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
+                        <Canvas Width="230" Height="176">
+                            <Ellipse Canvas.Left="31" Canvas.Top="4" Width="164" Height="164" Fill="{ThemeResource BrandBrush}" Opacity="0.075" />
+                            <Ellipse Canvas.Left="44" Canvas.Top="17" Width="138" Height="138" Fill="{ThemeResource BrandBrush}" Opacity="0.09" />
+                            <Ellipse Canvas.Left="33" Canvas.Top="149" Width="164" Height="9" Fill="#200B1D" Opacity="0.07" />
+                            <Canvas x:Name="LeftBud" Width="78" Height="120" Canvas.Left="36" Canvas.Top="17" RenderTransformOrigin="0.5,0.5">
+                                <Canvas.RenderTransform><CompositeTransform ScaleX="1" Rotation="-18"/></Canvas.RenderTransform>
+                                <Path Data="M28,15 C8,11 4,17 3,30 C2,43 10,50 26,47 Z" Fill="{StaticResource Ceramic}" Stroke="#CACBD3"/>
+                                <Path Data="M53,26 Q70,24 70,45 L68,107 C68,118 50,118 49,107 L48,49 Z" Fill="{StaticResource Ceramic}" Stroke="#C6C9D0"/>
+                                <Path Data="M49,105 Q59,109 68,105 L68,109 Q59,117 49,109 Z" Fill="{StaticResource Steel}"/>
+                                <Path Data="M46,3 C22,3 12,17 15,36 C18,51 32,61 48,55 Q57,52 63,49 C85,31 71,4 46,3 Z" Fill="{StaticResource Ceramic}" Stroke="#CFD0D8"/>
+                                <Path Data="M23,22 Q29,6 47,8" Stroke="#FFFFFFFF" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Path Data="M30,21 C21,25 21,39 31,43 C40,44 41,24 34,21 Z" Fill="#262634" Stroke="#71707C"/>
+                                <Rectangle Canvas.Left="51" Canvas.Top="16" Width="15" Height="5" RadiusX="2.5" RadiusY="2.5" Fill="#28272E"/>
+                                <Rectangle Canvas.Left="53" Canvas.Top="65" Width="5" Height="24" RadiusX="2.5" RadiusY="2.5" Fill="#FFFFFF" Opacity="0.65"/>
+                                <Ellipse Canvas.Left="59" Canvas.Top="49" Width="5" Height="5" Fill="#3C3E4D"/>
+                            </Canvas>
+                            <Canvas x:Name="RightBud" Width="78" Height="120" Canvas.Left="116" Canvas.Top="29" RenderTransformOrigin="0.5,0.5">
+                                <Canvas.RenderTransform><CompositeTransform ScaleX="-1" Rotation="20"/></Canvas.RenderTransform>
+                                <Path Data="M28,15 C8,11 4,17 3,30 C2,43 10,50 26,47 Z" Fill="{StaticResource Ceramic}" Stroke="#CACBD3"/>
+                                <Path Data="M53,26 Q70,24 70,45 L68,107 C68,118 50,118 49,107 L48,49 Z" Fill="{StaticResource Ceramic}" Stroke="#C6C9D0"/>
+                                <Path Data="M49,105 Q59,109 68,105 L68,109 Q59,117 49,109 Z" Fill="{StaticResource Steel}"/>
+                                <Path Data="M46,3 C22,3 12,17 15,36 C18,51 32,61 48,55 Q57,52 63,49 C85,31 71,4 46,3 Z" Fill="{StaticResource Ceramic}" Stroke="#CFD0D8"/>
+                                <Path Data="M23,22 Q29,6 47,8" Stroke="#FFFFFFFF" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <Path Data="M30,21 C21,25 21,39 31,43 C40,44 41,24 34,21 Z" Fill="#262634" Stroke="#71707C"/>
+                                <Rectangle Canvas.Left="51" Canvas.Top="16" Width="15" Height="5" RadiusX="2.5" RadiusY="2.5" Fill="#28272E"/>
+                                <Rectangle Canvas.Left="53" Canvas.Top="65" Width="5" Height="24" RadiusX="2.5" RadiusY="2.5" Fill="#FFFFFF" Opacity="0.65"/>
+                                <Ellipse Canvas.Left="59" Canvas.Top="49" Width="5" Height="5" Fill="#3C3E4D"/>
+                            </Canvas>
                         </Canvas>
                     </Viewbox>
                 </Grid>
