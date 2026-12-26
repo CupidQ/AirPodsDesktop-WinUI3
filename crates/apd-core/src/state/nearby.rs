@@ -112,3 +112,35 @@ impl Nearby {
             .map(|s| s.address)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn record(closed: bool) -> AirPodsPacket {
+        let mut raw = [0; 27];
+        raw[..5].copy_from_slice(&[7, 25, 0, 0x0E, 0x20]);
+        raw[8] = if closed { 8 } else { 0 };
+        AirPodsPacket::parse(&raw).unwrap()
+    }
+
+    #[test]
+    fn identical_models_never_exchange_tokens_or_lid_events() {
+        let t = Instant::now();
+        let mut list = Nearby::new(t);
+        list.observe(1234567890, &record(true), -45, t);
+        list.observe(1234567891, &record(true), -55, t);
+        let first = list.list(t).unwrap().items[0].token;
+        assert!(list.resolve(first, t).is_none());
+        list.observe(1234567890, &record(false), -66, t);
+        list.observe(1234567891, &record(true), -30, t);
+        let view = list.list(t).unwrap();
+        assert_eq!(view.items[0].token, first);
+        assert!(view.items[0].lid_changed && !view.items[1].lid_changed);
+        assert_eq!(list.resolve(first, t), Some(1234567890));
+        let json = serde_json::to_string(&view).unwrap();
+        for text in ["123456789", "Address", "Battery", "Name", "InEar", "Raw"] {
+            assert!(!json.contains(text));
+        }
+    }
+}
