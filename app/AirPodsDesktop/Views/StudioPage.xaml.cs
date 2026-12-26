@@ -54,6 +54,7 @@ public sealed partial class StudioPage : Page
         Run.IsEnabled = item != null;
         Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
         Pin.IsEnabled = item != null;
+        Chart.Visibility = Visibility.Collapsed;
         ResultTime.Visibility = Visibility.Collapsed;
         _last = null;
         KeepBaseline.IsEnabled = false;
@@ -85,6 +86,7 @@ public sealed partial class StudioPage : Page
             ResultTime.Visibility = Visibility.Visible;
             ResultTime.Text = $"{DateTime.Now:HH:mm:ss} · 用时 {start.ElapsedMilliseconds} ms";
             Result.Text = result;
+            if (Interval.Visibility == Visibility.Visible) DrawChart(Catalog.Window());
             if (_last != null)
             {
                 Changes.Visibility = Visibility.Visible;
@@ -223,5 +225,24 @@ public sealed partial class StudioPage : Page
             Catalog.WindowSeconds = seconds;
             Describe();
         }
+    }
+
+    private void DrawChart(Reading[] rows)
+    {
+        if (rows.Length < 2 || !App.History.Recording) { Chart.Visibility = Visibility.Collapsed; return; }
+        Chart.Visibility = Visibility.Visible;
+        var width = Math.Max(100, Heading.ActualWidth - 16);
+        var values = rows.Select(r => (double)r.Signal).ToArray();
+        var low = values.Min();
+        var high = values.Max();
+        var points = new Microsoft.UI.Xaml.Media.PointCollection();
+        int stride = Math.Max(1, values.Length / 400);
+        for (int i = 0; i < values.Length; i += stride)
+        {
+            var y = high == low ? 50 : 90 - 80 * (values[i] - low) / (high - low);
+            points.Add(new Windows.Foundation.Point(8 + width * i / (values.Length - 1), y));
+        }
+        Series.Points = points;
+        Legend.Text = $"信号   {low:0} 至 {high:0} dBm    ·    每秒采样，横轴按采样顺序";
     }
 }
