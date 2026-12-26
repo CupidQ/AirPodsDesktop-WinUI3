@@ -27,6 +27,7 @@ public sealed partial class DevicePage : Page
         _rssiTimer.Tick += (_, _) => FlushRssi();
         Loaded += (_, _) =>
         {
+            MotionFx.AvailabilityChanged += UpdateArtwork;
             ApplyDeviceLayout();
             AutoRetry.IsOn = App.Options.RetryScanning;
             App.OptionsChanged += UpdateRetryToggle;
@@ -67,6 +68,7 @@ public sealed partial class DevicePage : Page
         Unloaded += (_, _) =>
         {
             App.OptionsChanged -= UpdateRetryToggle;
+            MotionFx.AvailabilityChanged -= UpdateArtwork;
             _guideEpoch++;
             EndSearch();
             ClearDiagnosis();
@@ -338,7 +340,7 @@ public sealed partial class DevicePage : Page
 
     private void UpdateArtwork()
     {
-        var wide = Studio.Catalog.Enabled("art") && !App.Options.NoArt && DeviceHero.ActualWidth >= 490;
+        var wide = !MotionFx.HighContrast && Studio.Catalog.Enabled("art") && !App.Options.NoArt && DeviceHero.ActualWidth >= 490;
         var max = _renderedState?.Model is 11 or 12;
         bool wasHidden = EarbudsArtwork.Visibility == Visibility.Collapsed && MaxArtwork.Visibility == Visibility.Collapsed;
         EarbudsArtwork.Visibility = wide && !max ? Visibility.Visible : Visibility.Collapsed;
