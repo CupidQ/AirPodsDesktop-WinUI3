@@ -372,4 +372,10 @@ public sealed partial class PlayerPage : Page
         Grid.SetRow(TrackPanel, wide ? 0 : 1);
         Jacket.Height = Jacket.Width = Math.Clamp(e.NewSize.Width * .36, Math.Min(e.NewSize.Width, 164), 224);
     }
+
+    private void Details_Click(object sender, RoutedEventArgs e)
+    {
+        TrackName.MaxLines = TrackName.MaxLines == 0 ? 2 : 0;
+        MotionFx.Fade(TrackName, .65f);
+    }
 }
