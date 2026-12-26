@@ -256,6 +256,10 @@
                                 <MenuFlyoutItem Text="迷你电量速览" Tag="0" Click="MiniView_Click"/>
                                 </MenuFlyoutSubItem>
                                 <MenuFlyoutItem Text="切换迷你窗口    Ctrl+M" Click="Compact_Click" />
+                                <MenuFlyoutSubItem Text="窗口布局">
+                                    <MenuFlyoutItem Text="居中显示" Tag="Center" Click="ArrangeWindow_Click"/>
+                                    <!-- arrange -->
+                                </MenuFlyoutSubItem>
                                 <MenuFlyoutItem Text="键盘快捷键    F1" Click="Help_Click" />
                                 <MenuFlyoutSubItem Text="外观">
                                     <MenuFlyoutItem Text="跟随系统" Tag="system" Click="Theme_Click" />

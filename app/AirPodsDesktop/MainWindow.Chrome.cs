@@ -85,4 +85,17 @@ public sealed partial class MainWindow
     private void TitleFind_Click(object sender, RoutedEventArgs e) { NavView.IsPaneOpen = true; DispatcherQueue.TryEnqueue(() => Search.Focus(FocusState.Keyboard)); }
     private void TitleBattery_Click(object sender, RoutedEventArgs e) { ShowBatteryPopup(); }
     private void TitleCompact_Click(object sender, RoutedEventArgs e) { ToggleMini(); }
+
+    private void ArrangeWindow_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuFlyoutItem { Tag: string layout } || AppWindow.Presenter is not OverlappedPresenter presenter) return;
+        if (_restoreSize.HasValue) ToggleMini();
+        if (presenter.State == OverlappedPresenterState.Maximized) presenter.Restore();
+        var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var width = Math.Min(area.Width, AppWindow.Size.Width);
+        var height = Math.Min(area.Height, AppWindow.Size.Height);
+        var x = area.X + (area.Width - width) / 2;
+        var y = area.Y + (area.Height - height) / 2;
+        AppWindow.MoveAndResize(new RectInt32(x, y, width, height));
+    }
 }
