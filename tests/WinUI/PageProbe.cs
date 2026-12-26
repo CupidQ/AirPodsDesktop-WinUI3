@@ -231,6 +231,20 @@ namespace AirPodsDesktop
             _miniCells[1].CheckReading("70%", false);
             _miniCells[2].CheckReading("60%", false);
             await RenderPreview("mini");
+            var original = App.Options;
+            try
+            {
+                App.ApplyPreferences(original with { InvertEars = true, LargeNumbers = true });
+                UpdateTrayTooltip(fake with { Left = new(20, true, false), Right = new(-1, false, false) }, force: true);
+                await Task.Delay(180);
+                _miniCells[0].CheckReading("20%", true);
+                _miniCells[1].CheckReading("—", false);
+                if (Grid.GetColumn(_miniCells[0]) != 1 || Grid.GetColumn(_miniCells[1]) != 0)
+                    throw new InvalidOperationException("Mini view ignored left/right order");
+            }
+            finally { App.ApplyPreferences(original); }
+            UpdateTrayTooltip(fake, force: true);
+            await _miniCells[0].ProbeDetails();
         }
 
         private async Task ProbeNoticeQueue()
