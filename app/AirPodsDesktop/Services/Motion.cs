@@ -28,8 +28,12 @@ internal static class MotionFx
     private static bool Ready(FrameworkElement target) => target.IsLoaded && target.Visibility == Visibility.Visible
         && App.MainWindow?.AppWindow.IsVisible == true && Enabled;
 
-    private static CubicBezierEasingFunction Ease(Compositor c) =>
-        c.CreateCubicBezierEasingFunction(new Vector2(.16f, .84f), new Vector2(.24f, 1f));
+    private static CompositionEasingFunction Ease(Compositor c) => App.Options.Easing switch
+    {
+        1 => c.CreateCubicBezierEasingFunction(new Vector2(.34f, 0), new Vector2(.24f, 1)),
+        2 => c.CreateLinearEasingFunction(),
+        _ => c.CreateCubicBezierEasingFunction(new Vector2(.16f, .84f), new Vector2(.24f, 1f))
+    };
 
     private static void Timing(KeyFrameAnimation animation, int duration, int delay)
     {
