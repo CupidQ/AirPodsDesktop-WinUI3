@@ -69,3 +69,26 @@ fn incompatible_files_are_preserved_without_rearming_ear_actions() {
     fs::write(t.file(), vec![b' '; 1024 * 1024 + 1]).unwrap();
     assert_eq!(t.open().issue, Some(Issue::TooLarge));
 }
+
+#[test]
+fn stale_or_failed_writes_do_not_replace_the_live_snapshot() {
+    let t = Temp::new("concurrent");
+    let mut first = t.open();
+    let mut other = t.open();
+    let expected = Settings {
+        rssi_min: -55,
+        ..Settings::default()
+    };
+    first.save(expected.clone()).unwrap();
+    assert_eq!(other.save(Settings::default()), Err(Issue::Changed));
+    assert_eq!(other.value, Settings::default());
+    assert_eq!(t.open().value, expected);
+    fs::remove_file(t.file()).unwrap();
+    fs::create_dir(t.file()).unwrap();
+    assert!(first.save(Settings::default()).is_err());
+    assert_eq!(first.value, expected);
+    assert!(!fs::read_dir(&t.0)
+        .unwrap()
+        .flatten()
+        .any(|f| f.path().extension().is_some_and(|s| s == "tmp")));
+}
