@@ -20,10 +20,12 @@ public sealed partial class StudioPage
         Chart.Visibility = Visibility.Visible;
         var width = Math.Max(1, Graph.ActualWidth > 0 ? Graph.ActualWidth : Heading.ActualWidth);
         var metric = SelectedMetric;
+        Extremes.Visibility = TrendSeries.Discrete(metric) ? Visibility.Collapsed : Visibility.Visible;
         var points = TrendSeries.Build(rows, metric, Catalog.WindowSeconds, (int)(width / 3));
         if (points.Length == 0)
         {
             PlotLayer.Children.Clear();
+            Extremes.Visibility = Visibility.Collapsed;
             Legend.Text = "该通道没有有效数据，请选择其他指标。";
             return;
         }
@@ -96,6 +98,12 @@ public sealed partial class StudioPage
             Hint.Text = "已复制当前采样";
         }
         catch { Hint.Text = "无法访问剪贴板"; }
+    }
+
+    private void Extreme_Click(object sender, RoutedEventArgs e)
+    {
+        var index = TrendSeries.Extreme(_chartRows, SelectedMetric, sender is Button { Tag: "High" });
+        if (index >= 0) CursorPoint.Value = index;
     }
 
     private void Weak_Click(object sender, RoutedEventArgs e)

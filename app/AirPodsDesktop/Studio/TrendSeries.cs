@@ -47,6 +47,23 @@ internal readonly record struct PlotRange(DateTimeOffset Start, DateTimeOffset E
 
 internal static class TrendSeries
 {
+    public static int Extreme(Reading[] rows, MetricKind metric, bool highest)
+    {
+        int best = -1;
+        int? value = null;
+        for (int i = 0; i < rows.Length; i++)
+        {
+            var candidate = Value(rows[i], metric);
+            if (candidate == null) continue;
+            if (value == null || (highest ? candidate > value : candidate < value))
+            {
+                value = candidate;
+                best = i;
+            }
+        }
+        return best;
+    }
+
     public static bool Discrete(MetricKind metric) =>
         metric is MetricKind.WearCount or MetricKind.ChargeCount or MetricKind.WearSide or MetricKind.ChargeSide;
 

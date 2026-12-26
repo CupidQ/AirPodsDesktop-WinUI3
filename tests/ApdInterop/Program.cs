@@ -522,6 +522,13 @@ try
         Equal(-1, PlotRange.Nearest([], At(0).At));
         Equal(.25, new PlotRange(At(0).At, At(8).At).Fraction(At(2).At));
     });
+    Check("Jump to channel extrema skips missing values and keeps first ties", () =>
+    {
+        Reading[] data = [At(0, left: -1), At(1, left: 90), At(2, left: 60), At(3, left: 60)];
+        Equal(2, TrendSeries.Extreme(data, MetricKind.Left, false));
+        Equal(1, TrendSeries.Extreme(data, MetricKind.Left, true));
+        Equal(-1, TrendSeries.Extreme([data[0]], MetricKind.Left, false));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

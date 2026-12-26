@@ -86,6 +86,10 @@
                         </ComboBox>
                         <CheckBox x:Name="Stay" Content="实时更新时固定采样时刻"/>
                         <Slider x:Name="CursorPoint" AutomationProperties.Name="查看第几个采样" Minimum="0" StepFrequency="1" ValueChanged="Cursor_Changed"/>
+                        <StackPanel Orientation="Horizontal" Spacing="8" x:Name="Extremes">
+                            <Button Content="最低点" Click="Extreme_Click" Tag="Low"/>
+                            <Button Content="最高点" Click="Extreme_Click" Tag="High"/>
+                        </StackPanel>
                         <Button Content="跳至信号最低点" Click="Weak_Click" />
                         <Button Content="下次状态变化" Click="NextEdge_Click" />
                         <Button Content="复制当前采样" Click="CopyPoint_Click" />
