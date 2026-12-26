@@ -1,0 +1,90 @@
+use super::{Request, Snapshot, Stamp};
+use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
+use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
+use windows::Win32::Media::Audio::{
+    eCommunications, eMultimedia, eRender, IMMDevice, IMMDeviceEnumerator, MMDeviceEnumerator,
+};
+use windows::Win32::System::Com::{
+    CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, CLSCTX_ALL,
+    COINIT_MULTITHREADED, STGM_READ,
+};
+
+pub(crate) struct Apartment;
+
+impl Apartment {
+    pub(crate) fn open() -> Result<Self, String> {
+        unsafe {
+            CoInitializeEx(None, COINIT_MULTITHREADED)
+                .ok()
+                .map_err(|_| "无法初始化音频服务")?;
+        }
+        Ok(Self)
+    }
+}
+
+impl Drop for Apartment {
+    fn drop(&mut self) {
+        unsafe {
+            CoUninitialize();
+        }
+    }
+}
+
+pub(crate) fn default_endpoint(role: u8) -> Result<IMMDevice, String> {
+    unsafe {
+        let enumerator: IMMDeviceEnumerator =
+            CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)
+                .map_err(|_| "无法访问 Windows 音频服务")?;
+        let role = if role == 1 {
+            eCommunications
+        } else {
+            eMultimedia
+        };
+        enumerator
+            .GetDefaultAudioEndpoint(eRender, role)
+            .map_err(|_| "没有默认音频输出，请连接耳机或扬声器。".into())
+    }
+}
+
+pub(crate) fn volume(endpoint: &IMMDevice) -> Result<IAudioEndpointVolume, String> {
+    unsafe { endpoint.Activate(CLSCTX_ALL, None) }
+        .map_err(|_| "输出设备不支持系统音量控制。".into())
+}
+
+fn endpoint_id(endpoint: &IMMDevice) -> Result<String, String> {
+    unsafe {
+        let raw = endpoint.GetId().map_err(|_| "无法核对输出设备")?;
+        if raw.is_null() {
+            return Err("未找到输出标识".into());
+        }
+        let id = raw.to_string();
+        CoTaskMemFree(Some(raw.0.cast()));
+        id.map_err(|_| "无法识别输出设备".into())
+    }
+}
+
+fn stamp(id: String, volume: &IAudioEndpointVolume) -> Result<Stamp, String> {
+    unsafe {
+        let scalar = volume
+            .GetMasterVolumeLevelScalar()
+            .map_err(|_| "无法读取当前音量")?;
+        let muted = volume.GetMute().map_err(|_| "无法读取静音状态")?.as_bool();
+        Ok(Stamp { id, scalar, muted })
+    }
+}
+
+pub(super) fn output(command: Request) -> Result<Snapshot, String> {
+    let _apartment = Apartment::open()?;
+    let endpoint = default_endpoint(command.role)?;
+    let volume = volume(&endpoint)?;
+    let id = endpoint_id(&endpoint)?;
+    let name = unsafe {
+        endpoint
+            .OpenPropertyStore(STGM_READ)
+            .and_then(|s| s.GetValue(&PKEY_Device_FriendlyName))
+            .map(|value| value.to_string())
+            .unwrap_or_default()
+    };
+    let stamp = stamp(id, &volume)?;
+    Ok(Snapshot { stamp, name })
+}

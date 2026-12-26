@@ -1,14 +1,10 @@
 //! Caller-owned UTF-8 JSON ABI; existing device/settings layouts are unchanged.
 use super::{endpoints, CONTROL};
 use serde_json::json;
-use std::ffi::{c_char, CStr, CString};
+use std::ffi::{c_char, CStr};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-fn string(value: impl serde::Serialize) -> *mut c_char {
-    CString::new(serde_json::to_string(&value).unwrap_or_default())
-        .map(CString::into_raw)
-        .unwrap_or(std::ptr::null_mut())
-}
+use crate::ffi::json_string as string;
 
 fn action(f: impl FnOnce() -> Result<(), String>) -> *mut c_char {
     let result =

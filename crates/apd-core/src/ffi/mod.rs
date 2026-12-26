@@ -175,6 +175,12 @@ fn app() -> &'static AppContext {
     })
 }
 
+pub(crate) fn json_string(value: impl serde::Serialize) -> *mut c_char {
+    CString::new(serde_json::to_string(&value).unwrap_or_default())
+        .map(CString::into_raw)
+        .unwrap_or(std::ptr::null_mut())
+}
+
 fn emit(event: ApdEvent, state: Option<&DeviceState>, aux: i32) {
     let ctx = app();
     let cb = ctx.callback.lock();

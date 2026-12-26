@@ -1,6 +1,7 @@
 //! Original Rust Windows transport. Interface GUIDs and packet exchanges were
 //! cross-checked against FIocker/aap-head-tracker; see attribution documentation.
 use super::{product_id, volume::DuckedVolume, Endpoint, Transport};
+use crate::audio::windows::{default_endpoint, volume, Apartment};
 use std::time::Duration;
 use windows::core::{GUID, PCWSTR};
 use windows::Win32::Devices::DeviceAndDriverInstallation::*;
@@ -10,12 +11,8 @@ use windows::Win32::Foundation::{
     WAIT_OBJECT_0, WAIT_TIMEOUT,
 };
 use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
-use windows::Win32::Media::Audio::{eMultimedia, eRender, IMMDeviceEnumerator, MMDeviceEnumerator};
 use windows::Win32::Storage::FileSystem::{
     CreateFileW, ReadFile, WriteFile, FILE_FLAG_OVERLAPPED, FILE_SHARE_MODE, OPEN_EXISTING,
-};
-use windows::Win32::System::Com::{
-    CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_ALL, COINIT_MULTITHREADED,
 };
 use windows::Win32::System::Threading::{CreateEventW, ResetEvent, WaitForSingleObject};
 use windows::Win32::System::IO::{CancelIoEx, GetOverlappedResult, OVERLAPPED};
@@ -192,15 +189,6 @@ impl Drop for OwnedHandle {
         }
     }
 }
-struct Apartment;
-impl Drop for Apartment {
-    fn drop(&mut self) {
-        unsafe {
-            CoUninitialize();
-        }
-    }
-}
-
 #[derive(Default)]
 struct Volume {
     captured: Option<(IAudioEndpointVolume, DuckedVolume)>,
@@ -209,15 +197,7 @@ impl Volume {
     fn set(&mut self, duck: bool) -> Result<(), String> {
         if duck && self.captured.is_none() {
             unsafe {
-                let enumerator: IMMDeviceEnumerator =
-                    CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)
-                        .map_err(|e| format!("无法访问 Windows 音量: {e}"))?;
-                let endpoint = enumerator
-                    .GetDefaultAudioEndpoint(eRender, eMultimedia)
-                    .map_err(|e| format!("当前没有默认音频输出: {e}"))?;
-                let volume: IAudioEndpointVolume = endpoint
-                    .Activate(CLSCTX_ALL, None)
-                    .map_err(|e| format!("无法访问输出音量: {e}"))?;
+                let volume = volume(&default_endpoint(0)?)?;
                 let capture = DuckedVolume::new(
                     volume
                         .GetMasterVolumeLevelScalar()
@@ -269,12 +249,7 @@ pub struct Device {
 
 impl Device {
     pub fn open(path: &str) -> Result<Self, String> {
-        unsafe {
-            CoInitializeEx(None, COINIT_MULTITHREADED)
-                .ok()
-                .map_err(|e| e.to_string())?;
-        }
-        let apartment = Apartment;
+        let apartment = Apartment::open()?;
         let path = wide(path);
         let file = OwnedHandle(
             unsafe {

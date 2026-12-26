@@ -10,6 +10,7 @@
 //! - [`settings`] — Persistent user settings
 //! - [`ffi`] — C ABI surface consumed by the WinUI 3 C# frontend
 
+mod audio;
 pub mod ble;
 pub mod control;
 pub mod diagnostics;
