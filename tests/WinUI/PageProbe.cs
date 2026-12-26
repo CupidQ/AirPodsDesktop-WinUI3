@@ -70,6 +70,13 @@ namespace AirPodsDesktop
                 home.CheckSearch(true, false);
                 UpdateTrayTooltip(fake);
                 await Task.Delay(850);
+                Sleep_Click(new MenuFlyoutItem { Tag = "30" }, new RoutedEventArgs());
+                await Task.Delay(150);
+                CheckBarBounds(true);
+                if (!CancelSleep.IsEnabled || !SleepMenu.Text.Contains('·'))
+                    throw new InvalidOperationException("Sleep status did not reach the menu");
+                Sleep_Click(new MenuFlyoutItem { Tag = "0" }, new RoutedEventArgs());
+                await Task.Delay(150);
                 CheckBarBounds(true);
                 await RenderPreview("bar");
                 await RenderPreview("device");
@@ -147,6 +154,10 @@ namespace AirPodsDesktop
                 ToggleMini();
                 await Task.Delay(620);
                 CheckBarBounds(false);
+                if ((MorePrevious.Visibility == Visibility.Visible) == (PreviousTrack.Visibility == Visibility.Visible) ||
+                    (MoreScan.Visibility == Visibility.Visible) == (ScanToggle.Visibility == Visibility.Visible))
+                    throw new InvalidOperationException("Missing or duplicate overflow commands");
+                Note("APD_UI transport_overflow");
                 if (MiniPanel.ActualHeight < 80) throw new InvalidOperationException("Mini panel not visible");
                 ToggleMini();
                 await Task.Delay(620);
