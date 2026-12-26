@@ -89,5 +89,21 @@ internal static class FocusTests
             Equal(119200L, t.Remaining);
             Equal(60000L, t.CompletedMs);
         });
+        check("Pausing then skipping a break keeps the next work interval paused and respects ear state", () =>
+        {
+            var t = new ListeningTimer { WearOnly = true };
+            t.Start(1, 0, 2, 5, true);
+            t.Adjust(-5);
+            t.Tick(1000, true);
+            t.Pause(2200);
+            t.ObserveWear(2300, false);
+            t.SkipRest(2800);
+            Equal(true, t.Paused && t.Waiting);
+            Equal(2, t.Round);
+            Equal(0, t.Interruptions);
+            t.Pause(6000);
+            t.Tick(7000, false);
+            Equal(60000L, t.Left);
+        });
     }
 }

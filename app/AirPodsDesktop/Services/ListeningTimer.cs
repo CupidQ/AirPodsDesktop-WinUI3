@@ -73,8 +73,8 @@ internal sealed class ListeningTimer
     // A periodic tick describes the elapsed interval. A wear event closes that interval first.
     public void Tick(long now, bool worn)
     {
-        _worn = worn;
         if (!Active || Paused || now < _last) return;
+        _worn = worn;
         Advance(now);
     }
 
@@ -138,7 +138,7 @@ internal sealed class ListeningTimer
 
     public void SkipRest(long now)
     {
-        if (!Resting || !Active) return;
+        if (!Resting || !Active || now < _last) return;
         Next();
         _last = now;
         Changed?.Invoke();
