@@ -72,11 +72,7 @@ public sealed partial class PlayerPage : Page
         else if (Message.Text == PendingCommand) Message.Text = "";
         var controls = _busy ? null : info?.Controls;
         var playing = info?.PlaybackStatus == Status.Playing;
-        PlaybackState.Text = info?.PlaybackStatus switch
-        {
-            Status.Playing => "正在播放", Status.Paused => "已暂停", Status.Changing => "正在切换",
-            Status.Stopped => "播放已停止", Status.Opened => "等待播放", _ => "没有活动会话"
-        };
+        PlaybackState.Text = PlaybackService.PlaybackLabel(info?.PlaybackStatus);
         if (_playing != playing && info != null)
         {
             if (_playing.HasValue && !App.Options.StaticCover) MotionFx.Pop(Jacket, playing ? 1.038f : .965f);
