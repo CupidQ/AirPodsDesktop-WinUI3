@@ -86,6 +86,11 @@ public sealed partial class PlayerPage : Page
         catch { Message.Text = "会话已关闭，请刷新。"; }
         var controls = _busy ? null : info?.Controls;
         var playing = info?.PlaybackStatus == Status.Playing;
+        PlaybackState.Text = info?.PlaybackStatus switch
+        {
+            Status.Playing => "正在播放", Status.Paused => "已暂停", Status.Changing => "正在切换",
+            Status.Stopped => "播放已停止", Status.Opened => "等待播放", _ => "没有活动会话"
+        };
         if (_playing != playing && info != null)
         {
             if (_playing.HasValue) MotionFx.Pop(Jacket, playing ? 1.038f : .965f);
