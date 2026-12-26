@@ -7,12 +7,22 @@ namespace AirPodsDesktop.Views;
 
 public sealed partial class PlayerPage
 {
+    private CancellationTokenSource? _loadingArt;
+
+    private void CancelArt()
+    {
+        _loadingArt?.Cancel();
+        _loadingArt = null;
+    }
+
     private async Task MetadataAsync(Session session, int revision)
     {
+        CancelArt();
         if (_private || !App.Media.CanReveal) return;
+        using var load = _loadingArt = new CancellationTokenSource(TimeSpan.FromSeconds(6));
         try
         {
-            var details = await session.TryGetMediaPropertiesAsync();
+            var details = await session.TryGetMediaPropertiesAsync().AsTask(load.Token);
             if (_private || !App.Media.CanReveal || revision != _revision || details == null) return;
             SetCopyable(details.Title, details.Artist);
             if (!string.IsNullOrWhiteSpace(details.Title)) TrackName.Text = details.Title;
@@ -20,11 +30,11 @@ public sealed partial class PlayerPage
             MotionFx.Arrive(Artist, 48, y: 5);
             Artist.Text = string.Join("  ·  ", new[] { details.Artist, details.AlbumTitle }.Where(x=>!string.IsNullOrWhiteSpace(x)));
             if (App.Options.NoCovers || details.Thumbnail == null) { LastCover.Source = Cover.Source = null; return; }
-            using var stream = await details.Thumbnail.OpenReadAsync();
+            using var stream = await details.Thumbnail.OpenReadAsync().AsTask(load.Token);
             if (revision != _revision || _private || !App.Media.CanReveal || App.Options.NoCovers) return;
             var pixels = Math.Max(194, Jacket.ActualWidth) * (XamlRoot?.RasterizationScale ?? 1);
             var art = await MediaArt.ReadAsync(stream, pixels, !App.Options.StaticCover && MotionFx.Enabled,
-                CancellationToken.None);
+                load.Token);
             if (art == null) return;
             if (revision == _revision && !_private && App.Media.CanReveal && !App.Options.NoCovers)
             {
@@ -38,9 +48,11 @@ public sealed partial class PlayerPage
                 if (revision == _revision) LastCover.Source = null;
             }
         }
+        catch (OperationCanceledException) { }
         catch { if (revision == _revision) Message.Text = "当前播放器未提供媒体信息"; }
         finally
         {
+            if (ReferenceEquals(load, _loadingArt)) _loadingArt = null;
             if (revision == _revision)
             {
                 LastCover.Source = null;

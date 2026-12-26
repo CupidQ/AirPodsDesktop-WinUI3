@@ -123,6 +123,7 @@ public sealed partial class PlayerPage
         if (Current != null && !App.Options.StaticCover) MotionFx.Arrive(Jacket, y: 8);
         if (Current != null) MotionFx.Arrive(ActiveSource, 40, y: 6);
         TrackName.Text = _private ? "曲目信息已隐藏" : (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
+        CancelArt();
         LastCover.Source = Cover.Source = null;
         SetTint(SleeveTint.Sunset);
         Artist.Text = "";
@@ -223,6 +224,7 @@ public sealed partial class PlayerPage
         SetCopyable();
         _commandId++;
         _busy = false;
+        CancelArt();
         LastCover.Source = Cover.Source = null;
         SetTint(SleeveTint.Sunset);
         ReleaseManager();
