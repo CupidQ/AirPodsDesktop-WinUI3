@@ -216,7 +216,7 @@ public sealed partial class PlayerPage
     {
         if (TrackTicks == null) return;
         TrackTicks.Children.Clear();
-        var show = MarkList.Items.Count > 0 && _length > TimeSpan.Zero && Markers.Visibility == Visibility.Visible;
+        var show = !_private && MarkList.Items.Count > 0 && _length > TimeSpan.Zero && Markers.Visibility == Visibility.Visible;
         TrackTicks.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         if (!show || TrackTicks.ActualWidth <= 0) return;
         foreach (var point in MarkList.Items.OfType<Mark>())
@@ -329,5 +329,13 @@ public sealed partial class PlayerPage
         if (e.Key != Windows.System.VirtualKey.Enter) return;
         e.Handled = true;
         TimeInputGo_Click(sender, e);
+    }
+
+    private void ApplyBookmarkPrivacy()
+    {
+        Markers.Visibility = QuickMark.Visibility = !_private && Studio.Catalog.Enabled("bookmarks")
+            ? Visibility.Visible : Visibility.Collapsed;
+        if (_private) Markers.IsExpanded = false;
+        DrawTicks();
     }
 }

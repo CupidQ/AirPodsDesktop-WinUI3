@@ -40,6 +40,7 @@ public sealed partial class PlayerPage : Page
         Rate.ItemsSource = new[] { "0.5×", "0.75×", "1×", "1.25×", "1.5×", "1.75×", "2×" };
         Markers.Visibility = Studio.Catalog.Enabled("bookmarks") ? Visibility.Visible : Visibility.Collapsed;
         QuickMark.Visibility = Markers.Visibility;
+        ApplyBookmarkPrivacy();
         _clock.Tick += (_, _) => Tick();
         Loaded += async (_, _) => { _clock.Start(); await RefreshAsync(); };
         Unloaded += (_, _) => { _clock.Stop(); ResetMarks(); _revision++; Subscribe(null); LastCover.Source = Cover.Source = null; if (_manager != null) _manager.SessionsChanged -= SessionsChanged; _manager = null; };
@@ -258,7 +259,9 @@ public sealed partial class PlayerPage : Page
                 elapsed += (DateTimeOffset.UtcNow - timeline.LastUpdatedTime) * (info.PlaybackRate ?? 1);
             elapsed = TimeSpan.FromTicks(Math.Clamp(elapsed.Ticks, 0, length.Ticks));
             _moment = elapsed;
+            bool resized = _length != length;
             _length = length;
+            if (resized) DrawTicks();
             RefreshChapter();
             Clock.Text = $"{Stamp(elapsed)}   /   {Stamp(length)}";
             Remaining.Text = $"按当前速度还需 {Stamp((length - elapsed) / Math.Max(0.1, info?.PlaybackRate ?? 1))}";
@@ -357,6 +360,8 @@ public sealed partial class PlayerPage : Page
     {
         _private = !_private;
         RefreshChapter();
+        DrawTicks();
+        ApplyBookmarkPrivacy();
         _revision++;
         Privacy.Content = _private ? "显示曲目信息" : "隐藏曲目信息";
         LastCover.Source = Cover.Source = null;
