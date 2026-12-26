@@ -206,12 +206,31 @@ namespace AirPodsDesktop
                     throw new InvalidOperationException("Missing or duplicate overflow commands");
                 Note("APD_UI transport_overflow");
                 if (MiniPanel.ActualHeight < 80) throw new InvalidOperationException("Mini panel not visible");
+                await ProbeMiniCells(fake);
+                Note("APD_UI compact_battery");
                 ToggleMini();
                 await Task.Delay(620);
                 Note("APD_UI_PASSED");
             }
             catch (Exception ex) { Note("APD_UI_FAILED " + ex); }
             finally { _exiting = true; Close(); }
+        }
+
+        private async Task ProbeMiniCells(DeviceInfo fake)
+        {
+            UpdateTrayTooltip(null, force: true);
+            if (MiniDiscovery.Visibility != Visibility.Visible || MiniCells.Visibility == Visibility.Visible ||
+                MiniDiscover.Content?.ToString() != "开始扫描")
+                throw new InvalidOperationException("Stale battery while the scanner is stopped");
+            UpdateTrayTooltip(fake, force: true);
+            await Task.Delay(460);
+            if (_miniCells == null || _miniCells.Length != 3 || MiniCells.Children.Count != 3 ||
+                MiniCells.Visibility != Visibility.Visible || MiniDiscovery.Visibility == Visibility.Visible)
+                throw new InvalidOperationException("Missing compact meters");
+            _miniCells[0].CheckReading("80%", false);
+            _miniCells[1].CheckReading("70%", false);
+            _miniCells[2].CheckReading("60%", false);
+            await RenderPreview("mini");
         }
 
         private async Task ProbeNoticeQueue()
@@ -269,7 +288,7 @@ namespace AirPodsDesktop
         {
             // Only the in-process XAML tree, using synthetic battery readings.
             var image = new RenderTargetBitmap();
-            await image.RenderAsync(RootGrid, 860, 0);
+            await image.RenderAsync(RootGrid, name.StartsWith("mini") ? (int)RootGrid.ActualWidth : 860, 0);
             if (image.PixelWidth == 0 || image.PixelHeight == 0) throw new InvalidOperationException("Empty app frame");
             var pixels = await image.GetPixelsAsync();
             var raw = pixels.ToArray();
