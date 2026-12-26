@@ -8,13 +8,25 @@ namespace AirPodsDesktop.Views;
 
 public sealed partial class BatteryCell : UserControl
 {
-    public BatteryCell() => InitializeComponent();
+    public BatteryCell()
+    {
+        InitializeComponent();
+        ActualThemeChanged += (_, _) =>
+        {
+            if (_reading is { } current) UpdateColors(current);
+        };
+    }
 
     private BatteryReading? _reading;
 
     internal void Clear()
     {
         _reading = null;
+        NativeGauge.IsActive = false;
+        NativeGauge.Visibility = Meter.Visibility = Bolt.Visibility = Visibility.Collapsed;
+        Caption.Text = "—";
+        StateText.Text = "";
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Surface, "等待电量广播");
         ToolTipService.SetToolTip(Surface, null);
     }
 
@@ -35,6 +47,7 @@ public sealed partial class BatteryCell : UserControl
             Track.Visibility = App.Options.NativeMeter && value.Known ? Visibility.Collapsed : Visibility.Visible;
             NativeGauge.IsActive = value.Known && App.Options.NativeMeter;
             NativeGauge.Value = value.Known ? value.Percent : 0;
+            UpdateColors(value);
             DrawMeter(Meter, NativeGauge, value.Percent, value.Name, value.Charging);
         }
         if (before is not { } old) return;
@@ -74,7 +87,6 @@ public sealed partial class BatteryCell : UserControl
         meter.Visibility = percent is > 0 and <= 100 ? Visibility.Visible : Visibility.Collapsed;
         if (meter.Visibility == Visibility.Collapsed) return;
         if (charging) MotionFx.Fade(meter, .6f);
-        meter.Stroke = (Brush)Application.Current.Resources[charging || value == 100 ? "PowerOkBrush" : value <= 20 ? "PowerLowBrush" : "BrandBrush"];
         const double circumference = Math.PI * 86 / 6;
         var length = circumference * value / 100d;
         // Round caps project half a stroke beyond each end of an open dash.
@@ -82,5 +94,12 @@ public sealed partial class BatteryCell : UserControl
             new DoubleCollection { Math.Max(.01, length - 1), circumference + 1 };
         meter.StrokeDashOffset = value == 100 ? 0 : -.5;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(meter, $"{label}电量 {value}%");
+    }
+
+    private void UpdateColors(BatteryReading value)
+    {
+        var key = value.Charging || value.Percent == 100 ? "PowerOkBrush" :
+            value.Known && value.Percent <= 20 ? "PowerLowBrush" : "BrandBrush";
+        Meter.Stroke = NativeGauge.Foreground = (Brush)Application.Current.Resources[key];
     }
 }
