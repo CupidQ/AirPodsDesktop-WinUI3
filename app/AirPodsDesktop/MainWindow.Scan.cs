@@ -13,6 +13,7 @@ public sealed partial class MainWindow
         App.Core.ScanRequested += () =>
         {
             if (!_retrying) _retry.Cancel();
+            ShowRetry();
             _scanPause.Cancel();
             ScanProblem.Visibility = Visibility.Collapsed;
             UpdateTrayTooltip(null, force: true);
