@@ -52,5 +52,17 @@ internal static class QuietHoursTests
             q.Snooze(0, 65000);
             Equal(TimeSpan.Zero, q.Remaining(65000));
         });
+        check("Manual mute supersedes scheduled and focus rules, cancelling one preserves the others", () =>
+        {
+            var q = new QuietHours();
+            var p = new DesktopPreferences { QuietNight = true, QuietFocus = true };
+            var midnight = new DateTime(2027, 1, 1);
+            q.Snooze(15, 0);
+            Equal(QuietHours.Reason.Manual, q.Check(p, midnight, 100, true));
+            q.Snooze(0, 100);
+            Equal(QuietHours.Reason.Scheduled, q.Check(p, midnight, 100, true));
+            Equal(QuietHours.Reason.Focusing, q.Check(p, midnight.AddHours(12), 100, true));
+            Equal(QuietHours.Reason.None, q.Check(p, midnight.AddHours(12), 100, false));
+        });
     }
 }

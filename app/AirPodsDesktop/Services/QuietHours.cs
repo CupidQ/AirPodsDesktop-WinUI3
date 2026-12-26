@@ -2,6 +2,16 @@ namespace AirPodsDesktop.Services;
 
 internal sealed class QuietHours
 {
+    public enum Reason { None, Manual, Scheduled, Focusing }
+
+    public Reason Check(DesktopPreferences preferences, DateTime local, long tick, bool focusing)
+    {
+        if (Muted(tick)) return Reason.Manual;
+        if (Scheduled(preferences, local)) return Reason.Scheduled;
+        if (preferences.QuietFocus && focusing) return Reason.Focusing;
+        return Reason.None;
+    }
+
     public static bool Scheduled(DesktopPreferences p, DateTime local)
     {
         if (!p.QuietNight) return false;

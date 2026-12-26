@@ -27,4 +27,7 @@ public sealed partial class MainWindow
         CancelMute.IsEnabled = minutes > 0;
         MuteNotices.Text = minutes == 0 ? "临时免打扰" : $"临时免打扰 · 剩 {minutes} 分钟";
     }
+
+    internal QuietHours.Reason QuietReason() => App.Quiet.Check(App.Options, DateTime.Now, Environment.TickCount64,
+        App.Timer.Active && !App.Timer.Resting && !App.Timer.Paused && !App.Timer.Waiting);
 }

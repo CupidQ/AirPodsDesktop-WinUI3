@@ -298,8 +298,7 @@ public sealed partial class MainWindow : Window
     private void Notify(string title, string detail)
     {
         if (!Studio.Catalog.Enabled("notices")) return;
-        if (App.Quiet.Muted(Environment.TickCount64)) return;
-        if (QuietHours.Scheduled(App.Options, DateTime.Now)) return;
+        if (QuietReason() != QuietHours.Reason.None) return;
         if ((!AppWindow.IsVisible || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized })
             && _tray.Notify(title, detail)) return;
         BatteryNotice.Title = title;

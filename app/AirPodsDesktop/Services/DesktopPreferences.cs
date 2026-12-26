@@ -64,6 +64,7 @@ internal sealed record DesktopPreferences
     public int QuietFrom { get; init; } = 22 * 60;
     public int QuietUntil { get; init; } = 8 * 60;
     public int QuietDays { get; init; } = 127;
+    public bool QuietFocus { get; init; }
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;
