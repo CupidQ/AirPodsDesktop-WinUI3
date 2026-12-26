@@ -76,4 +76,12 @@ public sealed partial class StylePage
         var clone = selected with { Name = PresetName.Text.Trim() };
         Store([.. App.Options.Profiles, clone], clone.Name, "已复制方案");
     }
+
+    private void ReplaceLayout_Click(object sender, RoutedEventArgs e)
+    {
+        ReplaceLayout.Hide();
+        if (SelectedProfile is not { } selected) { PresetStatus.Text = "请先选择布局"; return; }
+        var replacement = AppearanceProfile.Capture(selected.Name, App.Options);
+        Store(App.Options.Profiles.Select(x => x == selected ? replacement : x).ToArray(), selected.Name, "已更新方案");
+    }
 }
