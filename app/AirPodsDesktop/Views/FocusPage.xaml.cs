@@ -71,6 +71,7 @@ public sealed partial class FocusPage : Page
             Estimate.Text = "请填写整数分钟和轮数。";
             Schedule.Text = "";
         }
+        IgnoreWear.Visibility = Timer.Active && Timer.Waiting ? Visibility.Visible : Visibility.Collapsed;
         SkipRest.Visibility = Timer.Active && Timer.Resting ? Visibility.Visible : Visibility.Collapsed;
         Adjustments.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
         Due.Text = Timer.Active && !Timer.Paused ? $"预计 {DateTime.Now.AddMilliseconds(Timer.Left):HH:mm} 结束" : "";
@@ -78,7 +79,11 @@ public sealed partial class FocusPage : Page
         Finish.IsEnabled = Hold.IsEnabled = Timer.Active;
         Hold.Content = Timer.Paused ? "继续" : "暂停";
         if (Timer.Active && Timer.Resting) Phase.Text = "休息中";
-        if (Timer.Active && Timer.Waiting) { Phase.Text = "等待戴上耳机"; Due.Text = ""; }
+        if (Timer.Active && Timer.Waiting)
+        {
+            Phase.Text = "等待戴上耳机";
+            Due.Text = App.Core.IsScannerRunning ? "戴上任一只耳机后继续" : "扫描已暂停，可按 Ctrl+B 恢复扫描";
+        }
         if (Timer.Active && Timer.Paused) Phase.Text = Timer.InterruptedBySleep ? "系统中断后已暂停" : "已暂停";
         if (Timer.Active) Phase.Text += $"   {Timer.Round} / {Timer.Rounds}";
         var remaining = Timer.Remaining;
@@ -109,4 +114,11 @@ public sealed partial class FocusPage : Page
     private void WearOnly_Click(object sender, RoutedEventArgs e) =>
         Timer.SetWearRequirement(WearOnly.IsChecked == true, Environment.TickCount64,
             App.Core.IsScannerRunning && App.Core.GetState()?.IsAnyInEar == true);
+
+    private void IgnoreWear_Click(object sender, RoutedEventArgs e)
+    {
+        if (!Timer.Waiting) return;
+        Timer.SetWearRequirement(false, Environment.TickCount64, false);
+        Hold.Focus(FocusState.Keyboard);
+    }
 }
