@@ -25,6 +25,23 @@ internal static partial class MotionFx
         }
     }
 
+    internal static string Status
+    {
+        get
+        {
+            if (!Studio.Catalog.Enabled("motion")) return "动态反馈组件已关闭";
+            if (App.Options.Motion == 2) return "应用已选择静态显示";
+            try
+            {
+                if ((_access ??= new AccessibilitySettings()).HighContrast) return "高对比度模式已停用动效";
+                if (!(_system ??= new UISettings()).AnimationsEnabled) return "Windows 已关闭动画";
+                if (App.Options.Travel == 2 && App.Options.FadeLevel == 2) return "位移与淡入均已关闭";
+                return App.Options.Travel == 2 ? "仅淡入" : "动画已开启";
+            }
+            catch (System.Runtime.InteropServices.COMException) { return "无法读取系统动效策略，保持静态"; }
+        }
+    }
+
     private static bool Ready(FrameworkElement target) =>
         target.IsLoaded && target.Visibility == Visibility.Visible && target.XamlRoot is { IsHostVisible: true } &&
         App.MainWindow?.AppWindow is { IsVisible: true } window &&

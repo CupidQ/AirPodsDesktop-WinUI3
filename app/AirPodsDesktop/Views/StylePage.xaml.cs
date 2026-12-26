@@ -33,9 +33,11 @@ public sealed partial class StylePage : Page
         ShowSettingsStatus();
         Loaded += (_, _) =>
         {
+            MotionFx.AvailabilityChanged += RefreshMotion;
             Build();
             if (App.Preferences.Status != PreferenceStore.State.Ready) Recovery.IsExpanded = true;
         };
+        Unloaded += (_, _) => MotionFx.AvailabilityChanged -= RefreshMotion;
     }
 
     private void Build()

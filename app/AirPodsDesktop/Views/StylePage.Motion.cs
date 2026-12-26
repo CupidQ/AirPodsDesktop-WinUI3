@@ -20,9 +20,7 @@ public sealed partial class StylePage
 
     private void ShowMotionStatus()
     {
-        MotionStatus.Text = !Studio.Catalog.Enabled("motion") ? "动态反馈组件已关闭"
-            : App.Options.Motion == 2 ? "应用已选择静态显示"
-            : MotionFx.Enabled ? "动画已开启" : "Windows 动画或高对比度设置已停用动效";
+        MotionStatus.Text = MotionFx.Status;
     }
     private void SplitDemo_Click(SplitButton sender, SplitButtonClickEventArgs args) => DemoEnter_Click(sender, new RoutedEventArgs());
 
@@ -77,4 +75,10 @@ public sealed partial class StylePage
 
     private void MotionDefault_Click(object sender, RoutedEventArgs e) =>
         PresetMotion(App.Options with { Motion = 0, MotionSpeed = 0, Travel = 0, NoPulse = false, NoDelay = false, FadeLevel = 0, Easing = 0, Elastic = false, StaticBattery = false, StaticCover = false, StaticSignal = false, StaticMini = false });
+
+    private void RefreshMotion()
+    {
+        ShowMotionStatus();
+        ShowSummary();
+    }
 }
