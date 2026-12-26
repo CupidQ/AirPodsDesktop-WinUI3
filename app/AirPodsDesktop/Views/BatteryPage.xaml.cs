@@ -47,6 +47,7 @@ public sealed partial class BatteryPage : Page
         FullAlert.IsOn = App.Options.FullAlert;
         QuietNight.IsOn = App.Options.QuietNight;
         BreakReminder.IsOn = App.Options.BreakReminder;
+        LostAlert.IsOn = App.Options.LostAlert;
         LowLevel.SelectedIndex = Math.Clamp(App.Options.LowThreshold / 10, 0, 3);
         SingleEar.IsOn = App.Options.SingleEar;
         EarDetectionSwitch.IsOn = s.AutomaticEarDetection;
@@ -205,6 +206,7 @@ public sealed partial class BatteryPage : Page
     {
         if (!_loading) SaveDesktop(App.Options with
         {
+            LostAlert = LostAlert.IsOn,
             BreakReminder = BreakReminder.IsOn,
             QuietNight = QuietNight.IsOn,
             FullAlert = FullAlert.IsOn,

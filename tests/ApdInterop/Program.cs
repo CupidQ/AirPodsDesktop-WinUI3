@@ -79,6 +79,31 @@ try
         Wear(true, p);
         Equal(PlayerCommand.Pause, p.Commands.Last());
     });
+    Check("Independent warning thresholds and unknown readings", () =>
+    {
+        var a = new BatteryAlerts();
+        var o = new DesktopPreferences();
+        var d = new DeviceInfo(1, "AirPods", new(20, false, false), new(80, false, false), new(80, false, false, false), -55);
+        Equal(true, a.Check(d, o) != null);
+        Equal<string?>(null, a.Check(d with { Left = new(-1, false, false) }, o));
+        Equal<string?>(null, a.Check(d, o));
+        Equal(true, a.Check(d with { Case = new(10, false, false, true) }, o) != null);
+        Equal<string?>(null, a.Check(d with { Left = new(20, true, false) }, o));
+        Equal(true, a.Check(d, o) != null);
+        Equal<string?>(null, a.Check(d with { Right = new(0, false, false) }, o with { LowThreshold = 0 }));
+    });
+    Check("Charge completion and uninterrupted wear", () =>
+    {
+        var a = new BatteryAlerts();
+        var full = new DeviceInfo(1, "AirPods", new(100, true, false), new(100, true, false), default, -50);
+        Equal(false, a.FullyCharged(full));
+        Equal(false, a.FullyCharged(full with { Left = new(90, true, false) }));
+        Equal(true, a.FullyCharged(full));
+        Equal(false, a.FullyCharged(full));
+        for (var t = 0; t < 3600; t++) Equal(false, a.RestDue(true, t * 1000));
+        Equal(true, a.RestDue(true, 3_600_000));
+        Equal(false, a.RestDue(true, 7_200_000));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
