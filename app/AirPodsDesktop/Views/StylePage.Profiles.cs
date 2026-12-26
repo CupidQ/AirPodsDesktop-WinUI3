@@ -11,6 +11,7 @@ public sealed partial class StylePage
 
     private void LoadProfiles(string? active = null)
     {
+        IncludeName.IsChecked = false;
         Presets.Visibility = Studio.Catalog.Enabled("profiles") ? Visibility.Visible : Visibility.Collapsed;
         PresetBox.Header = $"已保存的布局  ·  {App.Options.Profiles.Length} / 24";
         var profiles = App.Options.Profiles.Where(p => p.Name.Contains(FilterProfiles.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
@@ -103,7 +104,11 @@ public sealed partial class StylePage
         if (Store(items.ToArray(), _removed.Name, "已恢复原顺序")) _removed = null;
     }
 
-    private void Layout_Changed(object sender, SelectionChangedEventArgs e) => PreviewLayout();
+    private void Layout_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (IncludeName != null) IncludeName.IsChecked = false;
+        PreviewLayout();
+    }
 
     private void PreviewLayout()
     {
