@@ -14,7 +14,8 @@ public sealed partial class PlayerPage
     private TimeSpan _moment, _length;
     private void ResetMarks()
     {
-        _marks.Clear();
+        Note.Text = "";
+        _marks.Clear();        _marks.Clear();
         _moment = _length = TimeSpan.Zero;
         ShowMarks();
     }
@@ -28,7 +29,8 @@ public sealed partial class PlayerPage
     {
         if (_length <= TimeSpan.Zero || at < TimeSpan.Zero || at > _length) { Message.Text = "没有可用位置"; return; }
         if (_marks.Count >= 80) { Message.Text = "已达 80 条上限"; return; }
-        var mark = new Mark(at, "");
+        var mark = new Mark(at, Note.Text.Trim());
+        Note.Text = "";
         _marks.Add(mark);
         ShowMarks();
         MarkList.SelectedItem = mark;
