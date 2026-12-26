@@ -137,6 +137,7 @@
                     </Grid>
                 </StackPanel>
             </Border>
+            <StackPanel x:Name="Shortcuts" Spacing="6" />
             <Expander Header="找不到耳机？" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="12">
                     <TextBlock x:Name="Advice" TextWrapping="Wrap" />

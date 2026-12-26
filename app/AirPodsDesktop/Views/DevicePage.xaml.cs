@@ -18,6 +18,17 @@ public sealed partial class DevicePage : Page
         _rssiTimer.Tick += (_, _) => FlushRssi();
         Loaded += (_, _) =>
         {
+            Shortcuts.Children.Clear();
+            foreach (var key in App.Options.PinnedTools.Take(3))
+            {
+                var shortcut = new HyperlinkButton { Content = key, HorizontalAlignment = HorizontalAlignment.Left };
+                shortcut.Click += (_, _) =>
+                {
+                    StudioPage.Requested = key;
+                    (App.MainWindow as MainWindow)?.SelectPage("Studio");
+                };
+                Shortcuts.Children.Add(shortcut);
+            }
             App.Core.StateUpdated += OnState;
             App.Core.Lost += OnLost;
             App.Core.Disconnected += OnLost;
