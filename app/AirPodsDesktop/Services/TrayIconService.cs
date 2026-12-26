@@ -31,6 +31,8 @@ public sealed class TrayIconService : IDisposable
 
     private IntPtr _hwnd;
     private IntPtr _hIcon;
+    private bool _ownsIcon;
+    public bool IsAvailable => _added;
     private bool _added;
     private string _tooltip = "AirPodsDesktop";
     private IntPtr _msgHwnd;
@@ -69,7 +71,10 @@ public sealed class TrayIconService : IDisposable
         _msgHwnd = CreateWindowExW(0, "AirPodsDesktop.TrayMsgWindow", "", 0, 0, 0, 0, 0, new IntPtr(-3), IntPtr.Zero, wc.hInstance, IntPtr.Zero);
         _hwnd = _msgHwnd;
 
-        _hIcon = LoadIconW(IntPtr.Zero, new IntPtr(32512)); // IDI_APPLICATION
+        _hIcon = LoadImageW(IntPtr.Zero, Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"),
+            1, GetSystemMetrics(49), GetSystemMetrics(50), 0x10); // IMAGE_ICON, SM_CX/YSMICON, LR_LOADFROMFILE
+        _ownsIcon = _hIcon != IntPtr.Zero;
+        if (!_ownsIcon) _hIcon = LoadIconW(IntPtr.Zero, new IntPtr(32512));
 
         var nid = new NOTIFYICONDATA
         {
@@ -163,6 +168,7 @@ public sealed class TrayIconService : IDisposable
             _msgHwnd = IntPtr.Zero;
             _wndProc = null;
         }
+        if (_ownsIcon) { DestroyIcon(_hIcon); _ownsIcon = false; }
         GC.SuppressFinalize(this);
     }
 
@@ -249,4 +255,13 @@ public sealed class TrayIconService : IDisposable
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr LoadImageW(IntPtr instance, string name, uint type, int width, int height, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int index);
+
+    [DllImport("user32.dll")]
+    private static extern bool DestroyIcon(IntPtr icon);
 }
