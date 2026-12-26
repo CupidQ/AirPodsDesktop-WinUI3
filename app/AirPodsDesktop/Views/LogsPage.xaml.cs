@@ -15,9 +15,12 @@ public sealed partial class LogsPage : Page
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "AirPodsDesktop", "logs");
 
+    private readonly DispatcherTimer _follow = new() { Interval = TimeSpan.FromSeconds(5) };
+
     public LogsPage()
     {
         InitializeComponent();
+        _follow.Tick += async (_, _) => { if (_readGate.CurrentCount != 0) await RefreshAsync(); };
         Loaded += async (_, _) =>
         {
             _isLoaded = true;
@@ -36,6 +39,7 @@ public sealed partial class LogsPage : Page
         Unloaded += (_, _) =>
         {
             _isLoaded = false;
+            _follow.Stop();
             ++_refreshVersion;
             CancelRefresh();
         };
@@ -131,5 +135,11 @@ public sealed partial class LogsPage : Page
     private async void LogFiles_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (_isLoaded) await RefreshAsync();
+    }
+
+    private void Follow_Click(object sender, RoutedEventArgs e)
+    {
+        if (Follow.IsChecked) _follow.Start();
+        else _follow.Stop();
     }
 }
