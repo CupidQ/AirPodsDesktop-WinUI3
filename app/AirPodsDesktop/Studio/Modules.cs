@@ -38,7 +38,7 @@ internal static partial class Catalog
         new("mixer", "应用混音器", "在系统音量中按需查看当前音频会话，仅调整选定应用。关闭面板即清空列表。"),
     ];
 
-    public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);
+    public static bool Enabled(string id) => ModulePolicy.Active(id, App.Options.DisabledModules);
     public static bool NeedsSamples => Modules.Any(m => m.Samples && m.Enabled);
     private static IReadOnlyList<Tool>? _items;
     public static IReadOnlyList<Tool> Items => _items ??= Build().ToArray();

@@ -788,6 +788,16 @@ try
         Equal(false, undo.ValidFor(0, a with { Session = "b" }));
         Equal(false, undo.ValidFor(0, a with { Session = null }));
     });
+    Check("Child choices survive temporary suspension of their parent", () =>
+    {
+        string[] off = ["volume", "journal"];
+        Equal(false, ModulePolicy.Active("mixer", off));
+        Equal(false, ModulePolicy.Active("journal", off));
+        Equal(true, ModulePolicy.Active("mixer", []));
+        Equal(false, ModulePolicy.Active("bookmarks", ["player"]));
+        Equal(false, ModulePolicy.Active("bookmarks", ["mediaInfo"]));
+        Equal(true, ModulePolicy.Active("player", ["mediaInfo"]));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
