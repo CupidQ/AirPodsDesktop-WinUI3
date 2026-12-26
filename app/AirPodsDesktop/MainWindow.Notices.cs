@@ -61,7 +61,8 @@ public sealed partial class MainWindow
         BatteryNotice.Title = item.Title;
         BatteryNotice.Message = item.Detail;
         BatteryNotice.IsOpen = true;
-        _hideNotice = Environment.TickCount64 + 8000;
+        _hideNotice = App.Options.NoticeSeconds == 0 ? long.MaxValue :
+            Environment.TickCount64 + App.Options.NoticeSeconds * 1000L;
     }
 
     private void ExpireNotice()

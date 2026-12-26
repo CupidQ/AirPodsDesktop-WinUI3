@@ -6,6 +6,14 @@ namespace AirPodsDesktop.Views;
 
 public sealed partial class BatteryPage
 {
+    private static readonly int[] NoticeDurations = [5, 8, 15, 30, 0];
+
+    private void Length_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loading && NoticeLength.SelectedIndex >= 0)
+            SaveDesktop(App.Options with { NoticeSeconds = NoticeDurations[NoticeLength.SelectedIndex] });
+    }
+
     internal void ShowQuietState()
     {
         for (int i = 0; i < CustomDays.Children.Count; i++)
@@ -13,6 +21,7 @@ public sealed partial class BatteryPage
         if (_loading)
         {
             QuietPattern.SelectedIndex = App.Options.QuietDays switch { 127 => 0, 62 => 1, 65 => 2, _ => 3 };
+            NoticeLength.SelectedIndex = Array.IndexOf(NoticeDurations, App.Options.NoticeSeconds);
             QuietStart.Time = TimeSpan.FromMinutes(App.Options.QuietFrom);
             QuietEnd.Time = TimeSpan.FromMinutes(App.Options.QuietUntil);
         }

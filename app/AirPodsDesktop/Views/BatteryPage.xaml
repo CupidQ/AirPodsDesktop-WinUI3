@@ -117,6 +117,11 @@
                         <TextBlock x:Name="GoalStatus" TextWrapping="Wrap"/>
                         <TextBlock Text="只发送提醒，无法限制或停止充电。" Style="{StaticResource SecondaryTextStyle}"/>
                     </StackPanel>
+                    <ComboBox Header="前台提醒停留时间" x:Name="NoticeLength" HorizontalAlignment="Stretch" SelectionChanged="Length_Changed">
+                        <ComboBoxItem Content="5 秒"/><ComboBoxItem Content="8 秒"/>
+                        <ComboBoxItem Content="15 秒"/><ComboBoxItem Content="30 秒"/>
+                        <ComboBoxItem Content="手动关闭"/>
+                    </ComboBox>
                     <TextBlock x:Name="QuietState" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
                     <HyperlinkButton x:Name="StopMute" Content="取消临时免打扰" Visibility="Collapsed" Click="StopMute_Click"/>
                     <ToggleSwitch x:Name="DuringFocus" Header="专注时暂停常规提醒" OnContent="保留计时结束提示" OffContent="按原规则提醒" Toggled="Alerts_Toggled"/>
