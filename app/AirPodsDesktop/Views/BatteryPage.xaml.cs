@@ -120,6 +120,8 @@ public sealed partial class BatteryPage : Page
     {
         // Stack controls under their labels when the content area is narrow.
         var compact = e.NewSize.Width < 540;
+        AreaTabs.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        SmallTabs.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
         Grid[] rows = [PreferenceRow0, PreferenceRow1, PreferenceRow2, PreferenceRow3, PreferenceRow4];
         StackPanel[] controls = [PreferenceControl0, PreferenceControl1, PreferenceControl2, PreferenceControl3, PreferenceControl4];
         for (var i = 0; i < rows.Length; i++)

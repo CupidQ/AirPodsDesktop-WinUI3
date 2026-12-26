@@ -14,6 +14,7 @@
                 <SelectorBarItem Text="免打扰"/>
                 <SelectorBarItem Text="系统与连接"/>
             </SelectorBar>
+            <ComboBox x:Name="SmallTabs" AutomationProperties.Name="偏好类别" HorizontalAlignment="Stretch" Visibility="Collapsed"/>
         </StackPanel>
         <ScrollViewer x:Name="PageScroll" Grid.Row="1" HorizontalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="12" Padding="0,2,8,14">

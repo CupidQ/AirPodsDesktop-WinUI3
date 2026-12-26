@@ -12,6 +12,8 @@ public sealed partial class BatteryPage
     private void SetupSections()
     {
         _sections = [PlaybackPanel, PowerPanel, QuietPanel, DesktopPanel];
+        SmallTabs.ItemsSource = AreaTabs.Items.Select(item => item.Text).ToArray();
+        SmallTabs.SelectionChanged += (_, _) => SelectArea(SmallTabs.SelectedIndex);
         AreaTabs.SelectionChanged += (sender, _) =>
         {
             if (sender.SelectedItem != null) SelectArea(sender.Items.IndexOf(sender.SelectedItem));
@@ -25,6 +27,7 @@ public sealed partial class BatteryPage
         if (_selected >= 0) _sections[_selected].Visibility = Visibility.Collapsed;
         _selected = index;
         AreaTabs.SelectedItem = AreaTabs.Items[index];
+        SmallTabs.SelectedIndex = index;
         _sections[index].Visibility = Visibility.Visible;
         PageScroll.ChangeView(null, 0, null, true);
     }
