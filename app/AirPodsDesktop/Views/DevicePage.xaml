@@ -225,7 +225,16 @@
             <Expander Header="找不到耳机？" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="12">
                     <TextBlock x:Name="Advice" TextWrapping="Wrap" />
-                    <Button Content="恢复默认扫描范围并解除地址锁定" Click="RestoreScan_Click" HorizontalAlignment="Stretch" />
+                    <Button Content="恢复默认扫描范围并解除地址锁定" HorizontalAlignment="Stretch">
+                        <Button.Flyout>
+                            <Flyout x:Name="RestoreConfirm">
+                                <StackPanel Spacing="12" MaxWidth="290">
+                                    <TextBlock Text="将恢复 −80 dBm，解除地址锁定，并启动扫描。" TextWrapping="Wrap"/>
+                                    <Button Content="恢复并扫描" Click="RestoreScan_Click"/>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
                 </StackPanel>
             </Expander>
             <Expander x:Name="RangeDetails" Header="扫描范围" HorizontalAlignment="Stretch">

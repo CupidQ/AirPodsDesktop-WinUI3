@@ -406,6 +406,7 @@ public sealed partial class DevicePage : Page
 
     private void RestoreScan_Click(object sender, RoutedEventArgs e)
     {
+        RestoreConfirm.Hide();
         App.Core.SetSettings(App.Core.GetSettings() with { RssiMin = -80, BoundDeviceAddress = 0 });
         if (!App.Core.IsScannerRunning) App.Core.StartScanner();
     }
