@@ -8,9 +8,14 @@ namespace AirPodsDesktop.Views;
 public sealed partial class StylePage : Page
 {
 
+    private bool _editingMotion;
+    private StyleOption[] _motion = [];
+
     public StylePage()
     {
         InitializeComponent();
+        MotionDemo.Expanding += (_, _) => LoadMotionEditors();
+        MotionDemo.Collapsed += (_, _) => MotionControls.Children.Clear();
         var search = new Microsoft.UI.Xaml.Input.KeyboardAccelerator
         {
             Key = Windows.System.VirtualKey.F, Modifiers = Windows.System.VirtualKeyModifiers.Control
@@ -44,13 +49,16 @@ public sealed partial class StylePage : Page
         Recovery.Visibility = !filtering || App.Preferences.Status != PreferenceStore.State.Ready ? Visibility.Visible : Visibility.Collapsed;
         Presets.Visibility = !filtering && Studio.Catalog.Enabled("profiles") ? Visibility.Visible : Visibility.Collapsed;
         MotionDemo.Visibility = matches.Any(o => o.Section == "动画") ? Visibility.Visible : Visibility.Collapsed;
+        _motion = matches.Where(o => o.Section == "动画").ToArray();
+        if (!filtering && _editingMotion) MotionDemo.IsExpanded = false;
         if (filtering) MotionDemo.IsExpanded = MotionDemo.Visibility == Visibility.Visible;
+        _editingMotion = filtering;
         foreach (var group in matches.GroupBy(o => o.Section))
         {
             var items = group.ToArray();
             if (group.Key == "动画")
             {
-                Fill(MotionControls, items);
+                if (MotionDemo.IsExpanded) LoadMotionEditors();
             }
             else Sections.Children.Add(MakeGroup(group.Key, items, filtering));
         }
@@ -112,5 +120,10 @@ public sealed partial class StylePage : Page
         FindOption.Text = "";
         Build();
         FindOption.Focus(FocusState.Keyboard);
+    }
+
+    private void LoadMotionEditors()
+    {
+        if (MotionControls.Children.Count == 0) Fill(MotionControls, _motion);
     }
 }
