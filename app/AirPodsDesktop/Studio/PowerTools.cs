@@ -34,5 +34,10 @@ internal static partial class Catalog
             return $"跳变 {outliers.Length} 次。若附近有多个设备，可核对地址。\n"+
                 string.Join("\n", outliers.TakeLast(4).Select(p=>$"{p.B.At:HH:mm:ss}  左 {p.A.L}→{p.B.L}% · 右 {p.A.R}→{p.B.R}%"));
         }));
+        yield return new(group, "未充电回弹", "定位未显示充电却出现电量上涨的时刻", () => Measure(rows => {
+            var changes = Readings.Pairs(rows).Where(p => p.A.Known && p.B.Known && !p.A.Charging && !p.B.Charging &&
+                (p.B.L > p.A.L || p.B.R > p.A.R)).ToArray();
+            return changes.Length == 0 ? "没有检测到回弹" : $"共 {changes.Length} 次，最近 {changes[^1].B.At:HH:mm:ss} · 可能存在读数波动";
+        }));
     }
 }
