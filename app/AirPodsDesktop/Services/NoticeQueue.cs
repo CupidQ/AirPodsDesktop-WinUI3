@@ -19,6 +19,7 @@ internal sealed class NoticeQueue
 
     public Notice? Take(long now)
     {
+        if (_pending.Count > 0) _pending.RemoveAll(item => now - item.Tick > Lifetime(item.Kind));
         if (Current != null || _pending.Count == 0) return null;
         int best = 0;
         for (int i = 1; i < _pending.Count; i++)
@@ -41,5 +42,13 @@ internal sealed class NoticeQueue
         NoticeKind.LowBattery or NoticeKind.Focus => 2,
         NoticeKind.Lost or NoticeKind.Break => 1,
         _ => 0
+    };
+
+    private static int Lifetime(NoticeKind kind) => kind switch
+    {
+        NoticeKind.Lid => 10_000,
+        NoticeKind.Lost => 15_000,
+        NoticeKind.LowBattery or NoticeKind.Focus => 60_000,
+        _ => 30_000
     };
 }

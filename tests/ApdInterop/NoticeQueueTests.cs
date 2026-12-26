@@ -31,5 +31,15 @@ internal static class NoticeQueueTests
                 queue.Dismiss();
             }
         });
+        check("Expiry after suspension discards stale lid and link warnings before delivery", () =>
+        {
+            var queue = new NoticeQueue();
+            foreach (var kind in Enum.GetValues<NoticeKind>()) queue.Offer(new(kind, "", "", 20));
+            Equal(true, queue.Take(40000)!.Kind is NoticeKind.Focus or NoticeKind.LowBattery);
+            Equal(1, queue.Count);
+            queue.Dismiss();
+            Equal<Notice?>(null, queue.Take(90000));
+            Equal(0, queue.Count);
+        });
     }
 }
