@@ -118,6 +118,14 @@
                             <Button Content="恢复上次移除" Click="RecoverLayout_Click"/>
                         </StackPanel>
                     </Expander>
+                    <Expander Header="导入与导出" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="导出只包含外观与动效，默认不包含方案名称。" Style="{StaticResource SecondaryTextStyle}"/>
+                            <CheckBox x:Name="IncludeName" Content="本次导出包含方案名称"/>
+                            <Button x:Name="ExportLayout" Content="导出所选方案…" Click="ExportLayout_Click"/>
+                            <TextBlock x:Name="TransferStatus" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
+                        </StackPanel>
+                    </Expander>
                     <!-- Presets -->
                 </StackPanel>
             </Expander>
