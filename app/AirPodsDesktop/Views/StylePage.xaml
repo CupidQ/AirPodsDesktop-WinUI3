@@ -19,7 +19,8 @@
                             <Button Content="替换所选布局"><Button.Flyout><Flyout x:Name="ReplaceLayout">
                         <Button Content="确认用当前布局覆盖所选方案" Click="ReplaceLayout_Click"/>
                     </Flyout></Button.Flyout></Button>
-            <!-- Presets -->
+                    <Button Content="移除所选布局" Click="DeleteLayout_Click" HorizontalAlignment="Stretch"/>
+                    <!-- Presets -->
                 </StackPanel>
             </Expander>
             <Button Content="恢复默认外观">

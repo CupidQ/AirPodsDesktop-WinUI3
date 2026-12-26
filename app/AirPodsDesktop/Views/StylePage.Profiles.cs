@@ -84,4 +84,11 @@ public sealed partial class StylePage
         var replacement = AppearanceProfile.Capture(selected.Name, App.Options);
         Store(App.Options.Profiles.Select(x => x == selected ? replacement : x).ToArray(), selected.Name, "已更新方案");
     }
+    private AppearanceProfile? _removed;
+
+    private void DeleteLayout_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectedProfile is not { } selected) { PresetStatus.Text = "请先选择布局"; return; }
+        if (Store(App.Options.Profiles.Where(p => p != selected).ToArray(), null, "已移除 " + selected.Name)) _removed = selected;
+    }
 }
