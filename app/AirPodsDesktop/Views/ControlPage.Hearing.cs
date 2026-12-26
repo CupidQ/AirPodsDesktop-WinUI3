@@ -16,6 +16,8 @@ public sealed partial class ControlPage
     {
         var mode = state.Phase == "connected" ? state.ListeningMode : null;
         ModeTitle.Text = ModeName(mode);
+        if (mode is >= 1 and <= 4 && old?.ListeningMode != mode)
+            MotionFx.Pop(Modes[mode.Value - 1], 1.045f);
         if (old == null || old.ListeningMode != mode || state.Phase != old.Phase) DrawMode(mode);
         if (old?.ListeningMode != mode)
         {
