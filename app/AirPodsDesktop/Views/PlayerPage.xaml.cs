@@ -258,6 +258,7 @@ public sealed partial class PlayerPage : Page
             elapsed = TimeSpan.FromTicks(Math.Clamp(elapsed.Ticks, 0, length.Ticks));
             _moment = elapsed;
             _length = length;
+            RefreshChapter();
             Clock.Text = $"{Stamp(elapsed)}   /   {Stamp(length)}";
             Remaining.Text = $"按当前速度还需 {Stamp((length - elapsed) / Math.Max(0.1, info?.PlaybackRate ?? 1))}";
             if (_seeking) { Clock.Text = "目标 " + Stamp(length * (Position.Value / 100)); return; }
@@ -354,6 +355,7 @@ public sealed partial class PlayerPage : Page
     private void Privacy_Click(object sender, RoutedEventArgs e)
     {
         _private = !_private;
+        RefreshChapter();
         _revision++;
         Privacy.Content = _private ? "显示曲目信息" : "隐藏曲目信息";
         LastCover.Source = Cover.Source = null;

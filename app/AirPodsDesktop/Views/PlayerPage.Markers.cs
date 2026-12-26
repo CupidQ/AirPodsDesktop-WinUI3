@@ -29,6 +29,7 @@ public sealed partial class PlayerPage
 
     private void ShowMarks()
     {
+        RefreshChapter();
         var selected = MarkList.SelectedItem;
         DrawTicks();
         MarkList.ItemsSource = _marks.Where(x=>x.Note.Contains(FilterMarks.Text.Trim(), StringComparison.OrdinalIgnoreCase)).OrderBy(m => m.At).ToArray();
@@ -236,5 +237,18 @@ public sealed partial class PlayerPage
         if (!IsLoaded) return;
         DrawTicks();
         if (MarkList.SelectedItem is Mark m) NoteStatus.Text = "已选中 " + m;
+    }
+
+    private Mark? _chapter;
+    private void RefreshChapter()
+    {
+        var now = _marks.Where(m => m.At <= _moment).MaxBy(m => m.At);
+        Chapter.Visibility = now == null || _private ? Visibility.Collapsed : Visibility.Visible;
+        if (now != _chapter)
+        {
+            _chapter = now;
+            Chapter.Text = now?.ToString() ?? "";
+            if (now != null) MotionFx.Arrive(Chapter, y: 4);
+        }
     }
 }
