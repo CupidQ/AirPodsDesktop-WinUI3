@@ -71,7 +71,7 @@ public sealed partial class MainWindow
             var body = new StackPanel { Spacing = 10 };
             var scope = new ComboBox
             {
-                ItemsSource = new[] { "所有功能", "页面", "工具", "操作", "最近使用" }, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch
+                ItemsSource = new[] { "所有功能", "页面", "工具", "操作", "最近使用", "收藏工具" }, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch
             };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(scope, "搜索范围");
             body.Children.Add(scope);
@@ -92,6 +92,7 @@ public sealed partial class MainWindow
             {
                 var source = scope.SelectedIndex <= 0 ? commands.AsEnumerable() : commands.Where(c => c.Group == scope.SelectedItem as string);
                 if (scope.SelectedIndex == 4) source = commands.Where(c => _recentCommands.Contains(c.Key));
+                if (scope.SelectedIndex == 5) source = commands.Where(c => c.Group == "工具" && App.Options.PinnedTools.Contains(c.Name));
                 list.ItemsSource = QuickCommand.Match(source, query.Text).ToArray();
                 count.Text = $"{list.Items.Count} 项结果";
                 list.SelectedIndex = list.Items.Count == 0 ? -1 : 0;
