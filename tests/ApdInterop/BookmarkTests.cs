@@ -63,5 +63,25 @@ internal static class BookmarkTests
             Equal("early / later", b.Rows[0].Note);
             Equal(700, b.Rows[2].Note.Length);
         });
+        check("Undo and redo restore merges and direct deletion recovery", () =>
+        {
+            var b = new BookmarkBook();
+            var a = b.Add(default, "early")!;
+            var c = b.Add(default, "later")!;
+            b.Combine();
+            Equal(1, b.Rows.Count);
+            Equal(true, b.Undo());
+            Equal(c, b.Rows[1]);
+            b.Redo();
+            Equal(1, b.Rows.Count);
+            b.Undo();
+            b.Remove(a);
+            b.RestoreRemoved();
+            b.Undo();
+            Equal(a, b.Removed!);
+            Equal(c, b.Rows[0]);
+            b.Add(default, "new");
+            Equal(false, b.CanRedo);
+        });
     }
 }

@@ -21,7 +21,33 @@ internal sealed class BookmarkBook
         return row;
     }
 
-    private void Set(IEnumerable<Mark> rows) => _rows = rows.OrderBy(x => x.At).ThenBy(x => x.Id).ToArray();
+    private void Set(IEnumerable<Mark> rows)
+    {
+        var next = rows.OrderBy(x => x.At).ThenBy(x => x.Id).ToArray();
+        if (_undo.Count >= UndoLimit) _undo.RemoveAt(0);
+        _undo.Add(Capture());
+        _redo.Clear();
+        _rows = next;
+    }
+
+    public const int UndoLimit = 16;
+    private sealed record Snapshot(Mark[] Rows, Mark? Deleted, (long Id, TimeSpan At)? Move);
+    private readonly List<Snapshot> _undo = [], _redo = [];
+    public bool CanUndo => _undo.Count > 0;
+    public bool CanRedo => _redo.Count > 0;
+    public bool Undo() => Restore(_undo, _redo);
+    public bool Redo() => Restore(_redo, _undo);
+    private Snapshot Capture() => new(_rows, Removed, _move);
+
+    private bool Restore(List<Snapshot> source, List<Snapshot> destination)
+    {
+        if (source.Count == 0) return false;
+        destination.Add(Capture());
+        var state = source[^1];
+        source.RemoveAt(source.Count - 1);
+        (_rows, Removed, _move) = (state.Rows, state.Deleted, state.Move);
+        return true;
+    }
 
     public Mark? Rename(Mark row, string note) => note.Length > NoteLimit ? null : Update(row, row with { Note = note.Trim() });
 
