@@ -17,6 +17,7 @@ internal sealed record DesktopPreferences
     public int Navigation { get; init; } = 0;
     public int PaneSize { get; init; } = 0;
     public int Motion { get; init; } = 0;
+    public int StartPage { get; init; } = 0;
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;

@@ -115,7 +115,10 @@ public sealed partial class MainWindow : Window
         Shortcut(Windows.System.VirtualKey.I, () => NowPlaying_Click(this, new RoutedEventArgs()));
         Shortcut(Windows.System.VirtualKey.P, () => _ = App.Playback.SendAsync(PlayerCommand.Toggle));
         Shortcut(Windows.System.VirtualKey.F1, ShowHelp, Windows.System.VirtualKeyModifiers.None);
-        NavView.SelectedItem = NavView.MenuItems[0];
+        SelectPage(App.Options.StartPage switch
+        {
+            1 => "Battery", 2 => "Control", 3 => "History", 4 => "Studio", 5 => "Logs", _ => "Device"
+        });
         ContentFrame.Navigated += (_, _) => NavView.IsBackEnabled = ContentFrame.CanGoBack;
 
         _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
