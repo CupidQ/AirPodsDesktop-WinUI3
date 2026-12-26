@@ -607,6 +607,7 @@ public sealed partial class MainWindow : Window
 
     private void TimerChanged()
     {
+        MiniFocusTick();
         var t = App.Timer;
         FocusNav.Content = !t.Active ? "专注聆听" :
             (t.Paused ? "暂停  " : t.Waiting ? "等待  " : t.Resting ? "休息  " : "专注  ") + t.Clock;

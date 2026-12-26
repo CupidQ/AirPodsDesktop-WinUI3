@@ -11,6 +11,8 @@ public sealed partial class MainWindow
     private int _miniMode;
     private void OpenMini()
     {
+        if (_miniMode == 2 && !Studio.Catalog.Enabled("focus")) _miniMode = 0;
+        MiniFocus.Visibility = _miniMode == 2 ? Visibility.Visible : Visibility.Collapsed;
         MiniPanel.Visibility = _miniMode == 1 ? Visibility.Collapsed : Visibility.Visible;
         MiniCells.Visibility = _miniMode == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (AppWindow.Presenter is OverlappedPresenter p) MiniPin.IsChecked = PinWindow.IsChecked = p.IsAlwaysOnTop;
@@ -24,6 +26,7 @@ public sealed partial class MainWindow
     private void MiniReadings()
     {
         if (_restoreSize == null) return;
+        if (_miniMode == 2) { MiniFocusTick(); return; }
         MiniHeading.Text = _stripInfo is not { } info ? App.Core.IsScannerRunning ? "正在寻找耳机" : "扫描已暂停"
             : info.IsBothInEar ? "双耳佩戴中" : info.Left.IsInEar ? "左耳佩戴中" : info.Right.IsInEar ? "右耳佩戴中"
             : info.Case.IsLidOpened ? "充电盒已打开" : "电量速览";
@@ -51,5 +54,14 @@ public sealed partial class MainWindow
         _miniMode = mode;
         if (_restoreSize == null) ToggleMini();
         else OpenMini();
+    }
+
+    private void MiniFocusTick()
+    {
+        if (_restoreSize == null || _miniMode != 2) return;
+        var timer = App.Timer;
+        MiniHeading.Text = timer.Active ? $"{(timer.Resting ? "休息" : "专注")}  {timer.Round} / {timer.Rounds}" : "专注聆听";
+        MiniClock.Text = !timer.Active ? "暂无计时" : (timer.Paused ? "暂停  " : timer.Waiting ? "等待  " : "") + timer.Clock;
+        MiniProgress.Value = timer.Duration == 0 ? 0 : (timer.Duration - timer.Left) * 100d / timer.Duration;
     }
 }

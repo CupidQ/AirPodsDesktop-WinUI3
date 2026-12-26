@@ -99,6 +99,7 @@
                         <Button.Flyout><MenuFlyout>
                             <MenuFlyoutItem Text="电量速览" Tag="0" Click="MiniView_Click"/>
                             <MenuFlyoutItem Text="仅播放栏" Tag="1" Click="MiniView_Click"/>
+                            <MenuFlyoutItem Text="专注倒计时" Tag="2" Click="MiniView_Click"/>
                             <!-- miniModes -->
                         </MenuFlyout></Button.Flyout>
                     </Button>
@@ -130,6 +131,11 @@
                 </Border>
                 <!-- miniCells -->
             </Grid>
+            <StackPanel x:Name="MiniFocus" Grid.Row="1" VerticalAlignment="Center" Spacing="8" Visibility="Collapsed">
+                <TextBlock x:Name="MiniClock" HorizontalAlignment="Center" FontSize="28" FontWeight="SemiBold"/>
+                <ProgressBar x:Name="MiniProgress" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="当前专注进度"/>
+                <!-- miniFocus -->
+            </StackPanel>
             <!-- miniPanel -->
         </Grid>
         <Border x:Name="BottomBar" Grid.Row="2" Background="{ThemeResource LayerFillColorDefaultBrush}"
