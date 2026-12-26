@@ -196,5 +196,16 @@ internal static class ScanTests
             r.Stopped(500, new(8), true, false);
             Equal(false, r.Waiting);
         });
+        check("Countdown rounds up and is never shown after cancellation", () =>
+        {
+            var r = new ScanRetry();
+            r.Started(0);
+            r.Stopped(500, new(2), true, false);
+            Equal(true, r.Describe(501).Contains("3 秒"));
+            Equal(true, r.Describe(3499).Contains("1 秒"));
+            Equal(true, r.Describe(4000).Contains("0 秒"));
+            r.Cancel();
+            Equal("", r.Describe(4001));
+        });
     }
 }

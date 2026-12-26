@@ -40,6 +40,14 @@ internal sealed class ScanRetry
         _due = now + 1000L * Delays[Attempts];
     }
 
+    public string Describe(long now)
+    {
+        if (Exhausted) return "已尝试 3 次，请手动检查蓝牙。";
+        if (_due is not long due) return "";
+        long seconds = Math.Max(0, (due - now + 999) / 1000);
+        return $"将在 {seconds} 秒后重试   ·   第 {Attempts + 1} / {Delays.Length} 次";
+    }
+
     public bool TakeDue(long now)
     {
         if (!_due.HasValue || now < _due.Value) return false;
