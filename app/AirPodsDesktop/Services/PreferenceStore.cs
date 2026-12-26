@@ -7,16 +7,21 @@ internal sealed class PreferenceStore(string path)
     public static PreferenceStore ForDesktop() => new(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AirPodsDesktop", "desktop.json"));
 
-    public enum State { Ready, Invalid, Newer, Unavailable, Oversized }
+    public enum State { Ready, Invalid, Newer, Unavailable, Oversized, Changed }
     public State Status { get; private set; }
+
+    private byte[]? _loaded;
+    private bool _initialized;
 
     public DesktopPreferences Load()
     {
         try
         {
             Status = State.Ready;
-            var bytes = ReadBytes(path);
-            return Decode(bytes);
+            _initialized = true;
+            _loaded = null;
+            _loaded = ReadBytes(path);
+            return Decode(_loaded);
         }
         catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return new(); }
         catch (InvalidDataException) { Status = State.Oversized; }
@@ -57,7 +62,33 @@ internal sealed class PreferenceStore(string path)
         if (Status != State.Ready) throw new IOException("桌面设置暂时只读，请在个性化中检查。");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var bytes = JsonSerializer.SerializeToUtf8Bytes(options);
+        using var guard = LockCurrent();
+        if (_loaded != null && bytes.AsSpan().SequenceEqual(_loaded)) return;
         WriteBytes(path, bytes);
+        _loaded = bytes;
+    }
+
+    private FileStream LockCurrent()
+    {
+        var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite,
+            FileShare.None, 1, FileOptions.DeleteOnClose);
+        try
+        {
+            byte[]? disk;
+            try { disk = ReadBytes(path); }
+            catch (FileNotFoundException) { disk = null; }
+            if (!_initialized || (disk == null) != (_loaded == null) || !disk.AsSpan().SequenceEqual(_loaded))
+            {
+                Status = State.Changed;
+                throw new IOException("另一处已修改设置，请在个性化中重新载入。");
+            }
+            return guard;
+        }
+        catch
+        {
+            guard.Dispose();
+            throw;
+        }
     }
 
     private static void WriteBytes(string target, byte[] bytes)

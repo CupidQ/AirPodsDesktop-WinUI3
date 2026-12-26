@@ -919,6 +919,29 @@ try
         Equal("设备 · 信号", copy.PinnedTools.Single());
         Equal(1, Directory.GetFiles(Path.GetDirectoryName(path)!).Length);
     });
+    Check("Stale app instances refuse to clobber newly created, edited or removed settings", () =>
+    {
+        var path = Path.Combine(directory, "several.json");
+        var a = new PreferenceStore(path);
+        var b = new PreferenceStore(path);
+        a.Load();
+        b.Load();
+        void Refused()
+        {
+            try { b.Save(new()); throw new Exception("stale write"); }
+            catch (IOException) { }
+            Equal(true, b.Status == PreferenceStore.State.Changed);
+        }
+        a.Save(new() { CloseToTray = true });
+        Refused();
+        Equal(true, b.Load().CloseToTray);
+        a.Save(new() { NoSignal = true });
+        Refused();
+        Equal(true, b.Load().NoSignal);
+        File.Delete(path);
+        Refused();
+        Equal(false, File.Exists(path));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
