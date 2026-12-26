@@ -309,7 +309,8 @@ public sealed partial class MainWindow : Window
             };
         if (info is null)
         {
-            _tray.SetTooltip("AirPodsDesktop — " + (App.Core.ScanStatus.Code != 0 ? App.Core.ScanStatus.Message : label));
+            if (_scanPause.Active) UpdateScanButton();
+            else _tray.SetTooltip("AirPodsDesktop — " + (App.Core.ScanStatus.Code != 0 ? App.Core.ScanStatus.Message : label));
             return;
         }
         _tray.SetTooltip(
@@ -463,6 +464,7 @@ public sealed partial class MainWindow : Window
     {
         var running = App.Core.IsScannerRunning;
         _tray.Scanning = running;
+        if (_scanPause.Active) _tray.SetTooltip($"AirPodsDesktop — 将在 {DateTimeOffset.Now.Add(_scanPause.Remaining(Environment.TickCount64)):HH:mm} 恢复扫描");
         var label = running ? "暂停扫描" : "开始扫描";
         ScanGlyph.Glyph = running ? "\uE769" : "\uE768";
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ScanToggle, label);
