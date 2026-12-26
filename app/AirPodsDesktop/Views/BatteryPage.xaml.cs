@@ -40,6 +40,7 @@ public sealed partial class BatteryPage : Page
         var s = App.Core.GetSettings();
         PauseOnly.IsOn = App.Options.PauseOnly;
         Sensitivity.SelectedIndex = App.Options.DelayMs switch { 250 => 0, 1500 => 2, _ => 1 };
+        KeepRunning.IsOn = App.Options.CloseToTray;
         SingleEar.IsOn = App.Options.SingleEar;
         EarDetectionSwitch.IsOn = s.AutomaticEarDetection;
         LowLatencySwitch.IsOn = false;
@@ -174,5 +175,10 @@ public sealed partial class BatteryPage : Page
     {
         if (!_loading && Sensitivity.SelectedItem is ComboBoxItem item && int.TryParse(item.Tag?.ToString(), out var delay))
             SaveDesktop(App.Options with { DelayMs = delay });
+    }
+
+    private void Tray_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (!_loading) SaveDesktop(App.Options with { CloseToTray = KeepRunning.IsOn });
     }
 }

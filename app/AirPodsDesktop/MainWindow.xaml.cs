@@ -10,6 +10,7 @@ namespace AirPodsDesktop;
 
 public sealed partial class MainWindow : Window
 {
+    private bool _exiting;
     private bool _detect;
     private DispatcherTimer? _tickTimer;
     private readonly TrayIconService _tray = new();
@@ -72,7 +73,15 @@ public sealed partial class MainWindow : Window
         _tray.MiniRequested += (_, _) => { RestoreWindow(); ToggleMini(); };
         _tray.ControlsRequested += (_, _) => { RestoreWindow(); SelectPage("Control"); };
         _tray.SettingsRequested += (_, _) => { RestoreWindow(); SelectPage("Battery"); };
-        _tray.ExitRequested += (_, _) => Close();
+        _tray.ExitRequested += (_, _) => { _exiting = true; Close(); };
+        AppWindow.Closing += (_, args) =>
+        {
+            if (!_exiting && App.Options.CloseToTray && _tray.IsAvailable)
+            {
+                args.Cancel = true;
+                AppWindow.Hide();
+            }
+        };
         Closed += (_, _) =>
         {
             _tickTimer?.Stop();

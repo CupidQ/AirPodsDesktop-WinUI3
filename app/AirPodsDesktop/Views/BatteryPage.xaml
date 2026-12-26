@@ -82,6 +82,12 @@
                     </ComboBox>
                 </StackPanel>
             </Border>
+            <Border Style="{StaticResource SurfaceStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="后台运行" FontSize="18" FontWeight="SemiBold" />
+                    <ToggleSwitch x:Name="KeepRunning" Header="关闭窗口后保留托盘" OnContent="从托盘菜单退出应用" OffContent="关闭时退出" Toggled="Tray_Toggled" />
+                </StackPanel>
+            </Border>
             <Expander Header="实验性功能" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="8">
                     <ToggleSwitch x:Name="LowLatencySwitch" Header="低延迟音频" IsEnabled="False" />
