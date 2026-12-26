@@ -239,7 +239,9 @@ impl Manager {
                 .filter(|side| now.duration_since(side.at) <= ADV_TTL)
                 .map_or(rssi, |side| rssi.max(side.rssi));
 
-            let new = Self::merge_locked(&g, &packet, signal)?;
+            let merged = Self::merge_locked(&g, &packet, signal);
+            g.note(Record::Accepted(merged.is_some()));
+            let new = merged?;
             let old = g.cached.replace(new);
             (UpdateEvent { old, new }, g.listeners.clone())
         };
