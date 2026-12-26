@@ -10,13 +10,19 @@ public partial class App : Application
     public static Window? MainWindow { get; private set; }
     public static CoreBridge Core => CoreBridge.Instance;
     internal static SessionHistory History { get; } = new();
-    internal static PreferenceStore Preferences { get; } = PreferenceStore.ForDesktop();
+    internal static PreferenceStore Preferences { get; private set; } = PreferenceStore.ForDesktop();
     internal static DesktopPreferences Options { get; private set; } = Preferences.Load();
     internal static event Action? OptionsChanged;
     internal static void SaveOptions(DesktopPreferences options)
     {
         if (Options == options) return;
         Preferences.Save(options);
+        ApplyPreferences(options);
+    }
+
+    internal static void ApplyPreferences(DesktopPreferences options, PreferenceStore? replacement = null)
+    {
+        if (replacement != null) Preferences = replacement;
         if (!Options.DisabledModules.SequenceEqual(options.DisabledModules)) Studio.Catalog.Invalidate();
         Options = options;
         OptionsChanged?.Invoke();
