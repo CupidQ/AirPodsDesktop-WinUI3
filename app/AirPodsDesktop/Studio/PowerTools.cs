@@ -55,5 +55,6 @@ internal static partial class Catalog
             var first = rows.FirstOrDefault(r => r.Known && !r.Charging && r.Weak <= t);
             return first.Device == null ? $"≤ {t}%  未出现" : $"≤ {t}%  {first.At:HH:mm:ss}";
         }))));
+        yield return new(group, "电量平台期", "查看三路最近一次稳定读数持续的采样数", () => Measure(rows => Readings.Channels(rows, v => $"{v[^1]}% · 最近 {v.Reverse().TakeWhile(x=>x==v[^1]).Count()} 个有效点未变")));
     }
 }
