@@ -15,6 +15,7 @@ internal static partial class Catalog
         new("events", "事件时间线", "保存本次运行的佩戴、电量与盒盖事件，关闭后不再记录新事件。"),
         new("shortsignal", "实时信号图", "保留最近两分钟的图形采样，不影响当前设备的信号显示。"),
         new("duration", "累计时长", "只累计佩戴和双耳使用时间，不记录播放内容。"),
+        new("indicator", "播放器状态跟随", "根据 Windows 媒体事件更新底部图标。关闭后仍能手动控制。"),
     ];
 
     public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);

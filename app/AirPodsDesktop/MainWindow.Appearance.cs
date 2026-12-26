@@ -40,6 +40,7 @@ public sealed partial class MainWindow
         App.History.CaptureEvents = Studio.Catalog.Enabled("events");
         App.History.CaptureSignal = Studio.Catalog.Enabled("shortsignal");
         App.History.CaptureDuration = Studio.Catalog.Enabled("duration");
+        if (RootGrid.IsLoaded) UpdatePlaybackObserver();
         // Apply more
     }
 
@@ -47,5 +48,29 @@ public sealed partial class MainWindow
     {
         PreviousTrack.Visibility = NextTrack.Visibility = width < 500 || App.Options.HideTracks
             ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private bool _following;
+    private void UpdatePlaybackObserver()
+    {
+        var enabled = Studio.Catalog.Enabled("indicator");
+        if (enabled == _following) return;
+        _following = enabled;
+        if (!enabled)
+        {
+            App.Playback.StopListening();
+            TransportGlyph.Glyph = "\\uE768";
+            ToolTipService.SetToolTip(Transport, "播放或暂停");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Transport, "播放或暂停");
+            return;
+        }
+        App.Playback.Listen(DispatcherQueue, playing =>
+        {
+            TransportGlyph.Glyph = playing ? "\uE769" : "\uE768";
+            var name = playing ? "暂停播放" : "开始播放";
+            ToolTipService.SetToolTip(Transport, name + "  Ctrl+P");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Transport, name);
+        });
+
     }
 }
