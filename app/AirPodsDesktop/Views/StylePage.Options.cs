@@ -117,6 +117,10 @@ public sealed partial class StylePage
     {
         if (option.Read(App.Options) == value) return;
         Save(option.Change(App.Options, value));
+        if (Problem.IsOpen) return;
+        StyleNotice.Visibility = Visibility.Visible;
+        StyleNotice.Text = $"{option.Title}  ·  {option.Label(App.Options)}" +
+            (option.Section == "启动" ? "，下次打开应用时生效" : "");
         if (ModifiedOnly.IsChecked == true) DispatcherQueue.TryEnqueue(Build);
     }
 

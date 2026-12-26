@@ -65,16 +65,19 @@ public sealed partial class StylePage : Page
     }
 
     private DesktopPreferences? _beforeEdit;
+    private bool _redo;
 
     private void Save(DesktopPreferences options)
     {
         try
         {
             var before = App.Options;
+            StyleNotice.Visibility = Visibility.Collapsed;
             App.SaveOptions(options);
             if (StyleOption.All.Any(o => !o.Private && o.Read(before) != o.Read(options)) ||
                 before.Width != options.Width || before.Height != options.Height)
             {
+                _redo = false;
                 _beforeEdit = before;
                 Revert.Visibility = Visibility.Visible;
                 Revert.Content = "撤销外观调整";
@@ -122,9 +125,10 @@ public sealed partial class StylePage : Page
     private void Revert_Click(object sender, RoutedEventArgs e)
     {
         if (_beforeEdit is not { } before) return;
-        bool redo = Revert.Content as string == "重做外观调整";
+        bool redo = _redo;
         Save(StyleOption.Restore(App.Options, before) with { Width = before.Width, Height = before.Height });
         if (Problem.IsOpen) return;
+        _redo = !redo;
         Revert.Content = redo ? "撤销外观调整" : "重做外观调整";
         Build();
     }
