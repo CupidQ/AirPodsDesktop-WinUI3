@@ -32,6 +32,16 @@ internal sealed class SessionHistory
         _since = now;
     }
 
+    private readonly Queue<short> _signal = new();
+    public IReadOnlyCollection<short> Signal => _signal;
+    public void Sample(DateTimeOffset now)
+    {
+        Advance(now);
+        if (Current == null) return;
+        if (_signal.Count >= 120) _signal.Dequeue();
+        _signal.Enqueue(Current.Rssi);
+    }
+
     private void Add(DateTimeOffset now, string category, string text)
     {
         if (_events.Count >= 120) _events.Dequeue();
@@ -51,6 +61,7 @@ internal sealed class SessionHistory
         }
         if (old?.Model != next.Model)
         {
+            _signal.Clear();
             Add(now, "连接", $"发现 {next.ModelName}");
             old = null;
         }

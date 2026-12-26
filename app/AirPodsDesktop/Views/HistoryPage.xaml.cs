@@ -25,9 +25,22 @@ public sealed partial class HistoryPage : Page
         var share = worn.Ticks == 0 ? 0 : 100.0 * history.Dual.Ticks / worn.Ticks;
         DualShare.Value = share;
         WearSplit.Text = $"双耳 {history.Dual.TotalMinutes:0.#} 分钟  ·  单耳 {(worn - history.Dual).TotalMinutes:0.#} 分钟";
+        DrawSignal(history.Signal);
         if (_revision == history.Revision) return;
         _revision = history.Revision;
         var text = string.Join(Environment.NewLine, history.Events);
         Activity.Text = text.Length == 0 ? "暂无记录，打开充电盒后再看看。" : text;
+    }
+
+    private void DrawSignal(IReadOnlyCollection<short> signal)
+    {
+        SignalCaption.Text = signal.Count == 0 ? "等待信号采样" : $"最近 {signal.Count} 个采样点，每秒一次";
+        var points = new Microsoft.UI.Xaml.Media.PointCollection();
+        var width = Math.Max(0, Plot.ActualWidth - 16);
+        var index = 0;
+        foreach (var sample in signal)
+            points.Add(new Windows.Foundation.Point(8 + width * index++ / Math.Max(1, signal.Count - 1),
+                8 + 66 * Math.Clamp((-sample - 30) / 70.0, 0, 1)));
+        Trace.Points = points;
     }
 }
