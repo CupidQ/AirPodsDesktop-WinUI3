@@ -377,6 +377,10 @@ try
     {
         Equal(true, Catalog.RunMetric("归盒启动延迟", At(0), At(1, docked: true), At(2, docked: true, charging: true)).Contains("约 1 秒开始补电"));
     });
+    Check("Contact guidance requires five consecutive valid readings", () =>
+    {
+        Equal(true, Catalog.RunMetric("充电触点自检", At(0, docked: true), At(1, docked: true), At(2, docked: true), At(3, docked: true), At(9, docked: true)).Contains("再观察 5 秒"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
