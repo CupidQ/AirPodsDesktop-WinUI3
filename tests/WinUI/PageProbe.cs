@@ -75,7 +75,16 @@ namespace AirPodsDesktop
                 CheckBarBounds(true);
                 if (!CancelSleep.IsEnabled || !SleepMenu.Text.Contains('·'))
                     throw new InvalidOperationException("Sleep status did not reach the menu");
+                if (_sleep is not { Target: not null } pinned || !SleepShorten.IsEnabled || !SleepExtend.IsEnabled)
+                    throw new InvalidOperationException("Missing sleep target or adjustment controls");
+                AdjustSleep_Click(SleepExtend, new RoutedEventArgs());
+                if (_sleep?.Deadline != pinned.Deadline + 300000) throw new InvalidOperationException("Sleep extension lost time");
+                AdjustSleep_Click(SleepShorten, new RoutedEventArgs());
+                if (_sleep != pinned) throw new InvalidOperationException("Sleep minute adjustment changed target");
                 Sleep_Click(new MenuFlyoutItem { Tag = "0" }, new RoutedEventArgs());
+                if (_sleep != null || CancelSleep.IsEnabled || SleepStatus.Text.Length != 0)
+                    throw new InvalidOperationException("Sleep cancellation left an active badge");
+                Note("APD_UI sleep_timer");
                 await Task.Delay(150);
                 CheckBarBounds(true);
                 await RenderPreview("bar");
