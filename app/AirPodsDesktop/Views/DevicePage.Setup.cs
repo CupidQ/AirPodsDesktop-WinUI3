@@ -94,6 +94,14 @@ public sealed partial class DevicePage
                 return $"当前只接收至少 {settings.RssiMin} dBm 的强信号，可尝试调至均衡模式。";
             return App.Core.GetState() is { } device ? $"已收到 {device.ModelName} 广播，信号 {device.Rssi} dBm。" : "等待广播，请开合充电盒并靠近电脑。";
         }
+        if (step == 3)
+        {
+            var id = MediaDevice.GetDefaultAudioRenderId(AudioDeviceRole.Default);
+            var items = await DeviceInformation.FindAllAsync(DeviceClass.AudioRender);
+            var output = items.FirstOrDefault(x => x.Id == id);
+            return output == null ? "未找到默认输出。" : $"默认播放设备  ·  {output.Name}  " +
+                (Headset(output.Name) ? "名称匹配，仍请确认实际声音。" : "请手动确认是否为目标耳机。");
+        }
         return "请根据提示手动核对本步骤。";
     }
 
