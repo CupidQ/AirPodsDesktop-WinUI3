@@ -16,8 +16,9 @@ public sealed partial class PlayerPage
             if (tick.Tag is not ChapterGroup group) continue;
             bool selected = chosen != null && group.Items.Contains(chosen);
             bool active = _chapter != null && group.Items.Contains(_chapter);
-            tick.Style = (Style)Application.Current.Resources[selected ? "PrimaryButtonStyle" :
+            var next = (Style)Application.Current.Resources[selected ? "PrimaryButtonStyle" :
                 active ? "ActiveChapterStyle" : "SubtleButtonStyle"];
+            if (tick.Style != next) tick.Style = next;
             AutomationProperties.SetItemStatus(tick, selected ? "已选中" : active ? "当前章节" : "");
         }
     }
@@ -48,6 +49,8 @@ public sealed partial class PlayerPage
                 TrackTicks.Children.Add(created);
             }
             var button = (Button)TrackTicks.Children[i];
+            Canvas.SetLeft(button, group.Left);
+            if (button.Tag is ChapterGroup previous && previous.Items.SequenceEqual(group.Items)) continue;
             button.Tag = group;
             var first = group.Items[0];
             bool multiple = group.Items.Count > 1;
@@ -57,7 +60,6 @@ public sealed partial class PlayerPage
             AutomationProperties.SetName(button, description);
             AutomationProperties.SetHelpText(button, multiple ? "打开这一组，再选择书签" :
                 "可定位时直接跳转，否则选中笔记");
-            Canvas.SetLeft(button, group.Left);
         }
         HighlightTicks();
     }
