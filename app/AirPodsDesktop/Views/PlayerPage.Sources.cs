@@ -44,7 +44,9 @@ public sealed partial class PlayerPage
             foreach (var entry in _descriptions.Keys.ToArray())
                 if (!active.Any(s => ReferenceEquals(s, entry))) _descriptions.Remove(entry);
             var choices = active.Select(DescribeSession).ToArray();
-            var old = _sourceList.Select(Current, manager.GetCurrentSession(), FollowSystem.IsChecked);
+            _systemSource = manager.GetCurrentSession();
+            var old = _sourceList.Select(Current, _systemSource, FollowSystem.IsChecked);
+            ShowScope(old);
             if (SameChoices(choices) && ReferenceEquals(Current, old)) return;
             _updatingSources = true;
             try
@@ -66,6 +68,7 @@ public sealed partial class PlayerPage
     {
         if (_updatingSources || Sources.SelectedItem is not Choice selected) return;
         if (!ReferenceEquals(Current, selected.Source)) FollowSystem.IsChecked = false;
+        ShowScope(selected.Source);
         ActivateSource(selected.Source);
     }
 
@@ -155,5 +158,15 @@ public sealed partial class PlayerPage
     private async void FollowSystem_Click(object sender, RoutedEventArgs args)
     {
         await RefreshAsync();
+    }
+
+    private Session? _systemSource;
+
+    private void ShowScope(Session? selected)
+    {
+        bool different = selected != null && !ReferenceEquals(selected, _systemSource);
+        SourceScope.Text = FollowSystem.IsChecked ? "本页跟随系统当前播放器。手动切换后停止跟随。" :
+            different ? "本页控制选中的应用。底栏和入耳联动仍控制系统当前播放器。" : "";
+        SourceScope.Visibility = SourceScope.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 }

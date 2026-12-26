@@ -32,6 +32,8 @@
                     </Button>
                 </Grid>
             </Grid>
+            <TextBlock x:Name="SourceScope" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}"
+                       Margin="0,-6,0,0" AutomationProperties.LiveSetting="Polite"/>
             <Border Style="{StaticResource SurfaceStyle}" Padding="24" CornerRadius="20">
                 <Grid x:Name="Stage" RowSpacing="18" ColumnSpacing="28" SizeChanged="Stage_SizeChanged">
                     <Grid.ColumnDefinitions>
