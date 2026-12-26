@@ -43,6 +43,9 @@
                 <Button Content="设为默认计划" Click="SavePlan_Click"/>
                 <TextBlock x:Name="PlanStatus" Style="{StaticResource SecondaryTextStyle}"/>
                 <Button Content="恢复已保存的计划" Click="Reload_Click"/>
+                <Expander Header="预计时间表" HorizontalAlignment="Stretch">
+                    <TextBlock x:Name="Schedule" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                </Expander>
             <!-- plan -->
             </StackPanel>
             <TextBlock x:Name="Total" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}"/>
