@@ -79,6 +79,12 @@
                     </Grid>
                 </StackPanel>
             </Border>
+            <Expander Header="找不到耳机？" HorizontalAlignment="Stretch">
+                <StackPanel Spacing="12">
+                    <TextBlock x:Name="Advice" TextWrapping="Wrap" />
+                    <Button Content="恢复默认扫描范围并解除地址锁定" Click="RestoreScan_Click" HorizontalAlignment="Stretch" />
+                </StackPanel>
+            </Expander>
             <Expander Header="扫描范围" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="10">
                     <TextBlock x:Name="FilterText" Style="{StaticResource SecondaryTextStyle}" />

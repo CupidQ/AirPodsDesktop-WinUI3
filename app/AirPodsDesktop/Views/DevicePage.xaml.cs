@@ -140,6 +140,10 @@ public sealed partial class DevicePage : Page
         StartScanButton.IsEnabled = !App.Core.IsScannerRunning;
         StopScanButton.IsEnabled = App.Core.IsScannerRunning;
         var settings = App.Core.GetSettings();
+        Advice.Text = !App.Core.IsScannerRunning ? "扫描已暂停，请先开始扫描。" :
+            settings.BoundDeviceAddress != 0 ? "耳机地址可能已更换。解除锁定后重新打开充电盒。" :
+            settings.RssiMin > -80 ? "当前只接收较强信号，可以调低门槛或靠近电脑。" :
+            "请在 Windows 蓝牙设置中完成配对，再打开充电盒。附近有其他耳机时请先移开。";
         UnbindDeviceButton.IsEnabled = settings.BoundDeviceAddress != 0;
         BoundNotice.IsOpen = UnbindDeviceButton.IsEnabled;
         BoundNotice.Title = $"只接收地址尾号 {settings.BoundDeviceAddress & 0xffff:X4} 的广播";
@@ -198,5 +202,11 @@ public sealed partial class DevicePage : Page
         if (RangePreset.SelectedItem is not ComboBoxItem item || !short.TryParse(item.Tag?.ToString(), out var threshold)) return;
         var settings = App.Core.GetSettings();
         if (settings.RssiMin != threshold) App.Core.SetSettings(settings with { RssiMin = threshold });
+    }
+
+    private void RestoreScan_Click(object sender, RoutedEventArgs e)
+    {
+        App.Core.SetSettings(App.Core.GetSettings() with { RssiMin = -80, BoundDeviceAddress = 0 });
+        if (!App.Core.IsScannerRunning) App.Core.StartScanner();
     }
 }
