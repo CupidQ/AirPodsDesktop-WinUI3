@@ -140,6 +140,33 @@ try
         Equal(1, h.Samples.Count());
         Equal(1d, h.Worn.TotalSeconds);
     });
+    Check("Listening timer boundaries, rest and resume", () =>
+    {
+        var timer = new ListeningTimer { WearOnly = true };
+        int ended = 0;
+        timer.Finished += () => ended++;
+        timer.Start(1, 0, 2, 1);
+        timer.Tick(5000, false);
+        Equal(60_000L, timer.Left);
+        for (int i = 1; i <= 6; i++) timer.Tick(5000 + i * 10000, true);
+        Equal(1, ended);
+        Equal(true, timer.Resting);
+        timer.Tick(66000, false);
+        Equal(59000L, timer.Left);
+        timer.SkipRest(67000);
+        Equal(2, timer.Round);
+        timer.Tick(90000, true);
+        Equal(true, timer.Paused);
+        timer.Pause(100000);
+        timer.Adjust(-5);
+        timer.Tick(101000, true);
+        Equal(false, timer.Active);
+        Equal(2, timer.CompletedRounds);
+        Equal(61000L, timer.CompletedMs);
+        timer.Stop();
+        timer.Tick(102000, true);
+        Equal(2, ended);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

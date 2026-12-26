@@ -41,6 +41,7 @@
                 <TextBlock x:Name="Estimate" FontWeight="SemiBold"/>
             <!-- plan -->
             </StackPanel>
+            <TextBlock x:Name="Total" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}"/>
             <!-- sections -->
         </StackPanel>
     </ScrollViewer>
