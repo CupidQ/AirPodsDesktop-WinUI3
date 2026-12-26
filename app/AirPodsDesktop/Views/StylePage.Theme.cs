@@ -93,6 +93,8 @@ public sealed partial class StylePage
         KeepTheme.Content = $"保留 · {seconds} 秒";
     }
 
+    internal void CancelThemePreview() => CompleteTheme(false);
+
     private void CompleteTheme(bool accept)
     {
         if (!_trial.Active) return;
