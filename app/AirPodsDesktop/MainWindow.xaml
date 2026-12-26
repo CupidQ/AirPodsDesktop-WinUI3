@@ -284,7 +284,18 @@
             <Border x:Name="MiniMediaFrame" Grid.Row="1" Visibility="Collapsed" Background="{ThemeResource SurfaceBrush}"
                     CornerRadius="14" Padding="14,8" BorderThickness="1" BorderBrush="{ThemeResource SoftStrokeBrush}">
                 <StackPanel x:Name="MiniMedia" VerticalAlignment="Center" Spacing="6">
-                <TextBlock x:Name="MiniTitle" AutomationProperties.LiveSetting="Polite" FontWeight="SemiBold" FontSize="18" TextTrimming="CharacterEllipsis"/>
+                <Grid ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="MiniTitle" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"
+                                   FontWeight="SemiBold" FontSize="18" TextTrimming="CharacterEllipsis"/>
+                        <Button x:Name="MiniOpenPlayer" Grid.Column="1" Width="32" Height="32" Padding="0" Style="{StaticResource SubtleButtonStyle}"
+                                Click="MiniOpenPlayer_Click" AutomationProperties.Name="展开播放器" ToolTipService.ToolTip="展开播放器">
+                            <FontIcon Glyph="&#xE8A7;" FontSize="14"/>
+                        </Button>
+                    </Grid>
                 <TextBlock x:Name="MiniByline" Style="{StaticResource SecondaryTextStyle}" MaxLines="1" TextTrimming="CharacterEllipsis"/>
                 <ProgressBar x:Name="MiniPosition" Visibility="Collapsed" AutomationProperties.Name="迷你播放进度" Foreground="{ThemeResource BrandBrush}"/>
                     <Grid ColumnSpacing="6">

@@ -24,6 +24,7 @@ public sealed partial class MainWindow
         MiniDiscovery.Visibility = Visibility.Collapsed;
         MiniFocus.Visibility = _miniMode == 2 ? Visibility.Visible : Visibility.Collapsed;
         MiniMediaFrame.Visibility = Show(_miniMode == 3);
+        MiniOpenPlayer.Visibility = Show(Studio.Catalog.Enabled("player"));
         MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = "";
         ToolTipService.SetToolTip(MiniMediaTime, null);
         MiniPosition.Visibility = Visibility.Collapsed;
@@ -338,5 +339,10 @@ public sealed partial class MainWindow
         MoreToggleMini.Visibility = Show(!strip);
         ExitStrip.Visibility = NextStripMode.Visibility = Show(strip);
         MoreToggleMini.Text = _restoreSize.HasValue ? "恢复主窗口    Ctrl+M" : "切换迷你窗口    Ctrl+M";
+    }
+
+    private void MiniOpenPlayer_Click(object sender, RoutedEventArgs e)
+    {
+        if (Studio.Catalog.Enabled("player")) SelectPage("Player");
     }
 }
