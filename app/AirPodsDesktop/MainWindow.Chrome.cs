@@ -14,6 +14,7 @@ public sealed partial class MainWindow
         var custom = !App.Options.SystemTitle && AppWindowTitleBar.IsCustomizationSupported();
         if (custom == _customTitle) return;
         _customTitle = custom;
+        NavView.IsBackButtonVisible = custom ? NavigationViewBackButtonVisible.Collapsed : NavigationViewBackButtonVisible.Visible;
         ExtendsContentIntoTitleBar = custom;
         TitleBand.Visibility = custom ? Visibility.Visible : Visibility.Collapsed;
         if (custom)
@@ -43,5 +44,11 @@ public sealed partial class MainWindow
         var bar = AppWindow.TitleBar;
         bar.ButtonBackgroundColor = bar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
         bar.ButtonForegroundColor = RootGrid.ActualTheme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
+    }
+
+    private void TitleBack_Click(object sender, RoutedEventArgs e) => GoBack();
+    private void UpdateHistoryButtons()
+    {
+        NavView.IsBackEnabled = TitleBack.IsEnabled = ContentFrame.CanGoBack;
     }
 }

@@ -160,7 +160,8 @@ public sealed partial class MainWindow : Window
         {
             1 => "Battery", 2 => "Control", 3 => "History", 4 => "Studio", 5 => "Logs", _ => "Device"
         });
-        ContentFrame.Navigated += (_, _) => NavView.IsBackEnabled = ContentFrame.CanGoBack;
+        ContentFrame.Navigated += (_, _) => UpdateHistoryButtons();
+        UpdateHistoryButtons();
 
         _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _tickTimer.Tick += (_, _) => { App.Core.Tick(); App.History.Sample(DateTimeOffset.Now, Studio.Catalog.NeedsSamples); CheckResume(); CheckSleep(); if (_miniMode == 3 && _restoreSize.HasValue) _ = RefreshMiniAsync(); App.Timer.Tick(Environment.TickCount64, _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning); ExpireNotice(); };

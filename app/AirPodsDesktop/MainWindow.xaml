@@ -14,7 +14,11 @@
         <StackPanel>
             <Grid x:Name="TitleBand" Height="34" ColumnSpacing="4" Visibility="Collapsed">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <StackPanel x:Name="TitleNavigation" Orientation="Horizontal" Spacing="2"/>
+                <StackPanel x:Name="TitleNavigation" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <Button x:Name="TitleBack" Click="TitleBack_Click" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="返回    Alt+←" AutomationProperties.Name="返回" Padding="8" MinHeight="0">
+                        <FontIcon Glyph="&#xE72B;" FontSize="13"/>
+                    </Button>
+                </StackPanel>
                 <Grid x:Name="DragRegion" Grid.Column="1" Background="Transparent" Padding="10,0" ColumnSpacing="8">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <Image Width="18" Height="18" Source="ms-appx:///Assets/Square44x44Logo.png"/>
