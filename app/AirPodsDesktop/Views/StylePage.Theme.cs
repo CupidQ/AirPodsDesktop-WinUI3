@@ -99,6 +99,7 @@ public sealed partial class StylePage
     {
         if (!_trial.Active) return;
         _trialTimer?.Stop();
+        bool returnFocus = KeepTheme.FocusState == FocusState.Keyboard || RestoreTheme.FocusState == FocusState.Keyboard;
         var current = App.Core.GetTheme();
         var next = _trial.Finish(current, Environment.TickCount64, accept);
         try
@@ -112,7 +113,7 @@ public sealed partial class StylePage
             Problem.Message = error.Message;
             Problem.IsOpen = true;
         }
-        if (IsLoaded && (KeepTheme.FocusState == FocusState.Keyboard || ThemeActions.Visibility == Visibility.Visible))
+        if (IsLoaded && returnFocus)
         {
             var choice = _themes.FirstOrDefault(option => (string)option.Button.Tag == App.Core.GetTheme());
             choice.Button?.Focus(FocusState.Programmatic);
@@ -133,5 +134,14 @@ public sealed partial class StylePage
     {
         if (_trial.IsOutdated(App.Core.GetTheme())) CompleteTheme(false);
         UpdateThemeChoices();
+    }
+
+    private void UpdateThemeActionLayout()
+    {
+        bool narrow = ThemeActions.ActualWidth < 296;
+        Grid.SetColumnSpan(KeepTheme, narrow ? 2 : 1);
+        Grid.SetRow(RestoreTheme, narrow ? 1 : 0);
+        Grid.SetColumn(RestoreTheme, narrow ? 0 : 1);
+        Grid.SetColumnSpan(RestoreTheme, narrow ? 2 : 1);
     }
 }

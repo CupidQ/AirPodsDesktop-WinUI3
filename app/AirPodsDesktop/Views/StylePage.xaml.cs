@@ -16,6 +16,7 @@ public sealed partial class StylePage : Page
     {
         InitializeComponent();
         CreateThemeChoices();
+        ThemeActions.SizeChanged += (_, _) => UpdateThemeActionLayout();
         var escape = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = Windows.System.VirtualKey.Escape };
         escape.Invoked += (_, e) =>
         {

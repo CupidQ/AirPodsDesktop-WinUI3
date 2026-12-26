@@ -22,10 +22,11 @@
                 <TextBlock x:Name="ThemeHint" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
                 <StackPanel x:Name="ThemeActions" Visibility="Collapsed" Spacing="8">
                     <ProgressBar x:Name="TrialProgress" Maximum="20" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="剩余预览秒数"/>
-                    <Grid ColumnSpacing="8">
+                    <Grid ColumnSpacing="8" RowSpacing="6">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <Button x:Name="KeepTheme" Content="保留" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" Click="KeepTheme_Click"/>
-                        <Button Grid.Column="1" Content="恢复" HorizontalAlignment="Stretch" Click="RestoreTheme_Click"/>
+                        <Button x:Name="RestoreTheme" Grid.Column="1" Content="恢复" HorizontalAlignment="Stretch" Click="RestoreTheme_Click"/>
                     </Grid>
                 </StackPanel>
             </StackPanel>
