@@ -244,6 +244,12 @@ public sealed partial class PlayerPage
     {
         var now = _marks.Where(m => m.At <= _moment).MaxBy(m => m.At);
         Chapter.Visibility = now == null || _private ? Visibility.Collapsed : Visibility.Visible;
+        ChapterProgress.Visibility = Chapter.Visibility;
+        if (now != null)
+        {
+            var end = _marks.Where(m => m.At > now.At).MinBy(m => m.At)?.At ?? _length;
+            ChapterProgress.Value = end <= now.At ? 100 : Math.Clamp(100d * ((_moment - now.At) / (end - now.At)), 0, 100);
+        }
         if (now != _chapter)
         {
             _chapter = now;

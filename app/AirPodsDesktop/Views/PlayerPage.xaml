@@ -34,6 +34,7 @@
                     <TextBlock x:Name="Clock" HorizontalAlignment="Center" />
                     <Slider x:Name="Position" Minimum="0" Maximum="100" IsEnabled="False" AutomationProperties.Name="播放位置" />
                     <TextBlock x:Name="Chapter" TextTrimming="CharacterEllipsis" MaxLines="1" FontWeight="SemiBold" TextAlignment="Center" Visibility="Collapsed"/>
+                    <ProgressBar x:Name="ChapterProgress" Height="3" Visibility="Collapsed" AutomationProperties.Name="本章节进度" Foreground="{ThemeResource BrandBrush}"/>
                     <Canvas x:Name="TrackTicks" Margin="0,-10,0,0" Height="18" Visibility="Collapsed" SizeChanged="Ticks_SizeChanged"/>
                     <StackPanel x:Name="SeekPanel" Orientation="Horizontal" Visibility="Collapsed" HorizontalAlignment="Center" Spacing="6">
                         <Button x:Name="Seek" Content="跳到此处" Click="Seek_Click"/>

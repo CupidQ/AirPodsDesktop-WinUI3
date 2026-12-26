@@ -245,6 +245,7 @@ public sealed partial class PlayerPage : Page
             {
                 _length = _moment = TimeSpan.Zero;
                 _seeking = false;
+                Chapter.Visibility = ChapterProgress.Visibility = TrackTicks.Visibility = Visibility.Collapsed;
                 Clock.Text = "暂无进度";
                 Remaining.Text = "";
                 Position.Value = 0;
