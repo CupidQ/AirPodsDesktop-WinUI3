@@ -130,6 +130,7 @@
                                 <ComboBoxItem Content="周末"/><ComboBoxItem Content="自选星期"/>
                             </ComboBox>
                             <StackPanel x:Name="CustomDays" Spacing="4" Visibility="Collapsed"/>
+                            <Button Content="恢复每晚 22:00 至次日 08:00" Click="DefaultQuiet_Click"/>
                             <TimePicker x:Name="QuietStart" Header="开始" ClockIdentifier="24HourClock" MinuteIncrement="15" HorizontalAlignment="Stretch"/>
                             <TimePicker x:Name="QuietEnd" Header="结束" ClockIdentifier="24HourClock" MinuteIncrement="15" HorizontalAlignment="Stretch"/>
                             <TextBlock Text="按 Windows 本地时间执行。开始和结束相同表示从开始时刻起连续 24 小时。" Style="{StaticResource SecondaryTextStyle}"/>

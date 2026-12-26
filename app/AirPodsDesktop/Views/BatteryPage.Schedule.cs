@@ -89,4 +89,10 @@ public sealed partial class BatteryPage
 
     private void StopMute_Click(object sender, RoutedEventArgs e) =>
         (App.MainWindow as MainWindow)?.MuteFor(0);
+
+    private void DefaultQuiet_Click(object sender, RoutedEventArgs e)
+    {
+        SaveDesktop(App.Options with { QuietFrom = 1320, QuietUntil = 480, QuietDays = 127 });
+        LoadSettings();
+    }
 }
