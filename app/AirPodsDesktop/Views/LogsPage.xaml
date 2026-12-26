@@ -43,6 +43,7 @@
                             <ToggleMenuFlyoutItem x:Name="Pinned" Text="自动滚动到最新" Click="Options_Click" />
                             <MenuFlyoutItem Text="清除筛选" Click="Reset_Click" />
                             <MenuFlyoutItem Text="对比上次刷新" Click="Compare_Click" />
+                            <MenuFlyoutItem Text="检查运行环境" Click="Environment_Click" />
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>

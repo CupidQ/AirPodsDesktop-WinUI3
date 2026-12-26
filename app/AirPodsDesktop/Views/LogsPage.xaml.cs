@@ -197,4 +197,15 @@ public sealed partial class LogsPage : Page
         Counts.Text = $"上次读取后出现 {delta.Length} 条不同记录";
         LogText.Text = LogExplorer.Redact(string.Join(Environment.NewLine, delta));
     }
+
+    private void Environment_Click(object sender, RoutedEventArgs e)
+    {
+        _follow.Stop();
+        Follow.IsChecked = false;
+        Counts.Text = "运行环境 · 刷新返回日志";
+        LogText.Text = $"应用 {typeof(App).Assembly.GetName().Version}  ·  核心 {App.Core.CoreVersion}\n" +
+            $"Windows {Environment.OSVersion.Version}  ·  .NET {Environment.Version}\n" +
+            $"进程 {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}\n" +
+            $"扫描 {(App.Core.IsScannerRunning ? "运行中" : "已暂停")}  ·  信号下限 {App.Core.GetSettings().RssiMin} dBm";
+    }
 }
