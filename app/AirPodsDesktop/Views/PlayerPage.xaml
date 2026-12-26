@@ -85,6 +85,7 @@
                     <!-- actions -->
                 </StackPanel>
             </Expander>
+            <Expander Header="更多播放控制" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
             <StackPanel x:Name="Extras" Spacing="12">
                 <ComboBox x:Name="Rate" Header="播放速度" PlaceholderText="选择倍速" HorizontalAlignment="Stretch" SelectionChanged="Rate_Changed"/>
                 <Button x:Name="Shuffle" Content="随机播放" Click="Shuffle_Click" HorizontalAlignment="Stretch"/>
@@ -97,6 +98,7 @@
                 <TextBlock x:Name="Support" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}"/>
                 <Button Content="隐藏曲目信息" x:Name="Privacy" Click="Privacy_Click" />
             </StackPanel>
+            </Expander>
         </StackPanel>
     </ScrollViewer>
 </Page>
