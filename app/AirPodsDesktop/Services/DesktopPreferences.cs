@@ -43,6 +43,7 @@ internal sealed record DesktopPreferences
     public bool ConcealTracks { get; init; }
     public bool NoCovers { get; init; }
     public int MiniView { get; init; } = 0;
+    public int Travel { get; init; } = 0;
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;

@@ -43,6 +43,8 @@ internal static class MotionFx
     public static void Arrive(FrameworkElement target, int delay = 0, float y = 10, float x = 0, float alpha = .3f)
     {
         if (!Ready(target)) return;
+        if (App.Options.Travel == 2) { Fade(target, alpha, delay); return; }
+        if (App.Options.Travel == 1) { x *= .4f; y *= .4f; }
         ElementCompositionPreview.SetIsTranslationEnabled(target, true);
         var visual = ElementCompositionPreview.GetElementVisual(target);
         var c = visual.Compositor;
