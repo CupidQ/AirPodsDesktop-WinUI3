@@ -131,6 +131,7 @@ public sealed partial class VolumePanel : UserControl
         _role = Role.SelectedIndex % 2;
         _perApplication = Role.SelectedIndex >= 2;
         MixerPicker.Visibility = _perApplication ? Visibility.Visible : Visibility.Collapsed;
+        MixerSettings.Visibility = MixerPicker.Visibility;
         ClearMixer();
         _device = null;
         Controls.Visibility = Visibility.Collapsed;
@@ -200,11 +201,17 @@ public sealed partial class VolumePanel : UserControl
             Preview.Value = _undo.Previous;
     }
 
-    private async void SoundSettings_Click(object sender, RoutedEventArgs e)
+    private async void SoundSettings_Click(object sender, RoutedEventArgs e) =>
+        await OpenSettingsAsync("ms-settings:sound");
+
+    private async void MixerSettings_Click(object sender, RoutedEventArgs e) =>
+        await OpenSettingsAsync("ms-settings:apps-volume");
+
+    private async Task OpenSettingsAsync(string address)
     {
         try
         {
-            if (await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:sound"))) return;
+            if (await Windows.System.Launcher.LaunchUriAsync(new Uri(address))) return;
         }
         catch (System.Runtime.InteropServices.COMException) { }
         if (IsLoaded) Status.Text = "请手动打开 Windows 设置中的「系统」和「声音」。";

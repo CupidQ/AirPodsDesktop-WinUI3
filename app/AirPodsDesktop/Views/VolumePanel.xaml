@@ -47,6 +47,8 @@
             </StackPanel>
             <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
             <Button x:Name="Refresh" Click="Refresh_Click" Content="刷新输出" HorizontalAlignment="Stretch"/>
+            <HyperlinkButton Click="MixerSettings_Click" Content="Windows 音量合成器"
+                             Visibility="Collapsed" x:Name="MixerSettings"/>
             <HyperlinkButton Click="SoundSettings_Click" Content="Windows 声音设置"/>
         </StackPanel>
     </ScrollViewer>
