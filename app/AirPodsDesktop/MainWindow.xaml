@@ -87,6 +87,42 @@
             </Frame>
             </Border>
         </NavigationView>
+        <Grid x:Name="MiniPanel" Grid.Row="1" Visibility="Collapsed" Padding="14,6" RowSpacing="8">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid ColumnSpacing="6">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock Text="电量速览" x:Name="MiniHeading" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <!-- miniTools -->
+                    <Button Style="{StaticResource SubtleButtonStyle}" Click="Compact_Click" ToolTipService.ToolTip="恢复主窗口    Ctrl+M" AutomationProperties.Name="恢复主窗口">
+                        <FontIcon FontSize="15" Glyph="&#xE8A7;"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1" x:Name="MiniCells" ColumnSpacing="6">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Background="{ThemeResource SurfaceBrush}" Padding="8" CornerRadius="12">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock Text="左耳" HorizontalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
+                        <TextBlock x:Name="MiniLeft" FontWeight="SemiBold" FontSize="17" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Background="{ThemeResource SurfaceBrush}" Padding="8" CornerRadius="12">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock Text="右耳" HorizontalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
+                        <TextBlock x:Name="MiniRight" FontWeight="SemiBold" FontSize="17" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Background="{ThemeResource SurfaceBrush}" Padding="8" CornerRadius="12">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock Text="充电盒" HorizontalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
+                        <TextBlock x:Name="MiniCase" FontWeight="SemiBold" FontSize="17" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <!-- miniCells -->
+            </Grid>
+            <!-- miniPanel -->
+        </Grid>
         <Border x:Name="BottomBar" Grid.Row="2" Background="{ThemeResource LayerFillColorDefaultBrush}"
                 BorderThickness="0,1,0,0" BorderBrush="{ThemeResource SoftStrokeBrush}" Padding="12,8">
             <Grid ColumnSpacing="8">

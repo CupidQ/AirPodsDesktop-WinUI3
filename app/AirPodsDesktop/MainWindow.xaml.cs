@@ -239,6 +239,7 @@ public sealed partial class MainWindow : Window
             last.Left == info.Left && last.Right == info.Right && last.Case == info.Case &&
             _stripScanning == App.Core.IsScannerRunning) return;
         _stripInfo = info;
+        MiniReadings();
         _stripScanning = App.Core.IsScannerRunning;
         var label = info?.ModelName ?? (App.Core.IsScannerRunning ? "正在寻找耳机" : "扫描已暂停");
         if (NavStatus.Text != label) NavStatus.Text = label;
@@ -452,6 +453,7 @@ public sealed partial class MainWindow : Window
         if (_restoreSize is { } size)
         {
             _restoreSize = null;
+            MiniPanel.Visibility = Visibility.Collapsed;
             NavView.Visibility = Visibility.Visible;
             AppWindow.Resize(size);
             return;
@@ -459,8 +461,7 @@ public sealed partial class MainWindow : Window
         if (presenter.State == OverlappedPresenterState.Maximized) presenter.Restore();
         _restoreSize = AppWindow.Size;
         NavView.Visibility = Visibility.Collapsed;
-        var scale = RootGrid.XamlRoot.RasterizationScale;
-        AppWindow.ResizeClient(new SizeInt32((int)((App.Options.MiniSize switch { 1 => 332, 2 => 540, _ => 390 }) * scale), (int)(96 * scale)));
+        OpenMini();
     }
 
     private void Help_Click(object sender, RoutedEventArgs e) => ShowHelp();

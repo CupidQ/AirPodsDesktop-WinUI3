@@ -221,7 +221,7 @@ public sealed partial class PlayerPage
         if (!show || TrackTicks.ActualWidth <= 0) return;
         foreach (var point in MarkList.Items.OfType<Mark>())
         {
-            var selected = MarkList.SelectedItem == point;
+            var selected = ReferenceEquals(MarkList.SelectedItem, point);
             var tick = new Button
             {
                 Content = new FontIcon { Glyph = selected ? "\uE73E" : "\uE840", FontSize = selected ? 14 : 11 },
