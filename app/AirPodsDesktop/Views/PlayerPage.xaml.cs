@@ -129,7 +129,7 @@ public sealed partial class PlayerPage : Page
         PlayButton.IsEnabled = playing ? controls?.IsPauseEnabled == true : controls?.IsPlayEnabled == true;
         Prev.IsEnabled = controls?.IsPreviousEnabled == true;
         Next.IsEnabled = controls?.IsNextEnabled == true;
-        Seek.IsEnabled = Position.IsEnabled = controls?.IsPlaybackPositionEnabled == true;
+        SyncSeeking(controls?.IsPlaybackPositionEnabled == true);
         Rate.IsEnabled = controls?.IsPlaybackRateEnabled == true;
         Rate.Header = $"播放速度 · 当前 {info?.PlaybackRate ?? 1:0.##}×";
         Shuffle.Content = info?.IsShuffleActive == true ? "关闭随机播放" : "开启随机播放";
@@ -265,6 +265,7 @@ public sealed partial class PlayerPage : Page
             if (timeline == null || timeline.EndTime <= timeline.StartTime)
             {
                 _length = _moment = TimeSpan.Zero;
+                SyncSeeking(false);
                 _seeking = false;
                 Chapter.Visibility = ChapterProgress.Visibility = TrackTicks.Visibility = Visibility.Collapsed;
                 Clock.Text = "暂无进度";
@@ -282,6 +283,7 @@ public sealed partial class PlayerPage : Page
             _moment = elapsed;
             bool resized = _length != length;
             _length = length;
+            SyncSeeking(!_busy && info?.Controls.IsPlaybackPositionEnabled == true);
             if (resized) DrawTicks();
             RefreshChapter();
             Clock.Text = Stamp(elapsed);
@@ -292,7 +294,7 @@ public sealed partial class PlayerPage : Page
             Position.Value = 100 * elapsed.TotalSeconds / length.TotalSeconds;
             _autoPosition = false;
         }
-        catch { Clock.Text = "会话不可用"; TimeMode.Visibility = Visibility.Collapsed; }
+        catch { Clock.Text = "会话不可用"; SyncSeeking(false); TimeMode.Visibility = Visibility.Collapsed; }
     }
 
     private bool _autoPosition;

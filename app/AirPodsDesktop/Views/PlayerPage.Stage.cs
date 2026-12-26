@@ -61,4 +61,13 @@ public sealed partial class PlayerPage
         Clock.Text = "预览  " + Stamp(selected);
         DrawDuration(selected);
     }
+
+    private void SyncSeeking(bool canSeek)
+    {
+        bool hasTimeline = _length > TimeSpan.Zero;
+        QuickMark.IsEnabled = hasTimeline;
+        Seek.IsEnabled = Position.IsEnabled = canSeek && hasTimeline;
+        Position.Visibility = hasTimeline ? Visibility.Visible : Visibility.Collapsed;
+        if (!Position.IsEnabled && !_busy) _seeking = false;
+    }
 }
