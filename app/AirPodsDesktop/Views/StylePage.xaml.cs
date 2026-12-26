@@ -24,7 +24,6 @@ public sealed partial class StylePage : Page
         Choice("窗口背景", ["云母", "云母 · 强调", "桌面亚克力", "纯色"], p.Material, value => App.Options with { Material = value });
         Choice("导航位置", ["自动", "紧凑侧栏", "顶部", "仅菜单按钮"], p.Navigation, value => App.Options with { Navigation = value });
         Choice("侧栏宽度", ["标准", "紧凑", "宽松"], p.PaneSize, value => App.Options with { PaneSize = value });
-        Choice("页面切换效果", ["滑入", "淡入", "关闭"], p.Motion, value => App.Options with { Motion = value });
         Choice("打开应用时显示", ["设备", "偏好", "耳机控制", "本次使用", "工具库", "诊断日志"], p.StartPage, value => App.Options with { StartPage = value });
         Choice("启动窗口尺寸", ["标准", "小屏", "宽屏", "恢复上次大小"], p.WindowSize, value => App.Options with { WindowSize = value });
         Switch("启动时窗口置顶", p.DefaultPin, value => App.Options with { DefaultPin = value });
@@ -42,7 +41,9 @@ public sealed partial class StylePage : Page
         Switch("按面对耳机的视角交换卡片顺序", p.InvertEars, value => App.Options with { InvertEars = value });
         Switch("电量卡片始终纵向排列", p.VerticalTiles, value => App.Options with { VerticalTiles = value });
         Switch("隐藏左右差距建议", p.NoImbalance, value => App.Options with { NoImbalance = value });
-        Group("动态反馈");
+        MotionControls.Children.Clear();
+        _panel = MotionControls;
+        Choice("页面切换效果", ["滑入", "淡入", "关闭全部应用动效", "水平滑动"], p.Motion, value => App.Options with { Motion = value });
         Choice("反馈节奏", ["自然", "轻快", "舒展"], p.MotionSpeed, value => App.Options with { MotionSpeed = value });
         Group("媒体显示");
         Switch("打开播放器时隐藏曲目信息", p.ConcealTracks, value => App.Options with { ConcealTracks = value });

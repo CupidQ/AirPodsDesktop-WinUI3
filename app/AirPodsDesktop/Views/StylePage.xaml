@@ -31,6 +31,7 @@
                         </MenuFlyout></SplitButton.Flyout>
                     </SplitButton>
                     <TextBlock Text="预览使用示例数据，不发送耳机或播放指令。" Style="{StaticResource SecondaryTextStyle}"/>
+                    <StackPanel x:Name="MotionControls" Spacing="10"/>
                     <!-- MotionDemo -->
                 </StackPanel>
             </Expander>

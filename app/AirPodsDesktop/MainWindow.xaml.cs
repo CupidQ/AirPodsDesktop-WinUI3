@@ -218,6 +218,8 @@ public sealed partial class MainWindow : Window
             {
                 Microsoft.UI.Xaml.Media.Animation.NavigationTransitionInfo transition = App.Options.Motion switch
                 {
+                    3 => new Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionInfo
+                    { Effect = Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionEffect.FromRight },
                     2 => new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo(),
                     1 => new Microsoft.UI.Xaml.Media.Animation.EntranceNavigationTransitionInfo(),
                     _ => new Microsoft.UI.Xaml.Media.Animation.SlideNavigationTransitionInfo
