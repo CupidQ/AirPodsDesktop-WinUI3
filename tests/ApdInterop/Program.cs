@@ -702,6 +702,29 @@ try
         Equal("", new OutputDevice(sample, "test").Capabilities);
         Equal("双声道 · 设备支持 51 档音量", new OutputDevice(sample, "test", 2, 51).Capabilities);
     });
+    Check("Closing a panel cancels its queued write without touching an endpoint", () =>
+    {
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        using var canceled = new CancellationTokenSource();
+        int calls = 0;
+        var service = new OutputVolume(request =>
+        {
+            Interlocked.Increment(ref calls);
+            entered.Set();
+            if (!release.Wait(TimeSpan.FromSeconds(4))) throw new TimeoutException();
+            return new(new(new("mock", .5f, false), "Test"), null);
+        });
+        var read = service.ExecuteAsync(new(0));
+        if (!entered.Wait(TimeSpan.FromSeconds(4))) throw new TimeoutException();
+        var write = service.ExecuteAsync(new(0, new("mock", .5f, false), 30), canceled.Token);
+        canceled.Cancel();
+        release.Set();
+        Equal(50, read.GetAwaiter().GetResult().Device!.Stamp.Level);
+        try { write.GetAwaiter().GetResult(); throw new InvalidOperationException("Write escaped cancellation"); }
+        catch (OperationCanceledException) { }
+        Equal(1, calls);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

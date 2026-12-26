@@ -34,6 +34,7 @@ public sealed partial class VolumePanel : UserControl
 
     private async Task UpdateAsync(OutputRequest? edit = null)
     {
+        if (edit != null && !IsLoaded) return;
         if (_busy || _lifetime == null || !Studio.Catalog.Enabled("volume")) return;
         var token = _lifetime.Token;
         _busy = true;

@@ -23,6 +23,7 @@ internal sealed class OutputVolume(Func<OutputRequest, OutputReply> send)
 
     public async Task<OutputReply> ExecuteAsync(OutputRequest request, CancellationToken cancellation = default)
     {
+        cancellation.ThrowIfCancellationRequested();
         await _gate.WaitAsync(cancellation);
         try
         {
