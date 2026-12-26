@@ -10,6 +10,7 @@
     <EmbeddedResource Include="../../app/AirPodsDesktop/App.xaml" LogicalName="Theme.xaml"/>
     <Compile Include="../../app/AirPodsDesktop/Services/BarLayout.cs" Link="BarLayout.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/ThemeTrial.cs" Link="ThemeTrial.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/PlayerLayout.cs" Link="PlayerLayout.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../app/AirPodsDesktop/Services/Native.cs" Link="Native.cs" />

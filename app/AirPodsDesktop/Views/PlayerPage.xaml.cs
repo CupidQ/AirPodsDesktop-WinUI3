@@ -375,16 +375,6 @@ public sealed partial class PlayerPage : Page
 
     private void Simple_Toggled(object sender, RoutedEventArgs e) { if (IsLoaded) UpdateActions(); }
 
-    private void Stage_SizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        bool wide = e.NewSize.Width >= 508;
-        Grid.SetColumnSpan(Jacket, wide ? 1 : 2);
-        Grid.SetColumn(TrackPanel, wide ? 1 : 0);
-        Grid.SetColumnSpan(TrackPanel, wide ? 1 : 2);
-        Grid.SetRow(TrackPanel, wide ? 0 : 1);
-        Jacket.Height = Jacket.Width = Math.Clamp(e.NewSize.Width * .36, Math.Min(e.NewSize.Width, 164), 224);
-    }
-
     private void Details_Click(object sender, RoutedEventArgs e)
     {
         TrackName.MaxLines = TrackName.MaxLines == 0 ? 2 : 0;
