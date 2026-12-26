@@ -21,4 +21,13 @@ internal static partial class LogExplorer
         return header.Contains("[ERR]", StringComparison.Ordinal) || header.Contains("[FTL]", StringComparison.Ordinal)
             ? 2 : header.Contains("[WRN]", StringComparison.Ordinal) ? 1 : 0;
     }
+
+    [GeneratedRegex(@"^\d{4}-\d{2}-\d{2} [^ ]+ [+-]\d{2}:\d{2} ")]
+    private static partial Regex Timestamp();
+
+    public static IEnumerable<string> Group(string[] rows)
+    {
+        foreach (var group in rows.GroupBy(line => Timestamp().Replace(line, "")))
+            yield return group.Count() > 1 ? $"×{group.Count()}  {group.First()}" : group.First();
+    }
 }
