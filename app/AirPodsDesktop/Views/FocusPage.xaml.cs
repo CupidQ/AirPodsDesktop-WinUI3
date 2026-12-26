@@ -45,25 +45,30 @@ public sealed partial class FocusPage : Page
     {
         RenderJournal();
         Phase.Text = Timer.Active ? "正在专注" : Timer.Duration > 0 ? "专注完成" : "准备好了";
-        Time.Text = Timer.Duration > 0 ? Timer.Clock : $"{Work:00}:00";
+        Time.Text = Timer.Duration > 0 ? Timer.Clock : Work == 0 ? "—" : $"{Work:00}:00";
         Launch.IsEnabled = !Timer.Active && ReadPlan(out _);
         Reapply.IsEnabled = !Timer.Active;
         foreach (var field in Plan.Children.OfType<Control>()) field.IsEnabled = !Timer.Active;
         Total.Text = $"本次运行已完成 {Timer.CompletedRounds} 轮，累计专注 {TimeSpan.FromMilliseconds(Timer.CompletedMs).TotalMinutes:0.#} 分钟。";
-        var cycles = Cycles.Value >= 1 ? (int)Cycles.Value : 1;
-        var breaks = (cycles - 1) * (Rest.Value >= 0 ? (int)Rest.Value : 5);
-        if (!Timer.Active)
+        if (ReadPlan(out var plan))
         {
-            var gap = Rest.Value >= 0 ? (int)Rest.Value : 5;
-            var start = DateTime.Now;
-            Schedule.Text = "按现在开始、不中断估算" + Environment.NewLine +
-                string.Join(Environment.NewLine, Enumerable.Range(0, cycles).Select(index =>
-                {
-                    var from = start.AddMinutes(index * (Work + gap));
-                    return $"{index + 1}    {from:MM-dd HH:mm} 至 {from.AddMinutes(Work):MM-dd HH:mm}";
-                }));
+            if (!Timer.Active)
+            {
+                var start = DateTimeOffset.Now;
+                Schedule.Text = "按现在开始、不中断估算" + Environment.NewLine +
+                    string.Join(Environment.NewLine, Enumerable.Range(0, plan.Rounds).Select(index =>
+                    {
+                        var from = start.AddMinutes(index * (plan.Work + plan.Rest));
+                        return $"{index + 1}    {from.ToLocalTime():MM-dd HH:mm} 至 {from.AddMinutes(plan.Work).ToLocalTime():MM-dd HH:mm}";
+                    }));
+            }
+            Estimate.Text = $"专注 {plan.WorkTotal} 分钟  ·  休息 {plan.RestTotal} 分钟  ·  共 {plan.Minutes} 分钟";
         }
-        Estimate.Text = $"专注 {Work * cycles} 分钟  ·  休息 {breaks} 分钟  ·  共 {Work * cycles + breaks} 分钟";
+        else
+        {
+            Estimate.Text = "请填写整数分钟和轮数。";
+            Schedule.Text = "";
+        }
         SkipRest.Visibility = Timer.Active && Timer.Resting ? Visibility.Visible : Visibility.Collapsed;
         Adjustments.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
         Due.Text = Timer.Active && !Timer.Paused ? $"预计 {DateTime.Now.AddMilliseconds(Timer.Left):HH:mm} 结束" : "";
