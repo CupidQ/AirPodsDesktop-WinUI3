@@ -62,7 +62,9 @@
                 </Button>
             </Grid>
         </Border>
-            <Border x:Name="BatteryNotice" Visibility="Collapsed" Background="{ThemeResource SurfaceBrush}"
+            <Border x:Name="BatteryNotice" Visibility="Collapsed"
+                    PointerEntered="Notice_Entered" PointerExited="Notice_Exited"
+                    GotFocus="Notice_GotFocus" LostFocus="Notice_LostFocus" Background="{ThemeResource SurfaceBrush}"
                     BorderBrush="{ThemeResource SoftStrokeBrush}" BorderThickness="0,0,0,1" Padding="16,10">
                 <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>

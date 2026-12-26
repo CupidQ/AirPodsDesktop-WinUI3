@@ -34,6 +34,8 @@ public sealed partial class MainWindow
         App.Timer.Active && !App.Timer.Resting && !App.Timer.Paused && !App.Timer.Waiting);
 
     private readonly NoticeQueue _notices = new();
+    private bool _noticeHover;
+    private bool _noticeFocused;
     private long _hideNotice;
 
     private void Notify(NoticeKind kind, string title, string detail)
@@ -100,7 +102,8 @@ public sealed partial class MainWindow
             _notices.OnlyTimer();
             if (_notices.Current == null) HideNotice();
         }
-        if (BatteryNotice.Visibility == Visibility.Visible && Environment.TickCount64 >= _hideNotice) HideNotice();
+        if (BatteryNotice.Visibility == Visibility.Visible && !_noticeHover && !_noticeFocused &&
+            Environment.TickCount64 >= _hideNotice) HideNotice();
         if (BatteryNotice.Visibility == Visibility.Collapsed && (_notices.Current != null || _notices.Count > 0))
         {
             _notices.Dismiss();
@@ -126,6 +129,7 @@ public sealed partial class MainWindow
     private void HideNotice()
     {
         BatteryNotice.Visibility = Visibility.Collapsed;
+        _noticeHover = _noticeFocused = false;
         NoticeTitle.Text = NoticeDetail.Text = "";
     }
 
@@ -150,4 +154,21 @@ public sealed partial class MainWindow
     }
 
     private void ClearNotices_Click(object sender, RoutedEventArgs e) => ClearNotices();
+
+    private void Notice_Entered(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e) => _noticeHover = true;
+
+    private void Notice_Exited(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+    {
+        _noticeHover = false;
+        AllowMoreReading();
+    }
+
+    private void Notice_GotFocus(object sender, RoutedEventArgs e) => _noticeFocused = true;
+    private void Notice_LostFocus(object sender, RoutedEventArgs e)
+    {
+        _noticeFocused = false;
+        AllowMoreReading();
+    }
+
+    private void AllowMoreReading() => _hideNotice = Math.Max(_hideNotice, Environment.TickCount64 + 3000);
 }
