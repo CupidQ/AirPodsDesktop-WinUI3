@@ -28,5 +28,11 @@ internal static partial class Catalog
             var max = rows.Where(r=>r.Known).OrderByDescending(r=>r.Gap).FirstOrDefault();
             return max.Device == null ? "暂无双耳读数" : $"{max.At:HH:mm:ss}  左 {max.L}%  右 {max.R}% · {(max.Device.IsBothInEar ? "双耳佩戴" : "未同时佩戴")}";
         }));
+        yield return new(group, "电量跳变排查", "捕捉突然变化至少 30 个百分点的异常读数", () => Measure(rows => {
+            var outliers = Readings.Pairs(rows).Where(p=> p.A.Known && p.B.Known &&
+                Math.Max(Math.Abs(p.A.L-p.B.L),Math.Abs(p.A.R-p.B.R)) >= 30).ToArray();
+            return $"跳变 {outliers.Length} 次。若附近有多个设备，可核对地址。\n"+
+                string.Join("\n", outliers.TakeLast(4).Select(p=>$"{p.B.At:HH:mm:ss}  左 {p.A.L}→{p.B.L}% · 右 {p.A.R}→{p.B.R}%"));
+        }));
     }
 }
