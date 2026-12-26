@@ -12,6 +12,20 @@ internal sealed record StyleOption(
     public bool Matches(string[] terms) => terms.All(t =>
         (Section + " " + Title + " " + string.Join(" ", Choices ?? [])).Contains(t, StringComparison.OrdinalIgnoreCase));
 
+    public bool Private => Section == "媒体隐私";
+    public int DefaultValue => Read(Defaults);
+
+    public static DesktopPreferences Restore(DesktopPreferences current, DesktopPreferences source,
+        IEnumerable<StyleOption>? scope = null)
+    {
+        foreach (var option in scope ?? All.Where(o => !o.Private))
+        {
+            var target = option.Read(source);
+            if (option.Read(current) != target) current = option.Change(current, target);
+        }
+        return current;
+    }
+
     public static readonly IReadOnlyList<StyleOption> All = [
         new("窗口", "窗口背景", ["云母", "云母 · 强调", "桌面亚克力", "纯色"],
             p => p.Material, (p, v) => p with { Material = v }),

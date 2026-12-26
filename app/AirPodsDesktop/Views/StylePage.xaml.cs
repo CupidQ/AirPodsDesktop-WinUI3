@@ -79,31 +79,7 @@ public sealed partial class StylePage : Page
     private void Reset_Click(object sender, RoutedEventArgs args)
     {
         ResetFlyout.Hide();
-        var defaults = new DesktopPreferences();
-        Save(App.Options with
-        {
-            Material = defaults.Material,
-            Navigation = defaults.Navigation,
-            PaneSize = defaults.PaneSize,
-            Motion = defaults.Motion,
-            StartPage = defaults.StartPage,
-            WindowSize = defaults.WindowSize,
-            Width = defaults.Width,
-            Height = defaults.Height,
-            DefaultPin = defaults.DefaultPin,
-            BarDensity = defaults.BarDensity,
-            HideTracks = defaults.HideTracks,
-            HideScan = defaults.HideScan,
-            StripDetail = defaults.StripDetail,
-            MiniSize = defaults.MiniSize,
-            DeviceDensity = defaults.DeviceDensity,
-            NoArt = defaults.NoArt,
-            NoSignal = defaults.NoSignal,
-            LargeNumbers = defaults.LargeNumbers,
-            InvertEars = defaults.InvertEars,
-            VerticalTiles = defaults.VerticalTiles,
-            NoImbalance = defaults.NoImbalance,
-        });
+        Save(StyleOption.Restore(App.Options, new()) with { Width = 0, Height = 0 });
         Build();
     }
 

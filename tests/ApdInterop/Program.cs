@@ -1026,6 +1026,18 @@ try
         Equal(true, match.Modified(new() { Material = 2 }));
         Equal("桌面亚克力", match.Label(new() { Material = 2 }));
     });
+    Check("Resetting visual preferences covers all sections without enabling media or overwriting unrelated choices", () =>
+    {
+        var original = new DesktopPreferences
+        {
+            ConcealTracks = true, NoCovers = true, StaticSignal = true, SystemTitle = true, MiniView = 3,
+            PauseOnly = true, StartHidden = true, DisabledModules = ["motion"]
+        };
+        var changed = StyleOption.Restore(original, new());
+        Equal(true, changed == (original with { StaticSignal = false, SystemTitle = false, MiniView = 0 }));
+        var partial = StyleOption.Restore(original, new(), StyleOption.All.Where(f => f.Section == "动画"));
+        Equal(true, partial == (original with { StaticSignal = false }));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
