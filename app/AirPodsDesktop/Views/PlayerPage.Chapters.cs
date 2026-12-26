@@ -104,10 +104,12 @@ public sealed partial class PlayerPage
         var now = span?.Start;
         ChapterButton.Visibility = ChapterProgress.Visibility = now == null ? Visibility.Collapsed : Visibility.Visible;
         if (span is { } section) ChapterProgress.Value = section.PercentAt(_moment);
+        if (now == null) ChapterProgress.Value = 0;
         if (now != _chapter)
         {
             _chapter = now;
-            Chapter.Text = now?.ToString() ?? "";
+            Chapter.Text = now == null ? "" : now.Note.Length == 0 ? $"章节  ·  {Stamp(now.At)}" : now.ToString();
+            AutomationProperties.SetName(ChapterButton, now == null ? "" : "查看当前章节 " + Chapter.Text);
             if (now != null) MotionFx.Arrive(Chapter, y: 4);
         }
     }

@@ -189,7 +189,7 @@ public sealed partial class PlayerPage
     {
         var sorted = _marks.ToArray();
         NoteStatus.Text = string.Join(Environment.NewLine, sorted.Select((m,i)=>
-            $"{i+1}. {m}   ·   {Stamp((i+1<sorted.Length?sorted[i+1].At:_length)-m.At)}"));
+            $"{i + 1}. {m}   ·   {Stamp((ChapterLayout.Current(sorted, m.At, _length)?.End ?? _length) - m.At)}"));
     }
 
     private void Combine_Click(object sender, RoutedEventArgs e)
