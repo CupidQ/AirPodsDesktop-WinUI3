@@ -62,4 +62,6 @@ public sealed partial class ComponentsPage : Page
     private void Filter_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) Render(); }
 
     private void EnableAll_Click(object sender, RoutedEventArgs e) => Apply([]);
+
+    private void PauseAnalysis_Click(object sender, RoutedEventArgs e) => Apply(App.Options.DisabledModules.Concat(Catalog.Modules.Where(m => m.Samples).Select(m => m.Id)));
 }
