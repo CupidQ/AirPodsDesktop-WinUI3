@@ -131,5 +131,18 @@ internal static class ScanTests
             Equal(false, c.Pending);
             Equal(null, c.Transition);
         });
+        check("Never retry a missing, disabled, unsupported or restricted adapter", () =>
+        {
+            var policy = new ScanRetry();
+            for (int error = -110; error < 20; error++)
+            {
+                policy.Started(0);
+                policy.Stopped(1000, new(error), true, false);
+                Equal(error is 2 or 3 or 4 or -3, policy.Waiting);
+                policy.Cancel();
+            }
+            policy.Stopped(0, new(2), true, false);
+            Equal(false, policy.Waiting);
+        });
     }
 }
