@@ -115,4 +115,13 @@ public sealed partial class HistoryPage
         TrendCursor.Value = Enumerable.Range(0, _points.Length).MinBy(i => (_points[i].At - at).Duration());
         MotionFx.Fade(Readout);
     }
+
+    private void Minimum_Click(object sender, RoutedEventArgs e)
+    {
+        if (_points.Length != 0) TrendCursor.Value = Enumerable.Range(0, _points.Length).MinBy(i => _points[i].Low);
+    }
+    private void Maximum_Click(object sender, RoutedEventArgs e)
+    {
+        if (_points.Length != 0) TrendCursor.Value = Enumerable.Range(0, _points.Length).MaxBy(i => _points[i].High);
+    }
 }

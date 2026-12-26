@@ -47,6 +47,10 @@
                     <Button Content="读取最新采样" Click="TrendRefresh_Click"/>
                     <Slider x:Name="TrendCursor" Minimum="0" Maximum="1" StepFrequency="1" AutomationProperties.Name="选择趋势采样" ValueChanged="Cursor_Changed"/>
                     <TextBlock x:Name="Readout" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.LiveSetting="Polite"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="最低点" Click="Minimum_Click"/>
+                        <Button Content="最高点" Click="Maximum_Click"/>
+                    </StackPanel>
                     <!-- cursor -->
                     <!-- TrendCard -->
                 </StackPanel>
