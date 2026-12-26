@@ -16,5 +16,12 @@ internal static class ScanPromptTests
             Equal(SearchAction.None, ScanPrompt.For(false, new(6)).Action);
             Equal("正在寻找", ScanPrompt.For(true, new(8)).Badge);
         });
+        check("A locked filter is diagnosed before range, never above permissions", () =>
+        {
+            Equal(SearchAction.Address, ScanPrompt.For(true, new(0), true, -50).Action);
+            Equal(SearchAction.Range, ScanPrompt.For(true, new(0), false, -55).Action);
+            Equal(SearchAction.Bluetooth, ScanPrompt.For(true, new(0), false, -80).Action);
+            Equal(SearchAction.Permissions, ScanPrompt.For(false, new(8), true, -55).Action);
+        });
     }
 }

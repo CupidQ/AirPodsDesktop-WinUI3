@@ -12,7 +12,9 @@ public sealed partial class DevicePage
         SearchCard.Visibility = found ? Visibility.Collapsed : Visibility.Visible;
         if (!found)
         {
-            var prompt = ScanPrompt.For(App.Core.IsScannerRunning, App.Core.ScanStatus);
+            var settings = App.Core.GetSettings();
+            var prompt = ScanPrompt.For(App.Core.IsScannerRunning, App.Core.ScanStatus,
+                settings.BoundDeviceAddress != 0, settings.RssiMin);
             StatusBadgeText.Text = prompt.Badge;
             SearchHeadline.Text = prompt.Headline;
             SearchHint.Text = prompt.Hint;
@@ -20,6 +22,8 @@ public sealed partial class DevicePage
             SearchPrimary.Visibility = prompt.Action == SearchAction.None ? Visibility.Collapsed : Visibility.Visible;
             SearchPrimary.Content = prompt.Action switch
             {
+                SearchAction.Address => "查看锁定",
+                SearchAction.Range => "查看范围",
                 SearchAction.Bluetooth => "蓝牙设置",
                 SearchAction.Permissions => "检查权限",
                 _ => App.Core.ScanStatus.Code == 0 ? "开始扫描" : "重试扫描"
@@ -39,6 +43,14 @@ public sealed partial class DevicePage
     private async void SearchPrimary_Click(object sender, RoutedEventArgs e)
     {
         if (_action == SearchAction.Start) { App.Core.StartScanner(); return; }
+        if (_action is SearchAction.Address or SearchAction.Range)
+        {
+            var panel = _action == SearchAction.Range ? RangeDetails : AddressDetails;
+            panel.IsExpanded = true;
+            panel.Focus(FocusState.Keyboard);
+            panel.StartBringIntoView();
+            return;
+        }
         if (_action == SearchAction.None) return;
         string link = _action == SearchAction.Permissions ? "ms-settings:privacy-radios" : "ms-settings:bluetooth";
         try

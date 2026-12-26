@@ -226,7 +226,7 @@
                     <Button Content="恢复默认扫描范围并解除地址锁定" Click="RestoreScan_Click" HorizontalAlignment="Stretch" />
                 </StackPanel>
             </Expander>
-            <Expander Header="扫描范围" HorizontalAlignment="Stretch">
+            <Expander x:Name="RangeDetails" Header="扫描范围" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="10">
                     <TextBlock x:Name="FilterText" Style="{StaticResource SecondaryTextStyle}" />
                     <ComboBox x:Name="RangePreset" PlaceholderText="自定义" HorizontalAlignment="Stretch"
@@ -237,7 +237,7 @@
                     </ComboBox>
                 </StackPanel>
             </Expander>
-            <Expander Header="高级 · 广播地址过滤" HorizontalAlignment="Stretch">
+            <Expander x:Name="AddressDetails" Header="高级 · 广播地址过滤" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="12">
                     <TextBlock Text="附近有多副耳机时，可暂时只读取当前设备。广播地址会随机变化；锁定地址不代表蓝牙配对。" Style="{StaticResource SecondaryTextStyle}" />
                     <Button x:Name="BindDeviceButton" Content="锁定当前广播地址" Click="BindDevice_Click" Style="{StaticResource QuietButtonStyle}" />

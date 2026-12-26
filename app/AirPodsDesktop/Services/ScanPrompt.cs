@@ -1,11 +1,15 @@
 namespace AirPodsDesktop.Services;
 
-internal enum SearchAction { Start, Bluetooth, Permissions, None }
+internal enum SearchAction { Start, Bluetooth, Permissions, Address, Range, None }
 
 internal sealed record ScanPrompt(string Badge, string Headline, string Hint, SearchAction Action)
 {
-    public static ScanPrompt For(bool running, ScanStatus status)
+    public static ScanPrompt For(bool running, ScanStatus status, bool bound = false, int threshold = -80)
     {
+        if (running && bound)
+            return new("已限定设备", "检查广播地址锁定", "只接收锁定的广播地址。地址可能轮换，可查看锁定设置。", SearchAction.Address);
+        if (running && threshold > -80)
+            return new("正在寻找", "当前只显示较近的耳机", $"只接收至少 {threshold} dBm 的广播。靠近电脑或查看扫描范围。", SearchAction.Range);
         if (running)
             return new("正在寻找", "打开充电盒，靠近电脑", "电量通过蓝牙广播更新，无需播放声音。", SearchAction.Bluetooth);
         if (status.Code == 0)
