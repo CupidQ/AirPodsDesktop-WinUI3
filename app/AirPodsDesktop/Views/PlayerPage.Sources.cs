@@ -196,4 +196,27 @@ public sealed partial class PlayerPage
             different ? "本页控制选中的应用。底栏和入耳联动仍控制系统当前播放器。" : "";
         SourceScope.Visibility = SourceScope.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
+
+    private void Player_Unloaded(object sender, RoutedEventArgs args)
+    {
+        _clock.Stop();
+        _revision++;
+        _refreshId++;
+        Subscribe(null);
+        Current = _systemSource = null;
+        LastCover.Source = Cover.Source = null;
+        if (_manager != null)
+        {
+            try { _manager.SessionsChanged -= SessionsChanged; }
+            catch { /* The media broker may have exited. */ }
+            try { _manager.CurrentSessionChanged -= CurrentSessionChanged; }
+            catch { /* No source remains to watch. */ }
+            _manager = null;
+        }
+        _sourceList.Reconcile([]);
+        _descriptions.Clear();
+        Sources.ItemsSource = null;
+        FollowSystem.IsChecked = false;
+        ResetMarks();
+    }
 }
