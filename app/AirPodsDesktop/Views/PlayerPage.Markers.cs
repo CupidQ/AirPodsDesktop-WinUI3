@@ -292,4 +292,13 @@ public sealed partial class PlayerPage
         if (_seeking) MoveTo(_length * (Position.Value / 100));
         else NoteStatus.Text = "先拖动播放滑块，再移动书签";
     }
+
+    private void RestoreMove_Click(object sender, RoutedEventArgs e)
+    {
+        if (_lastMove == null || _moved == null || !_marks.Contains(_moved)) { NoteStatus.Text = "无可撤销的位置更改"; return; }
+        _marks[_marks.IndexOf(_moved)] = _lastMove;
+        ShowMarks();
+        MarkList.SelectedItem = _lastMove;
+        _lastMove = _moved = null;
+    }
 }

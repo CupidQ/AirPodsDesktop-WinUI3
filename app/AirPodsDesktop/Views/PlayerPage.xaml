@@ -81,6 +81,7 @@
                                 <MenuFlyoutItem Text="取出选中书签的备注" Click="EditNote_Click"/>
                                 <MenuFlyoutItem Text="移到当前播放位置" Click="MoveMark_Click"/>
                                 <MenuFlyoutItem Text="移到滑块选择处" Click="MovePreview_Click"/>
+                                <MenuFlyoutItem Text="撤销位置更改" Click="RestoreMove_Click"/>
                                 <!-- editMenu -->
                             </MenuFlyout>
                         </Button.Flyout>
