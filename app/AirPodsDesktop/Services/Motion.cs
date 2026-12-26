@@ -51,7 +51,7 @@ internal static partial class MotionFx
     {
         if (!Ready(target)) return;
         float travel = new MotionPlan(App.Options).Travel;
-        if (travel == 0f) { Fade(target, alpha, delay); return; }
+        if (travel == 0f) { StartFade(target, alpha, delay); return; }
         x *= travel;
         y *= travel;
         ElementCompositionPreview.SetIsTranslationEnabled(target, true);
@@ -61,21 +61,28 @@ internal static partial class MotionFx
         move.InsertKeyFrame(0, new(x, y, 0));
         move.InsertKeyFrame(1, Vector3.Zero, Ease(c));
         Timing(move, 340, delay);
+        visual.StopAnimation("Translation");
         visual.StartAnimation("Translation", move);
-        Fade(target, alpha, delay);
+        StartFade(target, alpha, delay);
     }
 
     public static void Fade(FrameworkElement target, float from = .3f, int delay = 0)
     {
+        if (Ready(target)) StartFade(target, from, delay);
+    }
+
+    private static void StartFade(FrameworkElement target, float from, int delay)
+    {
         float final = (float)target.Opacity;
         from = new MotionPlan(App.Options).Opacity(from, final);
-        if (Math.Abs(from - final) < .001f || !Ready(target)) return;
+        if (Math.Abs(from - final) < .001f) return;
         var visual = ElementCompositionPreview.GetElementVisual(target);
         var c = visual.Compositor;
         var fade = c.CreateScalarKeyFrameAnimation();
         fade.InsertKeyFrame(0, from);
         fade.InsertKeyFrame(1, (float)target.Opacity, Ease(c));
         Timing(fade, 220, delay);
+        visual.StopAnimation("Opacity");
         visual.StartAnimation("Opacity", fade);
     }
 
@@ -85,6 +92,7 @@ internal static partial class MotionFx
         if (peak == 1) return;
         if (!Ready(target)) return;
         var visual = ElementCompositionPreview.GetElementVisual(target);
+        visual.StopAnimation("Scale");
         visual.CenterPoint = new Vector3((float)target.ActualWidth / 2, (float)target.ActualHeight / 2, 0);
         var c = visual.Compositor;
         if (App.Options.Elastic && delay == 0)
