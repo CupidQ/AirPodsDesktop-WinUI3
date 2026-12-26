@@ -20,7 +20,14 @@ public sealed partial class PlayerPage
             bool resized = _length != length;
             _length = length;
             SyncSeeking(!_busy && _timeline.Seekable);
-            if (resized) DrawTicks();
+            if (resized)
+            {
+                _autoPosition = true;
+                Position.StepFrequency = _timeline.Step(.1);
+                Position.SmallChange = _timeline.Step(1);
+                Position.LargeChange = _timeline.Step(15);
+                DrawTicks();
+            }
             RefreshChapter();
             Clock.Text = Stamp(elapsed);
             DrawDuration(elapsed);

@@ -40,7 +40,8 @@ internal readonly record struct MediaTimeline(TimeSpan Start, TimeSpan Duration,
     {
         if (!double.IsFinite(value) || value <= 0) return TimeSpan.Zero;
         if (value >= 100) return Duration;
-        return TimeSpan.FromTicks((long)(Duration.Ticks * (value / 100)));
+        var ticks = Math.Round(Duration.Ticks * (value / 100));
+        return ticks >= Duration.Ticks ? Duration : TimeSpan.FromTicks((long)ticks);
     }
 
     public TimeSpan? UntilEnd()
@@ -49,4 +50,6 @@ internal readonly record struct MediaTimeline(TimeSpan Start, TimeSpan Duration,
         var ticks = (Duration - Position).Ticks / Rate;
         return ticks >= long.MaxValue ? null : TimeSpan.FromTicks((long)ticks);
     }
+
+    public double Step(double seconds) => Available ? Math.Min(100, 100 * seconds / Duration.TotalSeconds) : 1;
 }

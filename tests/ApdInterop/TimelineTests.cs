@@ -60,5 +60,14 @@ internal static class TimelineTests
             Equal(false, (t with { Rate = double.Epsilon }).UntilEnd().HasValue);
             Equal(false, default(MediaTimeline).UntilEnd().HasValue);
         });
+        check("A single arrow step is a second on short tracks and long podcasts", () =>
+        {
+            foreach (var length in new[] { 13.5, 60.0, 245.25, 6901, 96000 })
+            {
+                var t = MediaTimeline.Read(default, TimeSpan.FromSeconds(length), default, default, default, false, null, default, default);
+                Equal(TimeSpan.FromSeconds(1), t.AtPercent(t.Step(1)));
+                Equal(TimeSpan.FromSeconds(Math.Min(15, length)), t.AtPercent(t.Step(15)));
+            }
+        });
     }
 }
