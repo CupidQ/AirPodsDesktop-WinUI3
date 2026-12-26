@@ -18,6 +18,7 @@ internal static partial class Catalog
         new("indicator", "播放器状态跟随", "根据 Windows 媒体事件更新底部图标。关闭后仍能手动控制。"),
         new("art", "设备插图", "显示矢量耳机图和单耳佩戴高亮。"),
         new("notices", "电量及休息通知", "控制前台与后台提醒，不会重置各项阈值。"),
+        new("mediaInfo", "媒体信息面板", "允许手动打开正在播放面板读取标题和艺人。"),
     ];
 
     public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);

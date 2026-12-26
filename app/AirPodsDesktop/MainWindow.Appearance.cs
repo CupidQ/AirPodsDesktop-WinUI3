@@ -41,6 +41,7 @@ public sealed partial class MainWindow
         App.History.CaptureSignal = Studio.Catalog.Enabled("shortsignal");
         App.History.CaptureDuration = Studio.Catalog.Enabled("duration");
         if (RootGrid.IsLoaded) UpdatePlaybackObserver();
+        if (!Studio.Catalog.Enabled("mediaInfo") && _mediaClock.IsEnabled) NowPlayingPanel.Hide();
         // Apply more
     }
 

@@ -504,6 +504,7 @@ public sealed partial class MainWindow : Window
 
     private async void NowPlaying_Click(object sender, RoutedEventArgs e)
     {
+        if (!Studio.Catalog.Enabled("mediaInfo")) { SelectPage("Components"); return; }
         MediaTitle.Text = "正在读取…";
         MediaArtist.Text = "";
         NowPlayingPanel.ShowAt(Transport);
