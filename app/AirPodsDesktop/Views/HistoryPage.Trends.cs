@@ -92,6 +92,8 @@ public sealed partial class HistoryPage
     private readonly Line _needle = new() { Y1 = 6, Y2 = 134, StrokeThickness = 1.5, Opacity = .65 };
     private void Inspect()
     {
+        CompareSelection.IsEnabled = _points.Length > 1;
+        CompareSelection.Content = _anchor.HasValue ? "取消比较" : "设为比较基准";
         if (_points.Length == 0) { Readout.Text = ""; return; }
         var p = SelectedPoint;
         _needle.Stroke = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
@@ -124,7 +126,9 @@ public sealed partial class HistoryPage
     private void ComparePoint_Click(object sender, RoutedEventArgs e)
     {
         if (_points.Length == 0) return;
-        _anchor = SelectedPoint;
+        _anchor = _anchor == null ? SelectedPoint : null;
+        if (_anchor.HasValue) TrendFollow.IsOn = false;
+        Comparison.Text = "";
         Inspect();
     }
 }
