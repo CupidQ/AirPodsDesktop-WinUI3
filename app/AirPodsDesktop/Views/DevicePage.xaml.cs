@@ -133,6 +133,12 @@ public sealed partial class DevicePage : Page
             BindDeviceButton.IsEnabled = true;
         }
         _renderedScannerRunning = running;
+        if (previous != null && previous.Model == info.Model)
+        {
+            AnimateLevel(previous.Left.Percent, info.Left.Percent, LeftBatteryText, LeftBatteryBar);
+            AnimateLevel(previous.Right.Percent, info.Right.Percent, RightBatteryText, RightBatteryBar);
+            AnimateLevel(previous.Case.Percent, info.Case.Percent, CaseBatteryText, CaseBatteryBar);
+        }
         if (previous != null && previous.Case.IsLidOpened != info.Case.IsLidOpened)
         {
             MotionFx.Arrive(LidText, y: info.Case.IsLidOpened ? 6 : -6);
@@ -317,5 +323,12 @@ public sealed partial class DevicePage : Page
         LeftBatteryText.FontSize = RightBatteryText.FontSize = CaseBatteryText.FontSize = p.LargeNumbers ? 26 : 20;
         ArrangeTiles(BatteryTiles.ActualWidth);
         // Apply more
+    }
+
+    private static void AnimateLevel(int old, int next, TextBlock caption, ProgressRing ring)
+    {
+        if (old == next) return;
+        if (next < 0 || old < 0) { MotionFx.Fade(caption); return; }
+        MotionFx.Arrive(caption, y: next > old ? 7 : -7);
     }
 }
