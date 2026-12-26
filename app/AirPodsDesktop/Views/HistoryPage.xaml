@@ -51,6 +51,8 @@
                         <Button Content="最低点" Click="Minimum_Click"/>
                         <Button Content="最高点" Click="Maximum_Click"/>
                     </StackPanel>
+                    <Button Content="与选定时刻比较" Click="ComparePoint_Click"/>
+                    <TextBlock x:Name="Comparison" TextWrapping="Wrap"/>
                     <!-- cursor -->
                     <!-- TrendCard -->
                 </StackPanel>

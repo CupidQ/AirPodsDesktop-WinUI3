@@ -13,6 +13,7 @@ public sealed partial class HistoryPage
 
     private Reading[] _rows = [];
     private TrendBucket[] _points = [];
+    private TrendBucket? _anchor;
     private int WindowSeconds => TrendRange.SelectedIndex switch { 0 => 60, 2 => 1800, 3 => 7200, _ => 300 };
     private (int Low, int High, string Unit) Domain => Metric.SelectedIndex switch
     {
@@ -36,6 +37,8 @@ public sealed partial class HistoryPage
 
     private void PlotTrend()
     {
+        _anchor = null;
+        Comparison.Text = "";
         double width = Math.Max(1, TrendPlot.ActualWidth - 20);
         TrendPlot.Children.Clear();
         _points = TrendSeries.Build(_rows, Metric.SelectedIndex, WindowSeconds, (int)(width / 3));
@@ -105,6 +108,8 @@ public sealed partial class HistoryPage
         _needle.X1 = _needle.X2 = x;
         if (!TrendPlot.Children.Contains(_needle)) TrendPlot.Children.Add(_needle);
         Readout.Text = $"{p.At:HH:mm:ss}   ·   平均 {p.Mean:0.#}{Domain.Unit}  ·  {p.Count} 点  ·  {p.Low} 至 {p.High}{Domain.Unit}";
+        if (_anchor is TrendBucket reference) Comparison.Text = p.Segment != reference.Segment ? "无法跨中断区间比较" :
+            $"相对 {reference.At:HH:mm:ss} 的均值变化 {p.Mean - reference.Mean:+0.#;-0.#;0}{Domain.Unit}  ·  间隔 {Math.Abs((p.At-reference.At).TotalSeconds):0} 秒";
     }
 
     private void TrendPlot_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
@@ -123,5 +128,12 @@ public sealed partial class HistoryPage
     private void Maximum_Click(object sender, RoutedEventArgs e)
     {
         if (_points.Length != 0) TrendCursor.Value = Enumerable.Range(0, _points.Length).MaxBy(i => _points[i].High);
+    }
+
+    private void ComparePoint_Click(object sender, RoutedEventArgs e)
+    {
+        if (_points.Length == 0) return;
+        _anchor = _points[(int)TrendCursor.Value];
+        Inspect();
     }
 }
