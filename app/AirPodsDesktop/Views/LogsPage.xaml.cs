@@ -165,4 +165,7 @@ public sealed partial class LogsPage : Page
         }
         catch { Counts.Text = "无法访问剪贴板"; }
     }
+
+    private void Jump_Click(object sender, RoutedEventArgs e)
+        => Reader.ChangeView(null, Reader.ScrollableHeight, null);
 }
