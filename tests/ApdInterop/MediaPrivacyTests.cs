@@ -29,5 +29,21 @@ internal static class MediaPrivacyTests
             media.Configure(false, false, false);
             Equal(false, media.CanShow(media.Version, true));
         });
+        check("All privacy and feature combinations constrain panel reveal", () =>
+        {
+            var media = new MediaVisibility();
+            foreach (var enabled in new[] { true, false })
+            foreach (var concealed in new[] { true, false })
+            foreach (var shield in new[] { true, false })
+            {
+                int prior = media.Version;
+                if (media.Configure(enabled, concealed, shield)) Equal(false, media.CanShow(prior, true));
+                int live = media.Version;
+                Equal(enabled && !shield && !concealed, media.CanShow(live));
+                Equal(enabled && !shield, media.CanShow(live, true));
+                Equal(false, media.Configure(enabled, concealed, shield));
+                Equal(live, media.Version);
+            }
+        });
     }
 }
