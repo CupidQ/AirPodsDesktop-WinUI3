@@ -38,7 +38,6 @@ internal sealed class PlaybackService
     }
 
     private readonly MediaCommandGate _commands = new();
-    private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly EarPlayback _ears = new();
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
     private bool? _worn;
@@ -71,18 +70,27 @@ internal sealed class PlaybackService
 
     private async Task ChangeAsync(bool worn, int revision)
     {
-        await Task.Delay(Math.Clamp(App.Options.DelayMs, 250, 1500));
-        if (revision != _revision) return;
-        await _gate.WaitAsync();
         try
         {
-            if (revision != _revision) return;
             if (worn && App.Options.PauseOnly) { _ears.Reset(); return; }
             var session = await CurrentAsync();
-            if (revision == _revision) await _ears.ApplyAsync(worn, session == null ? null : new Player(session));
+            if (revision != _revision) return;
+            if (session == null) { _ears.Reset(); return; }
+            await Task.Delay(Math.Clamp(App.Options.DelayMs, 250, 1500));
+            if (revision != _revision) return;
+            if (!ReferenceEquals(_manager?.GetCurrentSession(), session)) { _ears.Reset(); return; }
+            var result = await _commands.RunAsync(session, async () =>
+            {
+                await _ears.ApplyAsync(worn, new Player(session));
+                return true;
+            });
+            if (result != MediaResult.Accepted && revision == _revision) _ears.Reset();
         }
-        catch (Exception error) { _ears.Reset(); Log.Warning(error, "Automatic playback failed"); }
-        finally { _gate.Release(); }
+        catch (Exception error)
+        {
+            if (revision == _revision) _ears.Reset();
+            Log.Warning(error, "Automatic playback failed");
+        }
     }
 
     public event Action<string>? Notice;
