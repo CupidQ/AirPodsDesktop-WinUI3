@@ -74,5 +74,23 @@ internal static class QuietHoursTests
             Equal(friday.Date.AddDays(1), QuietHours.NextChange(p, friday.AddDays(-1))!.Value);
             Equal<DateTime?>(null, QuietHours.NextChange(p with { QuietDays = 127 }, friday));
         });
+        check("Every minute of a full week matches independent interval expansion", () =>
+        {
+            var start = new DateTime(2026, 12, 27);
+            foreach (var (days, from, until) in new[] { (62, 1305, 375), (65, 390, 570), (83, 345, 345), (127, 0, 0) })
+            {
+                var p = new DesktopPreferences { QuietNight = true, QuietDays = days, QuietFrom = from, QuietUntil = until };
+                bool[] expected = new bool[7 * 1440];
+                for (int day = 0; day < 7; day++)
+                {
+                    if ((days & (1 << day)) == 0) continue;
+                    int length = until - from;
+                    if (length <= 0) length += 1440;
+                    for (int i = 0; i < length; i++) expected[(day * 1440 + from + i) % expected.Length] = true;
+                }
+                for (int minute = 0; minute < expected.Length; minute++)
+                    Equal(expected[minute], QuietHours.Scheduled(p, start.AddMinutes(minute)));
+            }
+        });
     }
 }
