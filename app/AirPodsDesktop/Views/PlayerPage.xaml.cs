@@ -222,7 +222,7 @@ public sealed partial class PlayerPage : Page
     }
 
     private async void Restart_Click(object sender, RoutedEventArgs e) =>
-        await Command(async s => await s.TryChangePlaybackPositionAsync(s.GetTimelineProperties().MinSeekTime.Ticks));
+        await GoToAsync(TimeSpan.Zero);
 
     private async void StopButton_Click(object sender, RoutedEventArgs e) =>
         await Command(async s => await s.TryStopAsync());

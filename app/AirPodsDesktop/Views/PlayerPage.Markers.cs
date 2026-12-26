@@ -67,12 +67,10 @@ public sealed partial class PlayerPage
         if (_length <= TimeSpan.Zero) { Message.Text = "当前内容未报告长度"; return; }
         await Command(async session =>
         {
-            var line = session.GetTimelineProperties();
-            if (!session.GetPlaybackInfo().Controls.IsPlaybackPositionEnabled || line.MaxSeekTime <= line.MinSeekTime)
-                return false;
-            long ticks = Math.Clamp((line.StartTime + value).Ticks, line.MinSeekTime.Ticks, line.MaxSeekTime.Ticks);
+            var latest = WindowsTimeline.Read(session);
+            if (latest.SeekTo(value) is not { } ticks) return false;
             _seeking = false;
-            var origin = _moment;
+            var origin = latest.Position;
             var revision = _revision;
             bool ok = await session.TryChangePlaybackPositionAsync(ticks);
             if (ok && revision == _revision) _origin = origin;
@@ -87,7 +85,7 @@ public sealed partial class PlayerPage
 
     private void FromSlider_Click(object sender, RoutedEventArgs e)
     {
-        AddMark(_length * (Position.Value / 100));
+        AddMark(_timeline.AtPercent(Position.Value));
     }
 
     private void RenameMark_Click(object sender, RoutedEventArgs e)
@@ -292,7 +290,7 @@ public sealed partial class PlayerPage
 
     private void MovePreview_Click(object sender, RoutedEventArgs e)
     {
-        if (_seeking) MoveTo(_length * (Position.Value / 100));
+        if (_seeking) MoveTo(_timeline.AtPercent(Position.Value));
         else NoteStatus.Text = "先拖动播放滑块，再移动书签";
     }
 

@@ -57,14 +57,8 @@ public sealed partial class PlayerPage
     }
     private async void Seek_Click(object sender, RoutedEventArgs e)
     {
-        await Command(async s =>
-        {
-            var line = s.GetTimelineProperties();
-            if (line.MaxSeekTime <= line.MinSeekTime) return false;
-            var time = line.StartTime + (line.EndTime - line.StartTime) * (Position.Value / 100);
-            return await s.TryChangePlaybackPositionAsync(Math.Clamp(time.Ticks, line.MinSeekTime.Ticks, line.MaxSeekTime.Ticks));
-        });
-        _seeking = false;
+        if (!_seeking) return;
+        await GoToAsync(_timeline.AtPercent(Position.Value));
     }
 
     private void ResetSeek_Click(object sender, RoutedEventArgs e) { _seeking = false; Tick(); }
@@ -86,7 +80,7 @@ public sealed partial class PlayerPage
 
     private void PreviewClock()
     {
-        var selected = _length * (Position.Value / 100);
+        var selected = _timeline.AtPercent(Position.Value);
         Clock.Text = "预览  " + Stamp(selected);
         DrawDuration(selected);
     }
