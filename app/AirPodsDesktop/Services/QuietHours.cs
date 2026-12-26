@@ -54,4 +54,21 @@ internal sealed class QuietHours
     {
         _ends = minutes <= 0 ? 0 : tick + Math.Min(minutes, 1440) * 60_000L;
     }
+
+    // These are local clock labels for the schedule, not elapsed timers.
+    public static DateTime? NextChange(DesktopPreferences p, DateTime local)
+    {
+        if (!p.QuietNight) return null;
+        int first = Math.Min(p.QuietFrom, p.QuietUntil);
+        int last = Math.Max(p.QuietFrom, p.QuietUntil);
+        for (int day = 0; day <= 8; day++)
+        {
+            var date = local.Date.AddDays(day);
+            if (Transition(date.AddMinutes(first))) return date.AddMinutes(first);
+            if (last != first && Transition(date.AddMinutes(last))) return date.AddMinutes(last);
+        }
+        return null;
+
+        bool Transition(DateTime at) => at > local && Scheduled(p, at.AddTicks(-1)) != Scheduled(p, at);
+    }
 }

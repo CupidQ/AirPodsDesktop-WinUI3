@@ -64,5 +64,15 @@ internal static class QuietHoursTests
             Equal(QuietHours.Reason.Focusing, q.Check(p, midnight.AddHours(12), 100, true));
             Equal(QuietHours.Reason.None, q.Check(p, midnight.AddHours(12), 100, false));
         });
+        check("Next visible transition crosses midnight, skips weekends and merges contiguous days", () =>
+        {
+            var p = new DesktopPreferences { QuietNight = true, QuietDays = 62 };
+            var friday = new DateTime(2026, 12, 25, 23, 30, 0);
+            Equal(friday.Date.AddDays(1).AddHours(8), QuietHours.NextChange(p, friday)!.Value);
+            Equal(friday.Date.AddDays(3).AddHours(22), QuietHours.NextChange(p, friday.AddDays(1))!.Value);
+            p = p with { QuietFrom = 0, QuietUntil = 0 };
+            Equal(friday.Date.AddDays(1), QuietHours.NextChange(p, friday.AddDays(-1))!.Value);
+            Equal<DateTime?>(null, QuietHours.NextChange(p with { QuietDays = 127 }, friday));
+        });
     }
 }
