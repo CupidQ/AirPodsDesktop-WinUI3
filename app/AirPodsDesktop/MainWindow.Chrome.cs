@@ -49,8 +49,16 @@ public sealed partial class MainWindow
     {
         if (!_customTitle) return;
         var bar = AppWindow.TitleBar;
+        if (MotionFx.HighContrast)
+        {
+            bar.ButtonBackgroundColor = bar.ButtonInactiveBackgroundColor = null;
+            bar.ButtonForegroundColor = bar.ButtonInactiveForegroundColor = null;
+            return;
+        }
         bar.ButtonBackgroundColor = bar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
         bar.ButtonForegroundColor = RootGrid.ActualTheme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
+        bar.ButtonInactiveForegroundColor = RootGrid.ActualTheme == ElementTheme.Dark
+            ? Windows.UI.Color.FromArgb(184, 255, 255, 255) : Windows.UI.Color.FromArgb(184, 0, 0, 0);
     }
 
     private void TitleBack_Click(object sender, RoutedEventArgs e) => GoBack();
