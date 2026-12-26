@@ -18,11 +18,19 @@ namespace AirPodsDesktop
             void Note(string message) => File.AppendAllText(report, message + Environment.NewLine);
             try
             {
-                await Task.Delay(750);
+                await Task.Delay(160);
+                App.Core.SimulateScan(true);
+                App.Core.SimulateScan(false, 1);
+                await Task.Delay(520);
+                if (ScanProblem.Visibility != Visibility.Visible || !ScanError.Text.Contains("适配器"))
+                    throw new InvalidOperationException("Radio unavailable recovery is not visible");
+                Note("APD_UI radio_unavailable");
                 var fake = new DeviceInfo(9, "AirPods Pro 2", new(80, false, true), new(70, false, true),
                     new(60, false, false, true), -54);
                 if (ContentFrame.Content is not Views.DevicePage home) throw new InvalidOperationException("No device page");
                 App.Core.SimulateScan(true);
+                if (ScanProblem.Visibility != Visibility.Collapsed)
+                    throw new InvalidOperationException("Radio failure persisted after recovery");
                 home.RenderSample(fake);
                 UpdateTrayTooltip(fake);
                 await Task.Delay(850);
@@ -86,10 +94,12 @@ namespace AirPodsDesktop.Services
 {
     public sealed partial class CoreBridge
     {
-        internal void SimulateScan(bool active)
+        internal void SimulateScan(bool active, int code = 0)
         {
             IsScannerRunning = active;
+            ScanStatus = new(code);
             ScannerStatusChanged?.Invoke(this, active);
+            if (code != 0) ScannerFailed?.Invoke(this, EventArgs.Empty);
         }
     }
 }

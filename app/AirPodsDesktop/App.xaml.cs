@@ -54,7 +54,10 @@ public partial class App : Application
 #if APD_PAGE_PROBE
         ((MainWindow)MainWindow).ProbePages();
 #else
-        Core.StartScanner();
+        // Let the first XAML layout settle before a radio can start and abort
+        // in the same turn. This also runs for a hidden login window.
+        MainWindow.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low,
+            Core.StartScanner);
 #endif
     }
 

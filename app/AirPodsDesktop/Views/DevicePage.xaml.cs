@@ -72,8 +72,7 @@ public sealed partial class DevicePage : Page
     private void OnScannerStatus(object? sender, bool running)
     {
         if (Guide.IsExpanded && _guideStep == 2) GuideAt(2);
-        MotionFx.Pop(StatusBadgeText, 1.07f);
-        MotionFx.Fade(ScanActions);
+        if (ScanPanel.IsExpanded) MotionFx.Fade(ScanActions);
         UpdateActions();
         Render(App.Core.GetState());
     }
@@ -332,6 +331,7 @@ public sealed partial class DevicePage : Page
     private void ArrangeTiles(double width)
     {
         var columns = !App.Options.VerticalTiles && width >= 480 ? 3 : 1;
+        if (columns == _lastColumns) return;
         if (_lastColumns != 0 && _lastColumns != columns)
         {
             MotionFx.Arrive(BatteryTiles, y: columns == 3 ? 5 : -5, alpha: .72f);
@@ -398,6 +398,7 @@ public sealed partial class DevicePage : Page
         UpdateArtwork();
         Signal.Visibility = RssiText.Visibility = p.NoSignal ? Visibility.Collapsed : Visibility.Visible;
         LeftBatteryText.FontSize = RightBatteryText.FontSize = CaseBatteryText.FontSize = p.LargeNumbers ? 26 : 20;
+        _lastColumns = 0;
         ArrangeTiles(BatteryTiles.ActualWidth);
         // Apply more
     }

@@ -40,12 +40,24 @@
                     <!-- titleButtons -->
                 </StackPanel>
             </Grid>
-        <InfoBar x:Name="ScanError" Severity="Warning" Title="蓝牙扫描中断"
-                 Message="请确认蓝牙已开启，再重新扫描。">
-            <InfoBar.ActionButton>
-                <Button x:Name="ScanRepair" Content="重试" Click="Retry_Click"/>
-            </InfoBar.ActionButton>
-        </InfoBar>
+        <Border x:Name="ScanProblem" Visibility="Collapsed" Padding="16,10" Background="{ThemeResource SurfaceBrush}">
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE7BA;" Foreground="{ThemeResource BrandBrush}" FontSize="16"/>
+                <TextBlock Grid.Column="1" x:Name="ScanError" VerticalAlignment="Center" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite"/>
+                <Button Grid.Column="2" x:Name="ScanRepair" Content="重试" Click="Retry_Click"/>
+                <Button Grid.Column="3" Style="{StaticResource SubtleButtonStyle}" Click="DismissScanner_Click"
+                        AutomationProperties.Name="关闭蓝牙提示" ToolTipService.ToolTip="关闭蓝牙提示">
+                    <FontIcon Glyph="&#xE711;" FontSize="12"/>
+                </Button>
+            </Grid>
+        </Border>
         <InfoBar x:Name="BatteryNotice" Severity="Informational" />
         <InfoBar x:Name="MediaError" Severity="Informational" />
         </StackPanel>

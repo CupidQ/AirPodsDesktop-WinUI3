@@ -16,17 +16,17 @@ public sealed partial class MainWindow
         };
         App.Core.ScannerFailed += (_, _) =>
         {
-            ScanError.Message = App.Core.ScanStatus.Message;
+            ScanError.Text = App.Core.ScanStatus.Message;
             Log.Warning("Bluetooth scanner stopped with code {Code}", App.Core.ScanStatus.Code);
             UpdateTrayTooltip(null, force: true);
             var issue = App.Core.ScanStatus;
             ScanRepair.Content = issue.Code == 8 ? "检查权限" : issue.SettingsPage != null ? "蓝牙设置" : "重试";
             ScanRepair.Visibility = issue.CanRetry ? Visibility.Visible : Visibility.Collapsed;
-            ScanError.IsOpen = true;
+            ScanProblem.Visibility = Visibility.Visible;
         };
         App.Core.ScannerStatusChanged += (_, started) =>
         {
-            if (started) { _scanPause.Cancel(); ScanError.IsOpen = false; }
+            if (started) { _scanPause.Cancel(); ScanProblem.Visibility = Visibility.Collapsed; }
             if (!started)
             {
                 App.Playback.Reset();
@@ -37,6 +37,9 @@ public sealed partial class MainWindow
             Log.Information("Scanner {State}", started ? "started" : "stopped");
         };
     }
+
+    private void DismissScanner_Click(object sender, RoutedEventArgs e) =>
+        ScanProblem.Visibility = Visibility.Collapsed;
 
     private async void Bluetooth_Click(object sender, RoutedEventArgs e)
     {
@@ -75,7 +78,7 @@ public sealed partial class MainWindow
             if (await Windows.System.Launcher.LaunchUriAsync(new Uri(settings))) return;
         }
         catch (Exception error) { Log.Warning(error, "Cannot open scanner settings"); }
-        ScanError.Message = "无法打开设置，请手动打开 Windows 设置，检查蓝牙与应用权限。";
+        ScanError.Text = "无法打开设置，请手动打开 Windows 设置，检查蓝牙与应用权限。";
     }
 
     private readonly ScanPause _scanPause = new();
