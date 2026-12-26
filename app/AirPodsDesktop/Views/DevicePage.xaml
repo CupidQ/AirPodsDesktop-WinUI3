@@ -71,26 +71,38 @@
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <Border x:Name="LeftTile" Grid.Column="0" Style="{StaticResource BatteryTileStyle}">
                     <StackPanel Spacing="10">
-                        <TextBlock Text="左耳" Style="{StaticResource SecondaryTextStyle}" />
-                        <TextBlock x:Name="LeftBatteryText" Text="—" FontSize="28" FontWeight="SemiBold" />
-                        <ProgressBar x:Name="LeftBatteryBar" Minimum="0" Maximum="100" Height="5" Foreground="{ThemeResource BrandBrush}" />
-                        <TextBlock x:Name="LeftInEarText" Text="等待电量" Style="{StaticResource SecondaryTextStyle}" FontSize="12" />
+                        <TextBlock Text="左耳" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        <Grid Width="100" Height="100" HorizontalAlignment="Center">
+                            <Ellipse Stroke="{ThemeResource SoftStrokeBrush}" StrokeThickness="6" Margin="4" />
+                            <ProgressRing x:Name="LeftBatteryBar" Width="100" Height="100" Minimum="0" Maximum="100"
+                                IsIndeterminate="False" IsActive="True" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="左耳电量" />
+                            <TextBlock x:Name="LeftBatteryText" Text="—" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Grid>
+                        <TextBlock x:Name="LeftInEarText" HorizontalAlignment="Center" Text="等待电量" Style="{StaticResource SecondaryTextStyle}" FontSize="12" />
                     </StackPanel>
                 </Border>
                 <Border x:Name="RightTile" Grid.Column="1" Style="{StaticResource BatteryTileStyle}">
                     <StackPanel Spacing="10">
-                        <TextBlock Text="右耳" Style="{StaticResource SecondaryTextStyle}" />
-                        <TextBlock x:Name="RightBatteryText" Text="—" FontSize="28" FontWeight="SemiBold" />
-                        <ProgressBar x:Name="RightBatteryBar" Minimum="0" Maximum="100" Height="5" Foreground="{ThemeResource BrandBrush}" />
-                        <TextBlock x:Name="RightInEarText" Text="等待电量" Style="{StaticResource SecondaryTextStyle}" FontSize="12" />
+                        <TextBlock Text="右耳" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        <Grid Width="100" Height="100" HorizontalAlignment="Center">
+                            <Ellipse Stroke="{ThemeResource SoftStrokeBrush}" StrokeThickness="6" Margin="4" />
+                            <ProgressRing x:Name="RightBatteryBar" Width="100" Height="100" Minimum="0" Maximum="100"
+                                IsIndeterminate="False" IsActive="True" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="右耳电量" />
+                            <TextBlock x:Name="RightBatteryText" Text="—" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Grid>
+                        <TextBlock x:Name="RightInEarText" HorizontalAlignment="Center" Text="等待电量" Style="{StaticResource SecondaryTextStyle}" FontSize="12" />
                     </StackPanel>
                 </Border>
                 <Border x:Name="CaseTile" Grid.Column="2" Style="{StaticResource BatteryTileStyle}">
                     <StackPanel Spacing="10">
-                        <TextBlock Text="充电盒" Style="{StaticResource SecondaryTextStyle}" />
-                        <TextBlock x:Name="CaseBatteryText" Text="—" FontSize="28" FontWeight="SemiBold" />
-                        <ProgressBar x:Name="CaseBatteryBar" Minimum="0" Maximum="100" Height="5" Foreground="{ThemeResource BrandBrush}" />
-                        <TextBlock x:Name="LidText" Text="等待电量" Style="{StaticResource SecondaryTextStyle}" FontSize="12" />
+                        <TextBlock Text="充电盒" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        <Grid Width="100" Height="100" HorizontalAlignment="Center">
+                            <Ellipse Stroke="{ThemeResource SoftStrokeBrush}" StrokeThickness="6" Margin="4" />
+                            <ProgressRing x:Name="CaseBatteryBar" Width="100" Height="100" Minimum="0" Maximum="100"
+                                IsIndeterminate="False" IsActive="True" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="充电盒电量" />
+                            <TextBlock x:Name="CaseBatteryText" Text="—" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Grid>
+                        <TextBlock x:Name="LidText" HorizontalAlignment="Center" Text="等待电量" Style="{StaticResource SecondaryTextStyle}" FontSize="12" />
                     </StackPanel>
                 </Border>
             </Grid>

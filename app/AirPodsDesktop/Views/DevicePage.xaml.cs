@@ -100,18 +100,18 @@ public sealed partial class DevicePage : Page
             CaseBatteryBar.Value = info.Case.IsAvailable ? info.Case.Percent : 0;
 
         if (previous?.Left.Percent != info.Left.Percent || previous?.Left.IsCharging != info.Left.IsCharging)
-            LeftBatteryText.Text = info.Left.IsAvailable ? info.Left.Display : "—";
+            LeftBatteryText.Text = info.Left.IsAvailable ? $"{info.Left.Percent}%" : "—";
         if (previous?.Right.Percent != info.Right.Percent || previous?.Right.IsCharging != info.Right.IsCharging)
-            RightBatteryText.Text = info.Right.IsAvailable ? info.Right.Display : "—";
+            RightBatteryText.Text = info.Right.IsAvailable ? $"{info.Right.Percent}%" : "—";
         if (previous?.Case.Percent != info.Case.Percent || previous?.Case.IsCharging != info.Case.IsCharging)
-            CaseBatteryText.Text = info.Case.IsAvailable ? info.Case.Display : "—";
+            CaseBatteryText.Text = info.Case.IsAvailable ? $"{info.Case.Percent}%" : "—";
 
         if (previous?.Left != info.Left)
             LeftInEarText.Text = info.Left.IsInEar ? "正在佩戴" : info.Left.IsCharging ? "充电中" : info.Left.IsAvailable ? "未佩戴" : "等待电量";
         if (previous?.Right != info.Right)
             RightInEarText.Text = info.Right.IsInEar ? "正在佩戴" : info.Right.IsCharging ? "充电中" : info.Right.IsAvailable ? "未佩戴" : "等待电量";
-        if (previous?.Case.IsLidOpened != info.Case.IsLidOpened)
-            LidText.Text = info.Case.IsLidOpened ? "盒盖已打开" : "盒盖已合上";
+        if (previous?.Case != info.Case)
+            LidText.Text = (info.Case.IsCharging ? "充电中 · " : "") + (info.Case.IsLidOpened ? "已开盖" : "已合盖");
 
         // Only RSSI display is throttled; battery, lid and ear state stay immediate.
         _pendingRssi = info.Rssi;
