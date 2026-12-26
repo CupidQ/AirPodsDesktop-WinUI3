@@ -109,6 +109,8 @@ public sealed partial class PlayerPage
     {
         if (ReferenceEquals(Current, selected)) return;
         Current = selected;
+        _commandId++;
+        _busy = false;
         ToolTipService.SetToolTip(Sources, selected == null ? null : DescribeSession(selected).Name);
         _revision++;
         Message.Text = "";
@@ -211,6 +213,8 @@ public sealed partial class PlayerPage
         _refreshId++;
         Subscribe(null);
         Current = _systemSource = null;
+        _commandId++;
+        _busy = false;
         LastCover.Source = Cover.Source = null;
         ReleaseManager();
         _sourceList.Reconcile([]);

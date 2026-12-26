@@ -12,6 +12,7 @@ public sealed partial class PlayerPage : Page
 {
     private int _revision;
     private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
+    private int _commandId;
     private bool _busy;
     private bool? _playing;
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
@@ -107,6 +108,7 @@ public sealed partial class PlayerPage : Page
         if (_busy || Current is not { } session) return;
         var revision = _revision;
         _busy = true;
+        int id = ++_commandId;
         UpdateActions();
         try
         {
@@ -118,7 +120,14 @@ public sealed partial class PlayerPage : Page
                 else MotionFx.Arrive(Message, y: 0, x: -7);
             }
         }
-        finally { _busy = false; if (IsLoaded) UpdateActions(); }
+        finally
+        {
+            if (id == _commandId)
+            {
+                _busy = false;
+                if (IsLoaded) UpdateActions();
+            }
+        }
     }
 
     private async void Play_Click(object sender, RoutedEventArgs e) =>
