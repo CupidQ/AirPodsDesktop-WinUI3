@@ -85,6 +85,7 @@ public sealed partial class StudioPage : Page
         Run.IsEnabled = item != null;
         Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
         Pin.IsEnabled = item != null;
+        _chartRows = [];
         Chart.Visibility = Visibility.Collapsed;
         ResultTime.Visibility = Visibility.Collapsed;
         _last = null;
@@ -281,7 +282,10 @@ public sealed partial class StudioPage : Page
         ShowPoint();
         Chart.Visibility = Visibility.Visible;
         var width = Math.Max(1, (Graph.ActualWidth > 0 ? Graph.ActualWidth : Heading.ActualWidth) - 16);
-        var group = (Library.SelectedItem as Tool)?.Group;
+        var group = PlotType.SelectedIndex switch
+        {
+            1 => "信号分析", 2 => "续航分析", 3 => "佩戴节奏", 4 => "充电检查", _ => (Library.SelectedItem as Tool)?.Group
+        };
         var power = group == "续航分析";
         var wear = group == "佩戴节奏";
         var charge = group == "充电检查";
@@ -372,5 +376,10 @@ public sealed partial class StudioPage : Page
     {
         var fraction = Math.Clamp((e.GetPosition(Graph).X - 8) / Math.Max(1, Graph.ActualWidth - 16), 0, 1);
         CursorPoint.Value = Math.Round(CursorPoint.Maximum * fraction);
+    }
+
+    private void PlotType_Changed(object sender, SelectionChangedEventArgs args)
+    {
+        if (IsLoaded && _chartRows.Length > 1) DrawChart(_chartRows);
     }
 }
