@@ -143,4 +143,24 @@ mod tests {
             assert!(!json.contains(text));
         }
     }
+
+    #[test]
+    fn crowded_rooms_and_late_confirmation_are_bounded() {
+        let start = Instant::now();
+        let mut list = Nearby::new(start);
+        for id in 0..99 {
+            list.observe(id, &record(true), -44, start);
+        }
+        let view = list.list(start).unwrap();
+        assert_eq!(view.items.len(), CAPACITY);
+        list.observe(1, &record(false), -44, start);
+        let id = view.items[0].token;
+        assert_eq!(list.resolve(id, start), Some(1));
+        let stale = start + Duration::from_secs(6);
+        assert_eq!(list.resolve(id, stale), None);
+        list.observe(1, &record(true), -44, stale);
+        assert_ne!(list.list(stale).unwrap().items[0].token, id);
+        assert!(list.list(start + WINDOW).is_none());
+        assert!(list.records.is_empty());
+    }
 }
