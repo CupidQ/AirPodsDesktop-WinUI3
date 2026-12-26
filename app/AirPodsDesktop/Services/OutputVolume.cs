@@ -28,3 +28,13 @@ internal sealed class OutputVolume(Func<OutputRequest, OutputReply> send)
         finally { _gate.Release(); }
     }
 }
+
+internal static class VolumeSafety
+{
+    public static bool NeedsConfirmation(OutputStamp device, int candidate, bool unmuting = false)
+    {
+        int increase = candidate - device.Level;
+        return (unmuting && device.Muted && device.Level >= 80) ||
+            increase >= 20 || (candidate >= 80 && increase > 0);
+    }
+}

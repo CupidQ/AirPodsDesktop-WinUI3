@@ -677,6 +677,16 @@ try
         Equal(false, value.GetProperty("expected").TryGetProperty("level", out _));
         Equal(true, value.GetProperty("expected").GetProperty("muted").GetBoolean());
     });
+    Check("Volume confirmation is limited to large rises and high unmute", () =>
+    {
+        var s = new OutputStamp("test", .30f, false);
+        Equal(false, VolumeSafety.NeedsConfirmation(s, 49));
+        Equal(true, VolumeSafety.NeedsConfirmation(s, 50));
+        var high = new OutputStamp("test", .85f, true);
+        Equal(false, VolumeSafety.NeedsConfirmation(high, 77));
+        Equal(true, VolumeSafety.NeedsConfirmation(high, 85, true));
+        Equal(true, VolumeSafety.NeedsConfirmation(high, 86));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

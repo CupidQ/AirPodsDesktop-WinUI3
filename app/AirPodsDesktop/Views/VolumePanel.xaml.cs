@@ -75,6 +75,8 @@ public sealed partial class VolumePanel : UserControl
     {
         Destination.Text = string.IsNullOrWhiteSpace(device.Name) ? "Windows 默认输出" : device.Name;
         ToolTipService.SetToolTip(Destination, Destination.Text);
+        ConfirmLouder.IsChecked = false;
+        ConfirmLouder.Visibility = Visibility.Collapsed;
         Preview.Value = device.Stamp.Level;
         Level.Text = $"{device.Stamp.Level}%";
         Mute.Content = device.Stamp.Muted ? "取消静音" : "静音";
@@ -94,6 +96,7 @@ public sealed partial class VolumePanel : UserControl
     private async void Mute_Click(object sender, RoutedEventArgs e)
     {
         if (_device is not { Stamp: var stamp }) return;
+        if (stamp.Muted && !Approve(stamp, stamp.Level, true)) return;
         await UpdateAsync(new(_role, stamp, Mute: !stamp.Muted));
     }
 
@@ -101,6 +104,9 @@ public sealed partial class VolumePanel : UserControl
     {
         if (_busy || _device is not { Stamp: var stamp }) return;
         var next = (int)e.NewValue;
+        _confirmedUnmute = false;
+        ConfirmLouder.IsChecked = false;
+        ConfirmLouder.Visibility = VolumeSafety.NeedsConfirmation(stamp, next) ? Visibility.Visible : Visibility.Collapsed;
         Apply.IsEnabled = next != stamp.Level;
         Level.Text = next != stamp.Level ? $"{stamp.Level}% → {next}%" : $"{next}%";
         Status.Text = next != stamp.Level ? "预览中，应用后才会调整 Windows 音量。" : "音量未变";
@@ -109,6 +115,7 @@ public sealed partial class VolumePanel : UserControl
     private async void Apply_Click(object sender, RoutedEventArgs e)
     {
         if (_device is not { Stamp: var stamp } || !Apply.IsEnabled) return;
+        if (!Approve(stamp, (int)Preview.Value)) return;
         await UpdateAsync(new(_role, stamp, Level: (int)Preview.Value));
     }
 
@@ -122,4 +129,18 @@ public sealed partial class VolumePanel : UserControl
     {
         if (!_busy && _device != null) Preview.Value = _device.Stamp.Level;
     }
+
+    private bool Approve(OutputStamp current, int target, bool unmute = false)
+    {
+        if (!VolumeSafety.NeedsConfirmation(current, target, unmute)) return true;
+        if (ConfirmLouder.IsChecked == true && _confirmedUnmute == unmute) return true;
+        _confirmedUnmute = unmute;
+        ConfirmLouder.IsChecked = false;
+        ConfirmLouder.Visibility = Visibility.Visible;
+        Status.Text = unmute ? $"即将以 {target}% 取消静音，请核对音量。" : $"即将调高至 {target}%，请核对音量。";
+        ConfirmLouder.Focus(FocusState.Keyboard);
+        return false;
+    }
+
+    private bool _confirmedUnmute;
 }
