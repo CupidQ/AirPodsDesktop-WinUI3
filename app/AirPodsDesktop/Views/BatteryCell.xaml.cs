@@ -118,7 +118,4 @@ public sealed partial class BatteryCell : UserControl
     }
 
     internal int KeyboardOrder { set => Surface.TabIndex = value; }
-
-    private void Open_Click(object sender, RoutedEventArgs e) =>
-        (App.MainWindow as MainWindow)?.ShowPreferences(1);
 }
