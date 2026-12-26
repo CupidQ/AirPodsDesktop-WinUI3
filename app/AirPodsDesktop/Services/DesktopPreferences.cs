@@ -46,6 +46,7 @@ internal sealed record DesktopPreferences
     public int Travel { get; init; } = 0;
     public bool NoPulse { get; init; }
     public bool NoDelay { get; init; }
+    public int FadeLevel { get; init; } = 0;
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;

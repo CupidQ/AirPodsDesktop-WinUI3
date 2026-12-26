@@ -58,6 +58,8 @@ internal static class MotionFx
 
     public static void Fade(FrameworkElement target, float from = .3f, int delay = 0)
     {
+        if (App.Options.FadeLevel == 2) return;
+        if (App.Options.FadeLevel == 1) from = (float)(from + target.Opacity) / 2;
         if (!Ready(target)) return;
         var visual = ElementCompositionPreview.GetElementVisual(target);
         var c = visual.Compositor;
