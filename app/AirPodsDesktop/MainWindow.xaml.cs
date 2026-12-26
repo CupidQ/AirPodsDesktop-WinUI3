@@ -41,6 +41,7 @@ public sealed partial class MainWindow : Window
         Shortcut(Windows.System.VirtualKey.Number3, () => SelectPage("Control"));
         Shortcut(Windows.System.VirtualKey.Number4, () => SelectPage("Logs"));
         Shortcut(Windows.System.VirtualKey.Number5, () => SelectPage("History"));
+        Shortcut(Windows.System.VirtualKey.Number6, () => SelectPage("Studio"));
         Shortcut(Windows.System.VirtualKey.Left, GoBack, Windows.System.VirtualKeyModifiers.Menu);
         NavView.DisplayModeChanged += (_, _) => UpdatePageInsets();
 
@@ -166,6 +167,7 @@ public sealed partial class MainWindow : Window
                 "Battery" => typeof(BatteryPage),
                 "Control" => typeof(ControlPage),
                 "History" => typeof(HistoryPage),
+                "Studio" => typeof(StudioPage),
                 "Logs" => typeof(LogsPage),
                 _ => typeof(DevicePage),
             };
@@ -422,7 +424,7 @@ public sealed partial class MainWindow : Window
                 XamlRoot = RootGrid.XamlRoot,
                 RequestedTheme = RootGrid.ActualTheme,
                 Title = "键盘快捷键",
-                Content = "Ctrl+K    搜索功能\nCtrl+1    我的设备\nCtrl+2    电量与偏好\nCtrl+3    耳机控制\nCtrl+4    诊断日志\nCtrl+5    本次使用\nAlt+←    返回上一页\nCtrl+B    切换扫描\nCtrl+H    隐藏到托盘\nCtrl+M    迷你窗口\nCtrl+P    播放或暂停\nCtrl+I    正在播放\nF1           显示此帮助",
+                Content = "Ctrl+K    搜索功能\nCtrl+1    我的设备\nCtrl+2    电量与偏好\nCtrl+3    耳机控制\nCtrl+4    诊断日志\nCtrl+5    本次使用\nCtrl+6    工具库\nAlt+←    返回上一页\nCtrl+B    切换扫描\nCtrl+H    隐藏到托盘\nCtrl+M    迷你窗口\nCtrl+P    播放或暂停\nCtrl+I    正在播放\nF1           显示此帮助",
                 CloseButtonText = "关闭"
             }.ShowAsync();
         }

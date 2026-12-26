@@ -62,6 +62,9 @@
                 <NavigationViewItem Content="本次使用" Tag="History" ToolTipService.ToolTip="Ctrl+5">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE81C;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem Content="工具库" Tag="Studio" ToolTipService.ToolTip="Ctrl+6">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem Content="诊断日志" Tag="Logs" ToolTipService.ToolTip="Ctrl+4" Icon="Document" />

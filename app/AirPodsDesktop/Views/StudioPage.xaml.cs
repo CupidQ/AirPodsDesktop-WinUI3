@@ -1,0 +1,54 @@
+using AirPodsDesktop.Studio;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+namespace AirPodsDesktop.Views;
+
+public sealed partial class StudioPage : Page
+{
+    private int _revision;
+
+    public StudioPage()
+    {
+        InitializeComponent();
+        Loaded += (_, _) => Populate();
+        Unloaded += (_, _) => _revision++;
+    }
+
+    private void Populate()
+    {
+        var tools = Catalog.Items.AsEnumerable();
+        Library.ItemsSource = tools.ToArray();
+        Library.SelectedIndex = Library.Items.Count == 0 ? -1 : 0;
+        Describe();
+    }
+
+    private void Selected(object sender, SelectionChangedEventArgs args) => Describe();
+
+    private void Describe()
+    {
+        _revision++;
+        var item = Library.SelectedItem as Tool;
+        Heading.Text = item?.Name ?? "未找到工具";
+        Hint.Text = item?.Hint ?? "请尝试其他关键词。";
+        Run.IsEnabled = item != null;
+        Result.Text = "";
+    }
+
+    private async void Run_Click(object sender, RoutedEventArgs args)
+    {
+        if (Library.SelectedItem is not Tool item) return;
+        int revision = ++_revision;
+        Run.IsEnabled = false;
+        try
+        {
+            var result = await item.Run();
+            if (revision == _revision) Result.Text = result;
+        }
+        catch (Exception ex)
+        {
+            if (revision == _revision) Result.Text = $"操作未完成：{ex.Message}";
+        }
+        finally { if (revision == _revision) Run.IsEnabled = true; }
+    }
+}
