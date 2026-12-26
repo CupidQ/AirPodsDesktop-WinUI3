@@ -9,6 +9,7 @@ public sealed unsafe partial class CoreBridge
     public bool IsScannerRunning => _scan.Active;
     internal bool ScanWanted => _scan.Requested;
     internal bool ScanBusy => _scan.Pending;
+    internal bool LastStopRequested { get; private set; }
     internal string ScanAction => _scan.Action;
     internal string? TransitionText => _scan.Transition;
     internal event Action? ScanTransition;
@@ -71,7 +72,9 @@ public sealed unsafe partial class CoreBridge
 
     private void CompleteScan(int serial, int error)
     {
+        bool userStopped = _scan.Stopping;
         if (!_scan.Complete(serial)) return;
+        LastStopRequested = userStopped;
         SelectSource(false);
         if (_scan.Queued && error == 0) ScanTransition?.Invoke();
         ScanStatus = new(error);

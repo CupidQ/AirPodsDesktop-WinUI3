@@ -12,6 +12,7 @@ public sealed partial class MainWindow
         App.Core.ScanTransition += UpdateScanButton;
         App.Core.ScanRequested += () =>
         {
+            if (!_retrying) _retry.Cancel();
             _scanPause.Cancel();
             ScanProblem.Visibility = Visibility.Collapsed;
             UpdateTrayTooltip(null, force: true);
@@ -28,6 +29,7 @@ public sealed partial class MainWindow
         };
         App.Core.ScannerStatusChanged += (_, started) =>
         {
+            UpdateRetry(started);
             if (started)
             {
                 _scanPause.Cancel();

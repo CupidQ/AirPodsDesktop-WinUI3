@@ -66,6 +66,7 @@ internal sealed record DesktopPreferences
     public int QuietDays { get; init; } = 127;
     public bool QuietFocus { get; init; }
     public int NoticeSeconds { get; init; } = 8;
+    public bool RetryScanning { get; init; }
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;

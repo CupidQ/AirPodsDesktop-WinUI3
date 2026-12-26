@@ -189,6 +189,7 @@ public sealed partial class MainWindow : Window
         if (_exiting) return;
         App.Core.Tick();
         App.History.Sample(DateTimeOffset.Now, Studio.Catalog.NeedsSamples);
+        CheckRetry();
         CheckResume();
         CheckSleep();
         if (_miniMode == 3 && _restoreSize.HasValue) _ = RefreshMiniAsync();
