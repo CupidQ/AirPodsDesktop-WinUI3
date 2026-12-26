@@ -40,7 +40,7 @@ try
         for (var i = 0; i < 150; i++)
         {
             h.Observe(d with { Left = new BatteryInfo(i % 2 * 10, false, false) }, now);
-            h.Sample(now);
+            h.Sample(now.AddSeconds(i));
         }
         Equal(120, h.Events.Count());
         Equal(120, h.Signal.Count);
@@ -281,6 +281,18 @@ try
         h.Sample(t.AddSeconds(-1));
         Equal(3, h.Samples.Count());
         Equal(3, h.Samples.Select(s => s.Segment).Distinct().Count());
+    });
+    Check("Short signal display only represents one contiguous trace", () =>
+    {
+        var h = new SessionHistory();
+        var t = DateTimeOffset.UnixEpoch;
+        h.Observe(new(1, "X", default, default, default, -55), t);
+        h.Sample(t);
+        h.Sample(t.AddSeconds(1));
+        h.Sample(t.AddSeconds(1));
+        Equal(2, h.Signal.Count);
+        h.Sample(t.AddSeconds(9));
+        Equal(1, h.Signal.Count);
     });
     Check("FFI layouts", () =>
     {
