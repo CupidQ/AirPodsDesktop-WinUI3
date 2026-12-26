@@ -86,4 +86,14 @@ public sealed partial class FocusPage
         RenderJournal(true);
         ReviewMessage.Text = "已移除该项，累计计时保持不变。";
     }
+
+    private void DeleteReview_Click(object sender, RoutedEventArgs e)
+    {
+        Timer.Record(false);
+        Timer.Record(Studio.Catalog.Enabled("journal") && Studio.Catalog.Enabled("focus"));
+        GoalName.Text = Query.Text = "";
+        RenderJournal(true);
+        ReviewMessage.Text = "已清空回顾";
+        ConfirmReview.Hide();
+    }
 }

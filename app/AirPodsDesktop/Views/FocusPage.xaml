@@ -69,6 +69,9 @@
                     </StackPanel>
                     <TextBlock x:Name="ReviewMessage" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
                     <CheckBox x:Name="Anonymous" Content="复制时隐藏任务名称" IsChecked="True"/>
+                    <Button Content="清空回顾"><Button.Flyout>
+                        <Flyout x:Name="ConfirmReview"><Button Content="确认清空所有专注回顾" Click="DeleteReview_Click"/></Flyout>
+                    </Button.Flyout></Button>
             <!-- review -->
                 </StackPanel>
             </Expander>
