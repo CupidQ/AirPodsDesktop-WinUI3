@@ -34,6 +34,8 @@ public sealed partial class PlayerPage
             string description = multiple ? $"{group.Items.Count} 条书签，起于 {Stamp(first.At)}" : first.ToString();
             ToolTipService.SetToolTip(button, description);
             AutomationProperties.SetName(button, description);
+            AutomationProperties.SetHelpText(button, multiple ? "打开这一组，再选择书签" :
+                "可定位时直接跳转，否则选中笔记");
             Canvas.SetLeft(button, group.Left);
             TrackTicks.Children.Add(button);
         }
@@ -84,7 +86,15 @@ public sealed partial class PlayerPage
     {
         if (!IsLoaded || !_surfaceVisible || _private || !App.Media.CanReveal || !_marks.Contains(mark)) return;
         MarkList.SelectedItem = mark;
-        if (Position.IsEnabled) await GoToAsync(mark.At);
+        if (Position.IsEnabled)
+        {
+            await GoToAsync(mark.At);
+            return;
+        }
+        Markers.IsExpanded = true;
+        MarkList.ScrollIntoView(mark);
+        MarkList.Focus(FocusState.Programmatic);
+        NoteStatus.Text = "已选中笔记，当前播放器不允许跳转";
     }
 
     private Mark? _chapter;
