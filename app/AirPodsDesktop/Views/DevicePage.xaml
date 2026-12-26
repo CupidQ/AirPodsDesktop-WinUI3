@@ -95,6 +95,12 @@
                     <TextBlock x:Name="SetupDetail" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.LiveSetting="Polite"/>
                     <Button x:Name="CheckGuide" Content="检查本步状态" Click="CheckGuide_Click" HorizontalAlignment="Stretch"/>
                     <Button x:Name="JumpSetting" Click="JumpSetting_Click" Content="打开蓝牙设置" HorizontalAlignment="Stretch"/>
+                    <ComboBox x:Name="Family" Header="配对方式" HorizontalAlignment="Stretch" SelectionChanged="Family_Changed" SelectedIndex="0">
+                        <ComboBoxItem Content="带背面按钮的充电盒"/>
+                        <ComboBoxItem Content="支持正面轻点的充电盒"/>
+                        <ComboBoxItem Content="AirPods Max"/>
+                        <ComboBoxItem Content="其他耳机"/>
+                    </ComboBox>
                     <!-- guideActions -->
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button x:Name="GuideBack" Content="上一步" Click="GuideBack_Click"/>

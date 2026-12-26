@@ -34,6 +34,8 @@ public sealed partial class DevicePage
         SetupProgress.Value = _guideStep + 1;
         SetupDetail.Text = "";
         CheckGuide.IsEnabled = true;
+        Family.Visibility = _guideStep == 1 ? Visibility.Visible : Visibility.Collapsed;
+        if (_guideStep == 1) PairHint();
         GuideBack.IsEnabled = _guideStep > 0;
         GuideNext.Content = _guideStep == GuideSteps.Length - 1 ? "完成" : "继续";
     }
@@ -96,4 +98,16 @@ public sealed partial class DevicePage
 
     private static bool Headset(string name) =>
         name.Contains("AirPods", StringComparison.OrdinalIgnoreCase) || name.Contains("Beats", StringComparison.OrdinalIgnoreCase);
+
+    private void Family_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded && _guideStep == 1) PairHint(); }
+    private void PairHint()
+    {
+        GuideTip.Text = Family.SelectedIndex switch
+        {
+            0 => "将耳机放入盒内并开盖。按住背面设置按钮，白灯闪烁时松开并在电脑上添加。",
+            1 => "耳机在盒内时开盖，轻点充电盒正面两次，白灯闪烁时在电脑上添加。",
+            2 => "按住噪声控制按钮，白灯闪烁时松开，再从 Windows 添加耳机。",
+            _ => "按照设备说明书进入配对状态，再从 Windows 的蓝牙与设备添加。"
+        };
+    }
 }
