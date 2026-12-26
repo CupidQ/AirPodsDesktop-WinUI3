@@ -13,7 +13,7 @@ public sealed partial class HistoryPage
 
     private Reading[] _rows = [];
     private TrendBucket[] _points = [];
-    private int WindowSeconds => 300;
+    private int WindowSeconds => TrendRange.SelectedIndex switch { 0 => 60, 2 => 1800, 3 => 7200, _ => 300 };
     private (int Low, int High, string Unit) Domain => Metric.SelectedIndex switch
     {
         3 => (0, 100, " 个百分点"),
