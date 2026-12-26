@@ -33,7 +33,9 @@
                     <Button x:Name="Seek" Content="跳到所选位置" HorizontalAlignment="Center" Click="Seek_Click" />
                     <StackPanel x:Name="TransportRow" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
                         <Button x:Name="Prev" AutomationProperties.Name="上一首" Click="Prev_Click"><FontIcon Glyph="&#xE892;"/></Button>
-                        <Button x:Name="PlayButton" Click="Play_Click" Style="{StaticResource PrimaryButtonStyle}" Content="播放或暂停" IsEnabled="False"/>
+                        <Button x:Name="PlayButton" Click="Play_Click" Style="{StaticResource PrimaryButtonStyle}" CornerRadius="26" Width="50" Height="50" Padding="0" AutomationProperties.Name="播放或暂停" IsEnabled="False">
+                            <FontIcon x:Name="PlayGlyph" Glyph="&#xE768;" FontSize="20"/>
+                        </Button>
                         <Button x:Name="Next" AutomationProperties.Name="下一首" Click="Next_Click"><FontIcon Glyph="&#xE893;"/></Button>
                     </StackPanel>
                     </StackPanel>

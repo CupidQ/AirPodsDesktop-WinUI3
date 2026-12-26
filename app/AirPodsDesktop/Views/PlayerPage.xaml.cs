@@ -84,9 +84,13 @@ public sealed partial class PlayerPage : Page
         if (_playing != playing && info != null)
         {
             if (_playing.HasValue) MotionFx.Pop(Jacket, playing ? 1.038f : .965f);
+            MotionFx.Pop(PlayGlyph, 1.16f);
             _playing = playing;
         }
-        PlayButton.Content = playing ? "暂停" : "播放";
+        PlayGlyph.Glyph = playing ? "\uE769" : "\uE768";
+        var label = playing ? "暂停" : "播放";
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PlayButton, label);
+        ToolTipService.SetToolTip(PlayButton, label);
         PlayButton.IsEnabled = playing ? controls?.IsPauseEnabled == true : controls?.IsPlayEnabled == true;
         Prev.IsEnabled = controls?.IsPreviousEnabled == true;
         Next.IsEnabled = controls?.IsNextEnabled == true;
