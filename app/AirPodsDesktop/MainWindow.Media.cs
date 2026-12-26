@@ -11,6 +11,11 @@ public sealed partial class MainWindow
         var media = App.Media;
         bool changed = media.Configure(Studio.Catalog.Enabled("mediaInfo"), App.Options.ConcealTracks, shield);
         ShieldMedia.IsChecked = media.Shield;
+        QuickMediaGlyph.Glyph = media.Shield ? "\uE72E" : "\uE8D6";
+        var status = media.Shield ? "正在播放，已隐藏曲目" : "正在播放";
+        MorePlaying.Text = status;
+        ToolTipService.SetToolTip(QuickPlaying, status + "    Ctrl+I");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(QuickPlaying, status);
         ShieldMedia.Visibility = Show(media.Enabled || media.Shield);
         if (!changed) return;
         _miniVersion++;
