@@ -196,7 +196,7 @@ public sealed partial class MainWindow : Window
             return;
         }
         _tray.SetTooltip(
-            $"{info.ModelName}  L {info.Left.Display}  R {info.Right.Display}  盒 {info.Case.Display}");
+            $"{info.ModelName}  左 {info.Left.Display}  右 {info.Right.Display}  盒 {info.Case.Display}");
     }
 
     private void OnLidToggled(object? sender, bool opened)

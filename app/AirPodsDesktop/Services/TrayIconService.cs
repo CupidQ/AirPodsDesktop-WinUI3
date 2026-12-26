@@ -136,6 +136,9 @@ public sealed class TrayIconService : IDisposable
     private void ShowMenu()
     {
         var hMenu = CreatePopupMenu();
+        if (hMenu == IntPtr.Zero) return;
+        AppendMenuW(hMenu, MF_STRING | 0x00000001, 0, _tooltip.Replace("&", "&&"));
+        AppendMenuW(hMenu, MF_SEPARATOR, 0, string.Empty);
         AppendMenuW(hMenu, MF_STRING, 100, "打开主界面");
         AppendMenuW(hMenu, MF_SEPARATOR, 0, string.Empty);
         AppendMenuW(hMenu, MF_STRING | (EarDetectionChecked ? MF_CHECKED : 0), 101, "入耳检测");
