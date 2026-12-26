@@ -5,6 +5,7 @@
         <StackPanel MaxWidth="780" Spacing="16">
             <TextBlock Text="本次使用" Style="{StaticResource PageHeadingStyle}" />
             <TextBlock Text="保留最近 120 条变化和 7,200 个每秒采样点。退出即清除，不含设备地址。" Style="{StaticResource SecondaryTextStyle}" />
+            <TextBlock x:Name="RecordingDetails" Style="{StaticResource SecondaryTextStyle}"/>
             <ToggleSwitch x:Name="Record" Header="本次使用记录" OnContent="正在记录" OffContent="已停止" Toggled="Record_Toggled" />
             <Button x:Name="ClearButton" Content="清空本次记录">
                 <Button.Flyout>
@@ -16,7 +17,7 @@
                     </Flyout>
                 </Button.Flyout>
             </Button>
-            <Border Background="{ThemeResource HeroBrush}" CornerRadius="18" Padding="22">
+            <Border x:Name="DurationCard" Background="{ThemeResource HeroBrush}" CornerRadius="18" Padding="22">
                 <StackPanel Spacing="8">
                     <TextBlock Text="累计佩戴" Style="{StaticResource SecondaryTextStyle}" />
                     <TextBlock x:Name="WornTime" FontSize="30" FontWeight="SemiBold" />
@@ -58,7 +59,7 @@
                     <!-- TrendCard -->
                 </StackPanel>
             </Expander>
-            <Border Style="{StaticResource SurfaceStyle}">
+            <Border x:Name="SignalCard" Style="{StaticResource SurfaceStyle}">
                 <StackPanel Spacing="12">
                     <TextBlock Text="信号变化" FontSize="18" FontWeight="SemiBold" />
                     <TextBlock x:Name="SignalCaption" Style="{StaticResource SecondaryTextStyle}" />
@@ -67,7 +68,7 @@
                     </Grid>
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource SurfaceStyle}">
+            <Border x:Name="ActivityCard" Style="{StaticResource SurfaceStyle}">
                 <StackPanel Spacing="12">
                     <TextBlock Text="活动时间线" FontWeight="SemiBold" FontSize="18" />
                     <ComboBox x:Name="Filter" SelectedIndex="0" HorizontalAlignment="Stretch" AutomationProperties.Name="活动类别" SelectionChanged="Filter_Changed">

@@ -13,6 +13,9 @@ public sealed partial class HistoryPage : Page
     {
         InitializeComponent();
         TrendCard.Visibility = Studio.Catalog.Enabled("trend") ? Visibility.Visible : Visibility.Collapsed;
+        DurationCard.Visibility = App.History.CaptureDuration ? Visibility.Visible : Visibility.Collapsed;
+        SignalCard.Visibility = App.History.CaptureSignal ? Visibility.Visible : Visibility.Collapsed;
+        ActivityCard.Visibility = App.History.CaptureEvents ? Visibility.Visible : Visibility.Collapsed;
         TrendCard.Expanding += (_, _) => ReadTrend(true);
         TrendCard.Collapsed += (_, _) => ClearPlot();
         Loaded += (_, _) => { Record.IsOn = App.History.Recording; UpdateView(); _timer.Start(); };
@@ -29,13 +32,17 @@ public sealed partial class HistoryPage : Page
         var history = App.History;
         if (TrendCard.IsExpanded && TrendFollow.IsOn && Environment.TickCount64 - _lastTrendRefresh >= 10000)
             ReadTrend();
+        RecordingDetails.Text = !history.Recording ? "记录已停止，已有内容保留到清空或退出。" :
+            !history.CaptureDuration && !history.CaptureEvents && !history.CaptureSignal && !Studio.Catalog.NeedsSamples ?
+                "采集组件都已关闭，可前往「组件」重新开启。" :
+            history.Current == null ? "正在等待设备，不会累计佩戴时间。" : $"正在记录 {history.Current.ModelName}";
         var worn = history.Worn;
         WornTime.Text = $"{(int)worn.TotalHours} 小时 {worn.Minutes:D2} 分 {worn.Seconds:D2} 秒";
         var share = worn.Ticks == 0 ? 0 : 100.0 * history.Dual.Ticks / worn.Ticks;
         DualShare.Value = share;
         WearSplit.Text = $"双耳 {history.Dual.TotalMinutes:0.#} 分钟  ·  单耳 {(worn - history.Dual).TotalMinutes:0.#} 分钟";
-        DrawSignal(history.Signal);
-        if (Frozen.IsOn) return;
+        if (history.CaptureSignal) DrawSignal(history.Signal);
+        if (Frozen.IsOn || !history.CaptureEvents) return;
         if (_revision == history.Revision) return;
         _revision = history.Revision;
         var category = (Filter.SelectedItem as ComboBoxItem)?.Content as string;
