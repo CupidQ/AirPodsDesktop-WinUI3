@@ -21,7 +21,7 @@ public sealed partial class DevicePage
         system.Visibility = Visibility.Collapsed;
         meter.Visibility = value == 0 ? Visibility.Collapsed : Visibility.Visible;
         if (value <= 0) return;
-        meter.Stroke = (Brush)Application.Current.Resources[value == 100 ? "PowerOkBrush" : "BrandBrush"];
+        meter.Stroke = (Brush)Application.Current.Resources[value == 100 ? "PowerOkBrush" : value <= 20 ? "PowerLowBrush" : "BrandBrush"];
         const double circumference = Math.PI * 86 / 6;
         meter.StrokeDashArray = new DoubleCollection { circumference * value / 100d, circumference + 1 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(meter, $"{label}电量 {value}%");
