@@ -20,15 +20,18 @@ public sealed partial class PlayerPage
         CancelArt();
         if (_private || !App.Media.CanReveal) return;
         using var load = _loadingArt = new CancellationTokenSource(TimeSpan.FromSeconds(6));
+        bool hasDetails = false;
         try
         {
             var details = await session.TryGetMediaPropertiesAsync().AsTask(load.Token);
             if (_private || !App.Media.CanReveal || revision != _revision || details == null) return;
             SetCopyable(details.Title, details.Artist);
+            hasDetails = true;
             if (!string.IsNullOrWhiteSpace(details.Title)) TrackName.Text = details.Title;
             MotionFx.Arrive(TrackName, y: 6);
             MotionFx.Arrive(Artist, 48, y: 5);
-            Artist.Text = string.Join("  ·  ", new[] { details.Artist, details.AlbumTitle }.Where(x=>!string.IsNullOrWhiteSpace(x)));
+            Artist.Text = string.Join("  ·  ", new[] { details.Artist, details.AlbumTitle }
+                .Where(x => !string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.CurrentCultureIgnoreCase));
             if (App.Options.NoCovers || details.Thumbnail == null) { LastCover.Source = Cover.Source = null; return; }
             using var stream = await details.Thumbnail.OpenReadAsync().AsTask(load.Token);
             if (revision != _revision || _private || !App.Media.CanReveal || App.Options.NoCovers) return;
@@ -36,7 +39,7 @@ public sealed partial class PlayerPage
             var art = await MediaArt.ReadAsync(stream, pixels, !App.Options.StaticCover && MotionFx.Enabled,
                 load.Token);
             if (art == null) return;
-            if (revision == _revision && !_private && App.Media.CanReveal && !App.Options.NoCovers)
+            if (!load.IsCancellationRequested && revision == _revision && !_private && App.Media.CanReveal && !App.Options.NoCovers)
             {
                 Cover.Source = art.Image;
                 SetTint(art.Tint);
@@ -49,7 +52,10 @@ public sealed partial class PlayerPage
             }
         }
         catch (OperationCanceledException) { }
-        catch { if (revision == _revision) Message.Text = "当前播放器未提供媒体信息"; }
+        catch
+        {
+            if (!hasDetails && revision == _revision) Message.Text = "当前播放器未提供媒体信息";
+        }
         finally
         {
             if (ReferenceEquals(load, _loadingArt)) _loadingArt = null;
