@@ -1,6 +1,4 @@
-using AirPodsDesktop.Services;
 using Serilog;
-using System.Runtime.InteropServices;
 
 namespace AirPodsDesktop.Services;
 
@@ -15,6 +13,7 @@ public sealed unsafe class CoreBridge : IDisposable
 
     private Native.ApdEventCallback? _callback;
     private bool _started;
+    private Microsoft.UI.Dispatching.DispatcherQueue? _dispatcher;
 
     public event EventHandler<AppSettings>? SettingsChanged;
 
@@ -37,6 +36,8 @@ public sealed unsafe class CoreBridge : IDisposable
         if (_started) return;
 
         // Keep the delegate alive (prevent GC of the native callback).
+        _dispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread()
+            ?? throw new InvalidOperationException("Initialize the core on the UI thread.");
         _callback = OnNativeEvent;
         Native.apd_set_event_callback(_callback, IntPtr.Zero);
         if (Native.apd_init() != 0) throw new InvalidOperationException("Rust core initialization failed.");
@@ -186,27 +187,30 @@ public sealed unsafe class CoreBridge : IDisposable
             }
         }
 
-        var dispatcher = App.MainWindow?.DispatcherQueue;
-        if (dispatcher is { HasThreadAccess: true })
+        // Never enter a page, WinRT or another FFI operation inside a native callback.
+        // This also orders startup, radio errors and snapshots on the same UI queue.
+        try
         {
-            Raise();
+            _dispatcher?.TryEnqueue(() =>
+            {
+                if (_started) Raise();
+            });
         }
-        else if (dispatcher != null)
+        catch (Exception error)
         {
-            dispatcher.TryEnqueue(Raise);
-        }
-        else
-        {
-            Raise();
+            Log.Warning(error, "Scanner event dropped while closing the dispatcher");
         }
     }
 
     public void Dispose()
     {
+        if (!_started) return;
+        _started = false;
         App.Controls.Shutdown();
         StopScanner();
         Native.apd_set_event_callback(null, IntPtr.Zero);
         _callback = null;
+        _dispatcher = null;
         GC.SuppressFinalize(this);
     }
 }
