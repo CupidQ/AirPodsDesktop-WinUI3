@@ -42,5 +42,14 @@ internal static class ScanTests
             s.SinceMatch = 6;
             Equal(true, s.Summary.Contains("间隔 6 秒"));
         });
+        check("Large counts remain readable and do not overflow", () =>
+        {
+            var s = new ScanSample { Repeated = uint.MaxValue, Changed = uint.MaxValue, Elapsed = 29 };
+            Equal(8589934590UL, s.Matched);
+            Equal(true, s.Counts.Contains(s.Matched.ToString()));
+            Equal(false, s.Finished);
+            s.Elapsed++;
+            Equal(true, s.Finished);
+        });
     }
 }

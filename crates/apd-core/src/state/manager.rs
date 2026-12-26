@@ -110,7 +110,7 @@ struct AdvSlot {
 }
 
 struct Inner {
-    sample: Option<Sample>,
+    sample: Option<Box<Sample>>,
     left: Option<AdvSlot>,
     right: Option<AdvSlot>,
     cached: Option<DeviceState>,
@@ -165,7 +165,7 @@ impl Manager {
     }
 
     pub fn sample_broadcasts(&self, enable: bool) {
-        self.inner.lock().sample = enable.then(|| Sample::new(Instant::now()));
+        self.inner.lock().sample = enable.then(|| Box::new(Sample::new(Instant::now())));
     }
 
     pub fn sample(&self) -> Option<ScanSample> {
