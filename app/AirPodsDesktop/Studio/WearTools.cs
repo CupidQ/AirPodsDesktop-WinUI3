@@ -26,5 +26,6 @@ internal static partial class Catalog
         yield return new(group, "摘下后归盒", "检查最近一次完全摘下后是否收到入盒信号", () => Measure(rows => {var p=Readings.Pairs(rows).LastOrDefault(x=>x.A.Wear!=0 && x.B.Wear==0);if(p.B.Device==null)return "无完整摘下事件";var box=rows.Where(r=>r.At>=p.B.At).TakeWhile(r=>r.Wear==0).FirstOrDefault(r=>r.Device.Case.IsBothPodsInCase);return box.Device==null?"未收到双耳在盒标志":$"摘下约 {(box.At-p.B.At).TotalSeconds:0} 秒后确认归盒"; }));
         yield return new(group, "佩戴侧信号对照", "查看不同佩戴方式下的信号稳定范围", () => Measure(rows => string.Join("\n",rows.GroupBy(r=>r.Side).Select(g=>$"{g.Key} · {g.Min(r=>r.Signal)} 到 {g.Max(r=>r.Signal)} dBm"))));
         yield return new(group, "佩戴中电量缺失", "定位实际使用一侧没有返回电量的样本", () => Measure(rows => $"左耳缺失 {rows.Count(r=>r.Device.Left.IsInEar && r.L<0)} 点 · 右耳缺失 {rows.Count(r=>r.Device.Right.IsInEar && r.R<0)} 点"));
+        yield return new(group, "使用节奏摘要", "汇总有效状态切换、佩戴时长与最长双耳时段", () => Measure(rows => {var pairs=Readings.Pairs(rows).ToArray();var seconds=pairs.Where(p=>p.A.Wear!=0).Sum(p=>(p.B.At-p.A.At).TotalSeconds);return $"佩戴约 {seconds/60:0.0} 分钟 · 切换 {pairs.Count(p=>p.A.Wear!=p.B.Wear)} 次\n最长双耳连续 {Readings.Longest(rows,r=>r.Wear==3)} 个点 · 不等同于播放时长"; }));
     }
 }
