@@ -1,0 +1,80 @@
+using AirPodsDesktop.Services;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Imaging;
+using System.Runtime.InteropServices.WindowsRuntime;
+using Windows.Graphics.Imaging;
+using Windows.Storage.Streams;
+
+namespace AirPodsDesktop
+{
+    public sealed partial class MainWindow
+    {
+        // Compiled only in the non-shipping UI probe build. No scanner or control commands.
+        internal async void ProbePages()
+        {
+            string report = Path.Combine(AppContext.BaseDirectory, "ui-test.txt");
+            File.WriteAllText(report, "");
+            void Note(string message) => File.AppendAllText(report, message + Environment.NewLine);
+            try
+            {
+                await Task.Delay(750);
+                var fake = new DeviceInfo(9, "AirPods Pro 2", new(80, false, true), new(70, false, true),
+                    new(60, false, false, true), -54);
+                if (ContentFrame.Content is not Views.DevicePage home) throw new InvalidOperationException("No device page");
+                home.RenderSample(fake);
+                UpdateTrayTooltip(fake);
+                await Task.Delay(850);
+                await RenderPreview("device");
+                foreach (var item in NavView.MenuItems.Concat(NavView.FooterMenuItems).OfType<NavigationViewItem>())
+                {
+                    if (item.Visibility == Visibility.Collapsed || item.Tag is not string tag) continue;
+                    SelectPage(tag);
+                    await Task.Delay(550);
+                    if (ContentFrame.Content is not Page page || page.GetType().Name != tag + "Page" ||
+                        !page.IsLoaded || page.ActualWidth < 100 || page.ActualHeight < 100)
+                        throw new InvalidOperationException("Failed to load " + tag);
+                    Note($"APD_UI {tag} {page.ActualWidth}x{page.ActualHeight}");
+                }
+                SelectPage("Device");
+                await Task.Delay(480);
+                ToggleMini();
+                await Task.Delay(620);
+                if (MiniPanel.ActualHeight < 80) throw new InvalidOperationException("Mini panel not visible");
+                ToggleMini();
+                await Task.Delay(620);
+                Note("APD_UI_PASSED");
+            }
+            catch (Exception ex) { Note("APD_UI_FAILED " + ex); }
+            finally { _exiting = true; Close(); }
+        }
+
+        private async Task RenderPreview(string name)
+        {
+            // Only the in-process XAML tree, using synthetic battery readings.
+            var image = new RenderTargetBitmap();
+            await image.RenderAsync(RootGrid, 860, 0);
+            if (image.PixelWidth == 0 || image.PixelHeight == 0) throw new InvalidOperationException("Empty app frame");
+            var pixels = await image.GetPixelsAsync();
+            using var stream = new InMemoryRandomAccessStream();
+            var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, stream);
+            encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
+                (uint)image.PixelWidth, (uint)image.PixelHeight, 96, 96, pixels.ToArray());
+            await encoder.FlushAsync();
+            stream.Seek(0);
+            using var reader = new DataReader(stream.GetInputStreamAt(0));
+            var bytes = new byte[(int)stream.Size];
+            await reader.LoadAsync((uint)bytes.Length);
+            reader.ReadBytes(bytes);
+            File.WriteAllBytes(Path.Combine(AppContext.BaseDirectory, name + ".png"), bytes);
+        }
+    }
+}
+
+namespace AirPodsDesktop.Views
+{
+    public sealed partial class DevicePage
+    {
+        internal void RenderSample(DeviceInfo item) => Render(item);
+    }
+}

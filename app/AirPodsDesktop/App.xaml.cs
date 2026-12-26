@@ -51,7 +51,11 @@ public partial class App : Application
         if (Options.StartHidden && Environment.GetCommandLineArgs().Contains("--login"))
             ((MainWindow)MainWindow).HideToTray();
 
+#if APD_PAGE_PROBE
+        ((MainWindow)MainWindow).ProbePages();
+#else
         Core.StartScanner();
+#endif
     }
 
     public static void ApplyTheme(string theme)

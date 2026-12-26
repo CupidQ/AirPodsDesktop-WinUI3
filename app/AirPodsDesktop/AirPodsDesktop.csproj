@@ -22,6 +22,13 @@
     <Version>0.26.0</Version>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(ApdPageProbe)' == 'true'">
+    <DefineConstants>$(DefineConstants);APD_PAGE_PROBE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ApdPageProbe)' == 'true'">
+    <Compile Include="..\..\tests\WinUI\PageProbe.cs" Link="PageProbe.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <Content Include="Assets\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
