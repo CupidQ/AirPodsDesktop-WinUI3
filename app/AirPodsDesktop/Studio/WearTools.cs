@@ -18,5 +18,6 @@ internal static partial class Catalog
         yield return new(group, "双耳就绪用时", "计算从先戴一侧到两侧就位的平均间隔", () => Measure(rows => {var v=Readings.Runs(rows,r=>r.Wear).ToArray();var t=v.Zip(v.Skip(1)).Where(p=>p.First.First.Wear is 1 or 2 && p.Second.First.Wear==3 && (p.Second.First.At-p.First.Last.At).TotalSeconds is >0 and <=3).Select(p=>(p.Second.First.At-p.First.First.At).TotalSeconds).ToArray();return t.Length==0?"未观察到单耳转双耳":$"{t.Length} 次转换，平均 {t.Average():0.0} 秒"; }));
         yield return new(group, "休息区间", "区分短暂摘下与超过一分钟的间歇", () => Measure(rows => {var v=Readings.Runs(rows,r=>r.Wear==0?0:1).Where(x=>x.First.Wear==0).ToArray();return $"短于 1 分钟 {v.Count(x=>x.Seconds<60)} 段 · 达到 1 分钟 {v.Count(x=>x.Seconds>=60)} 段"; }));
         yield return new(group, "当前连续状态", "显示本次佩戴方式从何时开始", () => Measure(rows => {var v=Readings.Runs(rows,r=>r.Wear).Last();return $"{v.First.Side} · 从 {v.First.At:HH:mm:ss} 至今约 {v.Seconds:0} 秒（选定窗口内）"; }));
+        yield return new(group, "自动暂停模拟", "比较双耳和单耳策略的潜在触发次数，不发送命令", () => Measure(rows => {var p=Readings.Pairs(rows).ToArray();return $"摘下任一只 {p.Count(x=>x.A.Wear==3 && x.B.Wear!=3)} 次\n摘下最后一只 {p.Count(x=>x.A.Wear!=0 && x.B.Wear==0)} 次\n未考虑播放器状态及防抖"; }));
     }
 }
