@@ -272,7 +272,7 @@ public sealed partial class MainWindow : Window
         else if (info == null) _alerts.StopCharging();
         if (info == null && !App.Core.Rebinding && App.Options.LostAlert && _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning)
             Notify(NoticeKind.Lost, "暂时失去耳机信号", "已停止接收电量广播，请检查蓝牙和扫描范围。");
-        App.Playback.Observe(info, _detect && App.Core.IsScannerRunning);
+        App.Playback.Observe(info, _detect && !App.Core.Picking && App.Core.IsScannerRunning);
         if (info != null && Studio.Catalog.Enabled("notices") && _alerts.Check(info, App.Options) is { } warning)
             Notify(NoticeKind.LowBattery, "电量偏低", warning);
         if (info != null && Studio.Catalog.Enabled("notices") && App.Options.FullAlert && _alerts.FullyCharged(info, App.Options.ChargeGoal))

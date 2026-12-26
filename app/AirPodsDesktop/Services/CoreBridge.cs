@@ -39,6 +39,16 @@ public sealed unsafe partial class CoreBridge : IDisposable
     public event EventHandler? ScannerFailed;
     internal event Action? ScanRequested;
     internal bool Rebinding { get; private set; }
+    internal bool Picking { get; private set; }
+
+    internal void SelectSource(bool active)
+    {
+        if (Picking == active) return;
+        App.Playback.Reset();
+        Picking = active;
+        Native.apd_find_nearby(active ? (byte)1 : (byte)0);
+    }
+
     public event EventHandler? Disconnected;
     public event EventHandler<bool>? ScannerStatusChanged; // true = started
     public event EventHandler<DeviceInfo?>? LowBattery;
@@ -247,6 +257,7 @@ public sealed unsafe partial class CoreBridge : IDisposable
                     ScannerStatusChanged?.Invoke(this, true);
                     break;
                 case Native.ApdEvent.ScannerStopped:
+                    SelectSource(false);
                     _stopPending = false;
                     _startPending = false;
                     ScanStatus = new(aux);
@@ -279,6 +290,7 @@ public sealed unsafe partial class CoreBridge : IDisposable
     {
         if (!_started) return;
         _started = false;
+        SelectSource(false);
         App.Controls.Shutdown();
         StopScanner();
         Native.apd_set_event_callback(null, IntPtr.Zero);
