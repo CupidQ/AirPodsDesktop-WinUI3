@@ -460,7 +460,7 @@
                                     <MenuFlyoutItem Text="左半屏" Tag="Left" Click="ArrangeWindow_Click"/>
                                     <MenuFlyoutItem Text="右半屏" Tag="Right" Click="ArrangeWindow_Click"/>
                                     <MenuFlyoutItem Text="靠右窄栏" Tag="Sidebar" Click="ArrangeWindow_Click"/>
-                                    <MenuFlyoutItem Text="恢复上次窗口布局" Click="UndoArrange_Click"/>
+                                    <MenuFlyoutItem x:Name="UndoLayout" IsEnabled="False" Text="恢复上次窗口布局" Click="UndoArrange_Click"/>
                                     <!-- arrange -->
                                 </MenuFlyoutSubItem>
                                 <MenuFlyoutSubItem Text="外观">

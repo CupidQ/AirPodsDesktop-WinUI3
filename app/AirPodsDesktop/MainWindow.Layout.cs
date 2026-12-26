@@ -51,6 +51,7 @@ public sealed partial class MainWindow
         var next = before.Arrange(WorkArea(CurrentScreen), layout, RootGrid.XamlRoot.RasterizationScale);
         if (next == before && !maximized) return;
         _previousLayout = (before, maximized);
+        UndoLayout.IsEnabled = true;
         Place(next);
     }
 
@@ -62,5 +63,6 @@ public sealed partial class MainWindow
         RestoreBounds(last.Bounds);
         if (last.Maximized) presenter.Maximize();
         _previousLayout = null;
+        UndoLayout.IsEnabled = false;
     }
 }
