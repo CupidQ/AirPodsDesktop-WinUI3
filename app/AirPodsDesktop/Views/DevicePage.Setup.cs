@@ -162,4 +162,10 @@ public sealed partial class DevicePage
         SetupDetail.Text = string.Join(Environment.NewLine, GuideSteps.Select((step, i) =>
             $"{step.Title}   ·   {_checks[i] ?? "尚未检查"}"));
     }
+
+    private void RestartGuide_Click(object sender, RoutedEventArgs e)
+    {
+        Array.Clear(_checks);
+        GuideAt(0);
+    }
 }

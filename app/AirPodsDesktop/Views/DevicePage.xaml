@@ -104,6 +104,7 @@
                     <Button x:Name="RetryCheck" Content="启动扫描" Click="GuideScan_Click" HorizontalAlignment="Stretch"/>
                     <ComboBox x:Name="StepJump" Header="跳到指定步骤" HorizontalAlignment="Stretch" PlaceholderText="选择步骤" SelectionChanged="StepJump_Changed"/>
                     <Button Content="查看本次检查摘要" Click="SummaryGuide_Click"/>
+                    <Button Content="清除检查并重新开始" Click="RestartGuide_Click"/>
                     <!-- guideActions -->
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button x:Name="GuideBack" Content="上一步" Click="GuideBack_Click"/>
