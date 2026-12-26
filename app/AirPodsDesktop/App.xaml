@@ -10,6 +10,7 @@
             </ResourceDictionary.MergedDictionaries>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="ShellTintBrush" Color="#B0F7F7FA"/>
                     <SolidColorBrush x:Key="BarSurfaceBrush" Color="#EFFFFFFF"/>
                     <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF"/>
                     <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF"/>
@@ -38,6 +39,7 @@
                     <SolidColorBrush x:Key="PowerLowBrush" Color="#A34200" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="ShellTintBrush" Color="#C41C1C20"/>
                     <SolidColorBrush x:Key="BarSurfaceBrush" Color="#EF222226"/>
                     <SolidColorBrush x:Key="AccentButtonForeground" Color="#1A1015"/>
                     <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#1A1015"/>
@@ -66,6 +68,7 @@
                     <SolidColorBrush x:Key="PowerLowBrush" Color="#FFB479" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="ShellTintBrush" Color="{ThemeResource SystemColorWindowColor}"/>
                     <SolidColorBrush x:Key="BarSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}"/>
                     <SolidColorBrush x:Key="AccentButtonForeground" Color="{ThemeResource SystemColorHighlightTextColor}"/>
                     <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="{ThemeResource SystemColorHighlightTextColor}"/>
