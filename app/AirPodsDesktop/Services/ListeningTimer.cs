@@ -3,6 +3,19 @@ namespace AirPodsDesktop.Services;
 internal sealed class ListeningTimer
 {
     private long _last;
+    public sealed record Entry(DateTimeOffset End, long Milliseconds)
+    {
+        public override string ToString() => $"{End:HH:mm}   ·   {Milliseconds / 60_000d:0.#} 分钟";
+    }
+    private readonly List<Entry> _log = [];
+    public IReadOnlyList<Entry> Log => _log;
+    public bool Journal { get; private set; } = true;
+    public void Record(bool on)
+    {
+        Journal = on;
+        if (!on) _log.Clear();
+    }
+
     public long CompletedMs { get; private set; }
     public int CompletedRounds { get; private set; }
     public bool Quiet { get; set; }
@@ -49,6 +62,11 @@ internal sealed class ListeningTimer
         if (waiting) return;
         Left = Math.Max(0, Left - delta);
         if (!Active && !Resting) { CompletedRounds++; CompletedMs += Duration; }
+        if (!Active && !Resting && Journal)
+        {
+            if (_log.Count == 60) _log.RemoveAt(0);
+            _log.Add(new Entry(DateTimeOffset.Now, Duration));
+        }
         if (!Active) Finished?.Invoke();
         if (Left == 0 && Round < Rounds)
         {

@@ -42,6 +42,14 @@
             <!-- plan -->
             </StackPanel>
             <TextBlock x:Name="Total" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}"/>
+            <Expander x:Name="Review" HorizontalAlignment="Stretch" Header="专注回顾">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="最近 60 轮 · 仅在本次运行中保留" Style="{StaticResource SecondaryTextStyle}"/>
+                    <!-- filters -->
+                    <ListView x:Name="RoundList" MaxHeight="220" AutomationProperties.Name="已完成的专注"/>
+                    <!-- review -->
+                </StackPanel>
+            </Expander>
             <!-- sections -->
         </StackPanel>
     </ScrollViewer>

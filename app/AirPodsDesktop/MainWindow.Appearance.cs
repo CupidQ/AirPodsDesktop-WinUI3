@@ -45,6 +45,7 @@ public sealed partial class MainWindow
         PlayerNav.Visibility = Studio.Catalog.Enabled("player") ? Visibility.Visible : Visibility.Collapsed;
         FocusNav.Visibility = Studio.Catalog.Enabled("focus") ? Visibility.Visible : Visibility.Collapsed;
         if (!Studio.Catalog.Enabled("focus") && App.Timer.Active) App.Timer.Stop();
+        App.Timer.Record(Studio.Catalog.Enabled("focus") && Studio.Catalog.Enabled("journal"));
         // Apply more
     }
 

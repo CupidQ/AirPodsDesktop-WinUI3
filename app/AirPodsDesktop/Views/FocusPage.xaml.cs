@@ -11,6 +11,7 @@ public sealed partial class FocusPage : Page
     public FocusPage()
     {
         InitializeComponent();
+        RenderJournal(true);
         if (Timer.Active)
         {
             Minutes.Value = Timer.WorkMinutes;
@@ -35,6 +36,7 @@ public sealed partial class FocusPage : Page
 
     private void Update()
     {
+        RenderJournal();
         Phase.Text = Timer.Active ? "正在专注" : Timer.Duration > 0 ? "专注完成" : "准备好了";
         Time.Text = Timer.Duration > 0 ? Timer.Clock : $"{Work:00}:00";
         Launch.IsEnabled = !Timer.Active;

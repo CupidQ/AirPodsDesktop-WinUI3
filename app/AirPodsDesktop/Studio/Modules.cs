@@ -23,6 +23,7 @@ internal static partial class Catalog
         new("player", "播放器", "手动选择 Windows 媒体会话并控制播放，离开后停止读取。"),
         new("bookmarks", "临时书签", "播放器页面的本次定位、时间笔记和播客跳转。切歌或离开页面即清除。"),
         new("focus", "专注聆听", "按佩戴状态计时，提供多轮休息与到点暂停。关闭时结束当前计时。"),
+        new("journal", "专注回顾", "保留本次运行最近 60 轮专注摘要。停用时清空，重新开启从头记录。"),
     ];
 
     public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);
