@@ -51,6 +51,7 @@ public sealed partial class MainWindow
         SyncChrome();
         UpdateCaptionInsets();
         PruneHistory();
+        MuteNotices.IsEnabled = Studio.Catalog.Enabled("notices");
         if (!Studio.Catalog.Enabled("notices"))
         {
             _alerts.Reset();

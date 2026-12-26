@@ -39,6 +39,12 @@ public sealed partial class MainWindow
         }
         if (Studio.Catalog.Enabled("volume") && Studio.Catalog.Enabled("mixer"))
             yield return new("操作", "应用混音器", "按应用调整音量 · mixer session", () => OpenVolume(true));
+        if (Studio.Catalog.Enabled("notices"))
+        {
+            yield return new("操作", "临时免打扰一小时", "提醒 静音 勿扰 quiet", () => MuteFor(60));
+            if (App.Quiet.Muted(Environment.TickCount64))
+                yield return new("操作", "取消临时免打扰", "恢复提醒 取消静音 quiet", () => MuteFor(0));
+        }
         if (Studio.Catalog.Enabled("volume"))
             yield return new("操作", "系统音量", "输出、通话、静音 · volume mute", OpenVolume);
         yield return new("操作", "实时电量面板", "显示三路电量 · battery", ShowBatteryPopup);
