@@ -4,6 +4,14 @@ namespace AirPodsDesktop.Services;
 // are local setup/teardown failures. Never request a new scan on a policy error.
 internal readonly record struct ScanStatus(int Code)
 {
+    public bool CanRetry => Code is not (5 or 6 or 9 or -100);
+    public string? SettingsPage => Code switch
+    {
+        8 => "ms-settings:privacy-radios",
+        1 or 3 or 7 or -1 or -2 or -3 or 4 => "ms-settings:bluetooth",
+        _ => null
+    };
+
     public string Message => Code switch
     {
         1 => "当前没有可用的蓝牙适配器，请检查蓝牙开关或重新连接适配器。",

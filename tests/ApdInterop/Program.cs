@@ -404,6 +404,14 @@ try
         Equal(true, new ScanStatus(-1).Message.Contains("驱动"));
         Equal(true, new ScanStatus(42).Message.Contains("意外中断"));
     });
+    Check("Policy and unsupported radio errors do not offer pointless retries", () =>
+    {
+        Equal(false, new ScanStatus(5).CanRetry);
+        Equal(false, new ScanStatus(9).CanRetry);
+        Equal(true, new ScanStatus(2).CanRetry);
+        Equal("ms-settings:privacy-radios", new ScanStatus(8).SettingsPage);
+        Equal("ms-settings:bluetooth", new ScanStatus(7).SettingsPage);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

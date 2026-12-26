@@ -70,6 +70,9 @@ public sealed partial class MainWindow : Window
         App.Core.ScannerFailed += (_, _) =>
         {
             ScanError.Message = App.Core.ScanStatus.Message;
+            var issue = App.Core.ScanStatus;
+            ScanRepair.Content = issue.Code == 8 ? "检查权限" : issue.SettingsPage != null ? "蓝牙设置" : "重试";
+            ScanRepair.Visibility = issue.CanRetry ? Visibility.Visible : Visibility.Collapsed;
             ScanError.IsOpen = true;
         };
         App.Playback.Notice += message =>
@@ -464,7 +467,20 @@ public sealed partial class MainWindow : Window
         else App.Core.StartScanner();
     }
 
-    private void Retry_Click(object sender, RoutedEventArgs e) => App.Core.StartScanner();
+    private async void Retry_Click(object sender, RoutedEventArgs e)
+    {
+        if (App.Core.ScanStatus.SettingsPage is not { } settings)
+        {
+            App.Core.StartScanner();
+            return;
+        }
+        try
+        {
+            if (await Windows.System.Launcher.LaunchUriAsync(new Uri(settings))) return;
+        }
+        catch (Exception error) { Log.Warning(error, "Cannot open scanner settings"); }
+        ScanError.Message = "无法打开设置，请手动打开 Windows 设置，检查蓝牙与应用权限。";
+    }
 
     private DateTimeOffset? _resumeAt;
     private void SnoozeScan_Click(object sender, RoutedEventArgs e)
