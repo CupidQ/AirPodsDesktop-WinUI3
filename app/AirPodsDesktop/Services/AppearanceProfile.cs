@@ -1,74 +1,65 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace AirPodsDesktop.Services;
 
-internal sealed record AppearanceProfile(
-    string Name,
-    int Material,
-    int Navigation,
-    int PaneSize,
-    int Motion,
-    int StartPage,
-    int WindowSize,
-    bool DefaultPin,
-    int BarDensity,
-    bool HideTracks,
-    bool HideScan,
-    int StripDetail,
-    int MiniSize,
-    int DeviceDensity,
-    bool NoArt,
-    bool NoSignal,
-    bool LargeNumbers,
-    bool InvertEars,
-    bool VerticalTiles,
-    bool NoImbalance)
+// Keep the original flat JSON layout. Only explicitly listed visual properties can
+// be captured or applied. Missing fields in old layouts leave current choices alone.
+internal sealed record AppearanceProfile(string Name)
 {
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement> Values { get; init; } = [];
+
     public override string ToString() => Name;
-    public static AppearanceProfile Capture(string name, DesktopPreferences p) =>
-        new(name, p.Material, p.Navigation, p.PaneSize, p.Motion, p.StartPage, p.WindowSize, p.DefaultPin, p.BarDensity, p.HideTracks, p.HideScan, p.StripDetail, p.MiniSize, p.DeviceDensity, p.NoArt, p.NoSignal, p.LargeNumbers, p.InvertEars, p.VerticalTiles, p.NoImbalance);
 
-    public DesktopPreferences Apply(DesktopPreferences current, bool useDevice = true, bool useBar = true, bool useLaunch = true, bool useWindow = true) => current with
+    public static AppearanceProfile Capture(string name, DesktopPreferences p)
     {
-        Material = useWindow ? Material : current.Material,
-        Navigation = useWindow ? Navigation : current.Navigation,
-        PaneSize = useWindow ? PaneSize : current.PaneSize,
-        Motion = useWindow ? Motion : current.Motion,
-        StartPage = useLaunch ? StartPage : current.StartPage,
-        WindowSize = useLaunch ? WindowSize : current.WindowSize,
-        DefaultPin = useLaunch ? DefaultPin : current.DefaultPin,
-        BarDensity = useBar ? BarDensity : current.BarDensity,
-        HideTracks = useBar ? HideTracks : current.HideTracks,
-        HideScan = useBar ? HideScan : current.HideScan,
-        StripDetail = useBar ? StripDetail : current.StripDetail,
-        MiniSize = useBar ? MiniSize : current.MiniSize,
-        DeviceDensity = useDevice ? DeviceDensity : current.DeviceDensity,
-        NoArt = useDevice ? NoArt : current.NoArt,
-        NoSignal = useDevice ? NoSignal : current.NoSignal,
-        LargeNumbers = useDevice ? LargeNumbers : current.LargeNumbers,
-        InvertEars = useDevice ? InvertEars : current.InvertEars,
-        VerticalTiles = useDevice ? VerticalTiles : current.VerticalTiles,
-        NoImbalance = useDevice ? NoImbalance : current.NoImbalance,
-    };
-
-    public IEnumerable<string> Differences(DesktopPreferences p)
-    {
-        if (Material != p.Material) yield return "窗口背景";
-        if (Navigation != p.Navigation) yield return "导航位置";
-        if (PaneSize != p.PaneSize) yield return "侧栏宽度";
-        if (Motion != p.Motion) yield return "切页动画";
-        if (StartPage != p.StartPage) yield return "启动页";
-        if (WindowSize != p.WindowSize) yield return "窗口大小";
-        if (DefaultPin != p.DefaultPin) yield return "启动置顶";
-        if (BarDensity != p.BarDensity) yield return "播放栏间距";
-        if (HideTracks != p.HideTracks) yield return "隐藏切歌";
-        if (HideScan != p.HideScan) yield return "隐藏扫描";
-        if (StripDetail != p.StripDetail) yield return "底栏摘要";
-        if (MiniSize != p.MiniSize) yield return "迷你宽度";
-        if (DeviceDensity != p.DeviceDensity) yield return "设备页间距";
-        if (NoArt != p.NoArt) yield return "隐藏插图";
-        if (NoSignal != p.NoSignal) yield return "隐藏信号";
-        if (LargeNumbers != p.LargeNumbers) yield return "大号数字";
-        if (InvertEars != p.InvertEars) yield return "交换左右";
-        if (VerticalTiles != p.VerticalTiles) yield return "纵向排列";
-        if (NoImbalance != p.NoImbalance) yield return "隐藏差距";
+        var profile = new AppearanceProfile(name);
+        foreach (var option in StyleOption.All.Where(o => !o.Private))
+        {
+            int value = option.Read(p);
+            profile.Values.Add(option.Key, option.Choices == null
+                ? JsonSerializer.SerializeToElement(value != 0)
+                : JsonSerializer.SerializeToElement(value));
+        }
+        return profile;
     }
+
+    private int? Read(StyleOption option)
+    {
+        if (option.Private || !Values.TryGetValue(option.Key, out var value)) return null;
+        if (option.Choices is not { } choices)
+            return value.ValueKind is JsonValueKind.True or JsonValueKind.False ? (value.GetBoolean() ? 1 : 0) : null;
+        return value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int index)
+            && index >= 0 && index < choices.Length ? index : null;
+    }
+
+    public AppearanceProfile Validated()
+    {
+        var result = new AppearanceProfile(Name.Trim());
+        foreach (var option in StyleOption.All)
+            if (Read(option) != null) result.Values.Add(option.Key, Values[option.Key]);
+        return result;
+    }
+
+    public DesktopPreferences Apply(DesktopPreferences current, bool useDevice = true, bool useBar = true,
+        bool useLaunch = true, bool useWindow = true)
+    {
+        foreach (var option in StyleOption.All)
+        {
+            bool include = option.Section switch
+            {
+                "设备面板" => useDevice,
+                "播放栏" or "迷你视图" => useBar,
+                "启动" => useLaunch,
+                "窗口" or "动画" => useWindow,
+                _ => false
+            };
+            if (include && Read(option) is { } value && option.Read(current) != value) current = option.Change(current, value);
+        }
+        return current;
+    }
+
+    public IEnumerable<string> Differences(DesktopPreferences p) =>
+        StyleOption.All.Where(option => Read(option) is { } value && option.Read(p) != value).Select(o => o.Title);
 }

@@ -864,8 +864,8 @@ try
             DisabledModules = ["future", null!, "future", " journal "], PinnedTools = null!
         }).Validated();
         Equal("Study", clean.Profiles.Single().Name);
-        Equal(0, clean.Profiles.Single().WindowSize);
-        Equal(true, clean.Profiles.Single().NoArt);
+        Equal(0, clean.Profiles.Single().Apply(new()).WindowSize);
+        Equal(true, clean.Profiles.Single().Apply(new()).NoArt);
         Equal("future,journal", string.Join(",", clean.DisabledModules));
         Equal(0, clean.PinnedTools.Length);
     });
@@ -1038,6 +1038,22 @@ try
         Equal(true, changed == (original with { StaticSignal = false, SystemTitle = false, MiniView = 0 }));
         var partial = StyleOption.Restore(original, new(), StyleOption.All.Where(f => f.Section == "动画"));
         Equal(true, partial == (original with { StaticSignal = false }));
+    });
+    Check("New layouts capture motion, chrome, mini and meter settings, never privacy or device controls", () =>
+    {
+        var p = new DesktopPreferences
+        {
+            SystemTitle = true, NativeMeter = true, MotionSpeed = 2, ConcealTracks = true, MiniView = 3,
+            StaticBattery = true, NoCovers = true, LowThreshold = 10, StartHidden = true
+        };
+        var profile = AppearanceProfile.Capture("look", p);
+        var result = profile.Apply(new());
+        Equal(true, result.SystemTitle && result.NativeMeter && result.StaticBattery);
+        Equal(2, result.MotionSpeed);
+        Equal(3, result.MiniView);
+        Equal(false, result.NoCovers || result.ConcealTracks || result.StartHidden);
+        Equal(20, result.LowThreshold);
+        Equal(StyleOption.All.Count(o => !o.Private), profile.Values.Count);
     });
     Check("FFI layouts", () =>
     {

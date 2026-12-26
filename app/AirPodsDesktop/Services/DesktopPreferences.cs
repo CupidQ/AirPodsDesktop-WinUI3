@@ -91,7 +91,7 @@ internal sealed record DesktopPreferences
     {
         Profiles = (Profiles ?? []).Where(x => x != null && ValidName(x.Name, 36))
             .DistinctBy(x => x.Name.Trim(), StringComparer.OrdinalIgnoreCase).Take(24)
-            .Select(x => AppearanceProfile.Capture(x.Name.Trim(), x.Apply(new()).ValidateChoices())).ToArray(),
+            .Select(x => x.Validated()).Where(x => x.Values.Count > 0).ToArray(),
         PinnedTools = CleanList(PinnedTools, 256, 2048),
         DisabledModules = CleanList(DisabledModules, 128, 4096)
     };
