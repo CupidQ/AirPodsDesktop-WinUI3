@@ -388,6 +388,16 @@ namespace AirPodsDesktop.Views
     {
         internal async Task ProbeAlerts()
         {
+            OpenDeviceFile();
+            await Task.Delay(240);
+            if (!DeviceSettings.IsExpanded || _selected != 3 || !CheckDeviceFile.IsEnabled)
+                throw new InvalidOperationException("Recovery shortcut did not reveal review action");
+            var current = App.Core.GetSettings();
+            var preview = Native.PreviewSettings();
+            CoreSettings.Check(Native.apd_decide_settings(preview.Token, 0));
+            if (current != App.Core.GetSettings()) throw new InvalidOperationException("Cancelled device review applied");
+            DeviceSettings.IsExpanded = false;
+            ShowDeviceFile(App.Core.SettingsIssue);
             SelectArea(1);
             foreach (var index in new[] { 1, 3, 2, 0 })
             {
