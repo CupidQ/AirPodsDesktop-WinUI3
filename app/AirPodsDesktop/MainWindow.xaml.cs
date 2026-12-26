@@ -19,6 +19,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        foreach (var tool in Studio.Catalog.Items) _destinations.TryAdd(tool.Key, "Studio");
         if (Microsoft.UI.Composition.SystemBackdrops.MicaController.IsSupported())
             SystemBackdrop = new Microsoft.UI.Xaml.Media.MicaBackdrop();
         else
@@ -337,6 +338,11 @@ public sealed partial class MainWindow : Window
             k.Contains(args.QueryText.Trim(), StringComparison.OrdinalIgnoreCase));
         if (match == null) return;
         sender.Text = "";
+        if (_destinations[match] == "Studio")
+        {
+            StudioPage.Requested = match;
+            if (ContentFrame.Content is StudioPage page) page.OpenRequested();
+        }
         SelectPage(_destinations[match]);
     }
 

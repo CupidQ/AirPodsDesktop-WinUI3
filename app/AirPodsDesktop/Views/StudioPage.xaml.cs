@@ -6,6 +6,7 @@ namespace AirPodsDesktop.Views;
 
 public sealed partial class StudioPage : Page
 {
+    internal static string? Requested;
     private int _revision;
 
     public StudioPage()
@@ -16,6 +17,7 @@ public sealed partial class StudioPage : Page
             Section.ItemsSource = new[] { "所有类别" }.Concat(Catalog.Items.Select(i => i.Group).Distinct()).ToArray();
             Section.SelectedIndex = 0;
             Populate();
+            OpenRequested();
         };
         Unloaded += (_, _) => _revision++;
     }
@@ -68,5 +70,16 @@ public sealed partial class StudioPage : Page
     private void Section_Changed(object sender, SelectionChangedEventArgs args)
     {
         if (IsLoaded) Populate();
+    }
+
+    internal void OpenRequested()
+    {
+        if (Requested is not { } key) return;
+        Requested = null;
+        Section.SelectedIndex = 0;
+        Keyword.Text = "";
+        Library.SelectedItem = Catalog.Items.FirstOrDefault(t => t.Key == key);
+        if (Library.SelectedItem != null) Library.ScrollIntoView(Library.SelectedItem);
+        Scroller.ChangeView(null, 0, null, true);
     }
 }
