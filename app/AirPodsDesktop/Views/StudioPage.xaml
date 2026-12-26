@@ -75,7 +75,7 @@
                     <StackPanel x:Name="Chart" Visibility="Collapsed" Spacing="6">
                         <Grid x:Name="Graph" Tapped="Graph_Tapped" Height="100" CornerRadius="10" Background="{ThemeResource SurfaceBrush}">
                             <Border x:Name="Crosshair" Background="{ThemeResource BrandBrush}" Width="1" Opacity="0.65" HorizontalAlignment="Left" />
-                            <Polyline x:Name="Series" StrokeThickness="2" StrokeLineJoin="Round" Stroke="{ThemeResource BrandBrush}" />
+                            <Canvas x:Name="PlotLayer" IsHitTestVisible="False" />
                         </Grid>
                         <ComboBox x:Name="PlotType" Header="图表指标" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="PlotType_Changed">
                             <ComboBoxItem Content="随工具切换"/><ComboBoxItem Content="信号强度"/>

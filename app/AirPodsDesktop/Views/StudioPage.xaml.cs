@@ -202,49 +202,6 @@ public sealed partial class StudioPage : Page
         }
     }
 
-    private Reading[] _chartRows = [];
-
-    private void DrawChart(Reading[] rows)
-    {
-        if (rows.Length < 2 || !App.History.Recording) { Chart.Visibility = Visibility.Collapsed; return; }
-        var time = Stay.IsChecked == true && _chartRows.Length != 0 ?
-            _chartRows[Math.Clamp((int)CursorPoint.Value, 0, _chartRows.Length - 1)].At : (DateTimeOffset?)null;
-        _chartRows = rows;
-        CursorPoint.Maximum = rows.Length - 1;
-        CursorPoint.Value = time.HasValue ? PlotRange.Nearest(rows, time.Value) : rows.Length - 1;
-        ShowPoint();
-        Chart.Visibility = Visibility.Visible;
-        var width = Math.Max(1, (Graph.ActualWidth > 0 ? Graph.ActualWidth : Heading.ActualWidth) - 16);
-        var group = PlotType.SelectedIndex switch
-        {
-            1 => "信号分析", 2 => "续航分析", 3 => "佩戴节奏", 4 => "充电检查", _ => (Library.SelectedItem as Tool)?.Group
-        };
-        var gap = PlotType.SelectedIndex == 5;
-        var power = gap || group == "续航分析";
-        var wear = !gap && group == "佩戴节奏";
-        var charge = !gap && group == "充电检查";
-        var values = rows.Select(r => (double)(gap ? (r.Known ? r.Gap : -1) : charge ? r.Charge : wear ? r.Wear : power ? r.Weak : r.Signal)).ToArray();
-        var valid = values.Where(v => !power || v >= 0).ToArray();
-        if (valid.Length < 2)
-        {
-            Series.Points = new Microsoft.UI.Xaml.Media.PointCollection();
-            Legend.Text = "已知电量不足，请选择其他指标。";
-            return;
-        }
-        var low = wear || charge ? 0 : valid.Min();
-        var high = wear || charge ? 3 : valid.Max();
-        var points = new Microsoft.UI.Xaml.Media.PointCollection();
-        int stride = Math.Max(1, values.Length / 400);
-        for (int i = 0; i < values.Length; i += stride)
-        {
-            if (power && values[i] < 0) continue;
-            var y = high == low ? 50 : 90 - 80 * (values[i] - low) / (high - low);
-            points.Add(new Windows.Foundation.Point(8 + width * i / (values.Length - 1), y));
-        }
-        Series.Points = points;
-        Legend.Text = gap ? $"左右差距 {low:0}–{high:0} 个百分点" : charge ? "充电状态 · 从低到高：未充 / 左 / 右 / 双耳" : wear ? "佩戴状态 · 从低到高：未佩戴 / 左 / 右 / 双耳" : power ? $"双耳较低电量 {low:0}–{high:0}% · 缺失点沿用原始时间位置，连线仅供参考" : $"信号   {low:0} 至 {high:0} dBm    ·    每秒采样，横轴按采样顺序";
-    }
-
     private bool _compact;
     private bool _showList;
     private void Desk_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -302,56 +259,5 @@ public sealed partial class StudioPage : Page
         var seconds = box.SelectedIndex switch { 0 => 2, 2 => 30, _ => 5 };
         _refresh.Interval = TimeSpan.FromSeconds(seconds);
         Live.OnContent = $"每 {seconds} 秒更新";
-    }
-
-    private void Cursor_Changed(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs args) => ShowPoint();
-    private void ShowPoint()
-    {
-        if (_chartRows.Length == 0) return;
-        var row = _chartRows[Math.Clamp((int)CursorPoint.Value, 0, _chartRows.Length - 1)];
-        Crosshair.Margin = new Thickness(8 + Math.Max(0, Graph.ActualWidth - 16) * CursorPoint.Value / Math.Max(1, CursorPoint.Maximum), 0, 0, 0);
-        PointLabel.Text = $"{row.At:HH:mm:ss}  ·  {row.Signal} dBm  ·  {row.Side}\n左 {row.Device.Left.Display}    右 {row.Device.Right.Display}    盒 {row.Device.Case.Display}";
-    }
-
-    private void Graph_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
-    {
-        var fraction = Math.Clamp((e.GetPosition(Graph).X - 8) / Math.Max(1, Graph.ActualWidth - 16), 0, 1);
-        CursorPoint.Value = Math.Round(CursorPoint.Maximum * fraction);
-    }
-
-    private void PlotType_Changed(object sender, SelectionChangedEventArgs args)
-    {
-        if (IsLoaded && _chartRows.Length > 1) DrawChart(_chartRows);
-    }
-
-    private void CopyPoint_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
-            data.SetText(PointLabel.Text);
-            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
-            Hint.Text = "已复制当前采样";
-        }
-        catch { Hint.Text = "无法访问剪贴板"; }
-    }
-
-    private void Weak_Click(object sender, RoutedEventArgs e)
-    {
-        if (_chartRows.Length > 0) CursorPoint.Value = Array.IndexOf(_chartRows, _chartRows.MinBy(x => x.Signal));
-    }
-
-    private void NextEdge_Click(object sender, RoutedEventArgs e)
-    {
-        for (int i = (int)CursorPoint.Value + 1; i < _chartRows.Length; i++)
-        {
-            var a = _chartRows[i-1].Device;
-            var b = _chartRows[i].Device;
-            if (a.Left == b.Left && a.Right == b.Right && a.Case == b.Case) continue;
-            CursorPoint.Value = i;
-            return;
-        }
-        CursorPoint.Value = 0;
-        Hint.Text = "没有后续变化，已返回起点。";
     }
 }
