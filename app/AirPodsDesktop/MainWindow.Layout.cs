@@ -101,8 +101,25 @@ public sealed partial class MainWindow
     private void NextScreen_Click(object sender, RoutedEventArgs e)
     {
         if (NextDisplay() is not { } display) return;
+        if (AppWindow.Presenter is not OverlappedPresenter presenter) return;
         var area = WorkArea(display);
-        var next = CurrentBounds.Arrange(area, "Center", RootGrid.XamlRoot.RasterizationScale);
-        Place(next);
+        var scale = RootGrid.XamlRoot.RasterizationScale;
+        bool maximized = presenter.State == OverlappedPresenterState.Maximized;
+        if (maximized) presenter.Restore();
+        var before = CurrentBounds;
+        if (!_restoreBounds.HasValue)
+        {
+            _previousLayout = (before, maximized);
+            UndoLayout.IsEnabled = true;
+        }
+        var target = before.Arrange(area, "Center", scale);
+        if (_restoreBounds.HasValue) target = target.Dock(area, _dockCorner, scale);
+        Place(target);
+        if (_restoreBounds.HasValue)
+        {
+            _lastDocked = _dockCorner == null ? null : CurrentBounds;
+            ScheduleMiniResize();
+        }
+        if (maximized) presenter.Maximize();
     }
 }
