@@ -118,7 +118,7 @@ public sealed partial class MainWindow
         bool Valid() => _mediaClock.IsEnabled && request == _panelVersion && App.Media.CanShow(privacy, _panelRevealed);
         try
         {
-            var info = await App.Playback.DescribeAsync();
+            var info = await App.Playback.DescribeAsync(_panelRevealed);
             if (!Valid()) return;
             var (position, duration) = await App.Playback.ProgressAsync();
             if (!Valid()) return;

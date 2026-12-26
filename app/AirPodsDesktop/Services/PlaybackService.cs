@@ -132,13 +132,17 @@ internal sealed partial class PlaybackService
         _ears.Reset();
     }
 
-    public async Task<(string Title, string Artist)> DescribeAsync()
+    public async Task<(string Title, string Artist)> DescribeAsync(bool reveal = false)
     {
+        int privacy = App.Media.Version;
+        if (!App.Media.CanShow(privacy, reveal)) return ("", "");
         try
         {
             var session = await CurrentAsync();
             if (session == null) return ("暂无播放内容", "请先打开播放器");
+            if (!App.Media.CanShow(privacy, reveal)) return ("", "");
             var info = await session.TryGetMediaPropertiesAsync();
+            if (!App.Media.CanShow(privacy, reveal)) return ("", "");
             return (string.IsNullOrWhiteSpace(info?.Title) ? "未提供标题" : info.Title, info?.Artist ?? "");
         }
         catch { return ("无法获取媒体信息", "请检查播放器"); }
