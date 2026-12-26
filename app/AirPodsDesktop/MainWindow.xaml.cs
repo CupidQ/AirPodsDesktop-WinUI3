@@ -29,6 +29,8 @@ public sealed partial class MainWindow : Window
             WindowLabel.Opacity = args.WindowActivationState == WindowActivationState.Deactivated ? .65 : 1;
         };
         ApplyAppearance();
+        MiniHeading.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) =>
+            ToolTipService.SetToolTip(MiniHeading, MiniHeading.Text));
         App.OptionsChanged += ApplyAppearance;
         AppWindow.Changed += (_, args) =>
         {

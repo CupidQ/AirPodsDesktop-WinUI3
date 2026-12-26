@@ -305,6 +305,9 @@ public sealed partial class MainWindow
 
     private void MiniPanel_SizeChanged(object sender, SizeChangedEventArgs e)
     {
+        MiniHeading.Visibility = Show(e.NewSize.Width >= 300);
+        MiniPin.Visibility = Show(e.NewSize.Width >= 252);
+        MiniHeader.ColumnSpacing = e.NewSize.Width < 342 ? 4 : 8;
         if (_miniCells == null || _miniMode != 0) return;
         foreach (var tile in _miniCells) tile.FitCompact(e.NewSize.Width, e.NewSize.Height);
     }
