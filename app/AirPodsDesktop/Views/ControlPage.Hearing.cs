@@ -66,4 +66,14 @@ public sealed partial class ControlPage
         }
         ToolTipService.SetToolTip(ModeVisual, "听音模式示意图，不读取真实声音");
     }
+
+    private async void Pair_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (!await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:bluetooth")))
+                DriverText.Text = "请从 Windows 设置打开蓝牙与设备。";
+        }
+        catch { DriverText.Text = "请从 Windows 设置打开蓝牙与设备。"; }
+    }
 }

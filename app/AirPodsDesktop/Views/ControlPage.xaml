@@ -22,6 +22,7 @@
                     <TextBlock x:Name="ConnectionText" Text="正在检测控制设备…" TextWrapping="Wrap" />
                     <TextBlock x:Name="DriverText" Text="此功能需要另行安装 MagicAAP 驱动；安装包提供控制客户端。"
                                TextWrapping="Wrap" Opacity="0.7" />
+                    <HyperlinkButton Content="前往 Windows 蓝牙配对" Click="Pair_Click" Padding="0"/>
                     <HyperlinkButton Content="查看 MagicAAP 驱动说明" Click="DriverHelp_Click" Padding="0" />
                 </StackPanel>
             </Border>
