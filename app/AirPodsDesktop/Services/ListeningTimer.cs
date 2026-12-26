@@ -3,6 +3,7 @@ namespace AirPodsDesktop.Services;
 internal sealed class ListeningTimer
 {
     private long _last;
+    public bool Quiet { get; set; }
     public bool PauseMedia { get; set; }
     public bool Waiting { get; private set; }
     public bool WearOnly { get; set; }

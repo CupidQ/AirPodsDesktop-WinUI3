@@ -11,6 +11,7 @@ public sealed partial class FocusPage : Page
     public FocusPage()
     {
         InitializeComponent();
+        Quiet.IsChecked = Timer.Quiet;
         PauseMedia.IsChecked = Timer.PauseMedia;
         WearOnly.IsChecked = Timer.WearOnly;
         Loaded += (_, _) => { Timer.Changed += Update; Update(); };
@@ -22,6 +23,7 @@ public sealed partial class FocusPage : Page
         if (!Studio.Catalog.Enabled("focus")) return;
         Timer.WearOnly = WearOnly.IsChecked == true;
         Timer.PauseMedia = PauseMedia.IsChecked == true;
+        Timer.Quiet = Quiet.IsChecked == true;
         Timer.Start(Work, Environment.TickCount64, Cycles.Value >= 1 ? (int)Cycles.Value : 1, Rest.Value >= 0 ? (int)Rest.Value : 5);
     }
 

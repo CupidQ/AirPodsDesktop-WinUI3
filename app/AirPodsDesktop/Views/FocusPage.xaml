@@ -31,6 +31,7 @@
                 <NumberBox x:Name="Rest" Header="轮间休息（分钟，0 为连续专注）" Minimum="0" Maximum="60" Value="5" SpinButtonPlacementMode="Inline"/>
                 <CheckBox x:Name="WearOnly" Content="仅在佩戴耳机时累计专注时间"/>
                 <CheckBox x:Name="PauseMedia" Content="每轮专注结束时暂停系统当前播放器"/>
+                <CheckBox x:Name="Quiet" Content="只显示倒计时，不发送专注通知"/>
             <!-- plan -->
             </StackPanel>
             <!-- sections -->
