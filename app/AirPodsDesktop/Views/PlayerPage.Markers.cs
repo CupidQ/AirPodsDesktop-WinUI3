@@ -97,4 +97,11 @@ public sealed partial class PlayerPage
         if (point != null) await GoToAsync(point.At);
         else Message.Text = "前面没有标记";
     }
+
+    private async void Later_Click(object sender, RoutedEventArgs e)
+    {
+        var point = _marks.Where(x=>x.At > _moment+TimeSpan.FromSeconds(1)).MinBy(x=>x.At);
+        if (point != null) await GoToAsync(point.At);
+        else Message.Text = "后面没有标记";
+    }
 }

@@ -42,6 +42,7 @@
                     <Button Content="移除选中书签" Click="RemoveMark_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="恢复最近删除" Click="UndoRemove_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="跳到上个标记" Click="Earlier_Click" HorizontalAlignment="Stretch"/>
+                    <Button Content="跳到下个标记" Click="Later_Click" HorizontalAlignment="Stretch"/>
                     <!-- actions -->
                 </StackPanel>
             </Expander>
