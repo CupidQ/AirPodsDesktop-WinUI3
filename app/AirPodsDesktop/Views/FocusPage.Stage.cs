@@ -28,6 +28,12 @@ public sealed partial class FocusPage
 
     private (int Total, int Completed, int Active) _rounds;
 
+    private void Ring_ActualThemeChanged(FrameworkElement sender, object args)
+    {
+        _rounds = default;
+        if (IsLoaded) RenderRounds();
+    }
+
     private void RenderRounds()
     {
         int count = Timer.Active ? Timer.Rounds : ReadPlan(out var p) ? p.Rounds : 0;
@@ -50,7 +56,24 @@ public sealed partial class FocusPage
             };
             Grid.SetColumn(segment, i);
             RoundsTrack.Children.Add(segment);
+            if (i == current) MotionFx.Fade(segment, .2f);
         }
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(RoundsTrack, $"已完成 {done} 轮，共 {count} 轮");
+    }
+
+    private (int Round, bool Active, bool Resting, bool Paused, bool Waiting)? _lastPhase;
+
+    private void Transition()
+    {
+        var next = (Timer.Round, Timer.Active, Timer.Resting, Timer.Paused, Timer.Waiting);
+        if (next == _lastPhase) return;
+        if (_lastPhase is { } last)
+        {
+            MotionFx.Arrive(Phase, y: 6);
+            if (last.Active != next.Active || last.Resting != next.Resting || last.Round != next.Round)
+                MotionFx.Pop(Dial, 1.035f);
+            if (!Timer.Active && FinishPanel.IsOpen) FinishPanel.Hide();
+        }
+        _lastPhase = next;
     }
 }
