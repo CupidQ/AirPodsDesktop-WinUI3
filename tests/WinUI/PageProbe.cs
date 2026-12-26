@@ -41,11 +41,15 @@ namespace AirPodsDesktop
                     if (request.Level.HasValue || request.Mute.HasValue)
                         Interlocked.Increment(ref writes);
                     return new(new(new("mock", .35f, false), "测试输出", 2, 101), null);
-                });
+                }, role => new([
+                    new(new(new("mock", .66f, false, "s1"), "测试输出"), "音乐", true, false, 0),
+                    new(new(new("mock", .25f, false, "s2"), "测试输出"), "音乐", false, false, 0)
+                ], null));
                 var volume = new Views.VolumePanel(output);
                 var flyout = new Flyout { Content = volume };
                 flyout.ShowAt(VolumeButton);
                 await volume.ProbePreview();
+                await volume.ProbeMixer();
                 flyout.Hide();
                 if (writes != 0) throw new InvalidOperationException("Preview submitted a volume change");
                 Note("APD_UI volume_preview");
@@ -175,6 +179,25 @@ namespace AirPodsDesktop.Views
 {
     public sealed partial class VolumePanel
     {
+        internal async Task ProbeMixer()
+        {
+            Role.SelectedIndex = 2;
+            for (int i = 0; i < 50 && (_busy || Applications.Items.Count == 0); i++) await Task.Delay(40);
+            if (Applications.Items.Count != 2 || _device != null)
+                throw new InvalidOperationException("Unexpected mixer selection");
+            Applications.SelectedIndex = 1;
+            if (_device?.Stamp.Session != "s2" || Preview.Value != 25)
+                throw new InvalidOperationException("Wrong audio session selected");
+            ActiveOnly.IsChecked = true;
+            FilterSessions_Click(this, new RoutedEventArgs());
+            if (_device != null || Applications.Items.Count != 1)
+                throw new InvalidOperationException("Mixer retained a hidden session");
+            Role.SelectedIndex = 0;
+            for (int i = 0; i < 50 && _busy; i++) await Task.Delay(40);
+            if (_device?.Stamp.Level != 35 || _device.Stamp.Session != null)
+                throw new InvalidOperationException("Master volume not restored");
+        }
+
         internal async Task ProbePreview()
         {
             for (int i = 0; i < 40 && (!IsLoaded || _device == null || _busy); i++) await Task.Delay(50);
