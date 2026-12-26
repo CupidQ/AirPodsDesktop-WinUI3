@@ -16,6 +16,10 @@
                     <Grid x:Name="Jacket" Width="194" Height="194" HorizontalAlignment="Center">
                         <Border CornerRadius="18" Background="{ThemeResource SoftStrokeBrush}" Margin="6,12,6,-5"/>
                         <Grid x:Name="Sleeve" CornerRadius="16" Background="{ThemeResource SurfaceBrush}">
+                        <Ellipse Margin="14" Fill="{ThemeResource HeroBrush}"/>
+                        <Ellipse Margin="24" Stroke="{ThemeResource SoftStrokeBrush}" StrokeThickness="1.5"/>
+                        <Ellipse Margin="32" Stroke="{ThemeResource SoftStrokeBrush}"/>
+                        <Ellipse Margin="40" Stroke="{ThemeResource SoftStrokeBrush}"/>
                         <FontIcon Glyph="&#xE8D6;" FontSize="64" Foreground="{ThemeResource BrandBrush}"/>
                         <Image x:Name="Cover" Stretch="UniformToFill" AutomationProperties.Name="播放器提供的封面" />
                         </Grid>
