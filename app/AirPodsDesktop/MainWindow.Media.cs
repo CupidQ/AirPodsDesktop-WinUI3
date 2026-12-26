@@ -60,4 +60,14 @@ public sealed partial class MainWindow
             _ = RefreshMiniAsync();
         }
     }
+
+    private void SetPanelTransport(MediaFrame? frame)
+    {
+        bool playing = frame?.Playing == true;
+        string label = frame == null ? "播放或暂停" : playing ? "暂停" : "播放";
+        PanelToggleIcon.Glyph = playing ? "\uE769" : "\uE768";
+        ToolTipService.SetToolTip(PanelToggle, label);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PanelToggle, label);
+        PanelSkip.Visibility = Show(frame == null || frame.Time.Seekable);
+    }
 }

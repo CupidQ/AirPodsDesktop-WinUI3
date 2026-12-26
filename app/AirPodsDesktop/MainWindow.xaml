@@ -315,12 +315,21 @@
                             Click="RevealPanel_Click"/>
                     <ProgressBar x:Name="PlaybackProgress" AutomationProperties.Name="播放进度" Foreground="{ThemeResource BrandBrush}" />
                     <TextBlock x:Name="TimeCode" HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular" Style="{StaticResource SecondaryTextStyle}" />
-                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-                        <Button Tag="Previous" Content="上一首" Click="Transport_Click" />
-                        <Button Tag="Toggle" Content="播放/暂停" Click="Transport_Click" />
-                        <Button Tag="Next" Content="下一首" Click="Transport_Click" />
+                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Button x:Name="PanelPrevious" Tag="Previous" Click="Transport_Click" Style="{StaticResource SubtleButtonStyle}"
+                                Padding="0" Width="42" Height="42" CornerRadius="21" AutomationProperties.Name="上一首" ToolTipService.ToolTip="上一首">
+                            <FontIcon Glyph="&#xE892;" FontSize="17"/>
+                        </Button>
+                        <Button x:Name="PanelToggle" Tag="Toggle" Click="Transport_Click" Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="0" Width="46" Height="46" CornerRadius="23" AutomationProperties.Name="播放或暂停">
+                            <FontIcon x:Name="PanelToggleIcon" Glyph="&#xE768;" FontSize="18"/>
+                        </Button>
+                        <Button x:Name="PanelNext" Tag="Next" Click="Transport_Click" Style="{StaticResource SubtleButtonStyle}"
+                                Padding="0" Width="42" Height="42" CornerRadius="21" AutomationProperties.Name="下一首" ToolTipService.ToolTip="下一首">
+                            <FontIcon Glyph="&#xE893;" FontSize="17"/>
+                        </Button>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                    <StackPanel x:Name="PanelSkip" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
                         <Button Tag="Rewind" Content="后退 15 秒" Click="Transport_Click"/>
                         <Button Tag="Forward" Content="前进 15 秒" Click="Transport_Click"/>
                     </StackPanel>
