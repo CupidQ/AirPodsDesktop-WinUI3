@@ -8,6 +8,9 @@
             <TextBlock x:Name="Collection" Style="{StaticResource SecondaryTextStyle}"/>
             <TextBlock x:Name="Total" FontSize="20" FontWeight="SemiBold"/>
             <InfoBar x:Name="Feedback" />
+            <ComboBox x:Name="StateFilter" SelectedIndex="0" HorizontalAlignment="Stretch" SelectionChanged="Filter_Changed" AutomationProperties.Name="组件状态">
+                <ComboBoxItem Content="全部组件" /><ComboBoxItem Content="已启用" /><ComboBoxItem Content="已关闭" /><ComboBoxItem Content="使用采样" />
+            </ComboBox>
             <TextBox x:Name="Find" PlaceholderText="查找组件" AutomationProperties.Name="查找组件" TextChanged="Find_Changed" />
             <StackPanel x:Name="Cards" Spacing="10"/>
         </StackPanel>

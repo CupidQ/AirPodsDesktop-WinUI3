@@ -19,6 +19,8 @@ public sealed partial class ComponentsPage : Page
         Cards.Children.Clear();
         var modules = Catalog.Modules.AsEnumerable();
         modules = modules.Where(m => (m.Name + m.Detail).Contains(Find.Text.Trim(), StringComparison.OrdinalIgnoreCase));
+        modules = modules.Where(m => StateFilter.SelectedIndex switch { 1 => m.Enabled, 2 => !m.Enabled, 3 => m.Samples, _ => true });
+        if (!modules.Any()) Cards.Children.Add(new TextBlock { Text = "没有符合条件的组件" });
         foreach (var m in modules)
         {
             var body = new StackPanel { Spacing = 6 };
@@ -56,4 +58,6 @@ public sealed partial class ComponentsPage : Page
     }
 
     private void Find_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) Render(); }
+
+    private void Filter_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) Render(); }
 }
