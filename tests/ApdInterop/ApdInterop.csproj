@@ -24,5 +24,6 @@
     <Compile Include="../../app/AirPodsDesktop/Services/AppearanceProfile.cs" Link="AppearanceProfile.cs" />
     <Compile Include="../../app/AirPodsDesktop/Studio/TrendSeries.cs" Link="TrendSeries.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/QuickCommand.cs" Link="QuickCommand.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/AnalysisWindow.cs" Link="AnalysisWindow.cs" />
   </ItemGroup>
 </Project>

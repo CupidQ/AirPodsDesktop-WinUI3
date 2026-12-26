@@ -294,6 +294,14 @@ try
         h.Sample(t.AddSeconds(9));
         Equal(1, h.Signal.Count);
     });
+    Check("Analysis selects the latest device and exact time window, even with timer jitter", () =>
+    {
+        var r = new Reading(DateTimeOffset.UnixEpoch, new(1, "X", default, default, default, -60), 3);
+        Reading[] trace = [r with { At = r.At.AddSeconds(-300) }, r with { At = r.At.AddSeconds(-299.5) },
+            r with { Segment = 2 }, r with { At = r.At.AddSeconds(1) }, r];
+        Equal(2, AnalysisWindow.Recent(trace, 300).Length);
+        Equal(0, AnalysisWindow.Recent([], 300).Length);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

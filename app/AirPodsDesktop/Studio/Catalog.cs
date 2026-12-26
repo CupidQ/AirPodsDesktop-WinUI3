@@ -5,13 +5,7 @@ namespace AirPodsDesktop.Studio;
 internal static partial class Catalog
 {
     internal static int WindowSeconds { get; set; } = 300;
-    internal static Reading[] Window()
-    {
-        var all = App.History.Samples;
-        var last = all.LastOrDefault();
-        if (last.Device == null) return [];
-        return all.Where(r => r.Segment == last.Segment && r.At >= last.At.AddSeconds(1 - WindowSeconds)).ToArray();
-    }
+    internal static Reading[] Window() => AnalysisWindow.Recent(App.History.Samples, WindowSeconds);
 
     private static Task<string> Measure(Func<Reading[], string> metric)
     {
