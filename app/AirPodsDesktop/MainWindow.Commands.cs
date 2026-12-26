@@ -166,4 +166,14 @@ public sealed partial class MainWindow
             if (ContentFrame.Content is BatteryPage page) page.SelectArea(area);
         });
     }
+
+    internal void ShowCellTrend(Studio.MetricKind channel)
+    {
+        if (!Studio.Catalog.Enabled("trend")) return;
+        SelectPage("History");
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (ContentFrame.Content is HistoryPage page) page.OpenBatteryTrend(channel);
+        });
+    }
 }

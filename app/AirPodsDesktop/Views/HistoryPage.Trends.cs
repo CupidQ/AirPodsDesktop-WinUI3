@@ -146,4 +146,18 @@ public sealed partial class HistoryPage
         Comparison.Text = "";
         Inspect();
     }
+
+    internal void OpenBatteryTrend(MetricKind kind)
+    {
+        if (!Catalog.Enabled("trend") || kind is not (MetricKind.Left or MetricKind.Right or MetricKind.Case)) return;
+        Metric.SelectedIndex = (int)kind;
+        TrendCard.IsExpanded = true;
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            if (!IsLoaded) return;
+            ReadTrend();
+            TrendCard.StartBringIntoView();
+            Metric.Focus(FocusState.Keyboard);
+        });
+    }
 }
