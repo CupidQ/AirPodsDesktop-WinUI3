@@ -238,4 +238,6 @@ public sealed partial class DevicePage : Page
         App.Core.SetSettings(App.Core.GetSettings() with { RssiMin = -80, BoundDeviceAddress = 0 });
         if (!App.Core.IsScannerRunning) App.Core.StartScanner();
     }
+
+    private void Control_Click(object sender, RoutedEventArgs e) => (App.MainWindow as MainWindow)?.SelectPage("Control");
 }
