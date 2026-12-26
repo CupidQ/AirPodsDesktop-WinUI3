@@ -13,6 +13,7 @@ public sealed unsafe class CoreBridge : IDisposable
 
     private Native.ApdEventCallback? _callback;
     private bool _startPending;
+    private int _filterRevision;
     private bool _started;
     private Microsoft.UI.Dispatching.DispatcherQueue? _dispatcher;
 
@@ -105,6 +106,7 @@ public sealed unsafe class CoreBridge : IDisposable
     public void SetSettings(AppSettings s)
     {
         var previous = GetSettings();
+        if (previous.BoundDeviceAddress != s.BoundDeviceAddress) _filterRevision++;
         if (previous.AutoStart != s.AutoStart) StartupService.SetEnabled(s.AutoStart);
         unsafe
         {
@@ -164,9 +166,12 @@ public sealed unsafe class CoreBridge : IDisposable
         // Marshals onto the UI thread via the app's dispatcher if available.
         var info = state == null ? null : Convert(state);
         var evt = (Native.ApdEvent)eventId;
+        var filterRevision = System.Threading.Volatile.Read(ref _filterRevision);
 
         void Raise()
         {
+            if (filterRevision != _filterRevision && evt is not (Native.ApdEvent.ScannerStarted
+                or Native.ApdEvent.ScannerStopped)) return;
             if (!IsScannerRunning && evt is Native.ApdEvent.StateUpdated or Native.ApdEvent.LidToggled
                 or Native.ApdEvent.BothInEar or Native.ApdEvent.LowBattery) return;
             switch (evt)
