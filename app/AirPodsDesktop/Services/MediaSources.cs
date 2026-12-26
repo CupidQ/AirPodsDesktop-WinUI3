@@ -40,4 +40,19 @@ internal sealed class MediaSources<T> where T : class
         }
         return value.Number == 1 ? name : $"{name}  ·  {value.Number}";
     }
+
+    internal static string Readable(string? displayName, string? id)
+    {
+        var name = displayName?.Trim();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            name = id?.Trim() ?? "";
+            name = name[(Math.Max(name.LastIndexOf('\\'), name.LastIndexOf('/')) + 1)..];
+            if (name.Contains('!')) name = name.Split('!')[0].Split('_')[0];
+            if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) name = name[..^4];
+        }
+        name = name.Replace('\r', ' ').Replace('\n', ' ').Trim();
+        if (name.Length == 0) return "媒体应用";
+        return name.Length <= 96 ? name : name[..(char.IsHighSurrogate(name[95]) ? 95 : 96)] + "…";
+    }
 }

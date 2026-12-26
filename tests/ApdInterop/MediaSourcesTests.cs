@@ -46,5 +46,13 @@ internal static class MediaSourcesTests
             Equal("Music  ·  2", list.Label(second, "Music"));
             Equal("Music", list.Label(third, "Music"));
         });
+        check("Names omit executable paths and package suffixes", () =>
+        {
+            Equal("应用", MediaSources<object>.Readable(" 应用 ", "anything"));
+            Equal("Player", MediaSources<object>.Readable(null, @"C:\Users\test\Player.exe"));
+            Equal("Contoso.Radio", MediaSources<object>.Readable("", "Contoso.Radio_123!Radio"));
+            Equal("媒体应用", MediaSources<object>.Readable(null, ""));
+            Equal(false, MediaSources<object>.Readable(new string('X', 95) + "🎧", null).Contains("�"));
+        });
     }
 }
