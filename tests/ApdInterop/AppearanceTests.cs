@@ -21,5 +21,17 @@ internal static class AppearanceTests
             t.Preview("system", "dark", 220);
             Equal(null, t.Finish("system", 222, false));
         });
+        check("Later preview and changes elsewhere supersede the trial", () =>
+        {
+            var t = new ThemeTrial();
+            Equal(false, t.Preview("dark", "unknown", 0));
+            t.Preview("light", "dark", 0);
+            t.Preview("light", "system", 19000);
+            Equal(19, t.Remaining(20000));
+            Equal(null, t.Finish("dark", 20000, true));
+            t.Preview("light", "system", 10);
+            t.Preview("light", "light", 11);
+            Equal(false, t.Active);
+        });
     }
 }
