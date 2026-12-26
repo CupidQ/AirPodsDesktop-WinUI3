@@ -74,6 +74,13 @@ public sealed partial class DevicePage
             var radio = await adapter.GetRadioAsync();
             return radio == null ? "无法读取蓝牙，请在设置中确认。" : $"蓝牙状态  ·  {radio.State}";
         }
+        if (step == 1)
+        {
+            var paired = await DeviceInformation.FindAllAsync(BluetoothDevice.GetDeviceSelectorFromPairingState(true));
+            var headsets = paired.Where(d => Headset(d.Name)).Select(d => d.Name).ToArray();
+            return headsets.Length == 0 ? "未找到名称匹配的已配对耳机，改名后请手动核对。" :
+                "已配对（按名称判断）\n" + string.Join("\n", headsets);
+        }
         return "请根据提示手动核对本步骤。";
     }
 
@@ -86,4 +93,7 @@ public sealed partial class DevicePage
         }
         catch { SetupDetail.Text = "系统暂时无法打开设置，请手动进入。"; }
     }
+
+    private static bool Headset(string name) =>
+        name.Contains("AirPods", StringComparison.OrdinalIgnoreCase) || name.Contains("Beats", StringComparison.OrdinalIgnoreCase);
 }
