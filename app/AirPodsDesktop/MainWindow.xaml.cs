@@ -67,7 +67,11 @@ public sealed partial class MainWindow : Window
         _detect = App.Core.GetSettings().AutomaticEarDetection;
         App.Core.LowBattery += OnLowBattery;
         App.Core.Lost += (_, _) => OnStateUpdated(this, null);
-        App.Core.ScanRequested += () => _scanPause.Cancel();
+        App.Core.ScanRequested += () =>
+        {
+            _scanPause.Cancel();
+            UpdateTrayTooltip(null, force: true);
+        };
         App.Core.ScannerFailed += (_, _) =>
         {
             ScanError.Message = App.Core.ScanStatus.Message;
@@ -506,7 +510,15 @@ public sealed partial class MainWindow : Window
 
     private void CheckResume()
     {
-        if (!_scanPause.TakeDue(Environment.TickCount64)) return;
+        if (!_scanPause.Active) return;
+        long now = Environment.TickCount64;
+        if (!_scanPause.TakeDue(now))
+        {
+            var remaining = _scanPause.Remaining(now);
+            string text = $"距恢复扫描 {remaining.Minutes + 60 * remaining.Hours:D2}:{remaining.Seconds:D2}";
+            if (StripStatus.Text != text) StripStatus.Text = text;
+            return;
+        }
         App.Core.StartScanner();
     }
 
