@@ -270,7 +270,7 @@ public sealed partial class StudioPage : Page
         CursorPoint.Value = rows.Length - 1;
         ShowPoint();
         Chart.Visibility = Visibility.Visible;
-        var width = Math.Max(100, Heading.ActualWidth - 16);
+        var width = Math.Max(1, (Graph.ActualWidth > 0 ? Graph.ActualWidth : Heading.ActualWidth) - 16);
         var group = (Library.SelectedItem as Tool)?.Group;
         var power = group == "续航分析";
         var wear = group == "佩戴节奏";
@@ -355,5 +355,11 @@ public sealed partial class StudioPage : Page
         if (_chartRows.Length == 0) return;
         var row = _chartRows[Math.Clamp((int)CursorPoint.Value, 0, _chartRows.Length - 1)];
         PointLabel.Text = $"{row.At:HH:mm:ss}  ·  {row.Signal} dBm  ·  {row.Side}\n左 {row.Device.Left.Display}    右 {row.Device.Right.Display}    盒 {row.Device.Case.Display}";
+    }
+
+    private void Graph_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
+    {
+        var fraction = Math.Clamp((e.GetPosition(Graph).X - 8) / Math.Max(1, Graph.ActualWidth - 16), 0, 1);
+        CursorPoint.Value = Math.Round(CursorPoint.Maximum * fraction);
     }
 }
