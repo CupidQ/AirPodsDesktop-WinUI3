@@ -29,7 +29,7 @@ public sealed partial class StylePage
             ("system", "跟随系统", "\uE770"), ("light", "浅色", "\uE706"), ("dark", "深色", "\uE708")
         })
         {
-            var label = new TextBlock { Text = title, HorizontalAlignment = HorizontalAlignment.Center };
+            var label = new TextBlock { Text = title, TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Center };
             var mark = new Border { Height = 3, Width = 24, CornerRadius = new CornerRadius(2),
                 Style = (Style)Application.Current.Resources["ThemeMarkStyle"] };
             var button = new Button
@@ -83,6 +83,8 @@ public sealed partial class StylePage
         }
         _trialTimer.Start();
         TrialTick();
+        MotionFx.Arrive(ThemeActions, y: -6);
+        if (sender is Button button) MotionFx.Pop(button, 1.035f);
     }
 
     private void TrialTick()
@@ -115,7 +117,8 @@ public sealed partial class StylePage
         }
         if (IsLoaded && returnFocus)
         {
-            var choice = _themes.FirstOrDefault(option => (string)option.Button.Tag == App.Core.GetTheme());
+            var selected = App.Core.GetTheme();
+            var choice = _themes.FirstOrDefault(option => (string)option.Button.Tag == selected);
             choice.Button?.Focus(FocusState.Programmatic);
         }
         if (IsLoaded) UpdateThemeChoices();
