@@ -82,8 +82,12 @@ public sealed partial class PlayerPage
 
     private void PreviewClock()
     {
-        var selected = _timeline.AtPercent(Position.Value);
-        Clock.Text = "预览  " + Stamp(selected);
+        var proposed = _timeline.AtPercent(Position.Value);
+        var selected = _timeline.Seekable
+            ? TimeSpan.FromTicks(Math.Clamp(proposed.Ticks, _timeline.Minimum.Ticks, _timeline.Maximum.Ticks)) : proposed;
+        Seek.Content = selected == proposed ? "跳到此处" : "跳到边界";
+        Clock.Text = (selected == proposed ? "预览  " : "可跳到  ") + Stamp(selected);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Seek, "跳到 " + Stamp(selected));
         DrawDuration(selected);
     }
 
