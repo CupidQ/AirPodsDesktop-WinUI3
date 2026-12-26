@@ -94,10 +94,16 @@ public sealed partial class HistoryPage
         if (IsLoaded) Inspect();
     }
 
+    private readonly Line _needle = new() { Y1 = 6, Y2 = 134, StrokeThickness = 1.5, Opacity = .65 };
     private void Inspect()
     {
         if (_points.Length == 0) { Readout.Text = ""; return; }
         var p = _points[Math.Clamp((int)TrendCursor.Value, 0, _points.Length - 1)];
+        _needle.Stroke = (Brush)Application.Current.Resources["TextFillColorPrimaryBrush"];
+        var end = _rows[^1].At;
+        var x = 10 + Math.Max(1, TrendPlot.ActualWidth - 20) * (1 - (end - p.At).TotalSeconds / WindowSeconds);
+        _needle.X1 = _needle.X2 = x;
+        if (!TrendPlot.Children.Contains(_needle)) TrendPlot.Children.Add(_needle);
         Readout.Text = $"{p.At:HH:mm:ss}   ·   平均 {p.Mean:0.#}{Domain.Unit}  ·  {p.Count} 点  ·  {p.Low} 至 {p.High}{Domain.Unit}";
     }
 }
