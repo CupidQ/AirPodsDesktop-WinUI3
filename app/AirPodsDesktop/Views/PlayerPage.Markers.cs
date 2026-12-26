@@ -16,6 +16,7 @@ public sealed partial class PlayerPage
         FilterMarks.Text = "";
         _origin = null;
         NoteStatus.Text = "";
+        _addedMark = null;
         _book.Reset();
         _moment = _length = TimeSpan.Zero;
         ShowMarks();
@@ -50,6 +51,7 @@ public sealed partial class PlayerPage
         if (_book.Add(at, Note.Text) is not { } mark) { Message.Text = "已达书签容量或备注长度上限"; return; }
         Note.Text = "";
         Message.Text = "已标记 " + Stamp(mark.At);
+        _addedMark = mark.Id;
         MotionFx.Pop(QuickMark);
         ShowMarks(mark);
         if (MarkList.SelectedItem == null) Message.Text = NoteStatus.Text;

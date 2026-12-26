@@ -25,13 +25,14 @@ public sealed partial class PlayerPage
 
     private void Ticks_SizeChanged(object sender, SizeChangedEventArgs args) => DrawTicks();
 
+    private long? _addedMark;
     private void DrawTicks()
     {
         if (TrackTicks == null) return;
         CloseChapterMenu();
         var show = !_private && MarkList.Items.Count > 0 && _length > TimeSpan.Zero && Markers.Visibility == Visibility.Visible;
         TrackTicks.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        if (!show) { TrackTicks.Children.Clear(); return; }
+        if (!show) { _addedMark = null; TrackTicks.Children.Clear(); return; }
         var groups = ChapterLayout.Arrange(MarkList.Items.OfType<Mark>(), _length, TrackTicks.ActualWidth);
         while (TrackTicks.Children.Count > groups.Count) TrackTicks.Children.RemoveAt(TrackTicks.Children.Count - 1);
         for (int i = 0; i < groups.Count; i++)
@@ -52,6 +53,11 @@ public sealed partial class PlayerPage
             Canvas.SetLeft(button, group.Left);
             if (button.Tag is ChapterGroup previous && previous.Items.SequenceEqual(group.Items)) continue;
             button.Tag = group;
+            if (_addedMark is { } newest && group.Items.Any(m => m.Id == newest))
+            {
+                _addedMark = null;
+                MotionFx.Pop(button, 1.07f);
+            }
             var first = group.Items[0];
             bool multiple = group.Items.Count > 1;
             button.Content = multiple ? group.Items.Count.ToString() : new FontIcon { Glyph = "\uE840", FontSize = 13 };
