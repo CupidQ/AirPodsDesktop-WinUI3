@@ -72,7 +72,7 @@ public sealed partial class PlayerPage : Page
         PlayButton.IsEnabled = playing ? controls?.IsPauseEnabled == true : controls?.IsPlayEnabled == true;
         Prev.IsEnabled = controls?.IsPreviousEnabled == true;
         Next.IsEnabled = controls?.IsNextEnabled == true;
-        SyncSeeking(controls?.IsPlaybackPositionEnabled == true);
+        SyncSeeking(_timeline.Seekable && controls?.IsPlaybackPositionEnabled == true);
         Rate.IsEnabled = controls?.IsPlaybackRateEnabled == true;
         Rate.Header = $"播放速度 · 当前 {info?.PlaybackRate ?? 1:0.##}×";
         Shuffle.Content = info?.IsShuffleActive == true ? "关闭随机播放" : "开启随机播放";
@@ -197,72 +197,6 @@ public sealed partial class PlayerPage : Page
 
     private async void Prev_Click(object sender, RoutedEventArgs e) => await Command(async s => await s.TrySkipPreviousAsync());
     private async void Next_Click(object sender, RoutedEventArgs e) => await Command(async s => await s.TrySkipNextAsync());
-
-    private static string Stamp(TimeSpan value) => MediaTime.Format(value);
-    private void Tick()
-    {
-        try
-        {
-            var timeline = Current?.GetTimelineProperties();
-            if (timeline == null || timeline.EndTime <= timeline.StartTime)
-            {
-                _length = _moment = TimeSpan.Zero;
-                SyncSeeking(false);
-                _seeking = false;
-                Chapter.Visibility = ChapterProgress.Visibility = TrackTicks.Visibility = Visibility.Collapsed;
-                Clock.Text = "暂无进度";
-                DrawDuration(TimeSpan.Zero);
-                Remaining.Text = "";
-                Position.Value = 0;
-                return;
-            }
-            var elapsed = timeline.Position - timeline.StartTime;
-            var length = timeline.EndTime - timeline.StartTime;
-            var info = Current?.GetPlaybackInfo();
-            if (info?.PlaybackStatus == Status.Playing && timeline.LastUpdatedTime != default)
-                elapsed += (DateTimeOffset.UtcNow - timeline.LastUpdatedTime) * (info.PlaybackRate ?? 1);
-            elapsed = TimeSpan.FromTicks(Math.Clamp(elapsed.Ticks, 0, length.Ticks));
-            _moment = elapsed;
-            bool resized = _length != length;
-            _length = length;
-            SyncSeeking(!_busy && info?.Controls.IsPlaybackPositionEnabled == true);
-            if (resized) DrawTicks();
-            RefreshChapter();
-            Clock.Text = Stamp(elapsed);
-            DrawDuration(elapsed);
-            Remaining.Text = $"按当前速度还需 {Stamp((length - elapsed) / Math.Max(0.1, info?.PlaybackRate ?? 1))}";
-            if (_seeking) { PreviewClock(); return; }
-            _autoPosition = true;
-            Position.Value = 100 * elapsed.TotalSeconds / length.TotalSeconds;
-            _autoPosition = false;
-        }
-        catch { Clock.Text = "会话不可用"; SyncSeeking(false); TimeMode.Visibility = Visibility.Collapsed; }
-    }
-
-    private bool _autoPosition;
-    private bool _seeking
-    {
-        get => SeekPanel.Visibility == Visibility.Visible;
-        set
-        {
-            if (value == _seeking) return;
-            SeekPanel.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
-            if (value) MotionFx.Arrive(SeekPanel, y: -5);
-        }
-    }
-    private async void Seek_Click(object sender, RoutedEventArgs e)
-    {
-        await Command(async s =>
-        {
-            var line = s.GetTimelineProperties();
-            if (line.MaxSeekTime <= line.MinSeekTime) return false;
-            var time = line.StartTime + (line.EndTime - line.StartTime) * (Position.Value / 100);
-            return await s.TryChangePlaybackPositionAsync(Math.Clamp(time.Ticks, line.MinSeekTime.Ticks, line.MaxSeekTime.Ticks));
-        });
-        _seeking = false;
-    }
-
-    private void ResetSeek_Click(object sender, RoutedEventArgs e) { _seeking = false; Tick(); }
 
     private async void Rate_Changed(object sender, SelectionChangedEventArgs e)
     {

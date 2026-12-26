@@ -40,28 +40,6 @@ public sealed partial class PlayerPage
         else _clock.Stop();
     }
 
-    private bool _remainingTime;
-    private void DrawDuration(TimeSpan elapsed)
-    {
-        bool hasDuration = _length > TimeSpan.Zero;
-        TimeMode.Visibility = hasDuration ? Visibility.Visible : Visibility.Collapsed;
-        DurationText.Text = hasDuration ? _remainingTime ? "−" + Stamp(_length - elapsed) : Stamp(_length) : "";
-    }
-
-    private void TimeMode_Click(object sender, RoutedEventArgs args)
-    {
-        _remainingTime = !_remainingTime;
-        if (_seeking) PreviewClock(); else DrawDuration(_moment);
-        MotionFx.Fade(DurationText);
-    }
-
-    private void PreviewClock()
-    {
-        var selected = _length * (Position.Value / 100);
-        Clock.Text = "预览  " + Stamp(selected);
-        DrawDuration(selected);
-    }
-
     private void SyncSeeking(bool canSeek)
     {
         bool hasTimeline = _length > TimeSpan.Zero;
