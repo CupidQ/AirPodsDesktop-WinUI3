@@ -139,6 +139,14 @@ namespace AirPodsDesktop
                         !page.IsLoaded || page.ActualWidth < 100 || page.ActualHeight < 100)
                         throw new InvalidOperationException("Failed to load " + tag);
                     if (page is Views.HistoryPage history) await history.ProbeTrend(fake);
+                    if (page is Views.PlayerPage player)
+                    {
+                        player.CheckNoSource();
+                        await RenderPreview("empty-player");
+                        await player.CheckStage();
+                        await RenderPreview("player");
+                        Note("APD_UI player_layout");
+                    }
                     if (page is Views.BatteryPage battery) await battery.ProbeAlerts();
                     if (page is Views.BatteryPage) await RenderPreview("preferences");
                     if (page is Views.StudioPage tools) tools.ProbeLibrary();
@@ -697,6 +705,40 @@ namespace AirPodsDesktop.Views
         {
             if (Caption.Text != level || (Bolt.Visibility == Visibility.Visible) != charge)
                 throw new InvalidOperationException("Unexpected cell value");
+        }
+    }
+}
+
+namespace AirPodsDesktop.Views
+{
+    public sealed partial class PlayerPage
+    {
+        internal void CheckNoSource()
+        {
+            if (ActiveSource.Visibility != Visibility.Collapsed || NoSource.Visibility != Visibility.Visible ||
+                Sources.IsEnabled || SourceTools.Visibility != Visibility.Collapsed || _clock.IsEnabled)
+                throw new InvalidOperationException("Empty player has active controls");
+        }
+
+        internal async Task CheckStage()
+        {
+            // Only static sample text. No live media provider, metadata, audio or OS commands.
+            PresentSource(true);
+            _clock.Stop();
+            Sources.PlaceholderText = "本地音乐";
+            Artist.Text = "示例艺人  ·  暮色";
+            PlaybackState.Text = "正在播放";
+            TrackName.Text = "日落之后";
+            PlayGlyph.Glyph = "\uE769";
+            Position.IsEnabled = PlayButton.IsEnabled = true;
+            _length = TimeSpan.FromMinutes(4);
+            _moment = TimeSpan.FromSeconds(96);
+            _autoPosition = true;
+            Position.Value = 40;
+            _autoPosition = false;
+            Clock.Text = Stamp(_moment);
+            DrawDuration(_moment);
+            await Task.Delay(420);
         }
     }
 }
