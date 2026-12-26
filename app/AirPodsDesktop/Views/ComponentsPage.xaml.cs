@@ -24,36 +24,8 @@ public sealed partial class ComponentsPage : Page
         modules = modules.Where(m => (m.Name + m.Detail + m.Category).Contains(Find.Text.Trim(), StringComparison.OrdinalIgnoreCase));
         modules = modules.Where(m => StateFilter.SelectedIndex switch { 1 => m.Enabled, 2 => !m.Enabled && !m.Suspended, 3 => m.Samples, 4 => m.Suspended, _ => true });
         if (!modules.Any()) Cards.Children.Add(new TextBlock { Text = "没有符合条件的组件" });
-        foreach (var m in modules)
-        {
-            var body = new StackPanel { Spacing = 6 };
-            var toggle = new ToggleSwitch { Header = m.Name, IsOn = !App.Options.DisabledModules.Contains(m.Id), OnContent = "已启用", OffContent = "已关闭" };
-            toggle.Toggled += (_, _) =>
-            {
-                var off = App.Options.DisabledModules.ToHashSet();
-                if (toggle.IsOn) off.Remove(m.Id);
-                else off.Add(m.Id);
-                Apply(off);
-            };
-            body.Children.Add(toggle);
-            if (m.Missing.Length > 0)
-                body.Children.Add(new TextBlock { Text = "需先启用 " + string.Join("、", m.Missing.Select(id =>
-                    Catalog.Modules.First(parent => parent.Id == id).Name)), TextWrapping = TextWrapping.Wrap });
-            body.Children.Add(new TextBlock { Text = m.Detail, Style = (Style)Application.Current.Resources["SecondaryTextStyle"] });
-            if (m.Samples) body.Children.Add(new TextBlock { Text = "使用共享采样", FontSize = 12 });
-            var pins = m.Pins;
-            if (pins > 0) body.Children.Add(new TextBlock { Text = $"{pins} 项收藏" + (m.Enabled ? "" : "已暂时隐藏") });
-            if (m.Enabled && m.Tools != null)
-            {
-                var open = new HyperlinkButton { Content = "浏览工具" };
-                open.Click += (_, _) =>
-                {
-                    (App.MainWindow as MainWindow)?.OpenTool(new(Group: m.Name));
-                };
-                body.Children.Add(open);
-            }
-            Cards.Children.Add(new Border { Child = body, Style = (Style)Application.Current.Resources["BatteryTileStyle"] });
-        }
+        foreach (var group in modules.GroupBy(m => m.Category))
+            Cards.Children.Add(CreateSection(group.Key, group.ToArray()));
     }
 
     private string[]? _previous;

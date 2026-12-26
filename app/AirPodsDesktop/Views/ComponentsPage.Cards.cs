@@ -1,0 +1,78 @@
+using AirPodsDesktop.Studio;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+namespace AirPodsDesktop.Views;
+
+public sealed partial class ComponentsPage
+{
+    private readonly HashSet<string> _expanded = [];
+
+    private Expander CreateSection(string name, Module[] entries)
+    {
+        var section = new Expander
+        {
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            Header = $"{name}     {entries.Count(m => m.Enabled)} / {entries.Length}",
+        };
+        var list = new StackPanel { Spacing = 14 };
+        section.Content = list;
+        void Show()
+        {
+            if (list.Children.Count > 0) return;
+            foreach (var item in entries) list.Children.Add(CreateRow(item));
+        }
+        section.Expanding += (_, _) => { _expanded.Add(name); Show(); };
+        section.Collapsed += (_, _) => { _expanded.Remove(name); list.Children.Clear(); };
+        if (_expanded.Contains(name) || Find.Text.Length > 0 || StateFilter.SelectedIndex > 0)
+        {
+            Show();
+            section.IsExpanded = true;
+        }
+        return section;
+    }
+
+    private FrameworkElement CreateRow(Module m)
+    {
+        var body = new StackPanel { Spacing = 5 };
+        var toggle = new ToggleSwitch
+        {
+            IsOn = !App.Options.DisabledModules.Contains(m.Id),
+            OnContent = m.Suspended ? "已暂停" : "开启",
+            OffContent = "关闭"
+        };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, m.Name);
+        toggle.Toggled += (_, _) =>
+        {
+            var off = App.Options.DisabledModules.ToHashSet();
+            if (toggle.IsOn) off.Remove(m.Id);
+            else off.Add(m.Id);
+            Apply(off);
+        };
+        var line = new Grid { ColumnSpacing = 6 };
+        line.ColumnDefinitions.Add(new());
+        line.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
+        var title = new TextBlock
+        {
+            Text = m.Name, TextWrapping = TextWrapping.Wrap,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center
+        };
+        line.Children.Add(title);
+        Grid.SetColumn(toggle, 1);
+        line.Children.Add(toggle);
+        body.Children.Add(line);
+        body.Children.Add(new TextBlock { Text = m.Detail, Style = (Style)Application.Current.Resources["SecondaryTextStyle"] });
+        if (m.Samples) body.Children.Add(new TextBlock { Text = "使用共享采样", FontSize = 12 });
+        if (m.Pins > 0) body.Children.Add(new TextBlock { Text = $"{m.Pins} 项收藏" + (m.Enabled ? "" : "已暂时隐藏") });
+        foreach (var id in m.Missing)
+            body.Children.Add(new TextBlock { Text = "需先启用 " + Catalog.Modules.First(item => item.Id == id).Name });
+        if (m.Enabled && m.Tools != null)
+        {
+            var open = new HyperlinkButton { Content = "浏览工具" };
+            open.Click += (_, _) => (App.MainWindow as MainWindow)?.OpenTool(new(Group: m.Name));
+            body.Children.Add(open);
+        }
+        return body;
+    }
+}
