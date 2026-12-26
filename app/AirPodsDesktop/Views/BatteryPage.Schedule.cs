@@ -19,10 +19,23 @@ public sealed partial class BatteryPage
         ScheduleEditor.Visibility = App.Options.QuietNight ? Visibility.Visible : Visibility.Collapsed;
         CustomDays.Visibility = QuietPattern.SelectedIndex == 3 ? Visibility.Visible : Visibility.Collapsed;
         QuietDescription.Text = QuietHours.Description(App.Options);
+        RefreshQuietStatus();
+    }
+
+    private (QuietHours.Reason Reason, int Minutes, bool Enabled)? _lastQuiet;
+
+    internal void RefreshQuietStatus()
+    {
         if (App.MainWindow is not MainWindow window) return;
-        QuietState.Text = !Studio.Catalog.Enabled("notices") ? "通知组件已关闭" : window.QuietReason() switch
+        int minutes = (int)Math.Ceiling(App.Quiet.Remaining(Environment.TickCount64).TotalMinutes);
+        var reason = window.QuietReason();
+        bool enabled = Studio.Catalog.Enabled("notices");
+        if (_lastQuiet == (reason, minutes, enabled)) return;
+        _lastQuiet = (reason, minutes, enabled);
+        StopMute.Visibility = minutes > 0 ? Visibility.Visible : Visibility.Collapsed;
+        QuietState.Text = !enabled ? "通知组件已关闭" : reason switch
         {
-            QuietHours.Reason.Manual => $"临时免打扰还剩 {Math.Ceiling(App.Quiet.Remaining(Environment.TickCount64).TotalMinutes)} 分钟",
+            QuietHours.Reason.Manual => $"临时免打扰还剩 {minutes} 分钟",
             QuietHours.Reason.Scheduled => "位于定时免打扰时段",
             QuietHours.Reason.Focusing => "专注中，暂停常规提醒",
             _ => "当前允许通知"
@@ -67,4 +80,7 @@ public sealed partial class BatteryPage
             CustomDays.Children.Add(day);
         }
     }
+
+    private void StopMute_Click(object sender, RoutedEventArgs e) =>
+        (App.MainWindow as MainWindow)?.MuteFor(0);
 }
