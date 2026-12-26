@@ -11,10 +11,12 @@ public sealed partial class PlayerPage
     }
 
     private readonly List<Mark> _marks = [];
+    private Mark? _removed;
     private TimeSpan _moment, _length;
     private void ResetMarks()
     {
         Note.Text = "";
+        _removed = null;
         _marks.Clear();        _marks.Clear();
         _moment = _length = TimeSpan.Zero;
         ShowMarks();
@@ -78,6 +80,14 @@ public sealed partial class PlayerPage
 
     private void RemoveMark_Click(object sender, RoutedEventArgs e)
     {
-        if (MarkList.SelectedItem is Mark m) { _marks.Remove(m); ShowMarks(); }
+        if (MarkList.SelectedItem is Mark m) { _removed = m; _marks.Remove(m); ShowMarks(); }
+    }
+
+    private void UndoRemove_Click(object sender, RoutedEventArgs e)
+    {
+        if (_removed == null || _marks.Count >= 80) return;
+        _marks.Add(_removed);
+        _removed = null;
+        ShowMarks();
     }
 }
