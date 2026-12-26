@@ -43,6 +43,7 @@ public sealed partial class MainWindow : Window
         RootGrid.SizeChanged += (_, e) =>
         {
             UpdateTracks(e.NewSize.Width);
+            BrandPanel.Visibility = e.NewSize.Height < 650 ? Visibility.Collapsed : Visibility.Visible;
             UpdateCaptionInsets();
         };
         Shortcut(Windows.System.VirtualKey.K, () =>
