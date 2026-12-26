@@ -12,8 +12,6 @@ public sealed unsafe partial class CoreBridge : IDisposable
     public static CoreBridge Instance => _instance ??= new CoreBridge();
 
     private Native.ApdEventCallback? _callback;
-    private bool _startPending;
-    private bool _stopPending;
     private int _filterRevision;
     private bool _started;
     private Microsoft.UI.Dispatching.DispatcherQueue? _dispatcher;
@@ -55,7 +53,6 @@ public sealed unsafe partial class CoreBridge : IDisposable
 
     public string CoreVersion { get; private set; } = "";
     internal ScanStatus ScanStatus { get; private set; }
-    public bool IsScannerRunning { get; private set; }
 
     private CoreBridge() { }
 
@@ -74,41 +71,11 @@ public sealed unsafe partial class CoreBridge : IDisposable
         Log.Information("apd-core initialized, version {Version}", CoreVersion);
     }
 
-    public void StartScanner()
-    {
-        if (!_started || _startPending || IsScannerRunning) return;
-        var issue = SettingsIssue;
-        if (issue != 0)
-        {
-            ScanStatus = new(issue);
-            SettingsAvailabilityChanged?.Invoke();
-            return;
-        }
-        ScanRequested?.Invoke();
-        _startPending = true;
-        var rc = Native.apd_start_scanner();
-        if (rc != 0)
-        {
-            _startPending = false;
-            ScanStatus = new(rc);
-            ScannerFailed?.Invoke(this, EventArgs.Empty);
-        }
-        Log.Information("start_scanner → {Rc}", rc);
-    }
-
-    public void StopScanner()
-    {
-        if (_stopPending || (_started && !IsScannerRunning && !_startPending)) return;
-        _stopPending = true;
-        var rc = Native.apd_stop_scanner();
-        Log.Information("stop_scanner → {Rc}", rc);
-    }
-
     public void Tick() => Native.apd_tick();
 
     public DeviceInfo? GetState()
     {
-        if (!IsScannerRunning || _stopPending) return null;
+        if (!IsScannerRunning) return null;
         unsafe
         {
             Native.ApdDeviceState st;
@@ -225,13 +192,15 @@ public sealed unsafe partial class CoreBridge : IDisposable
         // Marshals onto the UI thread via the app's dispatcher if available.
         var info = state == null ? null : Convert(state);
         var evt = (Native.ApdEvent)eventId;
+        var serial = _scan.Serial;
         var filterRevision = System.Threading.Volatile.Read(ref _filterRevision);
 
         void Raise()
         {
+            if (serial != _scan.Serial) return;
             if (filterRevision != _filterRevision && evt is not (Native.ApdEvent.ScannerStarted
                 or Native.ApdEvent.ScannerStopped)) return;
-            if ((!IsScannerRunning || _stopPending) && evt is Native.ApdEvent.StateUpdated or Native.ApdEvent.LidToggled
+            if (!IsScannerRunning && evt is Native.ApdEvent.StateUpdated or Native.ApdEvent.LidToggled
                 or Native.ApdEvent.BothInEar or Native.ApdEvent.LowBattery) return;
             switch (evt)
             {
@@ -251,19 +220,10 @@ public sealed unsafe partial class CoreBridge : IDisposable
                     Disconnected?.Invoke(this, EventArgs.Empty);
                     break;
                 case Native.ApdEvent.ScannerStarted:
-                    _startPending = false;
-                    ScanStatus = default;
-                    IsScannerRunning = true;
-                    ScannerStatusChanged?.Invoke(this, true);
+                    StartedScan(serial);
                     break;
                 case Native.ApdEvent.ScannerStopped:
-                    SelectSource(false);
-                    _stopPending = false;
-                    _startPending = false;
-                    ScanStatus = new(aux);
-                    IsScannerRunning = false;
-                    ScannerStatusChanged?.Invoke(this, false);
-                    if (aux != 0) ScannerFailed?.Invoke(this, EventArgs.Empty);
+                    CompleteScan(serial, aux);
                     break;
                 case Native.ApdEvent.LowBattery:
                     LowBattery?.Invoke(this, info);

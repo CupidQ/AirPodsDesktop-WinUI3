@@ -226,10 +226,12 @@ namespace AirPodsDesktop.Services
     {
         internal void SimulateScan(bool active, int code = 0)
         {
-            IsScannerRunning = active;
-            ScanStatus = new(code);
-            ScannerStatusChanged?.Invoke(this, active);
-            if (code != 0) ScannerFailed?.Invoke(this, EventArgs.Empty);
+            if (active)
+            {
+                _scan.RequestStart();
+                StartedScan(_scan.Serial);
+            }
+            else CompleteScan(_scan.Serial, code);
         }
     }
 }
