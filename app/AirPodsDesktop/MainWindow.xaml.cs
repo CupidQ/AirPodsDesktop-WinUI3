@@ -44,7 +44,7 @@ public sealed partial class MainWindow : Window
         App.Core.ScannerFailed += (_, _) => ScanError.IsOpen = true;
         App.Core.ScannerStatusChanged += (_, started) =>
         {
-            if (started) ScanError.IsOpen = false;
+            if (started) { _resumeAt = null; ScanError.IsOpen = false; }
             UpdateScanButton();
             UpdateTrayTooltip(App.Core.GetState());
             Log.Information("Scanner {State}", started ? "started" : "stopped");
@@ -78,7 +78,7 @@ public sealed partial class MainWindow : Window
         ContentFrame.Navigated += (_, _) => NavView.IsBackEnabled = ContentFrame.CanGoBack;
 
         _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _tickTimer.Tick += (_, _) => App.Core.Tick();
+        _tickTimer.Tick += (_, _) => { App.Core.Tick(); CheckResume(); };
         _tickTimer.Start();
 
         UpdateTrayTooltip(App.Core.GetState());
@@ -155,7 +155,7 @@ public sealed partial class MainWindow : Window
         var label = info?.ModelName ?? (App.Core.IsScannerRunning ? "正在寻找耳机" : "扫描已暂停");
         if (NavStatus.Text != label) NavStatus.Text = label;
         StripName.Text = label;
-        StripStatus.Text = info is null ? "打开充电盒或戴上耳机" :
+        StripStatus.Text = _resumeAt is { } at ? $"将在 {at.ToLocalTime():HH:mm} 恢复扫描" : info is null ? "打开充电盒或戴上耳机" :
             $"左 {info.Left.Display}    右 {info.Right.Display}    盒 {info.Case.Display}";
         if (info is null)
         {
@@ -286,4 +286,20 @@ public sealed partial class MainWindow : Window
     }
 
     private void Retry_Click(object sender, RoutedEventArgs e) => App.Core.StartScanner();
+
+    private DateTimeOffset? _resumeAt;
+    private void SnoozeScan_Click(object sender, RoutedEventArgs e)
+    {
+        _resumeAt = DateTimeOffset.UtcNow.AddMinutes(10);
+        App.Core.StopScanner();
+        UpdateTrayTooltip(null);
+    }
+
+    private void CheckResume()
+    {
+        if (_resumeAt is not { } deadline) return;
+        if (DateTimeOffset.UtcNow < deadline) return;
+        _resumeAt = null;
+        App.Core.StartScanner();
+    }
 }
