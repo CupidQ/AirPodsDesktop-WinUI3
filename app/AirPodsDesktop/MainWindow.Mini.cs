@@ -277,4 +277,12 @@ public sealed partial class MainWindow
         if (_miniCells == null || _miniMode != 0) return;
         foreach (var tile in _miniCells) tile.FitCompact(e.NewSize.Width, e.NewSize.Height);
     }
+
+    private void MiniPinChanged(object sender, RoutedEventArgs args)
+    {
+        var text = MiniPin.IsChecked == true ? "取消窗口置顶" : "将窗口置顶";
+        ToolTipService.SetToolTip(MiniPin, text);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(MiniPin, text);
+        if (_restoreSize.HasValue && !App.Options.StaticMini) MotionFx.Pop(MiniPin, 1.06f);
+    }
 }
