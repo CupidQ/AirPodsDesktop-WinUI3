@@ -95,7 +95,7 @@
                     </Grid>
                     <Expander Header="精确跳转与回听" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="10">
-                    <TextBox x:Name="TimeInput" KeyDown="TimeInput_KeyDown" Header="精确跳转" PlaceholderText="分:秒，例如 12:34" MaxLength="12" />
+                    <TextBox x:Name="TimeInput" KeyDown="TimeInput_KeyDown" Header="精确跳转" PlaceholderText="分:秒 或 时:分:秒" MaxLength="12" />
                     <Button Content="跳至输入时间" Click="TimeInputGo_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="返回跳转前的位置" Click="Origin_Click" HorizontalAlignment="Stretch"/>
                     <NumberBox x:Name="OffsetSeconds" Header="跳转秒数" Minimum="1" Maximum="600" Value="30" SpinButtonPlacementMode="Inline"/>

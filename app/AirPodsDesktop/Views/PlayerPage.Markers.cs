@@ -148,10 +148,13 @@ public sealed partial class PlayerPage
 
     private async void TimeInputGo_Click(object sender, RoutedEventArgs e)
     {
-        var parts = TimeInput.Text.Split(':');
+        var parts = TimeInput.Text.Trim().Replace('：', ':').Split(':');
+        if (parts.Length == 3 && int.TryParse(parts[0], out var hours) && hours is >= 0 and <= 999 &&
+            int.TryParse(parts[1], out var mins) && mins is >= 0 and <= 59)
+            parts = [(hours * 60 + mins).ToString(), parts[2]];
         if (parts.Length != 2 || !int.TryParse(parts[0], out var min) || min is < 0 or > 100000 ||
             !int.TryParse(parts[1], out var sec) || sec is < 0 or > 59)
-        { Message.Text = "请使用 分:秒 格式"; return; }
+        { Message.Text = "请使用 分:秒 或 时:分:秒"; return; }
         var target = TimeSpan.FromSeconds(min * 60 + sec);
         if (target > _length) { Message.Text = "超出当前播放时长"; return; }
         await GoToAsync(target);
