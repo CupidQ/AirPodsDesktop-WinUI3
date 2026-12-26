@@ -15,8 +15,18 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <ComboBox x:Name="Sources" HorizontalAlignment="Stretch" PlaceholderText="暂无播放器" AutomationProperties.Name="选择播放器" SelectionChanged="Source_Changed"/>
+                    <Button Grid.Column="2" Width="38" Height="36" Padding="0" CornerRadius="8" AutomationProperties.Name="选择音源模式" ToolTipService.ToolTip="音源模式">
+                        <FontIcon Glyph="&#xE712;" FontSize="16"/>
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="切到系统当前播放器" Click="UseCurrent_Click"/>
+                                <ToggleMenuFlyoutItem x:Name="FollowSystem" Text="本页跟随系统切换" Click="FollowSystem_Click"/>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
                     <Button x:Name="RefreshSource" Grid.Column="1" Width="38" Height="36" Padding="0" CornerRadius="8" Click="Refresh_Click" ToolTipService.ToolTip="刷新播放器" AutomationProperties.Name="刷新播放器">
                         <FontIcon Glyph="" FontSize="15"/>
                     </Button>
@@ -199,7 +209,6 @@
                         <Button x:Name="Restart" Content="从头播放当前内容" Click="Restart_Click" HorizontalAlignment="Stretch"/>
                         <Button x:Name="StopButton" Content="停止播放" Click="StopButton_Click" HorizontalAlignment="Stretch"/>
                         <TextBlock x:Name="Remaining" Style="{StaticResource SecondaryTextStyle}"/>
-                        <Button Content="选中系统当前会话" Click="UseCurrent_Click"/>
                         <Button Content="复制标题和艺人" Click="CopyMetadata_Click"/>
                         <TextBlock x:Name="Support" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}"/>
                     </StackPanel>

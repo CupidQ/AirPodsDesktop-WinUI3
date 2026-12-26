@@ -43,7 +43,7 @@ public sealed partial class PlayerPage
             foreach (var entry in _descriptions.Keys.ToArray())
                 if (!active.Any(s => ReferenceEquals(s, entry))) _descriptions.Remove(entry);
             var choices = active.Select(DescribeSession).ToArray();
-            var old = _sourceList.Select(Current, manager.GetCurrentSession(), false);
+            var old = _sourceList.Select(Current, manager.GetCurrentSession(), FollowSystem.IsChecked);
             if (SameChoices(choices) && ReferenceEquals(Current, old)) return;
             _updatingSources = true;
             try
@@ -140,5 +140,10 @@ public sealed partial class PlayerPage
         for (var i = 0; i < choices.Length; i++)
             if (!ReferenceEquals(choices[i].Source, previous[i].Source) || choices[i].Name != previous[i].Name) return false;
         return true;
+    }
+
+    private async void FollowSystem_Click(object sender, RoutedEventArgs args)
+    {
+        await RefreshAsync();
     }
 }
