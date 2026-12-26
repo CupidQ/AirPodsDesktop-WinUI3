@@ -1,6 +1,7 @@
 //! Device state management.
 
 pub mod battery;
+pub(crate) mod nearby;
 pub mod sample;
 pub mod manager;
 

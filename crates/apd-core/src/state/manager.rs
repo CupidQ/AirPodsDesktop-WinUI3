@@ -110,6 +110,7 @@ struct AdvSlot {
 }
 
 struct Inner {
+    nearby: Option<Box<super::nearby::Nearby>>,
     sample: Option<Box<Sample>>,
     left: Option<AdvSlot>,
     right: Option<AdvSlot>,
@@ -152,6 +153,7 @@ impl Manager {
     pub fn new() -> Self {
         Manager {
             inner: Arc::new(Mutex::new(Inner {
+                nearby: None,
                 sample: None,
                 left: None,
                 right: None,
@@ -162,6 +164,11 @@ impl Manager {
                 listeners: Arc::default(),
             })),
         }
+    }
+
+    pub fn find_nearby(&self, enabled: bool) {
+        self.inner.lock().nearby =
+            enabled.then(|| Box::new(super::nearby::Nearby::new(Instant::now())));
     }
 
     pub fn sample_broadcasts(&self, enable: bool) {
@@ -215,6 +222,11 @@ impl Manager {
     ) -> Option<UpdateEvent> {
         let (update, listeners) = {
             let mut g = self.inner.lock();
+            if rssi >= g.rssi_min {
+                if let Some(list) = g.nearby.as_mut() {
+                    list.observe(address, &packet, rssi, Instant::now());
+                }
+            }
             if g.bound_address.is_some_and(|bound| address != bound) {
                 g.note(Record::Outside);
                 return None;
