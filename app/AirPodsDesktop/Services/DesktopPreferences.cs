@@ -6,6 +6,7 @@ internal sealed record DesktopPreferences
 {
     public bool CloseToTray { get; init; }
     public bool StartHidden { get; init; }
+    public int LowThreshold { get; init; } = 20;
     public bool SingleEar { get; init; }
     public bool PauseOnly { get; init; }
     public int DelayMs { get; init; } = 650;

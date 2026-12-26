@@ -12,8 +12,8 @@ internal sealed class BatteryAlerts
             Array.Clear(_warned);
             _model = device.Model;
         }
-        var left = Low(0, device.Left.Percent, device.Left.IsCharging, 20);
-        var right = Low(1, device.Right.Percent, device.Right.IsCharging, 20);
+        var left = Low(0, device.Left.Percent, device.Left.IsCharging, options.LowThreshold);
+        var right = Low(1, device.Right.Percent, device.Right.IsCharging, options.LowThreshold);
         if (!left && !right) return null;
         return $"左耳 {device.Left.Display}   右耳 {device.Right.Display}";
     }
@@ -21,7 +21,7 @@ internal sealed class BatteryAlerts
     private bool Low(int index, int value, bool charging, int threshold)
     {
         if (value < 0) return false;
-        var low = !charging && value <= threshold;
+        var low = threshold > 0 && !charging && value <= threshold;
         var notify = low && !_warned[index];
         _warned[index] = low;
         return notify;

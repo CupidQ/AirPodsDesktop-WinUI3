@@ -43,6 +43,7 @@ public sealed partial class BatteryPage : Page
         KeepRunning.IsOn = App.Options.CloseToTray;
         QuietLogin.IsOn = App.Options.StartHidden;
         QuietLogin.IsEnabled = s.AutoStart;
+        LowLevel.SelectedIndex = Math.Clamp(App.Options.LowThreshold / 10, 0, 3);
         SingleEar.IsOn = App.Options.SingleEar;
         EarDetectionSwitch.IsOn = s.AutomaticEarDetection;
         LowLatencySwitch.IsOn = false;
@@ -188,5 +189,11 @@ public sealed partial class BatteryPage : Page
             catch (Exception error) { LoadSettings(); SettingsStatus.Text = error.Message; return; }
         }
         SaveDesktop(App.Options with { CloseToTray = KeepRunning.IsOn, StartHidden = QuietLogin.IsOn });
+    }
+
+    private void Level_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loading && LowLevel.SelectedIndex >= 0)
+            SaveDesktop(App.Options with { LowThreshold = LowLevel.SelectedIndex * 10 });
     }
 }

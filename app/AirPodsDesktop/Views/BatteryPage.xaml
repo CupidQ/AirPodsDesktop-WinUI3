@@ -89,6 +89,15 @@
                     <ToggleSwitch x:Name="QuietLogin" Header="登录自启动时隐藏到托盘" OnContent="仅登录时隐藏" OffContent="显示主窗口" Toggled="Tray_Toggled" />
                 </StackPanel>
             </Border>
+            <Border Style="{StaticResource SurfaceStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="电量与休息提醒" FontSize="18" FontWeight="SemiBold" />
+                    <ComboBox x:Name="LowLevel" Header="低电量通知" HorizontalAlignment="Stretch" SelectionChanged="Level_Changed">
+                        <ComboBoxItem Content="关闭" Tag="0"/><ComboBoxItem Content="10%" Tag="10"/>
+                        <ComboBoxItem Content="20%" Tag="20"/><ComboBoxItem Content="30%" Tag="30"/>
+                    </ComboBox>
+                </StackPanel>
+            </Border>
             <Expander Header="实验性功能" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="8">
                     <ToggleSwitch x:Name="LowLatencySwitch" Header="低延迟音频" IsEnabled="False" />
