@@ -15,6 +15,7 @@ public sealed partial class MainWindow
         MiniFocus.Visibility = _miniMode == 2 ? Visibility.Visible : Visibility.Collapsed;
         MiniMedia.Visibility = _miniMode == 3 ? Visibility.Visible : Visibility.Collapsed;
         MiniTitle.Text = MiniByline.Text = "";
+        MiniPosition.Visibility = Visibility.Collapsed;
         _miniVersion++;
         if (_miniMode == 3) _ = RefreshMiniAsync();
         MiniPanel.Visibility = _miniMode == 1 ? Visibility.Collapsed : Visibility.Visible;
@@ -93,6 +94,10 @@ public sealed partial class MainWindow
         var revision = _miniVersion;
         try
         {
+            var progress = await App.Playback.ProgressAsync();
+            if (revision != _miniVersion) return;
+            MiniPosition.Visibility = progress.Duration > TimeSpan.Zero ? Visibility.Visible : Visibility.Collapsed;
+            MiniPosition.Value = progress.Duration > TimeSpan.Zero ? Math.Clamp(progress.Position / progress.Duration * 100, 0, 100) : 0;
             var media = await App.Playback.DescribeAsync();
             if (revision != _miniVersion) return;
             ChangeReading(MiniTitle, media.Title);

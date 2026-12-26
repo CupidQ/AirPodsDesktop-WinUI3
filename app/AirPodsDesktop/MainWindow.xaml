@@ -141,6 +141,7 @@
             <StackPanel Grid.Row="1" x:Name="MiniMedia" Visibility="Collapsed" VerticalAlignment="Center" Spacing="7">
                 <TextBlock x:Name="MiniTitle" FontWeight="SemiBold" FontSize="18" TextTrimming="CharacterEllipsis"/>
                 <TextBlock x:Name="MiniByline" Style="{StaticResource SecondaryTextStyle}" MaxLines="1" TextTrimming="CharacterEllipsis"/>
+                <ProgressBar x:Name="MiniPosition" Visibility="Collapsed" AutomationProperties.Name="迷你播放进度" Foreground="{ThemeResource BrandBrush}"/>
                 <!-- miniMedia -->
             </StackPanel>
             <!-- miniPanel -->
