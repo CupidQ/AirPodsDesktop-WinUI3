@@ -19,6 +19,8 @@ public sealed unsafe partial class CoreBridge : IDisposable
     private Microsoft.UI.Dispatching.DispatcherQueue? _dispatcher;
 
     public event EventHandler<AppSettings>? SettingsChanged;
+    internal event Action? SettingsAvailabilityChanged;
+    internal int SettingsIssue => Native.apd_settings_issue();
 
     public event EventHandler<DeviceInfo?>? StateUpdated;
     public event EventHandler<bool>? LidToggled;
@@ -123,18 +125,34 @@ public sealed unsafe partial class CoreBridge : IDisposable
                 ShowPopupOnConnect = (byte)(s.ShowPopupOnConnect ? 1 : 0),
             };
             CoreSettings.Commit(previous.AutoStart, s.AutoStart, StartupService.Change, () => Native.apd_set_settings(n));
-            // Native drops any cached snapshot on rebind. Invalidate older queued work
-            // after the atomic update, then read back the new state in case it arrived.
-            if (rebinding)
-            {
-                System.Threading.Interlocked.Increment(ref _filterRevision);
-                Rebinding = true;
-                try { Lost?.Invoke(this, EventArgs.Empty); }
-                finally { Rebinding = false; }
-                if (GetState() is { } device) StateUpdated?.Invoke(this, device);
-            }
         }
-        SettingsChanged?.Invoke(this, s);
+        PublishSettings(s, rebinding);
+    }
+
+    internal void ApplyPreview(SettingsPreview preview)
+    {
+        var previous = GetSettings();
+        CoreSettings.Check(Native.apd_decide_settings(preview.Token, 1));
+        var updated = GetSettings();
+        App.Playback.Reset();
+        App.ApplyTheme(GetTheme());
+        PublishSettings(updated, previous.BoundDeviceAddress != updated.BoundDeviceAddress);
+        SettingsAvailabilityChanged?.Invoke();
+    }
+
+    private void PublishSettings(AppSettings settings, bool rebinding)
+    {
+        // Native drops any cached snapshot on rebind. Invalidate older queued work,
+        // then read back the new state in case a packet already arrived.
+        if (rebinding)
+        {
+            System.Threading.Interlocked.Increment(ref _filterRevision);
+            Rebinding = true;
+            try { Lost?.Invoke(this, EventArgs.Empty); }
+            finally { Rebinding = false; }
+            if (GetState() is { } device) StateUpdated?.Invoke(this, device);
+        }
+        SettingsChanged?.Invoke(this, settings);
     }
 
     public string GetTheme() => Native.Theme();
