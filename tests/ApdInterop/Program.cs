@@ -855,6 +855,20 @@ try
         Equal(3, clean.MiniView);
         Equal(5, clean.StartPage);
     });
+    Check("Nested layout profiles and optional lists tolerate nulls, unknown entries and duplicates", () =>
+    {
+        var p = AppearanceProfile.Capture(" Study ", new() { WindowSize = -20, NoArt = true });
+        var clean = (new DesktopPreferences
+        {
+            Profiles = [null!, p, p with { Name = "study" }, p with { Name = "bad\nname" }],
+            DisabledModules = ["future", null!, "future", " journal "], PinnedTools = null!
+        }).Validated();
+        Equal("Study", clean.Profiles.Single().Name);
+        Equal(0, clean.Profiles.Single().WindowSize);
+        Equal(true, clean.Profiles.Single().NoArt);
+        Equal("future,journal", string.Join(",", clean.DisabledModules));
+        Equal(0, clean.PinnedTools.Length);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

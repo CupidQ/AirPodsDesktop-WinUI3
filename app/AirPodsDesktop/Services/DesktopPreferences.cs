@@ -65,7 +65,7 @@ internal sealed record DesktopPreferences
 
     private static int Index(int value, int max) => value >= 0 && value <= max ? value : 0;
 
-    internal DesktopPreferences Validated() => this with
+    private DesktopPreferences ValidateChoices() => this with
     {
         Material = Index(Material, 3),
         Navigation = Index(Navigation, 3),
@@ -91,6 +91,21 @@ internal sealed record DesktopPreferences
         FocusCycles = FocusCycles is >= 1 and <= 12 ? FocusCycles : 1,
     };
 
+    internal DesktopPreferences Validated() => ValidateChoices() with
+    {
+        Profiles = (Profiles ?? []).Where(x => x != null && ValidName(x.Name, 36))
+            .DistinctBy(x => x.Name.Trim(), StringComparer.OrdinalIgnoreCase).Take(24)
+            .Select(x => AppearanceProfile.Capture(x.Name.Trim(), x.Apply(new()).ValidateChoices())).ToArray(),
+        PinnedTools = CleanList(PinnedTools, 256, 2048),
+        DisabledModules = CleanList(DisabledModules, 128, 4096)
+    };
+
+    private static bool ValidName(string? text, int max) =>
+        !string.IsNullOrWhiteSpace(text) && text.Length <= max && !text.Any(char.IsControl);
+
+    private static string[] CleanList(string[]? source, int max, int count) =>
+        (source ?? []).Where(s => ValidName(s, max)).Select(s => s.Trim()).Distinct().Take(count).ToArray();
+
     public static DesktopPreferences Load()
     {
         try
@@ -98,13 +113,7 @@ internal sealed record DesktopPreferences
             if (File.Exists(FilePath))
             {
                 var p = JsonSerializer.Deserialize<DesktopPreferences>(File.ReadAllText(FilePath)) ?? new();
-                return p.Validated() with
-                {
-                    Profiles = (p.Profiles ?? []).Where(x => x != null && !string.IsNullOrWhiteSpace(x.Name))
-                        .DistinctBy(x => x.Name, StringComparer.OrdinalIgnoreCase).Take(24).ToArray(),
-                    PinnedTools = (p.PinnedTools ?? []).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToArray(),
-                    DisabledModules = (p.DisabledModules ?? []).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToArray()
-                };
+                return p.Validated();
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { }
