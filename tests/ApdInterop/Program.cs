@@ -696,6 +696,12 @@ try
         Equal(false, undo.ValidFor(0, stamp with { Id = "other" }));
         Equal(false, undo.ValidFor(0, stamp with { Muted = true }));
     });
+    Check("Hide unavailable driver properties instead of inferring stereo", () =>
+    {
+        var sample = new OutputStamp("test", .5f, false);
+        Equal("", new OutputDevice(sample, "test").Capabilities);
+        Equal("双声道 · 设备支持 51 档音量", new OutputDevice(sample, "test", 2, 51).Capabilities);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

@@ -46,6 +46,7 @@ public sealed partial class VolumePanel : UserControl
             Controls.Visibility = _device == null ? Visibility.Collapsed : Visibility.Visible;
             if (_device == null)
             {
+                Capabilities.Visibility = Visibility.Collapsed;
                 Destination.Text = Level.Text = "";
                 Status.Text = result.Error ?? "设备不可用，请刷新。";
                 return;
@@ -81,6 +82,8 @@ public sealed partial class VolumePanel : UserControl
     private void Render(OutputDevice device)
     {
         Destination.Text = string.IsNullOrWhiteSpace(device.Name) ? "Windows 默认输出" : device.Name;
+        Capabilities.Text = device.Capabilities;
+        Capabilities.Visibility = Capabilities.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         ToolTipService.SetToolTip(Destination, Destination.Text);
         ConfirmLouder.IsChecked = false;
         ConfirmLouder.Visibility = Visibility.Collapsed;
@@ -97,6 +100,7 @@ public sealed partial class VolumePanel : UserControl
         _role = Role.SelectedIndex;
         _device = null;
         Controls.Visibility = Visibility.Collapsed;
+        Capabilities.Visibility = Visibility.Collapsed;
         Destination.Text = Status.Text = Level.Text = "";
         await UpdateAsync();
     }

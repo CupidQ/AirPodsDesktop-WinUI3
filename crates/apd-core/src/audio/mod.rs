@@ -18,6 +18,8 @@ struct Stamp {
 struct Snapshot {
     stamp: Stamp,
     name: String,
+    channels: Option<u32>,
+    steps: Option<u32>,
 }
 
 #[derive(Deserialize)]

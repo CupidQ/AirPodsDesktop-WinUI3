@@ -6,7 +6,14 @@ internal sealed record OutputStamp(string Id, float Scalar, bool Muted)
     public int Level => Math.Clamp((int)Math.Round(Scalar * 100), 0, 100);
 }
 
-internal sealed record OutputDevice(OutputStamp Stamp, string Name);
+internal sealed record OutputDevice(OutputStamp Stamp, string Name, uint? Channels = null, uint? Steps = null)
+{
+    public string Capabilities => string.Join(" · ", new[]
+    {
+        Channels switch { 1 => "单声道", 2 => "双声道", > 2 => $"{Channels} 声道", _ => null },
+        Steps > 0 ? $"设备支持 {Steps} 档音量" : null
+    }.Where(text => text != null));
+}
 internal sealed record OutputReply(OutputDevice? Device, string? Error);
 internal sealed record OutputRequest(int Role, OutputStamp? Expected = null, int? Level = null, bool? Mute = null);
 

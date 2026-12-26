@@ -85,6 +85,11 @@ pub(super) fn output(command: Request) -> Result<Snapshot, String> {
             .map(|value| value.to_string())
             .unwrap_or_default()
     };
+    let channels = unsafe { volume.GetChannelCount() }.ok();
+    let (mut index, mut count) = (0, 0);
+    let steps = unsafe { volume.GetVolumeStepInfo(&mut index, &mut count) }
+        .ok()
+        .and_then(|_| (count > 0).then_some(count));
     let before = stamp(id.clone(), &volume)?;
     let operation = command.check(&before)?;
     unsafe {
@@ -93,6 +98,8 @@ pub(super) fn output(command: Request) -> Result<Snapshot, String> {
                 return Ok(Snapshot {
                     stamp: before,
                     name,
+                    channels,
+                    steps,
                 })
             }
             Edit::Level(value) => volume.SetMasterVolumeLevelScalar(value, std::ptr::null()),
@@ -101,5 +108,10 @@ pub(super) fn output(command: Request) -> Result<Snapshot, String> {
         .map_err(|_| "Windows 未能调整音量，请检查输出设备。")?;
     }
     let stamp = stamp(id, &volume)?;
-    Ok(Snapshot { stamp, name })
+    Ok(Snapshot {
+        stamp,
+        name,
+        channels,
+        steps,
+    })
 }
