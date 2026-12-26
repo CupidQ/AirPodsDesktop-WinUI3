@@ -253,4 +253,17 @@ public sealed partial class PlayerPage : Page
         }
         catch { Message.Text = "无法读取系统当前会话"; }
     }
+
+    private void CopyMetadata_Click(object sender, RoutedEventArgs e)
+    {
+        if (Current == null || !Studio.Catalog.Enabled("mediaInfo")) return;
+        try
+        {
+            var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
+            data.SetText($"{TrackName.Text}  ·  {Artist.Text}");
+            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
+            Message.Text = "已复制标题和艺人";
+        }
+        catch { Message.Text = "剪贴板不可用"; }
+    }
 }
