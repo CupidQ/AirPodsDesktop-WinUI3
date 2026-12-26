@@ -20,6 +20,7 @@ public sealed partial class MainWindow
         {
             SetTitleBar(DragRegion);
             UpdateCaptionInsets();
+            UpdateTitleColors();
         }
         else
         {
@@ -34,5 +35,13 @@ public sealed partial class MainWindow
         var bar = AppWindow.TitleBar;
         var scale = RootGrid.XamlRoot?.RasterizationScale ?? 1;
         TitleBand.Padding = new Thickness(8 + bar.LeftInset / scale, 0, Math.Max(138, bar.RightInset / scale) + 4, 0);
+    }
+
+    private void UpdateTitleColors()
+    {
+        if (!_customTitle) return;
+        var bar = AppWindow.TitleBar;
+        bar.ButtonBackgroundColor = bar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+        bar.ButtonForegroundColor = RootGrid.ActualTheme == ElementTheme.Dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
     }
 }

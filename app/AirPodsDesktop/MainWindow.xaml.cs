@@ -20,6 +20,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         SyncChrome();
+        RootGrid.ActualThemeChanged += (_, _) => UpdateTitleColors();
         RootGrid.Loaded += (_, _) => RootGrid.XamlRoot.Changed += (_, _) => UpdateCaptionInsets();
         ApplyAppearance();
         App.OptionsChanged += ApplyAppearance;
