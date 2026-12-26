@@ -60,9 +60,7 @@ public sealed partial class PlayerPage
         _revision++;
         Privacy.Content = _private ? "显示曲目信息" : "隐藏曲目信息";
         ToolTipService.SetToolTip(Privacy, _private ? "仅在本页显示曲目与书签" : "仅在本页隐藏曲目与书签");
-        CancelArt();
-        LastCover.Source = Cover.Source = null;
-        SetTint(SleeveTint.Sunset);
+        ClearArt();
         Artist.Text = "";
         TrackName.Text = _private ? "曲目信息已隐藏" : (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
         if (!_private && Current is { } s) _ = MetadataAsync(s, _revision);

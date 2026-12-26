@@ -170,8 +170,7 @@ public sealed partial class PlayerPage : Page
             SetCopyable();
             TrackName.Text = _private ? "曲目信息已隐藏" : (Sources.SelectedItem as Choice)?.Name ?? "播放器";
             Artist.Text = "";
-            LastCover.Source = !App.Options.StaticCover && MotionFx.Enabled && !_private ? Cover.Source : null;
-            Cover.Source = null;
+            PrepareNextCover();
             _ = MetadataAsync(s, ++_revision);
         });
 

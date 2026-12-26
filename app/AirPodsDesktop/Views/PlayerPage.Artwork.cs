@@ -71,4 +71,23 @@ public sealed partial class PlayerPage
         if (!MotionFx.Enabled || App.Options.StaticCover) bitmap.Stop();
         else bitmap.Play();
     }
+
+    private void PrepareNextCover()
+    {
+        CancelArt();
+        if (!_private && !App.Options.NoCovers && !App.Options.StaticCover && MotionFx.Enabled && App.Options.FadeLevel != 2)
+        {
+            // Keep only the last visible frame when two changes arrive before decoding finishes.
+            LastCover.Source = Cover.Source ?? LastCover.Source;
+            Cover.Source = null;
+        }
+        else ClearArt();
+    }
+
+    private void ClearArt()
+    {
+        CancelArt();
+        LastCover.Source = Cover.Source = null;
+        SetTint(SleeveTint.Sunset);
+    }
 }
