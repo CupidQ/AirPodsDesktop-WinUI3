@@ -39,7 +39,14 @@ public sealed partial class PlayerPage
             }
         }
         catch { if (revision == _revision) Message.Text = "当前播放器未提供媒体信息"; }
-        finally { if (revision == _revision) LastCover.Source = null; }
+        finally
+        {
+            if (revision == _revision)
+            {
+                LastCover.Source = null;
+                if (Cover.Source == null) SetTint(SleeveTint.Sunset);
+            }
+        }
     }
 
 }

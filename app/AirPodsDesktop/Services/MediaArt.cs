@@ -14,6 +14,20 @@ internal sealed record MediaArt(BitmapImage Image, SleeveTint Tint)
         var decoder = await BitmapDecoder.CreateAsync(stream).AsTask(cancellation);
         var size = CoverPlan.For(decoder.OrientedPixelWidth, decoder.OrientedPixelHeight, displayPixels);
         if (size == default) return null;
+        var tint = SleeveTint.Sunset;
+        // Skip sampling unusually large source material. Display decode remains size constrained.
+        if ((ulong)decoder.PixelWidth * decoder.PixelHeight <= 16_777_216)
+        {
+            try
+            {
+                var sample = await decoder.GetPixelDataAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Straight,
+                    new BitmapTransform { ScaledWidth = 12, ScaledHeight = 12 },
+                    ExifOrientationMode.RespectExifOrientation, ColorManagementMode.ColorManageToSRgb).AsTask(cancellation);
+                tint = SleeveTint.FromPixels(sample.DetachPixelData());
+            }
+            catch (Exception) when (!cancellation.IsCancellationRequested) { /* Sampling is optional. */ }
+        }
+        cancellation.ThrowIfCancellationRequested();
         stream.Seek(0);
         var bitmap = new BitmapImage
         {
@@ -23,6 +37,6 @@ internal sealed record MediaArt(BitmapImage Image, SleeveTint Tint)
             AutoPlay = animate
         };
         await bitmap.SetSourceAsync(stream).AsTask(cancellation);
-        return new(bitmap, SleeveTint.Sunset);
+        return new(bitmap, tint);
     }
 }
