@@ -23,8 +23,8 @@ internal sealed class BatteryAlerts
             _model = device.Model;
         }
         var limits = Limits(options);
-        var left = Low(0, device.Left.Percent, device.Left.IsCharging, limits.Left, options.CriticalReminder);
-        var right = Low(1, device.Right.Percent, device.Right.IsCharging, limits.Right, options.CriticalReminder);
+        var left = (!options.WornAlertsOnly || device.Left.IsInEar) && Low(0, device.Left.Percent, device.Left.IsCharging, limits.Left, options.CriticalReminder);
+        var right = (!options.WornAlertsOnly || device.Right.IsInEar) && Low(1, device.Right.Percent, device.Right.IsCharging, limits.Right, options.CriticalReminder);
         var box = Low(2, device.Case.Percent, device.Case.IsCharging, limits.Case, options.CriticalReminder);
         if (!left && !right && !box) return null;
         var warnings = new List<string>(3);
