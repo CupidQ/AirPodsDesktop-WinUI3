@@ -84,6 +84,9 @@ public sealed partial class PlayerPage : Page
         GlobalSystemMediaTransportControlsSessionPlaybackInfo? info = null;
         try { info = Current?.GetPlaybackInfo(); }
         catch { Message.Text = "会话已关闭，请刷新。"; }
+        Working.IsIndeterminate = _busy && MotionFx.Enabled;
+        Working.Visibility = _busy ? Visibility.Visible : Visibility.Collapsed;
+        if (_busy) Message.Text = "正在等待播放器响应…";
         var controls = _busy ? null : info?.Controls;
         var playing = info?.PlaybackStatus == Status.Playing;
         PlaybackState.Text = info?.PlaybackStatus switch
