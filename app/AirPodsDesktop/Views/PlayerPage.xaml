@@ -10,11 +10,14 @@
                 <Button Grid.Column="1" Content="刷新" Click="Refresh_Click" />
             </Grid>
             <Border Background="{ThemeResource HeroBrush}" Padding="22" CornerRadius="22">
-                <StackPanel Spacing="14">
-                    <Grid Width="194" Height="194" CornerRadius="16" Background="{ThemeResource SurfaceBrush}" HorizontalAlignment="Center">
+                <Grid x:Name="Stage" RowSpacing="18" ColumnSpacing="22" SizeChanged="Stage_SizeChanged">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Grid x:Name="Jacket" Width="194" Height="194" CornerRadius="16" Background="{ThemeResource SurfaceBrush}" HorizontalAlignment="Center">
                         <FontIcon Glyph="&#xE8D6;" FontSize="64" Foreground="{ThemeResource BrandBrush}"/>
                         <Image x:Name="Cover" Stretch="UniformToFill" AutomationProperties.Name="播放器提供的封面" />
                     </Grid>
+                    <StackPanel x:Name="TrackPanel" Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Spacing="10">
                     <TextBlock x:Name="TrackName" TextWrapping="Wrap" FontSize="24" FontWeight="SemiBold" TextAlignment="Center" Text="等待播放器" />
                     <TextBlock x:Name="Artist" TextAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
                     <TextBlock x:Name="Clock" HorizontalAlignment="Center" />
@@ -25,7 +28,8 @@
                         <Button x:Name="PlayButton" Click="Play_Click" Style="{StaticResource PrimaryButtonStyle}" Content="播放或暂停" IsEnabled="False"/>
                         <Button x:Name="Next" AutomationProperties.Name="下一首" Click="Next_Click"><FontIcon Glyph="&#xE893;"/></Button>
                     </StackPanel>
-                </StackPanel>
+                    </StackPanel>
+                </Grid>
             </Border>
             <ToggleSwitch x:Name="Simple" Header="精简显示" OnContent="只显示可用控制" OffContent="显示全部" Toggled="Simple_Toggled" />
             <TextBlock Text="这里的按钮只控制所选播放器。底栏与入耳联动跟随系统当前会话。" Style="{StaticResource SecondaryTextStyle}" />
