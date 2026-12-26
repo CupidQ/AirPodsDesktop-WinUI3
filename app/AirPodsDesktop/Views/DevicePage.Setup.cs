@@ -33,6 +33,7 @@ public sealed partial class DevicePage
         GuideTip.Text = step.Hint;
         SetupProgress.Value = _guideStep + 1;
         SetupDetail.Text = "";
+        CheckGuide.IsEnabled = true;
         GuideBack.IsEnabled = _guideStep > 0;
         GuideNext.Content = _guideStep == GuideSteps.Length - 1 ? "完成" : "继续";
     }
@@ -42,5 +43,36 @@ public sealed partial class DevicePage
     {
         if (_guideStep == GuideSteps.Length - 1) Guide.IsExpanded = false;
         else GuideAt(_guideStep + 1);
+    }
+
+    private async void CheckGuide_Click(object sender, RoutedEventArgs e)
+    {
+        var current = ++_guideEpoch;
+        CheckGuide.IsEnabled = false;
+        SetupDetail.Text = "正在检查…";
+        try
+        {
+            string text = await CheckStepAsync(_guideStep);
+            if (!IsLoaded || current != _guideEpoch) return;
+            SetupDetail.Text = text;
+            MotionFx.Fade(SetupDetail);
+        }
+        catch (Exception ex)
+        {
+            if (current == _guideEpoch) SetupDetail.Text = $"无法确认，请在系统设置核对。{ex.Message}";
+        }
+        finally { if (current == _guideEpoch) CheckGuide.IsEnabled = true; }
+    }
+
+    private static async Task<string> CheckStepAsync(int step)
+    {
+        if (step == 0)
+        {
+            var adapter = await BluetoothAdapter.GetDefaultAsync();
+            if (adapter == null) return "未发现蓝牙适配器，或无权读取。";
+            var radio = await adapter.GetRadioAsync();
+            return radio == null ? "无法读取蓝牙，请在设置中确认。" : $"蓝牙状态  ·  {radio.State}";
+        }
+        return "请根据提示手动核对本步骤。";
     }
 }

@@ -93,6 +93,7 @@
                     </Grid>
                     <ProgressBar x:Name="SetupProgress" Maximum="5" Value="1" AutomationProperties.Name="向导步骤"/>
                     <TextBlock x:Name="SetupDetail" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.LiveSetting="Polite"/>
+                    <Button x:Name="CheckGuide" Content="检查本步状态" Click="CheckGuide_Click" HorizontalAlignment="Stretch"/>
                     <!-- guideActions -->
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button x:Name="GuideBack" Content="上一步" Click="GuideBack_Click"/>
