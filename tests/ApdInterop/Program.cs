@@ -1238,6 +1238,7 @@ try
     CoreSettingsTests.Run(Check);
     NearbyTests.Run(Check);
     ThemeTests.Run(Check);
+    LayoutTests.Run(Check);
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
