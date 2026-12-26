@@ -94,7 +94,13 @@ public sealed partial class StylePage : Page
     private void Save(DesktopPreferences options)
     {
         try { App.SaveOptions(options); Problem.IsOpen = false; PreviewLayout(); ShowMotionStatus(); }
-        catch (Exception ex) { Problem.Message = ex.Message; Problem.IsOpen = true; Build(); }
+        catch (Exception ex)
+        {
+            Problem.Message = ex.Message;
+            Problem.IsOpen = true;
+            ShowSettingsStatus();
+            Build();
+        }
     }
 
     private void Reset_Click(object sender, RoutedEventArgs args)

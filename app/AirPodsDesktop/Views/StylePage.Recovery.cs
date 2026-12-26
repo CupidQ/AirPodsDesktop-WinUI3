@@ -37,6 +37,9 @@ public sealed partial class StylePage
     private void SettingsLoaded()
     {
         ShowSettingsStatus();
+        _previous = null;
+        FilterProfiles.Text = "";
+        PresetName.Text = "";
         LoadProfiles();
         Build();
         Problem.IsOpen = false;
