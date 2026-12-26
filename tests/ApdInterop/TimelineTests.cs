@@ -41,5 +41,15 @@ internal static class TimelineTests
             Equal(false, (t with { Maximum = TimeSpan.Zero }).Seekable);
             Equal(false, default(MediaTimeline).SeekTo(default).HasValue);
         });
+        check("Relative and percent seeks saturate at media limits even for very long sessions", () =>
+        {
+            var item = MediaTimeline.Read(default, TimeSpan.MaxValue, TimeSpan.FromMinutes(1), default,
+                TimeSpan.MaxValue, true, 1, default, default);
+            Equal(long.MaxValue, item.SeekBy(TimeSpan.MaxValue)!.Value);
+            Equal(0L, item.SeekBy(TimeSpan.MinValue)!.Value);
+            Equal(TimeSpan.MaxValue, item.AtPercent(100));
+            Equal(TimeSpan.Zero, item.AtPercent(double.NaN));
+            Equal(450000000L, item.SeekBy(TimeSpan.FromSeconds(-15))!.Value);
+        });
     }
 }

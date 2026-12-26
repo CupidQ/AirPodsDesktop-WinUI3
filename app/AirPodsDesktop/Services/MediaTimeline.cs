@@ -28,4 +28,18 @@ internal readonly record struct MediaTimeline(TimeSpan Start, TimeSpan Duration,
 
     public long? SeekTo(TimeSpan target) => Seekable
         ? Start.Ticks + Math.Clamp(target.Ticks, Minimum.Ticks, Maximum.Ticks) : null;
+
+    public long? SeekBy(TimeSpan delta)
+    {
+        if (delta >= Duration - Position) return SeekTo(Duration);
+        if (delta <= -Position) return SeekTo(TimeSpan.Zero);
+        return SeekTo(Position + delta);
+    }
+
+    public TimeSpan AtPercent(double value)
+    {
+        if (!double.IsFinite(value) || value <= 0) return TimeSpan.Zero;
+        if (value >= 100) return Duration;
+        return TimeSpan.FromTicks((long)(Duration.Ticks * (value / 100)));
+    }
 }
