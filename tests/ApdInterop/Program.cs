@@ -536,6 +536,13 @@ try
         Equal(1, TrendSeries.FindChange(rows, 4, -1));
         Equal(-1, TrendSeries.FindChange(rows, 1, -1));
     });
+    Check("Jump to the next missing channel or collection gap", () =>
+    {
+        Reading[] samples = [At(0), At(1, left: -1), At(2, left: -1), At(8)];
+        Equal(1, TrendSeries.NextGap(samples, MetricKind.Left, 0));
+        Equal(3, TrendSeries.NextGap(samples, MetricKind.Right, 0));
+        Equal(3, TrendSeries.NextGap(samples, MetricKind.Left, 1));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

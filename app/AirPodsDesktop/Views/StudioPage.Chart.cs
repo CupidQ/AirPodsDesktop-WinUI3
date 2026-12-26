@@ -122,4 +122,16 @@ public sealed partial class StudioPage
         }
         CursorPoint.Value = next;
     }
+
+    private void NextGap_Click(object sender, RoutedEventArgs e)
+    {
+        int next = TrendSeries.NextGap(_chartRows, SelectedMetric, (int)CursorPoint.Value);
+        if (next < 0) next = TrendSeries.NextGap(_chartRows, SelectedMetric, 0);
+        if (next < 0) { Hint.Text = "未发现中断或读数缺失。"; return; }
+        CursorPoint.Value = next;
+        var previous = _chartRows[next - 1];
+        var row = _chartRows[next];
+        Hint.Text = Readings.Adjacent(previous, row) ? "该通道从此处开始缺失。" :
+            $"此处采样中断，前后间隔 {(row.At - previous.At).TotalSeconds:0.#} 秒。";
+    }
 }

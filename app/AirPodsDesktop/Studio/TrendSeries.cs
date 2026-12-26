@@ -47,6 +47,16 @@ internal readonly record struct PlotRange(DateTimeOffset Start, DateTimeOffset E
 
 internal static class TrendSeries
 {
+    public static int NextGap(Reading[] rows, MetricKind metric, int index)
+    {
+        for (int i = Math.Max(1, index + 1); i < rows.Length; i++)
+        {
+            if (!Readings.Adjacent(rows[i - 1], rows[i])) return i;
+            if (Value(rows[i - 1], metric) != null && Value(rows[i], metric) == null) return i;
+        }
+        return -1;
+    }
+
     public static int FindChange(Reading[] rows, int index, int direction)
     {
         if (direction is not (1 or -1)) return -1;

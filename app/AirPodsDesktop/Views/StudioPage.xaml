@@ -93,6 +93,7 @@
                         <Button Content="跳至信号最低点" Click="Weak_Click" />
                         <Button Content="上次状态变化" Tag="Back" Click="Edge_Click"/>
                         <Button Content="下次状态变化" Tag="Next" Click="Edge_Click"/>
+                        <Button Content="下一个数据缺口" Click="NextGap_Click"/>
                         <Button Content="复制当前采样" Click="CopyPoint_Click" />
                         <TextBlock x:Name="PointLabel" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.LiveSetting="Polite"/>
                         <TextBlock x:Name="Legend" Style="{StaticResource SecondaryTextStyle}" />
