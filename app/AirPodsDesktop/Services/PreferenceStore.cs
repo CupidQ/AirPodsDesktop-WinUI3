@@ -68,6 +68,21 @@ internal sealed class PreferenceStore(string path)
         _loaded = bytes;
     }
 
+    // An unreadable original is preserved on explicit reset. Never discard newer schemas.
+    public DesktopPreferences ResetCorruptFile()
+    {
+        if (Status != State.Invalid || _loaded == null) throw new IOException("当前文件无法重置。");
+        using var guard = LockCurrent();
+        var original = path + "." + Guid.NewGuid().ToString("N") + ".invalid";
+        var defaults = new DesktopPreferences();
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(defaults);
+        File.Copy(path, original, overwrite: false);
+        WriteBytes(path, bytes);
+        _loaded = bytes;
+        Status = State.Ready;
+        return defaults;
+    }
+
     private FileStream LockCurrent()
     {
         var guard = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite,

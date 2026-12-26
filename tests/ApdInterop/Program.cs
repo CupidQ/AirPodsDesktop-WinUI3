@@ -942,6 +942,20 @@ try
         Refused();
         Equal(false, File.Exists(path));
     });
+    Check("Explicit damaged preference reset preserves the exact original alongside a valid document", () =>
+    {
+        var path = Path.Combine(directory, "damaged.json");
+        var store = new PreferenceStore(path);
+        File.WriteAllText(path, "broken fragments");
+        store.Load();
+        try { store.Save(new()); throw new Exception("damaged file replaced"); }
+        catch (IOException) { }
+        Equal("broken fragments", File.ReadAllText(path));
+        store.ResetCorruptFile();
+        Equal("broken fragments", File.ReadAllText(Directory.GetFiles(directory, "damaged.json.*.invalid").Single()));
+        Equal(false, store.Load().NoCovers);
+        Equal(true, store.Status == PreferenceStore.State.Ready);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
