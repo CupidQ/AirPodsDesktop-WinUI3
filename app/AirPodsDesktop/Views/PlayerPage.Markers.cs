@@ -6,24 +6,17 @@ namespace AirPodsDesktop.Views;
 
 public sealed partial class PlayerPage
 {
-    private sealed record Mark(TimeSpan At, string Note)
-    {
-        public override string ToString() => $"{Stamp(At)}    {Note}";
-    }
-
-    private readonly List<Mark> _marks = [];
-    private Mark? _removed;
+    private readonly BookmarkBook _book = new();
+    private IReadOnlyList<Mark> _marks => _book.Rows;
     private TimeSpan? _origin;
     private TimeSpan _moment, _length;
     private void ResetMarks()
     {
         Note.Text = "";
-        _removed = null;
-        _lastMove = _moved = null;
         FilterMarks.Text = "";
         _origin = null;
         NoteStatus.Text = "";
-        _marks.Clear();
+        _book.Reset();
         _moment = _length = TimeSpan.Zero;
         ShowMarks();
     }
@@ -42,10 +35,9 @@ public sealed partial class PlayerPage
     private void AddMark(TimeSpan at)
     {
         if (_length <= TimeSpan.Zero || at < TimeSpan.Zero || at > _length) { Message.Text = "没有可用位置"; return; }
-        if (_marks.Count >= 80) { Message.Text = "已达 80 条上限"; return; }
-        var mark = new Mark(at, Note.Text.Trim());
+        if (_private || !Studio.Catalog.Enabled("bookmarks")) return;
+        if (_book.Add(at, Note.Text) is not { } mark) { Message.Text = "已达书签容量或备注长度上限"; return; }
         Note.Text = "";
-        _marks.Add(mark);
         Message.Text = "已标记 " + Stamp(mark.At);
         MotionFx.Pop(QuickMark);
         ShowMarks();
@@ -96,24 +88,22 @@ public sealed partial class PlayerPage
     private void RenameMark_Click(object sender, RoutedEventArgs e)
     {
         if (MarkList.SelectedItem is not Mark m) return;
-        var index = _marks.IndexOf(m);
-        _marks[index] = m with { Note = Note.Text.Trim() };
+        if (_book.Rename(m, Note.Text) is not { } row) return;
         Note.Text = "";
         ShowMarks();
-        MarkList.SelectedItem = _marks[index];
+        MarkList.SelectedItem = row;
     }
 
     private void RemoveMark_Click(object sender, RoutedEventArgs e)
     {
-        if (MarkList.SelectedItem is Mark m) { _removed = m; _marks.Remove(m); ShowMarks(); }
+        if (MarkList.SelectedItem is Mark m && _book.Remove(m)) ShowMarks();
     }
 
     private void UndoRemove_Click(object sender, RoutedEventArgs e)
     {
-        if (_removed == null || _marks.Count >= 80) return;
-        _marks.Add(_removed);
-        _removed = null;
+        if (_book.RestoreRemoved() is not { } row) return;
         ShowMarks();
+        MarkList.SelectedItem = row;
     }
 
     private async void Earlier_Click(object sender, RoutedEventArgs e)
@@ -187,25 +177,24 @@ public sealed partial class PlayerPage
 
     private void Timeline_Click(object sender, RoutedEventArgs e)
     {
-        var sorted = _marks.OrderBy(m=>m.At).ToArray();
+        var sorted = _marks.ToArray();
         NoteStatus.Text = string.Join(Environment.NewLine, sorted.Select((m,i)=>
             $"{i+1}. {m}   ·   {Stamp((i+1<sorted.Length?sorted[i+1].At:_length)-m.At)}"));
     }
 
     private void Combine_Click(object sender, RoutedEventArgs e)
     {
-        var merged = _marks.GroupBy(m=>(long)m.At.TotalSeconds).Select(g=>
-            new Mark(g.Min(m=>m.At), string.Join(" / ",g.Select(m=>m.Note).Where(x=>x.Length>0).Distinct()))).ToList();
-        _marks.Clear();
-        _marks.AddRange(merged);
-        ShowMarks();
+        int count = _book.Combine();
+        if (count > 0) ShowMarks();
+        NoteStatus.Text = count > 0 ? $"已合并 {count} 个同秒标记" : "没有可安全合并的同秒标记";
     }
 
     private void ForgetMarks_Click(object sender, RoutedEventArgs e)
     {
         ClearNotes.Hide();
-        ResetMarks();
-        Tick();
+        _book.Clear();
+        ShowMarks();
+        NoteStatus.Text = "笔记已清空，本曲内可撤销";
     }
 
     private void Ticks_SizeChanged(object sender, SizeChangedEventArgs args) => DrawTicks();
@@ -226,7 +215,7 @@ public sealed partial class PlayerPage
                 Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
                 Width = 20, Height = 18, Padding = new Thickness(0), MinWidth = 0, MinHeight = 0
             };
-            if (point == _marks[^1]) tick.Loaded += (_, _) => MotionFx.Pop(tick, 1.23f);
+            if (point.Id == _marks.Max(m => m.Id)) tick.Loaded += (_, _) => MotionFx.Pop(tick, 1.23f);
             TrackTicks.Children.Add(tick);
             Canvas.SetLeft(tick, Math.Max(0, TrackTicks.ActualWidth - 20) * Math.Clamp(point.At / _length, 0, 1));
             ToolTipService.SetToolTip(tick, point.ToString());
@@ -268,19 +257,14 @@ public sealed partial class PlayerPage
         DispatcherQueue.TryEnqueue(() => { Note.Focus(FocusState.Keyboard); Note.SelectAll(); });
     }
 
-    private Mark? _lastMove;
-    private Mark? _moved;
     private void MoveTo(TimeSpan at)
     {
         if (MarkList.SelectedItem is not Mark row || _length <= TimeSpan.Zero)
         { NoteStatus.Text = "请先选中有效书签"; return; }
-        var index = _marks.IndexOf(row);
-        if (index < 0) return;
-        _lastMove = row;
-        _moved = row with { At = TimeSpan.FromTicks(Math.Clamp(at.Ticks, 0, _length.Ticks)) };
-        _marks[index] = _moved;
+        var target = TimeSpan.FromTicks(Math.Clamp(at.Ticks, 0, _length.Ticks));
+        if (_book.Move(row, target) is not { } changed) return;
         ShowMarks();
-        MarkList.SelectedItem = _moved;
+        MarkList.SelectedItem = changed;
     }
 
     private void MoveMark_Click(object sender, RoutedEventArgs e)
@@ -296,11 +280,9 @@ public sealed partial class PlayerPage
 
     private void RestoreMove_Click(object sender, RoutedEventArgs e)
     {
-        if (_lastMove == null || _moved == null || !_marks.Contains(_moved)) { NoteStatus.Text = "无可撤销的位置更改"; return; }
-        _marks[_marks.IndexOf(_moved)] = _lastMove;
+        if (_book.RestoreMove() is not { } old) { NoteStatus.Text = "无可撤销的位置更改"; return; }
         ShowMarks();
-        MarkList.SelectedItem = _lastMove;
-        _lastMove = _moved = null;
+        MarkList.SelectedItem = old;
     }
 
     private void SelectChapter_Click(object sender, RoutedEventArgs e)

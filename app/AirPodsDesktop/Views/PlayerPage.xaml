@@ -152,7 +152,7 @@
                     <StackPanel Spacing="10">
                         <TextBlock Text="本页临时保存，切歌或离开即清除。" Style="{StaticResource SecondaryTextStyle}"/>
                         <TextBlock x:Name="MarksCount" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
-                        <TextBox x:Name="Note" Header="备注" PlaceholderText="这一段讲了什么？" MaxLength="96"/>
+                        <TextBox x:Name="Note" Header="备注" PlaceholderText="这一段讲了什么？" MaxLength="1024"/>
                         <TextBox x:Name="FilterMarks" PlaceholderText="查找备注" AutomationProperties.Name="查找备注" TextChanged="FilterMarks_Changed"/>
                         <ListView x:Name="MarkList" SelectionChanged="Mark_Changed" MaxHeight="168" AutomationProperties.Name="临时书签"/>
                         <Button Content="标记当前位置" Click="Capture_Click" HorizontalAlignment="Stretch"/>
