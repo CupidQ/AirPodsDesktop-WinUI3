@@ -40,8 +40,8 @@ internal sealed class ListeningTimer
         if (now < _last) return;
         if (!Paused)
         {
-            Advance(now);
-            if (!Active || Paused) return;
+            Advance(now, notify: false);
+            if (!Active || Paused) { Changed?.Invoke(); return; }
         }
         _last = now;
         Paused = !Paused;
@@ -82,22 +82,21 @@ internal sealed class ListeningTimer
     public void ObserveWear(long now, bool worn)
     {
         if (!Active || !WearOnly || now < _last || _worn == worn) return;
-        if (!Paused) Advance(now);
+        if (!Paused) Advance(now, notify: false);
         _worn = worn;
         bool waiting = Active && !Resting && !worn;
-        if (waiting == Waiting) return;
         Waiting = waiting;
         Changed?.Invoke();
     }
 
-    private void Advance(long now)
+    private void Advance(long now, bool notify = true)
     {
         long delta = now - _last;
         _last = now;
         if (delta > 10_000)
         {
             InterruptedBySleep = Paused = true;
-            Changed?.Invoke();
+            if (notify) Changed?.Invoke();
             return;
         }
         bool waiting = WearOnly && !_worn && !Resting;
@@ -106,7 +105,7 @@ internal sealed class ListeningTimer
             if (!Waiting)
             {
                 Waiting = true;
-                Changed?.Invoke();
+                if (notify) Changed?.Invoke();
             }
             return;
         }
@@ -129,7 +128,7 @@ internal sealed class ListeningTimer
             }
             Finished?.Invoke(finished);
         }
-        Changed?.Invoke();
+        if (notify) Changed?.Invoke();
     }
 
     private void Next()
@@ -185,8 +184,8 @@ internal sealed class ListeningTimer
     public void SetWearRequirement(bool enabled, long now, bool worn)
     {
         if (!Active || now < _last || WearOnly == enabled) return;
-        if (!Paused) Advance(now);
-        if (!Active) return;
+        if (!Paused) Advance(now, notify: false);
+        if (!Active) { Changed?.Invoke(); return; }
         WearOnly = enabled;
         _worn = worn;
         Waiting = WearOnly && !_worn && !Resting;

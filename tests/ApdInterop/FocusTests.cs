@@ -156,5 +156,19 @@ internal static class FocusTests
             Equal(start.AddMinutes(5).ToString("HH:mm"), FocusPlan.LocalEnd(start, 5 * 60_000));
             Equal(start.AddMinutes(20).ToString("MM-dd HH:mm"), FocusPlan.LocalEnd(start, 20 * 60_000));
         });
+        check("A single pause or ear event renders exactly one consistent state", () =>
+        {
+            var t = new ListeningTimer { WearOnly = true };
+            t.Start(1, 0, worn: true);
+            var states = new List<(bool, bool)>();
+            t.Changed += () => states.Add((t.Waiting, t.Paused));
+            t.ObserveWear(500, false);
+            t.Pause(750);
+            t.SetWearRequirement(false, 900, false);
+            Equal(3, states.Count);
+            Equal((true, false), states[0]);
+            Equal((true, true), states[1]);
+            Equal((false, true), states[2]);
+        });
     }
 }
