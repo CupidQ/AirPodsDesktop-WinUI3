@@ -119,6 +119,14 @@
                     </StackPanel>
                     <TextBlock x:Name="QuietState" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
                     <ToggleSwitch x:Name="QuietNight" Header="定时免打扰" OffContent="未启用排程" Toggled="Alerts_Toggled" />
+                    <Expander x:Name="ScheduleEditor" Header="设置免打扰时段" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <StackPanel Spacing="12">
+                            <TextBlock x:Name="QuietDescription" TextWrapping="Wrap"/>
+                            <TimePicker x:Name="QuietStart" Header="开始" ClockIdentifier="24HourClock" MinuteIncrement="15" HorizontalAlignment="Stretch"/>
+                            <TimePicker x:Name="QuietEnd" Header="结束" ClockIdentifier="24HourClock" MinuteIncrement="15" HorizontalAlignment="Stretch"/>
+                            <TextBlock Text="按 Windows 本地时间执行。开始和结束相同表示从开始时刻起连续 24 小时。" Style="{StaticResource SecondaryTextStyle}"/>
+                        </StackPanel>
+                    </Expander>
                     <ToggleSwitch x:Name="BreakReminder" Header="连续佩戴一小时提醒" OnContent="提醒摘下耳机休息" OffContent="不提醒" Toggled="Alerts_Toggled" />
                     <ToggleSwitch x:Name="LostAlert" Header="佩戴中失去信号" OnContent="失去广播时提醒检查连接" OffContent="不提醒" Toggled="Alerts_Toggled" />
                     <ComboBox x:Name="LowLevel" Header="默认低电量线" HorizontalAlignment="Stretch" SelectionChanged="Level_Changed">
