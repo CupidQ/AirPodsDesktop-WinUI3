@@ -23,5 +23,6 @@ internal static partial class Catalog
         yield return new(group, "电量收敛", "分析同时充电后左右差距是否缩小", () => Measure(rows => {var x=Readings.Runs(rows,r=>r.Charge==3 && r.Known?1:0).LastOrDefault(s=>s.First.Charge==3 && s.First.Known && s.Count>=2);return x==null?"缺少连续双耳充电记录":$"最近双耳补电期间差距从 {x.First.Gap} 变为 {x.Last.Gap} 个百分点";}));
         yield return new(group, "长时间停滞", "识别双耳持续充电却连续二十分钟读数不动的阶段", () => Measure(rows => {var v=Readings.Runs(rows,r=>r.Charge==3 && r.Known && r.Weak<100?r.L*101+r.R:-1).Where(s=>s.First.Charge==3 && s.First.Known && s.First.Weak<100).ToArray();return v.Length==0?"暂无双耳充电区间":$"最长不变 {v.Max(s=>s.Seconds)/60:0.0} 分钟 · 达到 20 分钟的有 {v.Count(s=>s.Seconds>=1200)} 段。电量以 10% 档上报。";}));
         yield return new(group, "开盖对比", "统计盒盖打开和合上时的耳机充电比例", () => Measure(rows => string.Join("\n",rows.GroupBy(r=>r.Device.Case.IsLidOpened).Select(g=>$"{(g.Key?"开盖":"合盖")} · 耳机正在补电 {g.Count(r=>r.Charging)/(double)g.Count():P0}"))));
+        yield return new(group, "取出时电量", "列出最近从盒中取出时左右耳可用电量", () => Measure(rows => {var v=Readings.Pairs(rows).Where(p=>p.A.Docked&&!p.B.Docked).Select(p=>p.B).TakeLast(5).ToArray();return v.Length==0?"未观察到取出事件":string.Join("\n",v.Select(r=>$"{r.At:HH:mm:ss} · 左 {r.Device.Left.Display} 右 {r.Device.Right.Display}"));}));
     }
 }
