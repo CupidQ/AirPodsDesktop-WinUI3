@@ -79,6 +79,7 @@
                         <Button.Flyout>
                             <MenuFlyout>
                                 <MenuFlyoutItem Text="查看设备" Click="Home_Click" />
+                                <MenuFlyoutItem Text="打开蓝牙设置" Click="Bluetooth_Click" />
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>

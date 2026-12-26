@@ -256,4 +256,10 @@ public sealed partial class MainWindow : Window
     private DeviceInfo? _stripInfo;
     private bool _stripScanning;
     private void Home_Click(object sender, RoutedEventArgs e) => SelectPage("Device");
+
+    private async void Bluetooth_Click(object sender, RoutedEventArgs e)
+    {
+        try { await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:bluetooth")); }
+        catch (Exception ex) { Log.Warning(ex, "Cannot open Bluetooth settings"); }
+    }
 }
