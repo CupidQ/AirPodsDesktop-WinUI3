@@ -7,6 +7,7 @@ namespace AirPodsDesktop.Views;
 public sealed partial class StudioPage : Page
 {
     internal static string? Requested;
+    private static Tool? _lastTool;
     private static readonly List<string> Recent = [];
     private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromSeconds(5) };
     private string? _last;
@@ -17,9 +18,11 @@ public sealed partial class StudioPage : Page
         InitializeComponent();
         Loaded += (_, _) =>
         {
+            var previous = _lastTool;
             Section.ItemsSource = new[] { "所有类别", "收藏", "最近运行" }.Concat(Catalog.Items.Select(i => i.Group).Distinct()).ToArray();
             Section.SelectedIndex = 0;
             Populate();
+            if (Requested == null && previous != null) Library.SelectedItem = previous;
             OpenRequested();
         };
         Unloaded += (_, _) => { _revision++; _refresh.Stop(); };
@@ -37,9 +40,12 @@ public sealed partial class StudioPage : Page
             tools = tools.Where(t => t.Key.Contains(token, StringComparison.OrdinalIgnoreCase) || t.Hint.Contains(token, StringComparison.OrdinalIgnoreCase));
         if (Section.SelectedIndex != 2) tools = tools.OrderByDescending(t => App.Options.PinnedTools.Contains(t.Key));
         if (Alphabetical.IsChecked) tools = tools.OrderBy(t => t.Name, StringComparer.CurrentCulture);
+        var selected = Library.SelectedItem as Tool;
         Library.ItemsSource = tools.ToArray();
         ListLabel.Text = $"共 {Library.Items.Count} 项  ·  选中后按 Enter 运行";
-        Library.SelectedIndex = Library.Items.Count == 0 ? -1 : 0;
+        if (selected != null && Library.Items.Contains(selected)) Library.SelectedItem = selected;
+        else Library.SelectedIndex = Library.Items.Count == 0 ? -1 : 0;
+        if (Library.SelectedItem != null) Library.ScrollIntoView(Library.SelectedItem);
         Describe();
     }
 
@@ -49,6 +55,7 @@ public sealed partial class StudioPage : Page
     {
         _revision++;
         var item = Library.SelectedItem as Tool;
+        if (item != null) _lastTool = item;
         GroupBadge.Text = item?.Group ?? "";
         Heading.Text = item?.Name ?? "未找到工具";
         Interval.Visibility = item?.Group == "信号分析" || item?.Group == "充电检查" || item?.Group == "佩戴节奏" || item?.Group == "续航分析" ? Visibility.Visible : Visibility.Collapsed;
