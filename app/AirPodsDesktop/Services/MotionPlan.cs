@@ -23,4 +23,16 @@ internal readonly record struct MotionPlan(DesktopPreferences Options)
         float start = Math.Clamp(from, 0, 1);
         return Options.FadeLevel == 1 ? (start + final) / 2 : start;
     }
+
+    public TimeSpan SpringPeriod => TimeSpan.FromMilliseconds(285 * Rate);
+    public const float Damping = .68f;
+
+    public float SpringVelocity(float peak)
+    {
+        // Solve x(t) = v0/wd exp(-z*w*t) sin(wd*t) at its first extremum.
+        // Adjust for the chosen period so slower springs do not grow larger.
+        double w = 2 * Math.PI / SpringPeriod.TotalSeconds;
+        double first = Math.Acos(Damping) / Math.Sqrt(1 - Damping * Damping);
+        return (float)((peak - 1) * w * Math.Exp(first * Damping));
+    }
 }

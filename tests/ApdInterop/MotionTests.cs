@@ -35,5 +35,20 @@ internal static class MotionTests
             Equal(.5f, new MotionPlan(new() { FadeLevel = 2 }).Opacity(0, .5f));
             Equal(0f, new MotionPlan(new()).Opacity(-1, .6f));
         });
+        check("The same requested spring amplitude holds at every speed on expansion and contraction", () =>
+        {
+            foreach (var speed in new[] { 0, 1, 2 })
+            foreach (float peak in new[] { .96f, 1.06f })
+            {
+                var plan = new MotionPlan(new() { MotionSpeed = speed });
+                double w = Math.Tau / plan.SpringPeriod.TotalSeconds;
+                double a = MotionPlan.Damping * w;
+                double f = Math.Sqrt(w * w - a * a);
+                double v = plan.SpringVelocity(peak);
+                var offsets = Enumerable.Range(0, 500).Select(i => v / f * Math.Exp(-a * i / 1000) * Math.Sin(f * i / 1000));
+                double amplitude = peak > 1 ? offsets.Max() : offsets.Min();
+                Equal(true, Math.Abs(amplitude - (peak - 1)) < .0001);
+            }
+        });
     }
 }

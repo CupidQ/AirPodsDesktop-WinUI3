@@ -87,12 +87,13 @@ internal static class MotionFx
         if (App.Options.Elastic && delay == 0)
         {
             var spring = c.CreateSpringVector3Animation();
-            var momentum = Math.Clamp(peak - 1, -.1f, .1f) * 60;
+            var plan = new MotionPlan(App.Options);
+            var momentum = plan.SpringVelocity(peak);
             spring.InitialValue = Vector3.One;
             spring.FinalValue = Vector3.One;
             spring.InitialVelocity = new Vector3(momentum, momentum, 0);
-            spring.Period = TimeSpan.FromMilliseconds(App.Options.MotionSpeed switch { 1 => 210, 2 => 390, _ => 285 });
-            spring.DampingRatio = .65f;
+            spring.Period = plan.SpringPeriod;
+            spring.DampingRatio = MotionPlan.Damping;
             visual.StartAnimation("Scale", spring);
             return;
         }
