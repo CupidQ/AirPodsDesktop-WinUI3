@@ -17,5 +17,12 @@ internal static class PlayerStageTests
             Equal(false, PlayerLayout.ForWidth(double.NaN).SideBySide);
             Equal(true, PlayerLayout.ForWidth(232).Compact);
         });
+        check("Long recordings show hours without wrapping at midnight", () =>
+        {
+            Equal("59:59", MediaTime.Format(TimeSpan.FromSeconds(3599)));
+            Equal("1:00:00", MediaTime.Format(TimeSpan.FromHours(1)));
+            Equal("26:03:04", MediaTime.Format(new TimeSpan(1, 2, 3, 4)));
+            Equal("0:00", MediaTime.Format(TimeSpan.FromTicks(-1)));
+        });
     }
 }

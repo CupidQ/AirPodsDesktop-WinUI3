@@ -256,7 +256,7 @@ public sealed partial class PlayerPage : Page
     private async void Prev_Click(object sender, RoutedEventArgs e) => await Command(async s => await s.TrySkipPreviousAsync());
     private async void Next_Click(object sender, RoutedEventArgs e) => await Command(async s => await s.TrySkipNextAsync());
 
-    private static string Stamp(TimeSpan value) => $"{(int)value.TotalMinutes}:{value.Seconds:D2}";
+    private static string Stamp(TimeSpan value) => MediaTime.Format(value);
     private void Tick()
     {
         try

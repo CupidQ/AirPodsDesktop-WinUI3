@@ -11,6 +11,7 @@
     <Compile Include="../../app/AirPodsDesktop/Services/BarLayout.cs" Link="BarLayout.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/ThemeTrial.cs" Link="ThemeTrial.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/PlayerLayout.cs" Link="PlayerLayout.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/MediaTime.cs" Link="MediaTime.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../app/AirPodsDesktop/Services/Native.cs" Link="Native.cs" />
