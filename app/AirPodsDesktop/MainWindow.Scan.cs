@@ -13,6 +13,7 @@ public sealed partial class MainWindow
         App.Core.ScanRequested += () =>
         {
             _scanPause.Cancel();
+            ScanProblem.Visibility = Visibility.Collapsed;
             UpdateTrayTooltip(null, force: true);
         };
         App.Core.ScannerFailed += (_, _) =>
@@ -27,7 +28,11 @@ public sealed partial class MainWindow
         };
         App.Core.ScannerStatusChanged += (_, started) =>
         {
-            if (started) { _scanPause.Cancel(); ScanProblem.Visibility = Visibility.Collapsed; }
+            if (started)
+            {
+                _scanPause.Cancel();
+                ScanProblem.Visibility = Visibility.Collapsed;
+            }
             if (!started)
             {
                 App.Playback.Reset();
@@ -92,8 +97,9 @@ public sealed partial class MainWindow
         if (sender is not MenuFlyoutItem { Tag: string value } ||
             !int.TryParse(value, out int minutes) || minutes is < 1 or > 60) return;
         _scanPause.Schedule(Environment.TickCount64, minutes);
+        UpdateScanButton();
         if (!App.Core.IsScannerRunning && ContentFrame.Content is Views.DevicePage home) home.RefreshPrompt();
-        if (App.Core.ScanWanted) App.Core.StopScanner();
+        App.Core.StopScanner();
         UpdateTrayTooltip(null, force: true);
     }
 
