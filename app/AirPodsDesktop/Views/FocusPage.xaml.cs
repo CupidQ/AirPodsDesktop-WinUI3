@@ -26,6 +26,7 @@ public sealed partial class FocusPage : Page
         Time.Text = Timer.Duration > 0 ? Timer.Clock : $"{Work:00}:00";
         Launch.IsEnabled = !Timer.Active;
         foreach (var field in Plan.Children.OfType<Control>()) field.IsEnabled = !Timer.Active;
+        Due.Text = Timer.Active && !Timer.Paused ? $"预计 {DateTime.Now.AddMilliseconds(Timer.Left):HH:mm} 结束" : "";
         Ring.Value = Timer.Duration == 0 ? 0 : (Timer.Duration - Timer.Left) * 100d / Timer.Duration;
         Finish.IsEnabled = Hold.IsEnabled = Timer.Active;
         Hold.Content = Timer.Paused ? "继续" : "暂停";

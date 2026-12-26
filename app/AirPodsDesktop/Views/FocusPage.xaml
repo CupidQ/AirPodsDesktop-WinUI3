@@ -16,7 +16,8 @@
                         <Button x:Name="Hold" Click="Hold_Click" />
                         <Button x:Name="Finish" Content="结束" Click="Finish_Click" />
                     </StackPanel>
-                    <!-- timer -->
+                            <TextBlock x:Name="Due" TextAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
+            <!-- timer -->
                 </StackPanel>
             </Border>
             <StackPanel x:Name="Plan" Spacing="12">
