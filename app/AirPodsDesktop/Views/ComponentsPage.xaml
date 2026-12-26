@@ -17,6 +17,7 @@
                     </MenuFlyout>
                 </Button.Flyout>
             </Button>
+            <Button x:Name="Undo" Content="撤销上次配置" IsEnabled="False" Click="Undo_Click" />
             <ComboBox x:Name="StateFilter" SelectedIndex="0" HorizontalAlignment="Stretch" SelectionChanged="Filter_Changed" AutomationProperties.Name="组件状态">
                 <ComboBoxItem Content="全部组件" /><ComboBoxItem Content="已启用" /><ComboBoxItem Content="已关闭" /><ComboBoxItem Content="使用采样" />
             </ComboBox>

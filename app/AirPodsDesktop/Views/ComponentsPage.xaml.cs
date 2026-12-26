@@ -41,11 +41,15 @@ public sealed partial class ComponentsPage : Page
         }
     }
 
+    private string[]? _previous;
     private void Apply(IEnumerable<string> disabled)
     {
         try
         {
+            var previous = App.Options.DisabledModules;
             App.SaveOptions(App.Options with { DisabledModules = disabled.Distinct().Order().ToArray() });
+            _previous = previous;
+            Undo.IsEnabled = true;
             Feedback.IsOpen = false;
         }
         catch (Exception ex)
@@ -66,4 +70,9 @@ public sealed partial class ComponentsPage : Page
     private void PauseAnalysis_Click(object sender, RoutedEventArgs e) => Apply(App.Options.DisabledModules.Concat(Catalog.Modules.Where(m => m.Samples).Select(m => m.Id)));
 
     private void Pinned_Click(object sender, RoutedEventArgs e) => Apply(Catalog.Modules.Where(m => m.Tools != null && !App.Options.PinnedTools.Any(k => k.StartsWith(m.Name + " · ", StringComparison.Ordinal))).Select(m => m.Id).Concat(Catalog.Modules.Where(m => m.Tools == null && !m.Enabled).Select(m=>m.Id)));
+
+    private void Undo_Click(object sender, RoutedEventArgs e)
+    {
+        if (_previous != null) Apply(_previous);
+    }
 }
