@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../app/AirPodsDesktop/App.xaml" LogicalName="Theme.xaml"/>
+    <Compile Include="../../app/AirPodsDesktop/Services/BarLayout.cs" Link="BarLayout.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../app/AirPodsDesktop/Services/Native.cs" Link="Native.cs" />
