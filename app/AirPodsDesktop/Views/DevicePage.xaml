@@ -209,6 +209,7 @@
                 <StackPanel Spacing="12">
                     <TextBlock Text="附近有多副耳机时，可只读取当前设备。锁定会保存在本机，广播地址轮换后可能需要解锁。锁定不会改变 Windows 配对。" Style="{StaticResource SecondaryTextStyle}" />
                     <TextBlock x:Name="FilterStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                    <TextBlock Text="查找 30 秒内符合信号门槛的来源，包括锁定之外的广播。查找期间暂停摘戴联动，只有确认的地址会保存在本机。" Style="{StaticResource SecondaryTextStyle}"/>
                     <Button x:Name="Discover" Content="查找附近的耳机" Click="Discover_Click" HorizontalAlignment="Stretch"/>
                     <StackPanel x:Name="ChoiceArea" Visibility="Collapsed" Spacing="10">
                         <TextBlock x:Name="DiscoverHelp" TextWrapping="Wrap" Text="合上再打开自己的充电盒，观察哪一行有变化。同一副耳机可能有多个来源，信号强弱仅供参考。"/>

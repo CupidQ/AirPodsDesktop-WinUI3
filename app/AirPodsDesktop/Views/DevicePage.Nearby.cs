@@ -55,6 +55,7 @@ public sealed partial class DevicePage
     private void RenderSources(SourceList data)
     {
         SourceTime.Text = $"还剩 {data.Remaining} 秒   ·   发现 {data.Items.Length} 个广播来源";
+        if (data.Items.Length == 0) SourceTime.Text += "   ·   请靠近电脑并打开盒盖";
         foreach (var token in _sources.Keys.Where(t => !data.Items.Any(item => item.Token == t)).ToArray())
         {
             SourceRows.Children.Remove(_sources[token].Button);
@@ -79,6 +80,8 @@ public sealed partial class DevicePage
             row.Name.Text = $"{CoreBridge.ModelName(item.Model)}   ·   来源 {row.Number}";
             row.Detail.Text = item.Clue;
             row.Button.Tag = item;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(row.Button,
+                $"{row.Name.Text}，{item.Clue}，{(item.Ready ? "查看锁定选项" : "等待下一次广播")}");
             row.Button.IsEnabled = item.Ready;
         }
     }
