@@ -1,0 +1,24 @@
+using AirPodsDesktop.Services;
+using AirPodsDesktop.Studio;
+using static Verify;
+
+internal static class NoticeQueueTests
+{
+    public static void Run(Action<string, Action> check)
+    {
+        check("Repeated broadcasts are bounded by notification category and preserve the last value", () =>
+        {
+            var queue = new NoticeQueue();
+            for (int i = 0; i < 2000; i++) queue.Offer(new(NoticeKind.Lid, "lid", i.ToString(), i));
+            Equal(1, queue.Count);
+            Equal("1999", queue.Take(2000)!.Detail);
+            queue.Offer(new(NoticeKind.Focus, "focus", "", 2001));
+            Equal<Notice?>(null, queue.Take(2002));
+            Equal("lid", queue.Current!.Title);
+            queue.Dismiss();
+            Equal("focus", queue.Take(2002)!.Title);
+            queue.Clear();
+            Equal<Notice?>(null, queue.Current);
+        });
+    }
+}

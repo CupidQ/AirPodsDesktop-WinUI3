@@ -1230,6 +1230,7 @@ try
         Equal("双耳已达标", BatteryAlerts.Progress(d, 70));
     });
     QuietHoursTests.Run(Check);
+    NoticeQueueTests.Run(Check);
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
