@@ -110,7 +110,7 @@ public sealed partial class PlayerPage
         SyncSeeking(false);
         _seeking = false;
         CloseChapterMenu();
-        Chapter.Visibility = ChapterProgress.Visibility = TrackTicks.Visibility = Visibility.Collapsed;
+        ChapterButton.Visibility = ChapterProgress.Visibility = TrackTicks.Visibility = Visibility.Collapsed;
         Clock.Text = status;
         DrawDuration(TimeSpan.Zero);
         Remaining.Text = "";

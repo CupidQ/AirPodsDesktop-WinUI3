@@ -109,7 +109,10 @@
                                         <TextBlock x:Name="DurationText" Style="{StaticResource SecondaryTextStyle}" Typography.NumeralAlignment="Tabular"/>
                                     </Button>
                                 </Grid>
-                                <TextBlock x:Name="Chapter" TextTrimming="CharacterEllipsis" MaxLines="1" FontWeight="SemiBold" TextAlignment="Center" Visibility="Collapsed"/>
+                                <Button x:Name="ChapterButton" Visibility="Collapsed" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                        Click="SelectChapter_Click" Padding="4,1" ToolTipService.ToolTip="查看当前章节书签" Style="{StaticResource SubtleButtonStyle}">
+                                    <TextBlock x:Name="Chapter" TextTrimming="CharacterEllipsis" MaxLines="1" FontWeight="SemiBold" TextAlignment="Center"/>
+                                </Button>
                                 <ProgressBar x:Name="ChapterProgress" Height="3" Visibility="Collapsed" AutomationProperties.Name="本章节进度" Foreground="{ThemeResource BrandBrush}"/>
                                 <Canvas x:Name="TrackTicks" Height="32" AutomationProperties.Name="书签时间轴" Visibility="Collapsed" SizeChanged="Ticks_SizeChanged"/>
                                 <StackPanel x:Name="SeekPanel" KeyDown="Position_KeyDown" Orientation="Horizontal" Visibility="Collapsed" HorizontalAlignment="Center" Spacing="6">

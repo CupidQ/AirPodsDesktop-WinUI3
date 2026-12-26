@@ -253,9 +253,16 @@ public sealed partial class PlayerPage
     private void SelectChapter_Click(object sender, RoutedEventArgs e)
     {
         if (_chapter == null) { NoteStatus.Text = "当前进度前还没有书签"; return; }
+        var target = _chapter;
+        Markers.IsExpanded = true;
         FilterMarks.Text = "";
-        MarkList.SelectedItem = _chapter;
-        MarkList.ScrollIntoView(_chapter);
+        ShowMarks(target);
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!IsLoaded || _private || !Markers.IsExpanded || !MarkList.Items.Contains(target)) return;
+            MarkList.ScrollIntoView(target);
+            MarkList.Focus(FocusState.Programmatic);
+        });
     }
 
     private void PreviewMark_Click(object sender, RoutedEventArgs e)

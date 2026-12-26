@@ -102,7 +102,7 @@ public sealed partial class PlayerPage
     {
         var span = _private ? null : ChapterLayout.Current(_marks, _moment, _length);
         var now = span?.Start;
-        Chapter.Visibility = ChapterProgress.Visibility = now == null ? Visibility.Collapsed : Visibility.Visible;
+        ChapterButton.Visibility = ChapterProgress.Visibility = now == null ? Visibility.Collapsed : Visibility.Visible;
         if (span is { } section) ChapterProgress.Value = section.PercentAt(_moment);
         if (now != _chapter)
         {
