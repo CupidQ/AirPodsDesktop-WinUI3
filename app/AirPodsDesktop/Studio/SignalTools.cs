@@ -24,5 +24,10 @@ internal static partial class Catalog
         }));
         yield return new(group, "强弱分布", "按信号区间生成分布直方图", () => Measure(rows => string.Join("\n", rows.GroupBy(r => (int)Math.Floor(r.Signal / 10d) * 10).OrderByDescending(g => g.Key)
             .Select(g => $"{g.Key}…{g.Key + 9}  {new string('▰', Math.Max(1, 16 * g.Count() / rows.Length))}  {g.Count()} 点"))));
+        yield return new(group, "过滤余量", "分析信号与当前 RSSI 门槛的距离", () => Measure(rows => {
+            var limit = App.Core.GetSettings().RssiMin;
+            var margin = rows.Min(r => r.Signal) - limit;
+            return $"当前阈值 {limit} dBm · 最小余量 {margin} dB\n{rows.Count(r => r.Signal <= limit + 5)} 点贴近或低于阈值。已过滤的广播不在记录内。";
+        }));
     }
 }
