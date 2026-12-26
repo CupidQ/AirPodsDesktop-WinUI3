@@ -485,7 +485,7 @@ pub extern "C" fn apd_set_settings(settings: ApdSettings) -> i32 {
     let ctx = app();
     let store = ctx.settings.clone();
     let manager = ctx.manager.clone();
-    store.update(|s| {
+    let saved = store.update(|s| {
         s.rssi_min = settings.rssi_min;
         s.bound_device_address = settings.bound_device_address;
         s.automatic_ear_detection = settings.automatic_ear_detection != 0;
@@ -493,7 +493,10 @@ pub extern "C" fn apd_set_settings(settings: ApdSettings) -> i32 {
         s.auto_start = settings.auto_start != 0;
         s.show_popup_on_connect = settings.show_popup_on_connect != 0;
     });
-    let s = store.get();
+    let s = match saved {
+        Ok(s) => s,
+        Err(problem) => return problem as i32,
+    };
     let apply = || {
         manager.set_rssi_min(s.rssi_min);
         manager.set_bound_address(s.bound_device_address);
@@ -530,8 +533,10 @@ pub unsafe extern "C" fn apd_set_theme(theme: *const c_char) -> i32 {
     if !matches!(s.as_str(), "system" | "light" | "dark") {
         return -2;
     }
-    app().settings.update(|st| st.theme = s);
-    0
+    app()
+        .settings
+        .update(|st| st.theme = s)
+        .map_or_else(|issue| issue as i32, |_| 0)
 }
 
 // ---------------------------------------------------------------------------

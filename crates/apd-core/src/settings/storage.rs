@@ -62,3 +62,49 @@ pub(super) fn write(path: &Path, bytes: &[u8]) -> io::Result<()> {
     }
     result
 }
+
+pub(super) struct Store {
+    path: Option<PathBuf>,
+    bytes: Option<Vec<u8>>,
+    pub value: Settings,
+    pub issue: Option<Issue>,
+}
+
+impl Store {
+    pub fn open(path: Option<PathBuf>) -> Self {
+        let mut state = Store {
+            path,
+            bytes: None,
+            value: Settings::default(),
+            issue: None,
+        };
+        let result = (|| {
+            state.bytes = read(state.path.as_deref().ok_or(Issue::Unavailable)?)?;
+            if let Some(bytes) = state.bytes.as_deref() {
+                state.value = decode(bytes)?;
+            }
+            Ok(())
+        })();
+        state.issue = result.err();
+        if state.issue.is_some() {
+            state.value.automatic_ear_detection = false;
+            state.value.show_popup_on_connect = false;
+        }
+        state
+    }
+
+    pub fn save(&mut self, next: Settings) -> Result<Settings, Issue> {
+        if let Some(problem) = self.issue {
+            return Err(problem);
+        }
+        let path = self.path.as_deref().ok_or(Issue::Unavailable)?;
+        let data = serde_json::to_vec_pretty(&next).map_err(|_| Issue::Invalid)?;
+        if data.len() > LIMIT {
+            return Err(Issue::TooLarge);
+        }
+        write(path, &data)?;
+        self.bytes = Some(data);
+        self.value = next;
+        Ok(self.value.clone())
+    }
+}

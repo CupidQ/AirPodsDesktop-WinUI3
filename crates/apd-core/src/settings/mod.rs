@@ -79,7 +79,7 @@ impl Settings {
 /// Shared live settings handle.
 #[derive(Clone)]
 pub struct SettingsStore {
-    inner: std::sync::Arc<Mutex<Settings>>,
+    inner: std::sync::Arc<Mutex<storage::Store>>,
 }
 
 impl Default for SettingsStore {
@@ -91,25 +91,27 @@ impl Default for SettingsStore {
 impl SettingsStore {
     pub fn new() -> Self {
         SettingsStore {
-            inner: std::sync::Arc::new(Mutex::new(Settings::load())),
+            inner: std::sync::Arc::new(Mutex::new(storage::Store::open(Settings::config_path()))),
         }
     }
 
     pub fn get(&self) -> Settings {
-        self.inner.lock().clone()
+        self.inner.lock().value.clone()
     }
 
-    pub fn update<F: FnOnce(&mut Settings)>(&self, f: F) -> Settings {
-        let mut g = self.inner.lock();
-        f(&mut g);
-        let snapshot = g.clone();
-        let _ = snapshot.save();
-        snapshot
+    pub fn issue(&self) -> Option<Issue> {
+        self.inner.lock().issue
     }
 
-    pub fn replace(&self, settings: Settings) {
-        let _ = settings.save();
-        *self.inner.lock() = settings;
+    pub fn update<F: FnOnce(&mut Settings)>(&self, f: F) -> Result<Settings, Issue> {
+        let mut state = self.inner.lock();
+        let mut next = state.value.clone();
+        f(&mut next);
+        state.save(next)
+    }
+
+    pub fn replace(&self, settings: Settings) -> Result<Settings, Issue> {
+        self.inner.lock().save(settings)
     }
 }
 
