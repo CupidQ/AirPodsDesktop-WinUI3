@@ -72,8 +72,18 @@ internal static class PowerTools
 
     private static string Jumps(Reading[] rows)
     {
-        var outliers = Readings.Pairs(rows).Where(p => p.A.Known && p.B.Known && Math.Max(Math.Abs(p.A.L - p.B.L), Math.Abs(p.A.R - p.B.R)) >= 30).ToArray();
-        return $"跳变 {outliers.Length} 次。若附近有多个设备，可核对地址。\n" + string.Join("\n", outliers.TakeLast(4).Select(p => $"{p.B.At:HH:mm:ss}  左 {p.A.L}→{p.B.L}% · 右 {p.A.R}→{p.B.R}%"));
+        static bool Large(int a, int b) => a >= 0 && b >= 0 && Math.Abs(a - b) >= 30;
+        var changes = Readings.Pairs(rows).Where(p =>
+            Large(p.A.L, p.B.L) || Large(p.A.R, p.B.R) || Large(p.A.C, p.B.C)).ToArray();
+        var latest = changes.TakeLast(4).Select(p =>
+        {
+            var parts = new List<string>();
+            if (Large(p.A.L, p.B.L)) parts.Add($"左耳 {p.A.L}→{p.B.L}%");
+            if (Large(p.A.R, p.B.R)) parts.Add($"右耳 {p.A.R}→{p.B.R}%");
+            if (Large(p.A.C, p.B.C)) parts.Add($"盒 {p.A.C}→{p.B.C}%");
+            return $"{p.B.At:HH:mm:ss}  {string.Join("  ", parts)}";
+        });
+        return $"跳变 {changes.Length} 次。若附近有多个设备，可核对地址。\n" + string.Join("\n", latest);
     }
 
     private static string Rebounds(Reading[] rows)
