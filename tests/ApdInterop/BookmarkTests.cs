@@ -83,5 +83,21 @@ internal static class BookmarkTests
             b.Add(default, "new");
             Equal(false, b.CanRedo);
         });
+        check("Explicit clearing is undoable until the track or page changes", () =>
+        {
+            var b = new BookmarkBook();
+            for (int i = 0; i < 24; i++) b.Add(default, i.ToString());
+            int undone = 0;
+            while (b.Undo()) undone++;
+            Equal(BookmarkBook.UndoLimit, undone);
+            b.Clear();
+            Equal(0, b.Rows.Count);
+            Equal(true, b.Undo());
+            Equal(8, b.Rows.Count);
+            b.Reset();
+            Equal(false, b.CanRedo || b.CanUndo);
+            Equal(0, b.Rows.Count);
+            Equal(true, b.RestoreRemoved() == null);
+        });
     }
 }

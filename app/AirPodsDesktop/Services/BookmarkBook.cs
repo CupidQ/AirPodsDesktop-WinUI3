@@ -111,4 +111,21 @@ internal sealed class BookmarkBook
         if (count > 0) Set(result);
         return count;
     }
+
+    public void Reset()
+    {
+        _rows = [];
+        Removed = null;
+        _move = null;
+        _undo.Clear();
+        _redo.Clear();
+    }
+
+    public void Clear()
+    {
+        if (_rows.Length == 0) return;
+        Set([]);
+        _move = null;
+        Removed = null;
+    }
 }
