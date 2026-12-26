@@ -110,6 +110,7 @@ internal sealed class ListeningTimer
             return;
         }
         Waiting = false;
+        long overrun = Math.Max(0, delta - Left);
         Left = Math.Max(0, Left - delta);
         if (!Active && !Resting) { CompletedRounds++; CompletedMs += Duration; }
         if (!Active && !Resting && Journal)
@@ -118,7 +119,11 @@ internal sealed class ListeningTimer
             _log.Add(new Entry(DateTimeOffset.Now, Duration, Subject, Interruptions));
         }
         if (!Active) Finished?.Invoke();
-        if (Left == 0 && Round < Rounds) Next();
+        if (Left == 0 && Round < Rounds)
+        {
+            Next();
+            if (!Waiting) Left -= overrun;
+        }
         Changed?.Invoke();
     }
 
@@ -127,6 +132,7 @@ internal sealed class ListeningTimer
         Interruptions = 0;
         Resting = !Resting && RestMinutes > 0;
         if (!Resting) Round++;
+        Waiting = WearOnly && !Resting && !_worn;
         Left = Duration = (Resting ? RestMinutes : WorkMinutes) * 60_000L;
     }
 

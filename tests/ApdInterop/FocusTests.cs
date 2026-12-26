@@ -77,5 +77,17 @@ internal static class FocusTests
             Equal(58430L, t.Left);
             Equal(1, t.Interruptions);
         });
+        check("Small dispatcher delays carry across a boundary without stretching the plan", () =>
+        {
+            var t = new ListeningTimer();
+            t.Start(1, 0, 2, 1);
+            for (int i = 1; i <= 5; i++) t.Tick(i * 10000L, true);
+            t.Tick(59900, true);
+            t.Tick(60800, true);
+            Equal(true, t.Resting);
+            Equal(59200L, t.Left);
+            Equal(119200L, t.Remaining);
+            Equal(60000L, t.CompletedMs);
+        });
     }
 }
