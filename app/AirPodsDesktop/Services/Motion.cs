@@ -7,7 +7,7 @@ using Windows.UI.ViewManagement;
 namespace AirPodsDesktop.Services;
 
 // Short one-shot composition animations. The final frame always matches XAML.
-internal static class MotionFx
+internal static partial class MotionFx
 {
     private static UISettings? _system;
     private static AccessibilitySettings? _access;
@@ -25,8 +25,11 @@ internal static class MotionFx
         }
     }
 
-    private static bool Ready(FrameworkElement target) => target.IsLoaded && target.Visibility == Visibility.Visible
-        && App.MainWindow?.AppWindow.IsVisible == true && Enabled;
+    private static bool Ready(FrameworkElement target) =>
+        target.IsLoaded && target.Visibility == Visibility.Visible && target.XamlRoot is { IsHostVisible: true } &&
+        App.MainWindow?.AppWindow is { IsVisible: true } window &&
+        window.Presenter is not Microsoft.UI.Windowing.OverlappedPresenter
+            { State: Microsoft.UI.Windowing.OverlappedPresenterState.Minimized } && Enabled;
 
     private static CompositionEasingFunction Ease(Compositor c) => App.Options.Easing switch
     {
