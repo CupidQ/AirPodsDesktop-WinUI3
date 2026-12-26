@@ -20,6 +20,12 @@ public sealed partial class StylePage
         {
             if (panel.Children.Count != 0) return;
             Fill(panel, items);
+            if (!filtering && items.Length > 1 && !items[0].Private)
+            {
+                var reset = new HyperlinkButton { Content = $"恢复{name}默认值" };
+                reset.Click += (_, _) => ResetGroup(items);
+                panel.Children.Add(reset);
+            }
         }
         group.Expanding += (_, _) =>
         {
@@ -136,5 +142,19 @@ public sealed partial class StylePage
         text.Children.Add(detail);
         line.Children.Add(text);
         return line;
+    }
+
+    private async void ResetGroup(StyleOption[] items)
+    {
+        try
+        {
+            var changed = items.Where(o => o.Modified(App.Options)).ToArray();
+            if (changed.Length == 0) return;
+            var details = string.Join("\n", changed.Select(o => $"{o.Title}  ·  {o.Label(App.Options)} → {o.Label(new())}"));
+            if (!await ConfirmSettings($"恢复{items[0].Section}？", details) || !IsLoaded) return;
+            Save(StyleOption.Restore(App.Options, new(), changed));
+            Build();
+        }
+        catch (Exception ex) { Problem.Message = ex.Message; Problem.IsOpen = true; }
     }
 }
