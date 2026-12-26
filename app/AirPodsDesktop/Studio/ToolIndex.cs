@@ -34,12 +34,24 @@ internal static class ToolIndex
         if (terms.Length != 0)
             source = source.Where(tool => terms.All(term =>
                 tool.Key.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                tool.Hint.Contains(term, StringComparison.OrdinalIgnoreCase)));
+                tool.Hint.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                Aliases(tool.Group).Contains(term, StringComparison.OrdinalIgnoreCase)));
         if (terms.Length != 0 && !alphabetical)
             source = source.OrderBy(t => Rank(t.Name, query.Trim())).ThenByDescending(t => pins.Contains(t.Key));
         if (alphabetical) source = source.OrderBy(t => t.Name, StringComparer.CurrentCulture);
         return source.ToArray();
     }
+
+    public static string Aliases(string group) => group switch
+    {
+        "信号分析" => "蓝牙 BLE RSSI 信号 弱 断连 卡顿",
+        "续航分析" => "battery 电量 掉电 耗电 续航",
+        "充电检查" => "charging 不充电 充电仓 电池盒",
+        "佩戴节奏" => "wear 入耳 摘戴",
+        "音频路由" => "audio 麦克风 听不到 没声音 无声",
+        "播放" => "media 播放器",
+        _ => ""
+    };
 
     private static int Rank(string name, string query) =>
         name.Equals(query, StringComparison.OrdinalIgnoreCase) ? 0 :

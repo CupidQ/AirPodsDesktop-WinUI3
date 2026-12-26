@@ -458,6 +458,13 @@ try
         Equal(a, result[2]);
         Equal(a, ToolIndex.Filter([a, b, c], ToolIndex.Common, "设备  检查", [], [], false, false).Single());
     });
+    Check("User vocabulary and English terms match category plus tool", () =>
+    {
+        var sound = TestTool("当前声音去向", group: "音频路由");
+        var scan = TestTool("平稳时段", group: "信号分析");
+        Equal(sound, ToolIndex.Filter([scan, sound], ToolIndex.Common, "没声音", [], [], false, false).Single());
+        Equal(scan, ToolIndex.Filter([scan, sound], ToolIndex.Common, "rssi 平稳", [], [], false, false).Single());
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

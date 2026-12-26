@@ -34,7 +34,7 @@ public sealed partial class MainWindow
         }
         foreach (var tool in Studio.Catalog.Items)
         {
-            yield return new("工具", tool.Key, tool.Hint, () =>
+            yield return new("工具", tool.Key, tool.Hint + " " + Studio.ToolIndex.Aliases(tool.Group), () =>
             {
                 StudioPage.Requested = tool.Key;
                 if (ContentFrame.Content is StudioPage current) current.OpenRequested();
