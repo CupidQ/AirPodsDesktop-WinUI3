@@ -86,6 +86,7 @@
                 <StackPanel Spacing="14">
                     <TextBlock Text="后台运行" FontSize="18" FontWeight="SemiBold" />
                     <ToggleSwitch x:Name="KeepRunning" Header="关闭窗口后保留托盘" OnContent="从托盘菜单退出应用" OffContent="关闭时退出" Toggled="Tray_Toggled" />
+                    <ToggleSwitch x:Name="QuietLogin" Header="登录自启动时隐藏到托盘" OnContent="仅登录时隐藏" OffContent="显示主窗口" Toggled="Tray_Toggled" />
                 </StackPanel>
             </Border>
             <Expander Header="实验性功能" HorizontalAlignment="Stretch">

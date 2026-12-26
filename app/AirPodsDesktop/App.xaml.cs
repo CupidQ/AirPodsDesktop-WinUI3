@@ -46,6 +46,8 @@ public partial class App : Application
         MainWindow = new MainWindow();
         ApplyTheme(Core.GetTheme());
         MainWindow.Activate();
+        if (Options.StartHidden && Environment.GetCommandLineArgs().Contains("--login"))
+            ((MainWindow)MainWindow).HideToTray();
 
         Core.StartScanner();
     }

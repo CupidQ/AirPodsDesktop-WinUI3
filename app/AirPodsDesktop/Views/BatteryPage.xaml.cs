@@ -41,6 +41,8 @@ public sealed partial class BatteryPage : Page
         PauseOnly.IsOn = App.Options.PauseOnly;
         Sensitivity.SelectedIndex = App.Options.DelayMs switch { 250 => 0, 1500 => 2, _ => 1 };
         KeepRunning.IsOn = App.Options.CloseToTray;
+        QuietLogin.IsOn = App.Options.StartHidden;
+        QuietLogin.IsEnabled = s.AutoStart;
         SingleEar.IsOn = App.Options.SingleEar;
         EarDetectionSwitch.IsOn = s.AutomaticEarDetection;
         LowLatencySwitch.IsOn = false;
@@ -179,6 +181,12 @@ public sealed partial class BatteryPage : Page
 
     private void Tray_Toggled(object sender, RoutedEventArgs e)
     {
-        if (!_loading) SaveDesktop(App.Options with { CloseToTray = KeepRunning.IsOn });
+        if (_loading) return;
+        if (QuietLogin.IsOn && !App.Options.StartHidden && App.Core.GetSettings().AutoStart)
+        {
+            try { StartupService.SetEnabled(true); }
+            catch (Exception error) { LoadSettings(); SettingsStatus.Text = error.Message; return; }
+        }
+        SaveDesktop(App.Options with { CloseToTray = KeepRunning.IsOn, StartHidden = QuietLogin.IsOn });
     }
 }

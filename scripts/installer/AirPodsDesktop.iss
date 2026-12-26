@@ -58,6 +58,7 @@ begin
   if CurUninstallStep = usUninstall then
     if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run',
         'AirPodsDesktop', StartupCommand) then
-      if CompareText(StartupCommand, '"' + ExpandConstant('{app}\AirPodsDesktop.exe') + '"') = 0 then
+      if (CompareText(StartupCommand, '"' + ExpandConstant('{app}\AirPodsDesktop.exe') + '"') = 0) or
+         (CompareText(StartupCommand, '"' + ExpandConstant('{app}\AirPodsDesktop.exe') + '" --login') = 0) then
         RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'AirPodsDesktop');
 end;

@@ -12,7 +12,9 @@ public static class StartupService
     {
         using var key = Registry.CurrentUser.OpenSubKey(RunKey);
         var executable = Path.Combine(AppContext.BaseDirectory, "AirPodsDesktop.exe");
-        return string.Equals(key?.GetValue(ValueName) as string, $"\"{executable}\"", StringComparison.OrdinalIgnoreCase);
+        var command = key?.GetValue(ValueName) as string;
+        return string.Equals(command, $"\"{executable}\"", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(command, $"\"{executable}\" --login", StringComparison.OrdinalIgnoreCase);
     }
 
     public static void SetEnabled(bool enabled)
@@ -22,7 +24,7 @@ public static class StartupService
         {
             var executable = Path.Combine(AppContext.BaseDirectory, "AirPodsDesktop.exe");
             if (!File.Exists(executable)) throw new FileNotFoundException("找不到启动程序", executable);
-            key.SetValue(ValueName, $"\"{executable}\"", RegistryValueKind.String);
+            key.SetValue(ValueName, $"\"{executable}\" --login", RegistryValueKind.String);
         }
         else
         {
