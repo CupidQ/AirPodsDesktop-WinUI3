@@ -155,4 +155,9 @@ public sealed partial class PlayerPage
     {
         if (double.IsFinite(OffsetSeconds.Value)) await GoToAsync(_moment + TimeSpan.FromSeconds(OffsetSeconds.Value));
     }
+
+    private async void ReplayBy_Click(object sender, RoutedEventArgs e)
+    {
+        if (double.IsFinite(OffsetSeconds.Value)) await GoToAsync(_moment - TimeSpan.FromSeconds(OffsetSeconds.Value));
+    }
 }

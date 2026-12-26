@@ -50,6 +50,7 @@
                     <Button Content="返回跳转前的位置" Click="Origin_Click" HorizontalAlignment="Stretch"/>
                     <NumberBox x:Name="OffsetSeconds" Header="跳转秒数" Minimum="1" Maximum="600" Value="30" SpinButtonPlacementMode="Inline"/>
                     <Button Content="前进指定秒数" Click="SkipBy_Click" HorizontalAlignment="Stretch"/>
+                    <Button Content="回听指定秒数" Click="ReplayBy_Click" HorizontalAlignment="Stretch"/>
                     <!-- actions -->
                 </StackPanel>
             </Expander>
