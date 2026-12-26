@@ -183,11 +183,12 @@ public sealed partial class MainWindow
         var timer = App.Timer;
         MiniHold.Content = !timer.Active ? "前往专注" : timer.Paused ? "继续计时" : "暂停计时";
         MiniHeading.Text = timer.Active ? $"{(timer.Resting ? "休息" : "专注")}  {timer.Round} / {timer.Rounds}" : "专注聆听";
-        MiniPhase.Text = !timer.Active ? "开始一次专注" : timer.Paused ? "计时已暂停" :
+        MiniPhase.Text = !timer.Active ? "开始一次专注" : timer.InterruptedBySleep ? "系统中断后已暂停" : timer.Paused ? "计时已暂停" :
             timer.Waiting ? "等待佩戴耳机" : timer.Resting ? "让耳朵休息" : "专注剩余";
         MiniClock.Text = timer.Active ? timer.Clock : $"{App.Options.FocusWork} 分钟";
         MiniProgress.Visibility = Show(timer.Active);
-        ToolTipService.SetToolTip(MiniClock, timer.Active ? $"{MiniPhase.Text}  ·  {timer.Clock}" : "打开专注页调整计时");
+        ToolTipService.SetToolTip(MiniClock, timer.Active && !timer.Waiting && !timer.Paused ?
+            $"计划预计 {FocusPlan.LocalEnd(DateTimeOffset.Now, timer.Remaining)} 结束" : "打开专注页调整计时");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(MiniClock, MiniPhase.Text + " " + MiniClock.Text);
         MiniProgress.Value = timer.Duration == 0 ? 0 : (timer.Duration - timer.Left) * 100d / timer.Duration;
     }

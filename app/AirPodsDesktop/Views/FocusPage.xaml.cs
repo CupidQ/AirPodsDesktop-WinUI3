@@ -88,7 +88,11 @@ public sealed partial class FocusPage : Page
             Phase.Text = "等待戴上耳机";
             Due.Text = App.Core.IsScannerRunning ? "戴上任一只耳机后继续" : "扫描已暂停，可按 Ctrl+B 恢复扫描";
         }
-        if (Timer.Active && Timer.Paused) Phase.Text = Timer.InterruptedBySleep ? "系统中断后已暂停" : "已暂停";
+        if (Timer.Active && Timer.Paused)
+        {
+            Phase.Text = Timer.InterruptedBySleep ? "系统中断后已暂停" : "已暂停";
+            Due.Text = Timer.InterruptedBySleep ? "中断时间未计入，点继续恢复。" : "";
+        }
         if (Timer.Active) Phase.Text += $"   {Timer.Round} / {Timer.Rounds}";
         Overall.Text = Timer.Active
             ? $"还需专注 {MediaTime.Format(TimeSpan.FromMilliseconds(Timer.WorkLeft + 999))}  ·  休息 {MediaTime.Format(TimeSpan.FromMilliseconds(Timer.RestLeft + 999))}"
