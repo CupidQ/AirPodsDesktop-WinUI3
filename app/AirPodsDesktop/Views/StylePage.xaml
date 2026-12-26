@@ -8,6 +8,7 @@
             <Expander x:Name="Recovery" Header="本地设置与恢复" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="10">
                     <TextBlock x:Name="SettingsStatus" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                    <Button x:Name="RepairSettings" Content="保留损坏文件并重置" Click="RepairSettings_Click" Visibility="Collapsed"/>
                     <Button x:Name="ReloadSettings" Content="重新载入本地设置" Click="ReloadSettings_Click" />
                 </StackPanel>
             </Expander>
