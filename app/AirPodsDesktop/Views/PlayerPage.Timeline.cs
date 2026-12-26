@@ -35,6 +35,7 @@ public sealed partial class PlayerPage
                 DrawTicks();
             }
             RefreshChapter();
+            UpdateMarkNavigation();
             Remaining.Text = _timeline.UntilEnd() is { } left ? $"按当前速度还需 {Stamp(left)}" : "";
             if (_seeking) { PreviewClock(); return; }
             Clock.Text = Stamp(elapsed);
@@ -111,6 +112,7 @@ public sealed partial class PlayerPage
         _seeking = false;
         CloseChapterMenu();
         ChapterButton.Visibility = ChapterProgress.Visibility = TrackTicks.Visibility = Visibility.Collapsed;
+        BackMark.IsEnabled = NextMark.IsEnabled = false;
         Clock.Text = status;
         DrawDuration(TimeSpan.Zero);
         Remaining.Text = "";

@@ -36,6 +36,8 @@ public sealed partial class PlayerPage
         MarksCount.Text = MarkList.Items.Count == _marks.Count ? $"已使用 {_marks.Count} / {BookmarkBook.Limit}" :
             $"匹配 {MarkList.Items.Count} 条  ·  共 {_marks.Count} 条";
         bool empty = MarkList.Items.Count == 0;
+        BackMark.IsEnabled = NextMark.IsEnabled = !empty;
+        UpdateMarkNavigation();
         EmptyMarks.Text = _marks.Count == 0 ? "在喜欢的片段按 Ctrl+D 添加书签" : "没有符合条件的书签";
         EmptyMarks.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
         MarkList.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;

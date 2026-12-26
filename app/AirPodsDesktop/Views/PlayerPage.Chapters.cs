@@ -167,4 +167,13 @@ public sealed partial class PlayerPage
         }
     }
 
+
+    private void UpdateMarkNavigation()
+    {
+        if (_private || MarkList.Items.Count == 0) return;
+        var first = (Mark)MarkList.Items[0];
+        var last = (Mark)MarkList.Items[MarkList.Items.Count - 1];
+        BackMark.IsEnabled = _moment >= first.At && _moment - first.At >= TimeSpan.FromSeconds(1);
+        NextMark.IsEnabled = last.At > _moment;
+    }
 }

@@ -215,8 +215,8 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Button Content="上一标记" Click="Earlier_Click" HorizontalAlignment="Stretch"/>
-                            <Button Grid.Column="1" Content="下一标记" Click="Later_Click" HorizontalAlignment="Stretch"/>
+                            <Button x:Name="BackMark" Content="上一标记" Click="Earlier_Click" HorizontalAlignment="Stretch"/>
+                            <Button x:Name="NextMark" Grid.Column="1" Content="下一标记" Click="Later_Click" HorizontalAlignment="Stretch"/>
                         </Grid>
                         <Expander Header="精确跳转与回听" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                             <StackPanel Spacing="10">
