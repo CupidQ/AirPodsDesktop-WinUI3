@@ -23,6 +23,7 @@ public sealed partial class MainWindow
         ScanToggle.Visibility = Show(plan.Scan);
         SleepStatus.Visibility = Show(plan.Sleep);
         StripDevice.Visibility = Show(plan.Name);
+        StripIcon.Visibility = Show(plan.DeviceIcon);
     }
 
     private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;

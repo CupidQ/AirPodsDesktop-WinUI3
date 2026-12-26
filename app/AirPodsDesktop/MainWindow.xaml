@@ -275,10 +275,17 @@
                 </Grid.ColumnDefinitions>
                 <Button x:Name="StripDevice" Style="{StaticResource SubtleButtonStyle}" Click="Home_Click" HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Left" ToolTipService.ToolTip="查看设备">
-                    <StackPanel>
-                        <TextBlock x:Name="StripName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock x:Name="StripStatus" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border x:Name="StripIcon" VerticalAlignment="Center" Width="36" Height="36" CornerRadius="10"
+                                Background="{ThemeResource HeroBrush}" Visibility="Collapsed">
+                            <FontIcon x:Name="DeviceGlyph" Glyph="&#xE7F6;" Foreground="{ThemeResource BrandBrush}" FontSize="18"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="StripName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="StripStatus" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
                 </Button>
                 <StackPanel x:Name="TransportGroup" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
                     <Button x:Name="PreviousTrack" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="上一首"

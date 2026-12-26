@@ -312,6 +312,8 @@ public sealed partial class MainWindow : Window
             App.Core.ScanStatus.Code != 0 ? "扫描中断" : "扫描已暂停");
         if (NavStatus.Text != label) NavStatus.Text = label;
         StripName.Text = label;
+        DeviceGlyph.Glyph = info == null ? App.Core.IsScannerRunning ? "\uE702" : "\uE769" :
+            info.Left.IsCharging || info.Right.IsCharging || info.Case.IsCharging ? "\uE945" : "\uE7F6";
         StripStatus.Text = _scanPause.Active ? $"将在 {DateTimeOffset.Now.Add(_scanPause.Remaining(Environment.TickCount64)):HH:mm} 恢复扫描" : info is null ? App.Core.ScanStatus.Code != 0 ? App.Core.ScanStatus.Message :
             App.Core.IsScannerRunning ? "打开充电盒或戴上耳机" : "按 Ctrl+B 开始扫描" :
             App.Options.StripDetail switch
