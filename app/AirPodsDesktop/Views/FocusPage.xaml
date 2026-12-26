@@ -67,6 +67,7 @@
                         <!-- reviewButtons -->
                     </StackPanel>
                     <TextBlock x:Name="ReviewMessage" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
+                    <CheckBox x:Name="Anonymous" Content="复制时隐藏任务名称" IsChecked="True"/>
             <!-- review -->
                 </StackPanel>
             </Expander>

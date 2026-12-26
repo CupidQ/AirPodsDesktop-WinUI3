@@ -72,7 +72,7 @@ public sealed partial class FocusPage
         try
         {
             var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
-            data.SetText(Summary.Text + Environment.NewLine + string.Join(Environment.NewLine, _filtered.Select(row => row.ToString())));
+            data.SetText(Summary.Text + Environment.NewLine + string.Join(Environment.NewLine, _filtered.Select(row => (Anonymous.IsChecked == true ? row with { Subject = "" } : row).ToString())));
             Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
             ReviewMessage.Text = "已复制当前筛选的回顾";
         }
