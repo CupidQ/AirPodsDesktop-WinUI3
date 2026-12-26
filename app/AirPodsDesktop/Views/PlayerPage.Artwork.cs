@@ -81,12 +81,18 @@ public sealed partial class PlayerPage
         SleeveArt.Visibility = !contrast && empty ? Visibility.Visible : Visibility.Collapsed;
         MonoArt.Visibility = contrast && empty ? Visibility.Visible : Visibility.Collapsed;
         if (Cover.Source is not Microsoft.UI.Xaml.Media.Imaging.BitmapImage bitmap || !bitmap.IsAnimatedBitmap) return;
-        if (!MotionFx.Enabled || App.Options.StaticCover) bitmap.Stop();
+        if (!MotionFx.Enabled || App.Options.StaticCover || XamlRoot is not { IsHostVisible: true }) bitmap.Stop();
         else bitmap.Play();
+    }
+
+    private void ResetArtworkMotion()
+    {
+        if (Cover.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { IsAnimatedBitmap: true } image) image.Stop();
     }
 
     private void PrepareNextCover()
     {
+        ResetArtworkMotion();
         CancelArt();
         if (!_private && !App.Options.NoCovers && !App.Options.StaticCover && MotionFx.Enabled && App.Options.FadeLevel != 2)
         {
@@ -99,6 +105,7 @@ public sealed partial class PlayerPage
 
     private void ClearArt()
     {
+        ResetArtworkMotion();
         CancelArt();
         LastCover.Source = Cover.Source = null;
         SetTint(SleeveTint.Sunset);
