@@ -50,6 +50,9 @@
                     <ComboBox x:Name="Period" SelectedIndex="0" Header="回顾范围" SelectionChanged="Review_Changed" HorizontalAlignment="Stretch">
                         <ComboBoxItem Content="全部"/><ComboBoxItem Content="今天"/><ComboBoxItem Content="最近一小时"/>
                     </ComboBox>
+                    <ComboBox x:Name="SortRounds" SelectedIndex="0" Header="排序" SelectionChanged="Review_Changed" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="最新优先"/><ComboBoxItem Content="时长优先"/><ComboBoxItem Content="按任务名"/>
+                    </ComboBox>
             <!-- filters -->
                     <ListView x:Name="RoundList" MaxHeight="220" AutomationProperties.Name="已完成的专注"/>
                     <!-- review -->

@@ -24,6 +24,12 @@ public sealed partial class FocusPage
             2 => entries.Where(r => r.End >= now.AddHours(-1)),
             _ => entries
         };
+        entries = SortRounds.SelectedIndex switch
+        {
+            1 => entries.OrderByDescending(r => r.Milliseconds),
+            2 => entries.OrderBy(r => r.Subject),
+            _ => entries
+        };
         RoundList.ItemsSource = entries.ToArray();
     }
     private void Query_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) RenderJournal(true); }
