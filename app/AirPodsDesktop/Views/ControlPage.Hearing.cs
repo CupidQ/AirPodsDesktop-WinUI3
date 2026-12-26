@@ -58,6 +58,8 @@ public sealed partial class ControlPage
                 VerticalAlignment = VerticalAlignment.Center,
                 Background = ModeIcon.Foreground
             };
+            var delay = x * 16;
+            bar.Loaded += (_, _) => MotionFx.Arrive(bar, delay, y: 4, alpha: .15f);
             ModeVisual.Children.Add(bar);
         }
         ToolTipService.SetToolTip(ModeVisual, "听音模式示意图，不读取真实声音");
