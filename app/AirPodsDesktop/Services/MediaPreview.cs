@@ -27,6 +27,7 @@ internal sealed record MediaFrame(MediaCaption Caption, MediaTimeline Time, stri
 /// <summary>In-memory, scoped to one visible preview. A progress tick does not need a metadata query.</summary>
 internal sealed class MediaPreview
 {
+    private CancellationTokenSource? _request;
     private object? _source;
     private int _trackId;
     private long _readAt;
@@ -51,6 +52,28 @@ internal sealed class MediaPreview
     public void Clear()
     {
         Version++;
+        var old = _request;
+        _request = null;
+        old?.Cancel();
         _source = _caption = null;
+    }
+
+    public async Task<MediaCaption?> ReadAsync(object source, int trackId, bool observed,
+        Func<CancellationToken, Task<MediaCaption>> fetch, Func<bool> current)
+    {
+        if (!current()) return null;
+        if (Cached(source, trackId, observed, Environment.TickCount64) is { } known) return known;
+        if (_request != null) return null;
+        int version = Version;
+        using var request = _request = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+        try
+        {
+            var value = await fetch(request.Token).WaitAsync(request.Token);
+            if (request.IsCancellationRequested || Version != version || !current()) return null;
+            Remember(source, trackId, Environment.TickCount64, value);
+            return value;
+        }
+        catch (OperationCanceledException) when (version != Version) { return null; }
+        finally { if (ReferenceEquals(_request, request)) _request = null; }
     }
 }

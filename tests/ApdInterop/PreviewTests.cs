@@ -39,5 +39,18 @@ internal static class PreviewTests
             preview.Clear();
             Equal(true, preview.Cached(a, 1, true, 31) == null);
         });
+        check("Closing a preview cancels outstanding work and permits immediate reopen", () =>
+        {
+            var cache = new MediaPreview();
+            var source = new object();
+            var pending = new TaskCompletionSource<MediaCaption>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var first = cache.ReadAsync(source, 1, true, _ => pending.Task, () => true);
+            cache.Clear();
+            var current = MediaCaption.From("second", "artist");
+            Equal(current, cache.ReadAsync(source, 2, true, _ => Task.FromResult(current), () => true).Result!);
+            pending.TrySetResult(MediaCaption.From("first", ""));
+            Equal(true, first.Result == null);
+            Equal(current, cache.Cached(source, 2, true, Environment.TickCount64)!);
+        });
     }
 }
