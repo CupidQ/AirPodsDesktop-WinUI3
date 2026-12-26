@@ -101,7 +101,12 @@ public sealed partial class PlayerPage
 
     private void RemoveMark_Click(object sender, RoutedEventArgs e)
     {
-        if (MarkList.SelectedItem is Mark m && _book.Remove(m)) ShowMarks();
+        int index = MarkList.SelectedIndex;
+        if (index < 0 || MarkList.SelectedItem is not Mark m || !_book.Remove(m)) return;
+        ShowMarks();
+        if (MarkList.Items.Count != 0) MarkList.SelectedIndex = Math.Min(index, MarkList.Items.Count - 1);
+        else FilterMarks.Focus(FocusState.Keyboard);
+        UndoStatus.Text = "已删除，可撤销";
     }
 
     private void UndoRemove_Click(object sender, RoutedEventArgs e)
@@ -345,5 +350,25 @@ public sealed partial class PlayerPage
     {
         FilterMarks.Text = "";
         FilterMarks.Focus(FocusState.Keyboard);
+    }
+
+    private async void MarkList_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
+    {
+        if (_private || MarkList.SelectedItem is not Mark selected) return;
+        switch (e.Key)
+        {
+            case Windows.System.VirtualKey.Enter when Position.IsEnabled:
+                e.Handled = true;
+                await GoToAsync(selected.At);
+                break;
+            case Windows.System.VirtualKey.F2:
+                e.Handled = true;
+                EditNote_Click(this, new RoutedEventArgs());
+                break;
+            case Windows.System.VirtualKey.Delete:
+                e.Handled = true;
+                RemoveMark_Click(this, new RoutedEventArgs());
+                break;
+        }
     }
 }
