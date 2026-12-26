@@ -39,7 +39,8 @@ public sealed partial class MainWindow
                 App.History.Suspend(DateTimeOffset.Now);
             }
             UpdateScanButton();
-            UpdateTrayTooltip(App.Core.GetState());
+            UpdateTrayTooltip(App.Core.GetState(), force: true);
+            if (!started && App.Core.ScanStatus.Code == 0) ScanProblem.Visibility = Visibility.Collapsed;
             Log.Information("Scanner {State}", started ? "started" : "stopped");
         };
     }
@@ -69,6 +70,7 @@ public sealed partial class MainWindow
     private void ToggleScanning()
     {
         if (App.Core.ScanWanted) App.Core.StopScanner();
+        else if (App.Core.SettingsIssue != 0) ReviewDeviceFile();
         else App.Core.StartScanner();
     }
 
