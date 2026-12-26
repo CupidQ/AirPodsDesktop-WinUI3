@@ -16,6 +16,7 @@ public sealed partial class StylePage : Page
     {
         InitializeComponent();
         CreateThemeChoices();
+        ActualThemeChanged += (_, _) => { if (IsLoaded) UpdateThemeChoices(); };
         TransferArea.Collapsed += (_, _) => IncludeName.IsChecked = false;
         MotionDemo.Expanding += (_, _) => LoadMotionEditors();
         MotionDemo.Collapsed += (_, _) => MotionControls.Children.Clear();
@@ -35,6 +36,8 @@ public sealed partial class StylePage : Page
         Loaded += (_, _) =>
         {
             MotionFx.AvailabilityChanged += RefreshMotion;
+            MotionFx.AvailabilityChanged += ThemePolicyChanged;
+            App.Core.SettingsChanged += ThemeSettingsChanged;
             UpdateThemeChoices();
             Build();
             if (App.Preferences.Status != PreferenceStore.State.Ready) Recovery.IsExpanded = true;
@@ -42,6 +45,8 @@ public sealed partial class StylePage : Page
         Unloaded += (_, _) =>
         {
             MotionFx.AvailabilityChanged -= RefreshMotion;
+            MotionFx.AvailabilityChanged -= ThemePolicyChanged;
+            App.Core.SettingsChanged -= ThemeSettingsChanged;
             CompleteTheme(false);
         };
     }

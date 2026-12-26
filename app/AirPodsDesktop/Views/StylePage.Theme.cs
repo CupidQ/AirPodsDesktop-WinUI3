@@ -38,6 +38,7 @@ public sealed partial class StylePage
 
     private void UpdateThemeChoices()
     {
+        ThemeRow.IsEnabled = !MotionFx.HighContrast;
         string saved = App.Core.GetTheme();
         string selected = _trial.Pending ?? saved;
         foreach (var (button, indicator) in _themes)
@@ -48,7 +49,7 @@ public sealed partial class StylePage
                 current ? _trial.Active ? "正在预览" : "当前主题" : "");
         }
         ThemeActions.Visibility = _trial.Active ? Visibility.Visible : Visibility.Collapsed;
-        ThemeHint.Text = _trial.Active ? "仅预览。离开页面或按 Esc 可恢复原主题。" :
+        ThemeHint.Text = MotionFx.HighContrast ? "Windows 高对比度正在管理颜色。" : _trial.Active ? "仅预览。离开页面或按 Esc 可恢复原主题。" :
             selected == "system"
             ? ActualTheme == ElementTheme.Dark ? "跟随 Windows · 当前为深色" : "跟随 Windows · 当前为浅色"
             : "可试用其他主题，确认后才保存。";
@@ -101,4 +102,16 @@ public sealed partial class StylePage
 
     private void KeepTheme_Click(object sender, RoutedEventArgs e) => CompleteTheme(true);
     private void RestoreTheme_Click(object sender, RoutedEventArgs e) => CompleteTheme(false);
+
+    private void ThemePolicyChanged()
+    {
+        if (MotionFx.HighContrast) CompleteTheme(false);
+        UpdateThemeChoices();
+    }
+
+    private void ThemeSettingsChanged(object? sender, AppSettings settings)
+    {
+        CompleteTheme(false);
+        UpdateThemeChoices();
+    }
 }
