@@ -64,7 +64,11 @@ public sealed partial class MainWindow
         }
         if (!Studio.Catalog.Enabled("commands")) _recentCommands.Clear();
         MiniVolume.Visibility = Show(Studio.Catalog.Enabled("volume"));
-        if (_restoreSize.HasValue) MiniReadings();
+        if (_restoreSize.HasValue)
+        {
+            if (_miniMode == 2 && !Studio.Catalog.Enabled("focus")) OpenMini();
+            else { SyncMiniTabs(); MiniReadings(); }
+        }
         // Apply more
     }
 

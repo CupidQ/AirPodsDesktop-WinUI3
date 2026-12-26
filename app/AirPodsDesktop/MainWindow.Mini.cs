@@ -156,6 +156,11 @@ public sealed partial class MainWindow
     private void MiniView_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string id } || !int.TryParse(id, out var mode)) return;
+        if (_restoreSize.HasValue && _miniMode == mode)
+        {
+            SyncMiniTabs();
+            return;
+        }
         _miniMode = mode;
         if (_restoreSize == null) { _nextMiniMode = mode; ToggleMini(); }
         else OpenMini();
