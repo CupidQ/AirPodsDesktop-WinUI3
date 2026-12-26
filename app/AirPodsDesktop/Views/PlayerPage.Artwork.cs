@@ -85,6 +85,21 @@ public sealed partial class PlayerPage
         else bitmap.Play();
     }
 
+    internal void SetPlayerVisible(bool visible)
+    {
+        if (!visible)
+        {
+            _clock.Stop();
+            ResetArtworkMotion();
+            EndTemporaryReveal();
+            return;
+        }
+        if (Current == null || !IsLoaded) return;
+        Tick();
+        UpdateArtEffects();
+        _clock.Start();
+    }
+
     private void ResetArtworkMotion()
     {
         if (Cover.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage { IsAnimatedBitmap: true } image) image.Stop();

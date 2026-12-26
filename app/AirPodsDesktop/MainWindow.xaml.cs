@@ -32,11 +32,14 @@ public sealed partial class MainWindow : Window
         App.OptionsChanged += ApplyAppearance;
         AppWindow.Changed += (_, args) =>
         {
+            if ((args.DidVisibilityChange || args.DidPresenterChange || args.DidSizeChange) &&
+                ContentFrame.Content is PlayerPage page)
+                page.SetPlayerVisible(AppWindow.IsVisible && !_restoreSize.HasValue &&
+                    AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized });
             if (args.DidVisibilityChange && !AppWindow.IsVisible && ContentFrame.Content is StylePage style)
                 style.CancelThemePreview();
             if (args.DidVisibilityChange && !AppWindow.IsVisible)
             {
-                if (ContentFrame.Content is Views.PlayerPage player) player.EndTemporaryReveal();
                 if (NowPlayingPanel.IsOpen) NowPlayingPanel.Hide();
                 MotionFx.Finish();
             }
@@ -491,6 +494,7 @@ public sealed partial class MainWindow : Window
             MiniTitle.Text = MiniByline.Text = "";
             MiniPanel.Visibility = Visibility.Collapsed;
             NavView.Visibility = Visibility.Visible;
+            if (ContentFrame.Content is PlayerPage page) page.SetPlayerVisible(true);
             UpdateCaptionInsets();
             AppWindow.Resize(size);
             AppWindow.Move(_restorePosition);
