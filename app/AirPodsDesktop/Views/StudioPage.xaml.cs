@@ -10,6 +10,7 @@ public sealed partial class StudioPage : Page
     private static string? _lastKey;
     private static readonly List<string> Recent = [];
     private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromSeconds(5) };
+    private DateTimeOffset? _completed;
     private string? _last;
     private int _revision;
 
@@ -120,6 +121,7 @@ public sealed partial class StudioPage : Page
         Chart.Visibility = Visibility.Collapsed;
         ResultTime.Visibility = Visibility.Collapsed;
         _last = null;
+        _completed = null;
         KeepBaseline.IsEnabled = false;
         KeepBaseline.IsChecked = false;
         Changes.Visibility = Visibility.Collapsed;
@@ -144,6 +146,7 @@ public sealed partial class StudioPage : Page
         int revision = ++_revision;
         Run.IsEnabled = Batch.IsEnabled = false;
         Cancel.Visibility = Running.Visibility = automatic ? Visibility.Collapsed : Visibility.Visible;
+        if (!automatic) _completed = null;
         if (!automatic) Result.Text = "";
         try
         {
@@ -156,6 +159,7 @@ public sealed partial class StudioPage : Page
                 Recent.Insert(0, item.Key);
                 if (Recent.Count > 12) Recent.RemoveAt(12);
             }
+            _completed = DateTimeOffset.Now;
             ResultTime.Visibility = Visibility.Visible;
             ResultTime.Text = $"{DateTime.Now:HH:mm:ss} · 用时 {start.ElapsedMilliseconds} ms";
             if (Result.Text != result) Result.Text = result;
@@ -171,7 +175,11 @@ public sealed partial class StudioPage : Page
         }
         catch (Exception ex)
         {
-            if (revision == _revision) Result.Text = $"操作未完成：{ex.Message}";
+            if (revision != _revision) return;
+            _completed = null;
+            Live.IsOn = false;
+            ResultTime.Visibility = Chart.Visibility = Changes.Visibility = Visibility.Collapsed;
+            Result.Text = $"操作未完成，已停止自动更新。{ex.Message}";
         }
         finally
         {
@@ -243,7 +251,8 @@ public sealed partial class StudioPage : Page
         try
         {
             var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
-            package.SetText($"{Heading.Text} · {DateTime.Now:g}\n{Result.Text}");
+            var stamp = _completed?.ToString("g") ?? "未完成";
+            package.SetText($"{Heading.Text} · {stamp}\n{Result.Text}");
             Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
             Hint.Text = "已复制结果";
         }
@@ -273,6 +282,8 @@ public sealed partial class StudioPage : Page
         Chart.Visibility = Changes.Visibility = ResultTime.Visibility = Visibility.Collapsed;
         _last = null;
         KeepBaseline.IsChecked = false;
+        _completed = null;
+        KeepBaseline.IsEnabled = false;
         var items = ToolIndex.Batch(Library.Items.OfType<Tool>());
         if (items.Length == 0) return;
         Run.IsEnabled = Batch.IsEnabled = false;
@@ -295,6 +306,7 @@ public sealed partial class StudioPage : Page
                 await Task.Yield();
             }
             if (revision != _revision) return;
+            _completed = DateTimeOffset.Now;
             Result.Text = report.Count == 0 ? "没有可批量检查的项目" : string.Join("\n\n", report);
             Heading.Text = "批量检查";
             GroupBadge.Text = $"{items.Length} 项只读检查";
