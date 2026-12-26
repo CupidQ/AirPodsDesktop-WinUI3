@@ -109,4 +109,12 @@ internal static partial class Readings
             current = next;
         }
     }
+
+    public static IEnumerable<Reading> Following(Reading[] rows, Reading start)
+    {
+        var index = Array.LastIndexOf(rows, start);
+        if (index < 0) yield break;
+        yield return rows[index];
+        while (++index < rows.Length && Adjacent(rows[index - 1], rows[index])) yield return rows[index];
+    }
 }
