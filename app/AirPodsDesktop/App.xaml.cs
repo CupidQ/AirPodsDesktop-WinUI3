@@ -59,7 +59,8 @@ public partial class App : Application
         MainWindow = new MainWindow();
         ApplyTheme(Core.GetTheme());
         MainWindow.Activate();
-        if (Options.StartHidden && Environment.GetCommandLineArgs().Contains("--login"))
+        if (Core.SettingsIssue == 0 && Preferences.Status == PreferenceStore.State.Ready &&
+            Options.StartHidden && Environment.GetCommandLineArgs().Contains("--login"))
             ((MainWindow)MainWindow).HideToTray();
 
 #if APD_PAGE_PROBE
