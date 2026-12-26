@@ -153,7 +153,7 @@
             </Grid>
             <InfoBar x:Name="ChargeTip" Severity="Warning" IsClosable="False"/>
             <InfoBar x:Name="BalanceTip" IsClosable="False" Severity="Informational" />
-            <Border Padding="4,4,4,0">
+            <Expander x:Name="ScanPanel" Header="扫描状态" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="12">
                     <TextBlock x:Name="StatusText" Text="打开充电盒后，电量会自动更新。" Style="{StaticResource SecondaryTextStyle}" />
                     <Grid x:Name="ScanActions" RowSpacing="8" ColumnSpacing="8" SizeChanged="ScanActions_SizeChanged">
@@ -163,7 +163,7 @@
                         <Button x:Name="StopScanButton" Grid.Column="1" Content="暂停扫描" Click="StopScan_Click" Style="{StaticResource QuietButtonStyle}" HorizontalAlignment="Stretch" />
                     </Grid>
                 </StackPanel>
-            </Border>
+            </Expander>
             <StackPanel x:Name="Shortcuts" Spacing="6" />
             <Expander x:Name="Guide" Header="首次使用与连接检查" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="10">

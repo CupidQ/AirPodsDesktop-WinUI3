@@ -104,6 +104,7 @@ public sealed partial class DevicePage : Page
                 MotionFx.Fade(BatteryTiles);
                 MotionFx.Arrive(StatusBadgeText, y: -4);
             }
+            ScanPanel.IsExpanded = !App.Core.IsScannerRunning;
             _wasSearching = true;
             ClearRenderedState();
             UpdateArtwork();
@@ -285,6 +286,7 @@ public sealed partial class DevicePage : Page
     private void UpdateActions()
     {
         StartScanButton.IsEnabled = !App.Core.IsScannerRunning;
+        ScanPanel.Header = App.Core.IsScannerRunning ? "正在扫描附近的耳机" : "扫描已暂停";
         StopScanButton.IsEnabled = App.Core.IsScannerRunning;
         var settings = App.Core.GetSettings();
         Advice.Text = !App.Core.IsScannerRunning ? "扫描已暂停，请先开始扫描。" :
