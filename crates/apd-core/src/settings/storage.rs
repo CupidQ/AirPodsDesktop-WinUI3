@@ -13,6 +13,7 @@ pub enum Issue {
     Invalid = -11,
     Changed = -12,
     Busy = -13,
+    Newer = -14,
     TooLarge = -15,
 }
 
@@ -36,8 +37,21 @@ pub(super) fn read(path: &Path) -> Result<Option<Vec<u8>>, Issue> {
 }
 
 pub(super) fn decode(bytes: &[u8]) -> Result<Settings, Issue> {
-    serde_json::from_slice(bytes.strip_prefix(&[239, 187, 191]).unwrap_or(bytes))
-        .map_err(|_| Issue::Invalid)
+    let bytes = bytes.strip_prefix(&[239, 187, 191]).unwrap_or(bytes);
+    let doc: serde_json::Value = serde_json::from_slice(bytes).map_err(|_| Issue::Invalid)?;
+    if !doc.is_object() {
+        return Err(Issue::Invalid);
+    }
+    if let Some(version) = doc.get("schema") {
+        match version.as_u64() {
+            Some(1) => {}
+            Some(2..) => return Err(Issue::Newer),
+            _ => return Err(Issue::Invalid),
+        }
+    }
+    let settings: Settings = serde_json::from_slice(bytes).map_err(|_| Issue::Invalid)?;
+    validate(&settings)?;
+    Ok(settings)
 }
 
 pub(super) fn write(path: &Path, bytes: &[u8]) -> io::Result<()> {
@@ -97,6 +111,7 @@ impl Store {
         if let Some(problem) = self.issue {
             return Err(problem);
         }
+        validate(&next)?;
         let path = self.path.as_deref().ok_or(Issue::Unavailable)?;
         if let Some(directory) = path.parent() {
             fs::create_dir_all(directory)?;
@@ -147,4 +162,14 @@ fn encode(value: &Settings, previous: Option<&[u8]>) -> Result<Vec<u8>, Issue> {
         }
     }
     serde_json::to_vec_pretty(&fields).map_err(|_| Issue::Invalid)
+}
+
+pub(super) fn validate(value: &Settings) -> Result<(), Issue> {
+    if !(-127..=20).contains(&value.rssi_min)
+        || value.bound_device_address > 0xFFFF_FFFF_FFFF
+        || !matches!(value.theme.as_str(), "light" | "dark" | "system")
+    {
+        return Err(Issue::Invalid);
+    }
+    Ok(())
 }
