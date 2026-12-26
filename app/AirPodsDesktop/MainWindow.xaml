@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="AirPodsDesktop">
 
-    <Grid x:Name="RootGrid" Background="{ThemeResource PageBackgroundBrush}">
+    <Grid x:Name="RootGrid">
         <NavigationView
             x:Name="NavView"
             IsBackButtonVisible="Collapsed"
@@ -44,13 +44,16 @@
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem Content="诊断日志" Tag="Logs" Icon="Document" />
             </NavigationView.FooterMenuItems>
-            <Frame x:Name="ContentFrame" Background="{ThemeResource PageBackgroundBrush}">
+            <Border Background="{ThemeResource PageBackgroundBrush}" CornerRadius="12,0,0,0"
+                    BorderBrush="{ThemeResource SoftStrokeBrush}" BorderThickness="1,1,0,0">
+            <Frame x:Name="ContentFrame">
                 <Frame.ContentTransitions>
                     <TransitionCollection>
                         <EntranceThemeTransition IsStaggeringEnabled="False" />
                     </TransitionCollection>
                 </Frame.ContentTransitions>
             </Frame>
+            </Border>
         </NavigationView>
     </Grid>
 </Window>

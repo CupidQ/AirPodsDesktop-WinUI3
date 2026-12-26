@@ -16,6 +16,11 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        if (Microsoft.UI.Composition.SystemBackdrops.MicaController.IsSupported())
+            SystemBackdrop = new Microsoft.UI.Xaml.Media.MicaBackdrop();
+        else
+            RootGrid.Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["PageBackgroundBrush"];
+
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
         RootGrid.Loaded += RootGrid_Loaded;
         NavView.DisplayModeChanged += (_, _) => UpdatePageInsets();
