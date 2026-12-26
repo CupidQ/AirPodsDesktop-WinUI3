@@ -271,8 +271,10 @@ public sealed partial class DevicePage : Page
     {
         var wide = Studio.Catalog.Enabled("art") && !App.Options.NoArt && DeviceHero.ActualWidth >= 490;
         var max = _renderedState?.Model is 11 or 12;
+        bool wasHidden = EarbudsArtwork.Visibility == Visibility.Collapsed && MaxArtwork.Visibility == Visibility.Collapsed;
         EarbudsArtwork.Visibility = wide && !max ? Visibility.Visible : Visibility.Collapsed;
         MaxArtwork.Visibility = wide && max ? Visibility.Visible : Visibility.Collapsed;
+        if (wasHidden && wide) MotionFx.Arrive(max ? MaxArtwork : EarbudsArtwork, y: 0, x: 14);
     }
 
     private void BatteryTiles_SizeChanged(object sender, SizeChangedEventArgs e)
