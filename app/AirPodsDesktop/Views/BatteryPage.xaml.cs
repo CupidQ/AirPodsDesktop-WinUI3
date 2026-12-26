@@ -93,7 +93,7 @@ public sealed partial class BatteryPage : Page
         catch (Exception error)
         {
             LoadSettings();
-            SettingsStatus.Text = $"设置未保存：{error.Message}";
+            ShowFeedback($"设置未保存：{error.Message}");
         }
     }
 
@@ -180,7 +180,7 @@ public sealed partial class BatteryPage : Page
         if (!double.IsFinite(args.NewValue))
         {
             RssiMinBox.Value = s.RssiMin;
-            SettingsStatus.Text = "信号强度不能为空，已恢复原值。";
+            ShowFeedback("信号强度不能为空，已恢复原值。");
             return;
         }
         var minimum = (short)Math.Clamp(Math.Round(args.NewValue), -100, 0);
@@ -197,7 +197,7 @@ public sealed partial class BatteryPage : Page
             catch (Exception error)
             {
                 LoadSettings();
-                SettingsStatus.Text = $"主题未保存，{error.Message}";
+                ShowFeedback($"主题未保存，{error.Message}");
             }
         }
     }
@@ -220,7 +220,7 @@ public sealed partial class BatteryPage : Page
         catch (Exception error)
         {
             LoadSettings();
-            SettingsStatus.Text = $"设置未保存：{error.Message}";
+            ShowFeedback($"设置未保存：{error.Message}");
         }
     }
 
@@ -236,7 +236,7 @@ public sealed partial class BatteryPage : Page
         if (QuietLogin.IsOn && !App.Options.StartHidden && App.Core.GetSettings().AutoStart)
         {
             try { StartupService.SetEnabled(true); }
-            catch (Exception error) { LoadSettings(); SettingsStatus.Text = error.Message; return; }
+            catch (Exception error) { LoadSettings(); ShowFeedback(error.Message); return; }
         }
         SaveDesktop(App.Options with { CloseToTray = KeepRunning.IsOn, StartHidden = QuietLogin.IsOn });
     }

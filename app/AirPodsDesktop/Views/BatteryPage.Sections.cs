@@ -47,7 +47,7 @@ public sealed partial class BatteryPage
         }
         finally { _switchingArea = false; }
         _sections[index].Visibility = Visibility.Visible;
-        if (IsLoaded) SettingsStatus.Text = "";
+        if (IsLoaded) ShowFeedback("");
         if (IsLoaded && _selected == 1) ShowGoal(App.Core.GetState());
         if (IsLoaded && ShowingQuiet) RefreshQuietStatus();
         if (IsLoaded && _selected == 3) ShowSignal(App.Core.GetState());
@@ -123,9 +123,18 @@ public sealed partial class BatteryPage
     {
         int revision = ++_feedbackRevision;
         const string message = "已保存";
-        SettingsStatus.Text = message;
+        ShowFeedback(message);
         await Task.Delay(2200);
         if (revision == _feedbackRevision && IsLoaded && SettingsStatus.Text == message)
-            SettingsStatus.Text = "";
+            ShowFeedback("");
+    }
+
+    private void ShowFeedback(string message)
+    {
+        SettingsStatus.Text = message;
+        bool show = message.Length != 0;
+        SettingsStatus.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        ToolTipService.SetToolTip(SettingsStatus, show ? message : null);
+        if (show && message != "已保存") MotionFx.Arrive(SettingsStatus, y: 4);
     }
 }
