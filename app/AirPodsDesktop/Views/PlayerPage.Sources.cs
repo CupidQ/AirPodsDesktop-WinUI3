@@ -89,8 +89,19 @@ public sealed partial class PlayerPage
         UpdateActions();
     }
 
+    private int _refreshPending;
     private void SessionsChanged(GlobalSystemMediaTransportControlsSessionManager sender, SessionsChangedEventArgs args)
-        => DispatcherQueue.TryEnqueue(async () => { if (IsLoaded) await RefreshAsync(); });
+        => QueueRefresh(sender);
+
+    private void QueueRefresh(GlobalSystemMediaTransportControlsSessionManager sender)
+    {
+        if (Interlocked.Exchange(ref _refreshPending, 1) != 0) return;
+        if (!DispatcherQueue.TryEnqueue(async () =>
+        {
+            Interlocked.Exchange(ref _refreshPending, 0);
+            if (IsLoaded && ReferenceEquals(_manager, sender)) await RefreshAsync();
+        })) Interlocked.Exchange(ref _refreshPending, 0);
+    }
 
     private void UseCurrent_Click(object sender, RoutedEventArgs e)
     {
