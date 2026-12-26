@@ -29,6 +29,7 @@ internal static partial class Catalog
         new("modeArt", "听音模式示意图", "控制页显示基于听音模式的静态波形与切换动画，无需麦克风权限。"),
         new("trend", "趋势图", "在本次使用中按时间浏览电量、信号、充电和佩戴。与分析工具共享有界采样。", Samples: true),
         new("commands", "快速命令", "Ctrl+Shift+P 按名称查找页面与操作。本次运行保留最近选项，停用后清空。"),
+        new("setup", "连接向导", "按需检查蓝牙、配对、广播和音频输出。不会安装驱动或替你配对。"),
     ];
 
     public static bool Enabled(string id) => !App.Options.DisabledModules.Contains(id);

@@ -79,6 +79,28 @@
                     </Viewbox>
                 </Grid>
             </Border>
+            <Expander x:Name="Guide" Header="首次使用与连接检查" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="10">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Width="54" Height="54" Background="{ThemeResource HeroBrush}" CornerRadius="27">
+                            <FontIcon x:Name="GuideIcon" Glyph="&#xE702;" Foreground="{ThemeResource BrandBrush}" FontSize="22"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                            <TextBlock x:Name="GuideTitle" FontWeight="SemiBold" FontSize="18" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="GuideTip" Style="{StaticResource SecondaryTextStyle}"/>
+                        </StackPanel>
+                    </Grid>
+                    <ProgressBar x:Name="SetupProgress" Maximum="5" Value="1" AutomationProperties.Name="向导步骤"/>
+                    <TextBlock x:Name="SetupDetail" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.LiveSetting="Polite"/>
+                    <!-- guideActions -->
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="GuideBack" Content="上一步" Click="GuideBack_Click"/>
+                        <Button x:Name="GuideNext" Content="继续" Click="GuideNext_Click" Style="{StaticResource PrimaryButtonStyle}"/>
+                    </StackPanel>
+                    <!-- Guide -->
+                </StackPanel>
+            </Expander>
             <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBlock Text="电量" VerticalAlignment="Center" FontSize="20" FontWeight="SemiBold" />

@@ -17,6 +17,8 @@ public sealed partial class DevicePage : Page
     public DevicePage()
     {
         InitializeComponent();
+        Guide.Visibility = Studio.Catalog.Enabled("setup") ? Visibility.Visible : Visibility.Collapsed;
+        Guide.Expanding += (_, _) => GuideAt(_guideStep);
         _rssiTimer.Tick += (_, _) => FlushRssi();
         Loaded += (_, _) =>
         {
