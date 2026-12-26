@@ -38,6 +38,7 @@ public sealed partial class MainWindow
         StripStatus.Visibility = p.StripDetail == 3 ? Visibility.Collapsed : Visibility.Visible;
         if (_stripInfo != null) UpdateTrayTooltip(_stripInfo, force: true);
         App.History.CaptureEvents = Studio.Catalog.Enabled("events");
+        App.History.CaptureSignal = Studio.Catalog.Enabled("shortsignal");
         // Apply more
     }
 

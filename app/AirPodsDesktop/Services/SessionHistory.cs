@@ -44,14 +44,18 @@ internal sealed class SessionHistory
     {
         Advance(now);
         if (Current == null) return;
-        if (_signal.Count >= 120) _signal.Dequeue();
-        _signal.Enqueue(Current.Rssi);
+        if (CaptureSignal)
+        {
+            if (_signal.Count >= 120) _signal.Dequeue();
+            _signal.Enqueue(Current.Rssi);
+        }
         if (!capture) return;
         if (_samples.Count == 7200) _samples.Dequeue();
         _samples.Enqueue(new Reading(now, Current, _segment));
     }
 
     internal bool CaptureEvents { get; set; } = true;
+    internal bool CaptureSignal { get; set; } = true;
     private void Add(DateTimeOffset now, string category, string text)
     {
         if (!CaptureEvents) return;
