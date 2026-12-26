@@ -122,6 +122,7 @@ internal static partial class MotionFx
     }
 
     private static long _lastPage;
+    public static bool PageInMotion => Environment.TickCount64 - _lastPage < 140;
     public static void PageEntry(FrameworkElement target, bool back)
     {
         if (!Ready(target)) return;

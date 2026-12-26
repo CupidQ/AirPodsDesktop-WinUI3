@@ -47,6 +47,11 @@ public sealed partial class DevicePage : Page
             App.Core.SettingsChanged += OnSettings;
             UpdateActions();
             Render(App.Core.GetState());
+            if (MotionFx.PageInMotion)
+            {
+                MotionFx.Fade(DeviceHero, .76f, 35);
+                return;
+            }
             MotionFx.Arrive(DeviceHero, y: 14);
             var first = App.Options.InvertEars ? RightTile : LeftTile;
             var second = App.Options.InvertEars ? LeftTile : RightTile;
