@@ -83,6 +83,7 @@ public sealed partial class MainWindow
                 count.Text = $"{list.Items.Count} 项结果";
                 list.SelectedIndex = list.Items.Count == 0 ? -1 : 0;
                 dialog.IsPrimaryButtonEnabled = list.SelectedItem != null;
+                if (list.Items.Count == 0) hint.Text = "没有找到，试试缩短关键词或选择所有功能。";
             }
             query.TextChanged += (_, _) => Update();
             scope.SelectionChanged += (_, _) => Update();
@@ -111,7 +112,11 @@ public sealed partial class MainWindow
                 }
             };
             list.ItemClick += (_, args) => { if (args.ClickedItem is QuickCommand command) Accept(command); };
-            dialog.Opened += (_, _) => query.Focus(FocusState.Keyboard);
+            dialog.Opened += (_, _) =>
+            {
+                query.Focus(FocusState.Keyboard);
+                MotionFx.Arrive(list, y: 6);
+            };
             Update();
             var result = await dialog.ShowAsync();
             if (result == ContentDialogResult.Primary) chosen = list.SelectedItem as QuickCommand;
