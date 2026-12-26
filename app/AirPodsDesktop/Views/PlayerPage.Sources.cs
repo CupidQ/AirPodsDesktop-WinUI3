@@ -39,7 +39,10 @@ public sealed partial class PlayerPage
                 manager.SessionsChanged += SessionsChanged;
                 _manager = manager;
             }
-            var choices = _sourceList.Reconcile(manager.GetSessions()).Select(DescribeSession).ToArray();
+            var active = _sourceList.Reconcile(manager.GetSessions());
+            foreach (var entry in _descriptions.Keys.ToArray())
+                if (!active.Any(s => ReferenceEquals(s, entry))) _descriptions.Remove(entry);
+            var choices = active.Select(DescribeSession).ToArray();
             var old = _sourceList.Select(Current, manager.GetCurrentSession(), false);
             if (SameChoices(choices) && ReferenceEquals(Current, old)) return;
             _updatingSources = true;
@@ -104,8 +107,11 @@ public sealed partial class PlayerPage
 
     private readonly MediaSources<Session> _sourceList = new();
 
+    private readonly Dictionary<Session, Choice> _descriptions = new(ReferenceEqualityComparer.Instance);
+
     private Choice DescribeSession(Session session)
     {
+        if (_descriptions.TryGetValue(session, out var known)) return known;
         string? id = null, title = null;
         try
         {
@@ -114,7 +120,7 @@ public sealed partial class PlayerPage
                 title = Windows.ApplicationModel.AppInfo.GetFromAppUserModelId(id)?.DisplayInfo?.DisplayName;
         }
         catch { /* Unpackaged players and sessions that just ended may have no app info. */ }
-        return new(session, _sourceList.Label(session, MediaSources<Session>.Readable(title, id)));
+        return _descriptions[session] = new(session, _sourceList.Label(session, MediaSources<Session>.Readable(title, id)));
     }
 
     private bool SameChoices(Choice[] choices)
