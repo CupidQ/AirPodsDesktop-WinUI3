@@ -322,6 +322,9 @@ public sealed partial class MainWindow : Window
                 2 when info.Left.IsAvailable && info.Right.IsAvailable => $"较低电量 {Math.Min(info.Left.Percent, info.Right.Percent)}%",
                 _ => $"左 {info.Left.Display}    右 {info.Right.Display}    盒 {info.Case.Display}"
             };
+        var deviceSummary = StripStatus.Visibility == Visibility.Visible ? $"{label}，{StripStatus.Text}" : label;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(StripDevice, $"查看设备，{deviceSummary}");
+        ToolTipService.SetToolTip(StripDevice, deviceSummary);
         if (info is null)
         {
             if (_scanPause.Active) UpdateScanButton();

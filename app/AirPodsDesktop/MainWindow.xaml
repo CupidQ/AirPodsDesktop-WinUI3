@@ -282,7 +282,7 @@
                             <FontIcon x:Name="DeviceGlyph" Glyph="&#xE7F6;" Foreground="{ThemeResource BrandBrush}" FontSize="18"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock x:Name="StripName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="StripName" MaxLines="1" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                             <TextBlock x:Name="StripStatus" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </Grid>
