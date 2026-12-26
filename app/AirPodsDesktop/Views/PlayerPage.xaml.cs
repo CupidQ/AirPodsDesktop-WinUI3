@@ -124,10 +124,12 @@ public sealed partial class PlayerPage : Page
 
     private async Task MetadataAsync(Session session, int revision)
     {
+        if (_private) return;
         if (!Studio.Catalog.Enabled("mediaInfo")) return;
         try
         {
             var details = await session.TryGetMediaPropertiesAsync();
+            if (_private) return;
             if (revision != _revision || details == null) return;
             if (!string.IsNullOrWhiteSpace(details.Title)) TrackName.Text = details.Title;
             Artist.Text = string.Join("  ·  ", new[] { details.Artist, details.AlbumTitle }.Where(x=>!string.IsNullOrWhiteSpace(x)));
@@ -272,5 +274,17 @@ public sealed partial class PlayerPage : Page
             Message.Text = "已复制标题和艺人";
         }
         catch { Message.Text = "剪贴板不可用"; }
+    }
+
+    private bool _private;
+    private void Privacy_Click(object sender, RoutedEventArgs e)
+    {
+        _private = !_private;
+        _revision++;
+        Privacy.Content = _private ? "显示曲目信息" : "隐藏曲目信息";
+        Cover.Source = null;
+        Artist.Text = "";
+        TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
+        if (!_private && Current is { } s) _ = MetadataAsync(s, _revision);
     }
 }
