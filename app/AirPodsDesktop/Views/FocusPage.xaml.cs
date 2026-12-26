@@ -26,6 +26,7 @@ public sealed partial class FocusPage : Page
         Time.Text = Timer.Duration > 0 ? Timer.Clock : $"{Work:00}:00";
         Launch.IsEnabled = !Timer.Active;
         foreach (var field in Plan.Children.OfType<Control>()) field.IsEnabled = !Timer.Active;
+        SkipRest.Visibility = Timer.Active && Timer.Resting ? Visibility.Visible : Visibility.Collapsed;
         Adjustments.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
         Due.Text = Timer.Active && !Timer.Paused ? $"预计 {DateTime.Now.AddMilliseconds(Timer.Left):HH:mm} 结束" : "";
         Ring.Value = Timer.Duration == 0 ? 0 : (Timer.Duration - Timer.Left) * 100d / Timer.Duration;
@@ -44,4 +45,5 @@ public sealed partial class FocusPage : Page
     private void Minutes_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args) { if (IsLoaded) Update(); }
     private void Extend_Click(object sender, RoutedEventArgs e) => Timer.Adjust(5);
     private void Shorten_Click(object sender, RoutedEventArgs e) => Timer.Adjust(-5);
+    private void SkipRest_Click(object sender, RoutedEventArgs e) => Timer.SkipRest(Environment.TickCount64);
 }

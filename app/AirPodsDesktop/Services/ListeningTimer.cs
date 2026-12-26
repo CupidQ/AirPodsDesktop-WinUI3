@@ -38,10 +38,23 @@ internal sealed class ListeningTimer
         if (!Active) Finished?.Invoke();
         if (Left == 0 && Round < Rounds)
         {
+            Next();
+        }
+        Changed?.Invoke();
+    }
+
+    private void Next()
+    {
             Resting = !Resting && _rest > 0;
             if (!Resting) Round++;
             Left = Duration = (Resting ? _rest : Math.Clamp(_work, 1, 180)) * 60_000L;
-        }
+    }
+
+    public void SkipRest(long now)
+    {
+        if (!Resting || !Active) return;
+        Next();
+        _last = now;
         Changed?.Invoke();
     }
 
