@@ -23,15 +23,17 @@ public sealed partial class PlayerPage
 #endif
     }
 
+    private int _refreshId;
+
     private async Task RefreshAsync()
     {
         if (!Studio.Catalog.Enabled("player")) { Message.Text = "播放器组件已停用"; return; }
         Message.Text = "";
-        int revision = ++_revision;
+        int revision = ++_refreshId;
         try
         {
             var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-            if (!IsLoaded || revision != _revision) return;
+            if (!IsLoaded || revision != _refreshId) return;
             if (_manager != null) _manager.SessionsChanged -= SessionsChanged;
             manager.SessionsChanged += SessionsChanged;
             _manager = manager;
@@ -48,7 +50,7 @@ public sealed partial class PlayerPage
         }
         catch
         {
-            if (revision == _revision) Message.Text = "暂时无法获取系统播放器。请检查应用是否仍在运行，再刷新。";
+            if (revision == _refreshId) Message.Text = "暂时无法获取系统播放器。请检查应用是否仍在运行，再刷新。";
         }
     }
 
