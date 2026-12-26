@@ -55,6 +55,11 @@ public sealed partial class MainWindow
             var query = new TextBox { PlaceholderText = "查找功能", MaxLength = 80 };
             var list = new ListView { MaxHeight = 270, IsItemClickEnabled = true };
             var body = new StackPanel { Spacing = 10 };
+            var scope = new ComboBox
+            {
+                ItemsSource = new[] { "所有功能", "页面", "工具" }, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Stretch
+            };
+            body.Children.Add(scope);
             body.Children.Add(query);
             body.Children.Add(list);
             var hint = new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)Application.Current.Resources["SecondaryTextStyle"] };
@@ -67,11 +72,13 @@ public sealed partial class MainWindow
             };
             void Update()
             {
-                list.ItemsSource = QuickCommand.Match(commands, query.Text).ToArray();
+                var source = scope.SelectedIndex <= 0 ? commands.AsEnumerable() : commands.Where(c => c.Group == scope.SelectedItem as string);
+                list.ItemsSource = QuickCommand.Match(source, query.Text).ToArray();
                 list.SelectedIndex = list.Items.Count == 0 ? -1 : 0;
                 dialog.IsPrimaryButtonEnabled = list.SelectedItem != null;
             }
             query.TextChanged += (_, _) => Update();
+            scope.SelectionChanged += (_, _) => Update();
             dialog.Opened += (_, _) => query.Focus(FocusState.Keyboard);
             Update();
             if (await dialog.ShowAsync() == ContentDialogResult.Primary && list.SelectedItem is QuickCommand selected)
