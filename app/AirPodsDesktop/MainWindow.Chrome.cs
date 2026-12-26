@@ -103,6 +103,13 @@ public sealed partial class MainWindow
             x = layout == "Left" ? area.X : area.X + area.Width - width;
             y = area.Y;
         }
+        if (layout == "Sidebar")
+        {
+            width = Math.Min(area.Width, (int)(448 * RootGrid.XamlRoot.RasterizationScale));
+            height = area.Height;
+            x = area.X + area.Width - width;
+            y = area.Y;
+        }
         AppWindow.MoveAndResize(new RectInt32(x, y, width, height));
     }
 }
