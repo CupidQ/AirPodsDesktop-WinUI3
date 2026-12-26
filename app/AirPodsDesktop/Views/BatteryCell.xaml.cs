@@ -32,6 +32,8 @@ public sealed partial class BatteryCell : UserControl
         if (before?.Charging != value.Charging) Charging(Bolt, value.Charging);
         if (before?.Percent != value.Percent || before?.Charging != value.Charging)
         {
+            Track.Visibility = App.Options.NativeMeter && value.Known ? Visibility.Collapsed : Visibility.Visible;
+            NativeGauge.IsActive = value.Known && App.Options.NativeMeter;
             NativeGauge.Value = value.Known ? value.Percent : 0;
             DrawMeter(Meter, NativeGauge, value.Percent, value.Name, value.Charging);
         }
@@ -65,12 +67,12 @@ public sealed partial class BatteryCell : UserControl
         if (App.Options.NativeMeter)
         {
             meter.Visibility = Visibility.Collapsed;
-            system.Visibility = Visibility.Visible;
+            system.Visibility = percent is >= 0 and <= 100 ? Visibility.Visible : Visibility.Collapsed;
             return;
         }
         system.Visibility = Visibility.Collapsed;
-        meter.Visibility = value == 0 ? Visibility.Collapsed : Visibility.Visible;
-        if (value <= 0) return;
+        meter.Visibility = percent is > 0 and <= 100 ? Visibility.Visible : Visibility.Collapsed;
+        if (meter.Visibility == Visibility.Collapsed) return;
         if (charging) MotionFx.Fade(meter, .6f);
         meter.Stroke = (Brush)Application.Current.Resources[charging || value == 100 ? "PowerOkBrush" : value <= 20 ? "PowerLowBrush" : "BrandBrush"];
         const double circumference = Math.PI * 86 / 6;

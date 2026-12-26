@@ -13,7 +13,7 @@
                     <Ellipse.RenderTransform><RotateTransform Angle="-90"/></Ellipse.RenderTransform>
                 </Ellipse>
                 <ProgressRing x:Name="NativeGauge" Width="100" Height="100" Minimum="0" Maximum="100"
-                              IsIndeterminate="False" IsActive="True" Foreground="{ThemeResource BrandBrush}"/>
+                              IsIndeterminate="False" IsActive="False" Visibility="Collapsed" Foreground="{ThemeResource BrandBrush}"/>
                 <Border x:Name="Bolt" Background="{ThemeResource SurfaceBrush}" CornerRadius="12" Width="24" Height="24"
                         HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed">
                     <FontIcon Glyph="&#xE945;" FontSize="14" Foreground="{ThemeResource BrandBrush}"/>
