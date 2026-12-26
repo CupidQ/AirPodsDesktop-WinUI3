@@ -26,6 +26,10 @@
                     </StackPanel>
                 </StackPanel>
             </NavigationView.PaneHeader>
+            <NavigationView.AutoSuggestBox>
+                <AutoSuggestBox x:Name="Search" PlaceholderText="搜索功能" QueryIcon="Find"
+                    AutomationProperties.Name="搜索功能" TextChanged="Search_Changed" QuerySubmitted="Search_Submitted" />
+            </NavigationView.AutoSuggestBox>
             <NavigationView.MenuItems>
                 <NavigationViewItem Content="我的设备" Tag="Device" ToolTipService.ToolTip="Ctrl+1">
                     <NavigationViewItem.Icon>

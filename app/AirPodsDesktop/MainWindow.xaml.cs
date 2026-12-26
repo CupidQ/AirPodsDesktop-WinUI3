@@ -23,6 +23,11 @@ public sealed partial class MainWindow : Window
 
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
         RootGrid.Loaded += RootGrid_Loaded;
+        Shortcut(Windows.System.VirtualKey.K, () =>
+        {
+            NavView.IsPaneOpen = true;
+            DispatcherQueue.TryEnqueue(() => Search.Focus(FocusState.Keyboard));
+        });
         Shortcut(Windows.System.VirtualKey.Number1, () => SelectPage("Device"));
         Shortcut(Windows.System.VirtualKey.Number2, () => SelectPage("Battery"));
         Shortcut(Windows.System.VirtualKey.Number3, () => SelectPage("Control"));
@@ -214,5 +219,29 @@ public sealed partial class MainWindow : Window
         var shortcut = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = key, Modifiers = modifiers };
         shortcut.Invoked += (_, args) => { args.Handled = true; run(); };
         RootGrid.KeyboardAccelerators.Add(shortcut);
+    }
+
+    private readonly Dictionary<string, string> _destinations = new()
+    {
+        ["设备 · 电量与信号"] = "Device", ["扫描 · 广播地址"] = "Device",
+        ["偏好 · 主题与自启动"] = "Battery", ["偏好 · 入耳检测"] = "Battery",
+        ["偏好 · 开盖提醒"] = "Battery", ["控制 · 降噪与通透"] = "Control",
+        ["控制 · 对话感知"] = "Control", ["诊断 · 运行日志"] = "Logs"
+    };
+
+    private void Search_Changed(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
+            sender.ItemsSource = _destinations.Keys.Where(k => k.Contains(sender.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+    }
+
+    private void Search_Submitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        if (string.IsNullOrWhiteSpace(args.QueryText)) return;
+        var match = args.ChosenSuggestion as string ?? _destinations.Keys.FirstOrDefault(k =>
+            k.Contains(args.QueryText.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (match == null) return;
+        sender.Text = "";
+        SelectPage(_destinations[match]);
     }
 }
