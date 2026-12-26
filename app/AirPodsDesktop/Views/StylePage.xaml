@@ -5,6 +5,11 @@
         <StackPanel MaxWidth="760" Spacing="16">
             <TextBlock Text="个性化" Style="{StaticResource PageHeadingStyle}" />
             <InfoBar x:Name="Problem" Severity="Error" />
+            <Expander x:Name="Recovery" Header="本地设置与恢复" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="10">
+                    <TextBlock x:Name="SettingsStatus" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                </StackPanel>
+            </Expander>
             <Expander x:Name="MotionDemo" Header="动画与预览" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="10">
                     <Border x:Name="DemoCard" CornerRadius="16" Background="{ThemeResource HeroBrush}" Padding="18">

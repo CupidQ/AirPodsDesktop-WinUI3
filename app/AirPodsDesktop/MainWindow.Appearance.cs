@@ -10,6 +10,8 @@ public sealed partial class MainWindow
     private int? _material;
     private void ApplyAppearance()
     {
+        SettingsIssue.Visibility = App.Preferences.Status == Services.PreferenceStore.State.Ready
+            ? Visibility.Collapsed : Visibility.Visible;
         var p = App.Options;
         if (_material != p.Material)
         {
@@ -84,4 +86,6 @@ public sealed partial class MainWindow
         });
 
     }
+
+    private void SettingsIssue_Click(object sender, RoutedEventArgs e) => SelectPage("Style");
 }
