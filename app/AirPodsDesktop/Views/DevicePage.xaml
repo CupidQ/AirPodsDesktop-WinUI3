@@ -92,7 +92,7 @@
                             <TextBlock x:Name="SearchHint" Style="{StaticResource SecondaryTextStyle}"/>
                         </StackPanel>
                     </Grid>
-                    <Grid ColumnSpacing="8" RowSpacing="8" SizeChanged="SearchButtons_SizeChanged">
+                    <Grid x:Name="SearchButtons" ColumnSpacing="8" RowSpacing="8" SizeChanged="SearchButtons_SizeChanged">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <Button x:Name="SearchPrimary" Click="SearchPrimary_Click" Style="{StaticResource PrimaryButtonStyle}"

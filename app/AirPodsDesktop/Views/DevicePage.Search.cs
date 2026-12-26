@@ -42,6 +42,7 @@ public sealed partial class DevicePage
         }
         Signal.Visibility = RssiText.Visibility = found && !App.Options.NoSignal ? Visibility.Visible : Visibility.Collapsed;
         SetupLink.Visibility = !found && Studio.Catalog.Enabled("setup") ? Visibility.Visible : Visibility.Collapsed;
+        if (!found) ArrangeSearch(SearchButtons.ActualWidth);
     }
 
     private SearchAction _action;
@@ -69,9 +70,17 @@ public sealed partial class DevicePage
 
     private void SearchButtons_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        bool narrow = e.NewSize.Width < 380;
+        ArrangeSearch(e.NewSize.Width);
+    }
+
+    private void ArrangeSearch(double width)
+    {
+        bool primary = SearchPrimary.Visibility == Visibility.Visible;
+        bool guide = SetupLink.Visibility == Visibility.Visible;
+        SearchButtons.Visibility = primary || guide ? Visibility.Visible : Visibility.Collapsed;
+        bool narrow = width < 380 || !primary || !guide;
         Grid.SetColumn(SetupLink, narrow ? 0 : 1);
-        Grid.SetRow(SetupLink, narrow ? 1 : 0);
+        Grid.SetRow(SetupLink, narrow && primary ? 1 : 0);
         Grid.SetColumnSpan(SetupLink, narrow ? 2 : 1);
         Grid.SetColumnSpan(SearchPrimary, narrow ? 2 : 1);
     }
