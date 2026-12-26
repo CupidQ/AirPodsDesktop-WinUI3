@@ -133,6 +133,9 @@ public sealed partial class LogsPage : Page
         if (Mask.IsChecked) rows = rows.Select(LogExplorer.Redact).ToArray();
         LogText.FontSize = LargeType.IsChecked ? 17 : 12;
         LogText.LineHeight = LargeType.IsChecked ? 26 : 20;
+        LogText.TextWrapping = NoWrap.IsChecked ? TextWrapping.NoWrap : TextWrapping.Wrap;
+        Reader.HorizontalScrollMode = NoWrap.IsChecked ? ScrollMode.Enabled : ScrollMode.Disabled;
+        Reader.HorizontalScrollBarVisibility = NoWrap.IsChecked ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
         LogText.Text = rows.Length == 0 ? "没有匹配的记录" : string.Join(Environment.NewLine, rows);
     }
 

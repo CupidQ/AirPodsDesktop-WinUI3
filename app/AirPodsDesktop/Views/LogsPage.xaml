@@ -30,13 +30,14 @@
                             <ToggleMenuFlyoutItem x:Name="Mask" Text="隐藏常见标识符" Click="Options_Click" />
                             <MenuFlyoutItem Text="复制已遮盖的结果" Click="CopyMasked_Click" />
                             <ToggleMenuFlyoutItem x:Name="LargeType" Text="大字查看" Click="Options_Click" />
+                            <ToggleMenuFlyoutItem x:Name="NoWrap" Text="原始长行横向查看" Click="Options_Click" />
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>
             </StackPanel>
         </StackPanel>
         <Border Grid.Row="2" Style="{StaticResource SurfaceStyle}" Padding="20">
-            <ScrollViewer HorizontalContentAlignment="Stretch">
+            <ScrollViewer x:Name="Reader" HorizontalContentAlignment="Stretch">
                 <TextBlock x:Name="LogText" FontFamily="Cascadia Mono, Consolas" FontSize="12" LineHeight="20" TextWrapping="Wrap" IsTextSelectionEnabled="True" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </ScrollViewer>
         </Border>
