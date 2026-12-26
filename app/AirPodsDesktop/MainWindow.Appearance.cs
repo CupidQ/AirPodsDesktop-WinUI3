@@ -13,6 +13,7 @@ public sealed partial class MainWindow
         SettingsIssue.Visibility = App.Preferences.Status == Services.PreferenceStore.State.Ready
             ? Visibility.Collapsed : Visibility.Visible;
         var p = App.Options;
+        if (!Studio.Catalog.Enabled("motion") || p.Motion == 2) Services.MotionFx.Finish();
         if (_material != p.Material)
         {
             _material = p.Material;

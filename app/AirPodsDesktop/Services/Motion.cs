@@ -66,6 +66,7 @@ internal static partial class MotionFx
         move.InsertKeyFrame(0, new(x, y, 0));
         move.InsertKeyFrame(1, Vector3.Zero, Ease(c));
         Timing(move, 340, delay);
+        Remember(target, Channel.Offset);
         visual.StopAnimation("Translation");
         visual.StartAnimation("Translation", move);
         StartFade(target, alpha, delay);
@@ -87,6 +88,7 @@ internal static partial class MotionFx
         fade.InsertKeyFrame(0, from);
         fade.InsertKeyFrame(1, (float)target.Opacity, Ease(c));
         Timing(fade, 220, delay);
+        Remember(target, Channel.Opacity);
         visual.StopAnimation("Opacity");
         visual.StartAnimation("Opacity", fade);
     }
@@ -102,6 +104,7 @@ internal static partial class MotionFx
     private static void StartPulse(FrameworkElement target, float peak, int delay, bool elastic)
     {
         var visual = ElementCompositionPreview.GetElementVisual(target);
+        Remember(target, Channel.Scale);
         visual.StopAnimation("Scale");
         visual.CenterPoint = new Vector3((float)target.ActualWidth / 2, (float)target.ActualHeight / 2, 0);
         var c = visual.Compositor;
