@@ -205,9 +205,12 @@ public sealed partial class DevicePage : Page
     }
 
     private void BatteryTiles_SizeChanged(object sender, SizeChangedEventArgs e)
+        => ArrangeTiles(e.NewSize.Width);
+
+    private void ArrangeTiles(double width)
     {
-        var columns = e.NewSize.Width >= 480 ? 3 : 1;
-        Border[] tiles = [LeftTile, RightTile, CaseTile];
+        var columns = width >= 480 ? 3 : 1;
+        Border[] tiles = App.Options.InvertEars ? [RightTile, LeftTile, CaseTile] : [LeftTile, RightTile, CaseTile];
         for (var i = 0; i < tiles.Length; i++)
         {
             Grid.SetRow(tiles[i], i / columns);
@@ -268,6 +271,7 @@ public sealed partial class DevicePage : Page
         UpdateArtwork();
         Signal.Visibility = RssiText.Visibility = p.NoSignal ? Visibility.Collapsed : Visibility.Visible;
         LeftBatteryText.FontSize = RightBatteryText.FontSize = CaseBatteryText.FontSize = p.LargeNumbers ? 26 : 20;
+        ArrangeTiles(BatteryTiles.ActualWidth);
         // Apply more
     }
 }

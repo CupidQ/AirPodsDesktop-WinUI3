@@ -37,6 +37,7 @@ public sealed partial class StylePage : Page
         Switch("隐藏装饰插图", p.NoArt, value => App.Options with { NoArt = value });
         Switch("隐藏首页信号强度", p.NoSignal, value => App.Options with { NoSignal = value });
         Switch("大号电量数字", p.LargeNumbers, value => App.Options with { LargeNumbers = value });
+        Switch("按面对耳机的视角交换卡片顺序", p.InvertEars, value => App.Options with { InvertEars = value });
         // More controls
     }
 
