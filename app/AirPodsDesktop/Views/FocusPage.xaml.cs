@@ -32,12 +32,12 @@ public sealed partial class FocusPage : Page
 
     private void Launch_Click(object sender, RoutedEventArgs e)
     {
-        if (!Studio.Catalog.Enabled("focus")) return;
+        if (!Studio.Catalog.Enabled("focus") || Timer.Active || !ReadPlan(out var plan)) return;
         Timer.WearOnly = WearOnly.IsChecked == true;
         Timer.PauseMedia = PauseMedia.IsChecked == true;
         Timer.Quiet = Quiet.IsChecked == true;
         Timer.Subject = Timer.Journal ? GoalName.Text.Trim() : "";
-        Timer.Start(Work, Environment.TickCount64, Cycles.Value >= 1 ? (int)Cycles.Value : 1, Rest.Value >= 0 ? (int)Rest.Value : 5,
+        Timer.Start(plan.Work, Environment.TickCount64, plan.Rounds, plan.Rest,
             App.Core.IsScannerRunning && App.Core.GetState()?.IsAnyInEar == true);
     }
 
@@ -46,7 +46,7 @@ public sealed partial class FocusPage : Page
         RenderJournal();
         Phase.Text = Timer.Active ? "正在专注" : Timer.Duration > 0 ? "专注完成" : "准备好了";
         Time.Text = Timer.Duration > 0 ? Timer.Clock : $"{Work:00}:00";
-        Launch.IsEnabled = !Timer.Active;
+        Launch.IsEnabled = !Timer.Active && ReadPlan(out _);
         Reapply.IsEnabled = !Timer.Active;
         foreach (var field in Plan.Children.OfType<Control>()) field.IsEnabled = !Timer.Active;
         Total.Text = $"本次运行已完成 {Timer.CompletedRounds} 轮，累计专注 {TimeSpan.FromMilliseconds(Timer.CompletedMs).TotalMinutes:0.#} 分钟。";
@@ -82,7 +82,8 @@ public sealed partial class FocusPage : Page
 
     private void Finish_Click(object sender, RoutedEventArgs e) => Timer.Stop();
 
-    private int Work => Minutes.Value >= 1 ? (int)Minutes.Value : 25;
+    private bool ReadPlan(out FocusPlan plan) => FocusPlan.TryRead(Minutes.Value, Cycles.Value, Rest.Value, out plan);
+    private int Work => ReadPlan(out var plan) ? plan.Work : 0;
     private void Minutes_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args) { if (IsLoaded) Update(); }
     private void Extend_Click(object sender, RoutedEventArgs e) => Timer.Adjust(5);
     private void Shorten_Click(object sender, RoutedEventArgs e) => Timer.Adjust(-5);

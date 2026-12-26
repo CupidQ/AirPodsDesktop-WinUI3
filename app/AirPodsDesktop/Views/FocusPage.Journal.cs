@@ -100,13 +100,14 @@ public sealed partial class FocusPage
 
     private void SavePlan_Click(object sender, RoutedEventArgs e)
     {
+        if (!ReadPlan(out var plan)) { PlanStatus.Text = "请填写整数时长和轮数。"; return; }
         try
         {
             App.SaveOptions(App.Options with
             {
-                FocusWork = Work,
-                FocusCycles = Cycles.Value >= 1 ? (int)Cycles.Value : 1,
-                FocusRest = Rest.Value >= 0 ? (int)Rest.Value : 5
+                FocusWork = plan.Work,
+                FocusCycles = plan.Rounds,
+                FocusRest = plan.Rest
             });
             PlanStatus.Text = "已记住时长、轮数和休息时间，不保存任务名。";
         }

@@ -129,5 +129,13 @@ internal static class FocusTests
             Equal(true, phases[2].Complete);
             Equal(0L, t.Remaining);
         });
+        check("A blank or fractional number never silently changes the plan", () =>
+        {
+            Equal(false, FocusPlan.TryRead(double.NaN, 1, 5, out _));
+            Equal(false, FocusPlan.TryRead(5, 2.2, 0, out _));
+            Equal(false, FocusPlan.TryRead(10, 3, 4.9, out _));
+            Equal(true, FocusPlan.TryRead(180, 12, 60, out var plan));
+            Equal(2820, plan.Minutes);
+        });
     }
 }
