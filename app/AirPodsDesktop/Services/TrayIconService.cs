@@ -48,11 +48,18 @@ public sealed class TrayIconService : IDisposable
 
     public bool EarDetectionChecked { get; set; } = true;
 
-    public void Initialize(IntPtr ownerHwnd)
+    public void Initialize()
     {
-        // Create a message-only window to receive tray callbacks (no subclassing of the XAML window).
+        // A hidden top-level tool window also receives the Explorer restart broadcast.
+        var taskbarCreated = RegisterWindowMessageW("TaskbarCreated");
         _wndProc = (hWnd, msg, wParam, lParam) =>
         {
+            if (taskbarCreated != 0 && msg == taskbarCreated)
+            {
+                AddIcon();
+                if (!_added) OpenRequested?.Invoke(this, EventArgs.Empty);
+                return IntPtr.Zero;
+            }
             if (msg == WM_TRAYICON)
             {
                 HandleCallback(msg, lParam);
@@ -68,7 +75,7 @@ public sealed class TrayIconService : IDisposable
             lpszClassName = "AirPodsDesktop.TrayMsgWindow",
         };
         RegisterClassW(ref wc);
-        _msgHwnd = CreateWindowExW(0, "AirPodsDesktop.TrayMsgWindow", "", 0, 0, 0, 0, 0, new IntPtr(-3), IntPtr.Zero, wc.hInstance, IntPtr.Zero);
+        _msgHwnd = CreateWindowExW(0x80, "AirPodsDesktop.TrayMsgWindow", "", 0x80000000, 0, 0, 0, 0, IntPtr.Zero, IntPtr.Zero, wc.hInstance, IntPtr.Zero);
         _hwnd = _msgHwnd;
 
         _hIcon = LoadImageW(IntPtr.Zero, Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"),
@@ -76,6 +83,12 @@ public sealed class TrayIconService : IDisposable
         _ownsIcon = _hIcon != IntPtr.Zero;
         if (!_ownsIcon) _hIcon = LoadIconW(IntPtr.Zero, new IntPtr(32512));
 
+        AddIcon();
+    }
+
+    private void AddIcon()
+    {
+        if (_hwnd == IntPtr.Zero) return;
         var nid = new NOTIFYICONDATA
         {
             cbSize = (uint)Marshal.SizeOf<NOTIFYICONDATA>(),
@@ -91,7 +104,8 @@ public sealed class TrayIconService : IDisposable
 
     public void SetTooltip(string text)
     {
-        if (!_added || text == _tooltip) return;
+        if (!_added) { _tooltip = text; return; }
+        if (text == _tooltip) return;
         var nid = new NOTIFYICONDATA
         {
             cbSize = (uint)Marshal.SizeOf<NOTIFYICONDATA>(),
@@ -264,4 +278,7 @@ public sealed class TrayIconService : IDisposable
 
     [DllImport("user32.dll")]
     private static extern bool DestroyIcon(IntPtr icon);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint RegisterWindowMessageW(string name);
 }

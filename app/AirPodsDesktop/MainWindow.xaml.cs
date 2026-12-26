@@ -64,8 +64,7 @@ public sealed partial class MainWindow : Window
         };
 
         // Wire tray
-        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-        _tray.Initialize(hwnd);
+        _tray.Initialize();
         _tray.OpenRequested += (_, _) => Activate();
         _tray.ExitRequested += (_, _) => Close();
         Closed += (_, _) =>
