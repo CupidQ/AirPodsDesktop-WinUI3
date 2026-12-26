@@ -16,6 +16,14 @@ public sealed partial class DevicePage
             StatusBadgeText.Text = prompt.Badge;
             SearchHeadline.Text = prompt.Headline;
             SearchHint.Text = prompt.Hint;
+            _action = prompt.Action;
+            SearchPrimary.Visibility = prompt.Action == SearchAction.None ? Visibility.Collapsed : Visibility.Visible;
+            SearchPrimary.Content = prompt.Action switch
+            {
+                SearchAction.Bluetooth => "蓝牙设置",
+                SearchAction.Permissions => "检查权限",
+                _ => App.Core.ScanStatus.Code == 0 ? "开始扫描" : "重试扫描"
+            };
             SearchIcon.Glyph = prompt.Action switch
             {
                 SearchAction.Start => "\uE768", SearchAction.Permissions => "\uE72E",
@@ -24,5 +32,29 @@ public sealed partial class DevicePage
         }
         Signal.Visibility = RssiText.Visibility = found && !App.Options.NoSignal ? Visibility.Visible : Visibility.Collapsed;
         SetupLink.Visibility = !found && Studio.Catalog.Enabled("setup") ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private SearchAction _action;
+
+    private async void SearchPrimary_Click(object sender, RoutedEventArgs e)
+    {
+        if (_action == SearchAction.Start) { App.Core.StartScanner(); return; }
+        if (_action == SearchAction.None) return;
+        string link = _action == SearchAction.Permissions ? "ms-settings:privacy-radios" : "ms-settings:bluetooth";
+        try
+        {
+            if (await Windows.System.Launcher.LaunchUriAsync(new Uri(link))) return;
+        }
+        catch (System.Runtime.InteropServices.COMException) { }
+        SearchHint.Text = "无法打开系统设置，可按 Win+I 手动检查蓝牙和无线设备权限。";
+    }
+
+    private void SearchButtons_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        bool narrow = e.NewSize.Width < 380;
+        Grid.SetColumn(SetupLink, narrow ? 0 : 1);
+        Grid.SetRow(SetupLink, narrow ? 1 : 0);
+        Grid.SetColumnSpan(SetupLink, narrow ? 2 : 1);
+        Grid.SetColumnSpan(SearchPrimary, narrow ? 2 : 1);
     }
 }

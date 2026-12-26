@@ -19,9 +19,6 @@ public sealed partial class DevicePage : Page
         InitializeComponent();
         StepJump.ItemsSource = GuideSteps.Select(x => x.Title).ToArray();
         Guide.Visibility = Studio.Catalog.Enabled("setup") ? Visibility.Visible : Visibility.Collapsed;
-        ScanPanel.Expanding += (_, _) => ResumeScan.Visibility = Visibility.Collapsed;
-        ScanPanel.Collapsed += (_, _) => ResumeScan.Visibility = App.Core.IsScannerRunning
-            ? Visibility.Collapsed : Visibility.Visible;
         Guide.Expanding += (_, _) => GuideAt(_guideStep);
         Guide.Collapsed += (_, _) => { _guideEpoch++; SetupDetail.Text = ""; };
         _rssiTimer.Tick += (_, _) => FlushRssi();
@@ -299,8 +296,6 @@ public sealed partial class DevicePage : Page
     {
         // A radio can abort within milliseconds of starting. Do not expand and
         // collapse the native Expander during its first layout or steal focus.
-        ResumeScan.Visibility = App.Core.IsScannerRunning || ScanPanel.IsExpanded
-            ? Visibility.Collapsed : Visibility.Visible;
         StartScanButton.IsEnabled = !App.Core.IsScannerRunning;
         ScanPanel.Header = App.Core.IsScannerRunning ? "正在扫描附近的耳机" : "扫描已暂停";
         StopScanButton.IsEnabled = App.Core.IsScannerRunning;
