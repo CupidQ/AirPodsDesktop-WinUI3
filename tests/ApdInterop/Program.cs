@@ -883,6 +883,18 @@ try
         catch (IOException) { }
         Equal(newer, File.ReadAllText(path));
     });
+    Check("Oversize preferences and malformed data remain intact after recovery starts", () =>
+    {
+        var path = Path.Combine(directory, "oversize.json");
+        var store = new PreferenceStore(path);
+        using (var file = File.Create(path)) file.SetLength(1_048_577);
+        store.Load();
+        Equal(true, store.Status == PreferenceStore.State.Oversized);
+        Equal(1_048_577L, new FileInfo(path).Length);
+        File.WriteAllText(path, "null");
+        store.Load();
+        Equal(true, store.Status == PreferenceStore.State.Invalid);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

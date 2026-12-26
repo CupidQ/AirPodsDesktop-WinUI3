@@ -7,7 +7,7 @@ internal sealed class PreferenceStore(string path)
     public static PreferenceStore ForDesktop() => new(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AirPodsDesktop", "desktop.json"));
 
-    public enum State { Ready, Invalid, Newer, Unavailable }
+    public enum State { Ready, Invalid, Newer, Unavailable, Oversized }
     public State Status { get; private set; }
 
     public DesktopPreferences Load()
@@ -15,14 +15,26 @@ internal sealed class PreferenceStore(string path)
         try
         {
             Status = State.Ready;
-            var bytes = File.ReadAllBytes(path);
+            var bytes = ReadBytes(path);
             return Decode(bytes);
         }
         catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return new(); }
+        catch (InvalidDataException) { Status = State.Oversized; }
         catch (JsonException) { Status = State.Invalid; }
         catch (NotSupportedException) { Status = State.Newer; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Status = State.Unavailable; }
         return new();
+    }
+
+    private const int ByteLimit = 1024 * 1024;
+
+    private static byte[] ReadBytes(string source)
+    {
+        using var stream = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+        if (stream.Length > ByteLimit) throw new InvalidDataException("设置文件超过 1 MB。");
+        byte[] data = new byte[checked((int)stream.Length)];
+        stream.ReadExactly(data);
+        return data;
     }
 
     private static DesktopPreferences Decode(ReadOnlySpan<byte> bytes)
