@@ -490,7 +490,9 @@ public sealed partial class MainWindow : Window
     private DateTimeOffset? _resumeAt;
     private void SnoozeScan_Click(object sender, RoutedEventArgs e)
     {
-        _resumeAt = DateTimeOffset.UtcNow.AddMinutes(10);
+        if (sender is not MenuFlyoutItem { Tag: string value } ||
+            !int.TryParse(value, out int minutes) || minutes is < 1 or > 60) return;
+        _resumeAt = DateTimeOffset.UtcNow.AddMinutes(minutes);
         App.Core.StopScanner();
         UpdateTrayTooltip(null);
     }

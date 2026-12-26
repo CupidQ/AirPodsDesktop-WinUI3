@@ -251,7 +251,12 @@
                                 <MenuFlyoutItem Text="实时电量面板" Click="Battery_Click" />
                                 <MenuFlyoutItem Text="查看设备" Click="Home_Click" />
                                 <MenuFlyoutItem Text="打开蓝牙设置" Click="Bluetooth_Click" />
-                                <MenuFlyoutItem Text="暂停扫描 10 分钟" Click="SnoozeScan_Click" />
+                                <MenuFlyoutSubItem Text="暂时停止扫描">
+                                    <MenuFlyoutItem Text="暂停 5 分钟" Tag="5" Click="SnoozeScan_Click"/>
+                                    <MenuFlyoutItem Text="暂停 10 分钟" Tag="10" Click="SnoozeScan_Click"/>
+                                    <MenuFlyoutItem Text="暂停半小时" Tag="30" Click="SnoozeScan_Click"/>
+                                    <MenuFlyoutItem Text="暂停 1 小时" Tag="60" Click="SnoozeScan_Click"/>
+                                </MenuFlyoutSubItem>
                                 <ToggleMenuFlyoutItem x:Name="PinWindow" Text="窗口置顶" Click="Pin_Click" />
                                 <MenuFlyoutSubItem Text="选择迷你视图">
                                     <MenuFlyoutItem Text="正在播放" Tag="3" Click="MiniView_Click"/>
