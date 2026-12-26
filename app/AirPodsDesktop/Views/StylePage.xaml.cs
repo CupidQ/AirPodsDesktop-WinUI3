@@ -35,6 +35,7 @@ public sealed partial class StylePage : Page
         Group("设备面板");
         Choice("首页间距", ["标准", "紧凑", "宽松"], p.DeviceDensity, value => App.Options with { DeviceDensity = value });
         Switch("隐藏装饰插图", p.NoArt, value => App.Options with { NoArt = value });
+        Switch("隐藏首页信号强度", p.NoSignal, value => App.Options with { NoSignal = value });
         // More controls
     }
 

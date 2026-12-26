@@ -266,6 +266,7 @@ public sealed partial class DevicePage : Page
         var p = App.Options;
         PageBody.Spacing = p.DeviceDensity switch { 1 => 8, 2 => 24, _ => 16 };
         UpdateArtwork();
+        Signal.Visibility = RssiText.Visibility = p.NoSignal ? Visibility.Collapsed : Visibility.Visible;
         // Apply more
     }
 }
