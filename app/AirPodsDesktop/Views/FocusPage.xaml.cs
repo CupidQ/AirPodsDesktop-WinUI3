@@ -39,6 +39,9 @@ public sealed partial class FocusPage : Page
         Time.Text = Timer.Duration > 0 ? Timer.Clock : $"{Work:00}:00";
         Launch.IsEnabled = !Timer.Active;
         foreach (var field in Plan.Children.OfType<Control>()) field.IsEnabled = !Timer.Active;
+        var cycles = Cycles.Value >= 1 ? (int)Cycles.Value : 1;
+        var breaks = (cycles - 1) * (Rest.Value >= 0 ? (int)Rest.Value : 5);
+        Estimate.Text = $"专注 {Work * cycles} 分钟  ·  休息 {breaks} 分钟  ·  共 {Work * cycles + breaks} 分钟";
         SkipRest.Visibility = Timer.Active && Timer.Resting ? Visibility.Visible : Visibility.Collapsed;
         Adjustments.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
         Due.Text = Timer.Active && !Timer.Paused ? $"预计 {DateTime.Now.AddMilliseconds(Timer.Left):HH:mm} 结束" : "";

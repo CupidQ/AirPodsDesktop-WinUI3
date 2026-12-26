@@ -32,12 +32,13 @@
                     <ComboBoxItem Content="深度聆听 · 2 轮，每轮 50 分钟"/>
                 </ComboBox>
                 <NumberBox x:Name="Minutes" Header="每轮专注（分钟）" Minimum="1" Maximum="180" Value="25" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed" />
-                    <NumberBox x:Name="Cycles" Header="轮数" Minimum="1" Maximum="12" Value="1" SpinButtonPlacementMode="Inline"/>
-                <NumberBox x:Name="Rest" Header="轮间休息（分钟，0 为连续专注）" Minimum="0" Maximum="60" Value="5" SpinButtonPlacementMode="Inline"/>
+                    <NumberBox x:Name="Cycles" Header="轮数" Minimum="1" Maximum="12" Value="1" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed"/>
+                <NumberBox x:Name="Rest" Header="轮间休息（分钟，0 为连续专注）" Minimum="0" Maximum="60" Value="5" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed"/>
                 <CheckBox x:Name="WearOnly" Content="仅在佩戴耳机时累计专注时间"/>
                 <CheckBox x:Name="PauseMedia" Content="每轮专注结束时暂停系统当前播放器"/>
                 <CheckBox x:Name="Quiet" Content="只显示倒计时，不发送专注通知"/>
                 <TextBlock Text="系统挂起或超过 10 秒无响应后自动暂停。退出应用将结束计时。" Style="{StaticResource SecondaryTextStyle}"/>
+                <TextBlock x:Name="Estimate" FontWeight="SemiBold"/>
             <!-- plan -->
             </StackPanel>
             <!-- sections -->
