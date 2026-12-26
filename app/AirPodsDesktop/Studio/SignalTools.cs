@@ -62,9 +62,11 @@ internal static class SignalTools
 
     private static string Drift(Reading[] rows)
     {
-        int count = rows.Length / 2;
-        var delta = rows.TakeLast(count).Average(r => r.Signal) - rows.Take(count).Average(r => r.Signal);
-        return $"后半段较前半段 {delta:+0.0;-0.0;0} dB · 信号变化不代表实际距离";
+        var recent = Readings.LatestRun(rows).ToArray();
+        if (recent.Length < 6) return "最新连续区间不足 6 点，暂不判断移动趋势。";
+        var half = recent.Length / 2;
+        var change = recent.TakeLast(half).Average(r => r.Signal) - recent.Take(half).Average(r => r.Signal);
+        return $"最近连续 {recent.Length} 点，后半段相对前半段 {change:+0.0;-0.0;0} dB · 信号变化不代表实际距离";
     }
 
     private static string StablePeriod(Reading[] rows)

@@ -572,6 +572,10 @@ try
     {
         Equal(true, MetricChecks.RunMetric("开盖信号对照", At(0, signal: -80), At(1, signal: -50)).Contains("中位 -65 dBm"));
     });
+    Check("Signal strength trend cannot cross an outage", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("移动趋势", At(0), At(1), At(2), At(5), At(6), At(10)).Contains("不足 6 点"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
