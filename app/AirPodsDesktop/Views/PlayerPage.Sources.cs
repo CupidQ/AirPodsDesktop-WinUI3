@@ -1,0 +1,101 @@
+using AirPodsDesktop.Services;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Windows.Media.Control;
+using Session = Windows.Media.Control.GlobalSystemMediaTransportControlsSession;
+
+namespace AirPodsDesktop.Views;
+
+public sealed partial class PlayerPage
+{
+    private sealed record Choice(Session Source, string Name)
+    {
+        public override string ToString() => Name;
+    }
+
+    private Session? _subscribed;
+    private Session? Current => (Sources.SelectedItem as Choice)?.Source;
+    private void Player_Loaded(object sender, RoutedEventArgs args)
+    {
+#if !APD_PAGE_PROBE
+        _ = RefreshAsync();
+#endif
+    }
+
+    private async Task RefreshAsync()
+    {
+        if (!Studio.Catalog.Enabled("player")) { Message.Text = "播放器组件已停用"; return; }
+        Message.Text = "";
+        int revision = ++_revision;
+        try
+        {
+            var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+            if (!IsLoaded || revision != _revision) return;
+            if (_manager != null) _manager.SessionsChanged -= SessionsChanged;
+            manager.SessionsChanged += SessionsChanged;
+            _manager = manager;
+            var choices = _sourceList.Reconcile(manager.GetSessions()).Select(DescribeSession).ToArray();
+            var old = _sourceList.Select(Current, manager.GetCurrentSession(), false);
+            Sources.ItemsSource = choices;
+            Sources.SelectedItem = choices.FirstOrDefault(c => ReferenceEquals(c.Source, old)) ?? choices.FirstOrDefault();
+            if (choices.Length == 0) PresentSource(false);
+        }
+        catch
+        {
+            if (revision == _revision) Message.Text = "暂时无法获取系统播放器。请检查应用是否仍在运行，再刷新。";
+        }
+    }
+
+    private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
+    private void Source_Changed(object sender, SelectionChangedEventArgs args)
+    {
+        _revision++;
+        Message.Text = "";
+        _playing = null;
+        if (TrackName.MaxLines == 0) Details_Click(this, new RoutedEventArgs());
+        PresentSource(Current != null);
+        if (Current != null && !App.Options.StaticCover) MotionFx.Arrive(Jacket, y: 8);
+        if (Current != null) MotionFx.Arrive(ActiveSource, 40, y: 6);
+        TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
+        LastCover.Source = Cover.Source = null;
+        Artist.Text = "";
+        Remaining.Text = "";
+        _seeking = false;
+        ResetMarks();
+        Tick();
+        Subscribe(Current);
+        if (Current is { } s) _ = MetadataAsync(s, _revision);
+        UpdateActions();
+    }
+
+    private void SessionsChanged(GlobalSystemMediaTransportControlsSessionManager sender, SessionsChangedEventArgs args)
+        => DispatcherQueue.TryEnqueue(async () => { if (IsLoaded) await RefreshAsync(); });
+
+    private void UseCurrent_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var current = _manager?.GetCurrentSession();
+            var match = Sources.Items.OfType<Choice>().FirstOrDefault(x => ReferenceEquals(x.Source, current));
+            if (match != null) Sources.SelectedItem = match;
+            else Message.Text = "系统当前没有可匹配的会话";
+        }
+        catch { Message.Text = "无法读取系统当前会话"; }
+    }
+
+
+    private readonly MediaSources<Session> _sourceList = new();
+
+    private Choice DescribeSession(Session session)
+    {
+        string? id = null, title = null;
+        try
+        {
+            id = session.SourceAppUserModelId;
+            if (id.Contains('!'))
+                title = Windows.ApplicationModel.AppInfo.GetFromAppUserModelId(id)?.DisplayInfo?.DisplayName;
+        }
+        catch { /* Unpackaged players and sessions that just ended may have no app info. */ }
+        return new(session, _sourceList.Label(session, MediaSources<Session>.Readable(title, id)));
+    }
+}

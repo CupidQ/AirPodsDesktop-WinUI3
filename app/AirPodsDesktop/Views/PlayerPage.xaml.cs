@@ -10,13 +10,6 @@ namespace AirPodsDesktop.Views;
 
 public sealed partial class PlayerPage : Page
 {
-    private sealed record Choice(Session Source, string Name)
-    {
-        public override string ToString() => Name;
-    }
-
-    private Session? _subscribed;
-    private Session? Current => (Sources.SelectedItem as Choice)?.Source;
     private int _revision;
     private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _busy;
@@ -49,59 +42,6 @@ public sealed partial class PlayerPage : Page
         _clock.Tick += (_, _) => Tick();
         Loaded += Player_Loaded;
         Unloaded += (_, _) => { _clock.Stop(); ResetMarks(); _revision++; Subscribe(null); LastCover.Source = Cover.Source = null; if (_manager != null) _manager.SessionsChanged -= SessionsChanged; _manager = null; };
-    }
-
-    private void Player_Loaded(object sender, RoutedEventArgs args)
-    {
-#if !APD_PAGE_PROBE
-        _ = RefreshAsync();
-#endif
-    }
-
-    private async Task RefreshAsync()
-    {
-        if (!Studio.Catalog.Enabled("player")) { Message.Text = "播放器组件已停用"; return; }
-        Message.Text = "";
-        int revision = ++_revision;
-        try
-        {
-            var manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-            if (!IsLoaded || revision != _revision) return;
-            if (_manager != null) _manager.SessionsChanged -= SessionsChanged;
-            manager.SessionsChanged += SessionsChanged;
-            _manager = manager;
-            var old = Current ?? manager.GetCurrentSession();
-            var choices = manager.GetSessions().Select(s => new Choice(s, s.SourceAppUserModelId)).ToArray();
-            Sources.ItemsSource = choices;
-            Sources.SelectedItem = choices.FirstOrDefault(c => ReferenceEquals(c.Source, old)) ?? choices.FirstOrDefault();
-            if (choices.Length == 0) PresentSource(false);
-        }
-        catch
-        {
-            if (revision == _revision) Message.Text = "暂时无法获取系统播放器。请检查应用是否仍在运行，再刷新。";
-        }
-    }
-
-    private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
-    private void Source_Changed(object sender, SelectionChangedEventArgs args)
-    {
-        _revision++;
-        Message.Text = "";
-        _playing = null;
-        if (TrackName.MaxLines == 0) Details_Click(this, new RoutedEventArgs());
-        PresentSource(Current != null);
-        if (Current != null && !App.Options.StaticCover) MotionFx.Arrive(Jacket, y: 8);
-        if (Current != null) MotionFx.Arrive(ActiveSource, 40, y: 6);
-        TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
-        LastCover.Source = Cover.Source = null;
-        Artist.Text = "";
-        Remaining.Text = "";
-        _seeking = false;
-        ResetMarks();
-        Tick();
-        Subscribe(Current);
-        if (Current is { } s) _ = MetadataAsync(s, _revision);
-        UpdateActions();
     }
 
     private void UpdateActions()
@@ -245,7 +185,7 @@ public sealed partial class PlayerPage : Page
             if (!IsLoaded || !ReferenceEquals(Current, s)) return;
             _seeking = false;
             ResetMarks();
-            TrackName.Text = s.SourceAppUserModelId;
+            TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "播放器";
             Artist.Text = "";
             LastCover.Source = !App.Options.StaticCover && MotionFx.Enabled && !_private ? Cover.Source : null;
             Cover.Source = null;
@@ -352,21 +292,6 @@ public sealed partial class PlayerPage : Page
 
     private async void StopButton_Click(object sender, RoutedEventArgs e) =>
         await Command(async s => await s.TryStopAsync());
-
-    private void SessionsChanged(GlobalSystemMediaTransportControlsSessionManager sender, SessionsChangedEventArgs args)
-        => DispatcherQueue.TryEnqueue(async () => { if (IsLoaded) await RefreshAsync(); });
-
-    private void UseCurrent_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var current = _manager?.GetCurrentSession();
-            var match = Sources.Items.OfType<Choice>().FirstOrDefault(x => ReferenceEquals(x.Source, current));
-            if (match != null) Sources.SelectedItem = match;
-            else Message.Text = "系统当前没有可匹配的会话";
-        }
-        catch { Message.Text = "无法读取系统当前会话"; }
-    }
 
     private void CopyMetadata_Click(object sender, RoutedEventArgs e)
     {
