@@ -64,4 +64,6 @@ public sealed partial class ComponentsPage : Page
     private void EnableAll_Click(object sender, RoutedEventArgs e) => Apply([]);
 
     private void PauseAnalysis_Click(object sender, RoutedEventArgs e) => Apply(App.Options.DisabledModules.Concat(Catalog.Modules.Where(m => m.Samples).Select(m => m.Id)));
+
+    private void Pinned_Click(object sender, RoutedEventArgs e) => Apply(Catalog.Modules.Where(m => m.Tools != null && !App.Options.PinnedTools.Any(k => k.StartsWith(m.Name + " · ", StringComparison.Ordinal))).Select(m => m.Id).Concat(Catalog.Modules.Where(m => m.Tools == null && !m.Enabled).Select(m=>m.Id)));
 }

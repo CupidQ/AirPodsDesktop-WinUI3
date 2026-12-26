@@ -13,6 +13,7 @@
                     <MenuFlyout>
                         <MenuFlyoutItem Text="全部启用" Click="EnableAll_Click" />
                         <MenuFlyoutItem Text="暂停所有分析采样" Click="PauseAnalysis_Click" />
+                        <MenuFlyoutItem Text="只启用有收藏的可选工具" Click="Pinned_Click" />
                     </MenuFlyout>
                 </Button.Flyout>
             </Button>
