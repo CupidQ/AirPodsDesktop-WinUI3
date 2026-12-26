@@ -256,6 +256,6 @@
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>
-        <TextBlock x:Name="SettingsStatus" Grid.Row="2" TextWrapping="Wrap" Foreground="{ThemeResource BrandBrush}" AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock x:Name="SettingsStatus" Grid.Row="2" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Foreground="{ThemeResource BrandBrush}" AutomationProperties.LiveSetting="Polite"/>
     </Grid>
 </Page>

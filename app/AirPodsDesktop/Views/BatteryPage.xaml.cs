@@ -88,7 +88,7 @@ public sealed partial class BatteryPage : Page
         try
         {
             App.Core.SetSettings(settings);
-            SettingsStatus.Text = "已保存";
+            ReportSaved();
         }
         catch (Exception error)
         {
@@ -215,7 +215,7 @@ public sealed partial class BatteryPage : Page
             App.SaveOptions(options);
             ShowPlaybackPolicy();
             ShowAlertOptions();
-            SettingsStatus.Text = "已保存";
+            ReportSaved();
         }
         catch (Exception error)
         {
