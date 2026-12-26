@@ -37,6 +37,7 @@ internal sealed class PlaybackService
         };
     }
 
+    private readonly MediaCommandGate _commands = new();
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly EarPlayback _ears = new();
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
@@ -88,18 +89,25 @@ internal sealed class PlaybackService
 
     public async Task SendAsync(PlayerCommand command)
     {
-        _revision++;
-        _ears.Reset();
-        await _gate.WaitAsync();
+        InvalidateAutomatic();
         try
         {
             var session = await CurrentAsync();
-            if (session == null) Notice?.Invoke("没有可控制的播放器，请先在支持系统媒体控制的应用中播放。");
-            else if (!await new Player(session).SendAsync(command)) Notice?.Invoke("播放器未接受此操作。");
-            else Notice?.Invoke("");
+            if (session == null) { Notice?.Invoke("请先在支持系统媒体控制的应用中播放。"); return; }
+            var result = await _commands.RunAsync(session, () => new Player(session).SendAsync(command));
+            Notice?.Invoke(MediaCommandGate.Describe(result));
         }
-        catch (Exception error) { Log.Warning(error, "Playback failed"); Notice?.Invoke("无法控制播放器，请检查播放状态。"); }
-        finally { _gate.Release(); }
+        catch (Exception error)
+        {
+            Log.Warning(error, "Playback failed");
+            Notice?.Invoke(MediaCommandGate.Describe(MediaResult.Unavailable));
+        }
+    }
+
+    private void InvalidateAutomatic()
+    {
+        _revision++;
+        _ears.Reset();
     }
 
     public async Task<(string Title, string Artist)> DescribeAsync()
