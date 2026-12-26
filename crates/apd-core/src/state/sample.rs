@@ -81,3 +81,22 @@ impl Sample {
         *count = count.saturating_add(1);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Duration;
+
+    #[test]
+    fn unattended_window_freezes_before_the_next_record() {
+        let t = Instant::now();
+        let mut s = Sample::new(t);
+        s.note(Record::Accepted(false), t + Duration::from_secs(26));
+        let end = t + Duration::from_secs(30);
+        s.note(Record::Accepted(true), end);
+        assert_eq!(s.snapshot(end).changed, 0);
+        assert_eq!(s.snapshot(end).since_match, 4);
+        s.note(Record::Outside, end + Duration::from_secs(10));
+        assert_eq!(s.snapshot(end), s.snapshot(end + Duration::from_secs(90)));
+    }
+}
