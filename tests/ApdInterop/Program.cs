@@ -124,6 +124,22 @@ try
         Equal(0, AirPodsDesktop.Studio.Readings.Longest(samples, r => r.Signal < -80));
     });
     Check("Run analytical tools on synthetic sessions", AirPodsDesktop.Studio.Catalog.Exercise);
+    Check("Optional collectors stop independently", () =>
+    {
+        var h = new SessionHistory { CaptureDuration = false, CaptureEvents = false, CaptureSignal = false };
+        var d = new DeviceInfo(1, "A", new(80, false, true), default, default, -60);
+        h.Observe(d, DateTimeOffset.UnixEpoch);
+        h.Sample(DateTimeOffset.UnixEpoch.AddSeconds(1), false);
+        Equal(d, h.Current);
+        Equal(0, h.Samples.Count());
+        Equal(0, h.Signal.Count);
+        Equal(0, h.Events.Count());
+        Equal(TimeSpan.Zero, h.Worn);
+        h.CaptureDuration = true;
+        h.Sample(DateTimeOffset.UnixEpoch.AddSeconds(2));
+        Equal(1, h.Samples.Count());
+        Equal(1d, h.Worn.TotalSeconds);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

@@ -85,4 +85,6 @@ public sealed partial class ComponentsPage : Page
     {
         if (_previous != null) Apply(_previous);
     }
+
+    private void CoreOnly_Click(object sender, RoutedEventArgs e) => Apply(Catalog.Modules.Select(m => m.Id));
 }
