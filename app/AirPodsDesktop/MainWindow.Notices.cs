@@ -188,8 +188,8 @@ public sealed partial class MainWindow
 
     private void AllowMoreReading() => _hideNotice = Math.Max(_hideNotice, Environment.TickCount64 + 3000);
 
-    private void NoticeActions_Opened(object sender, object e) => _menuItem = _notices.Current;
-    private void NoticeActions_Closed(object sender, object e)
+    private void NoticeActions_Opened(object? sender, object e) => _menuItem = _notices.Current;
+    private void NoticeActions_Closed(object? sender, object e)
     {
         _menuItem = null;
         AllowMoreReading();

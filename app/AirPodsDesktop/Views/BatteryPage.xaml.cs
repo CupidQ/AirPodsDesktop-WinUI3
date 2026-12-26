@@ -14,6 +14,7 @@ public sealed partial class BatteryPage : Page
     public BatteryPage()
     {
         InitializeComponent();
+        SetupSections();
         SetupThresholds();
         SetupDays();
         QuietStart.TimeChanged += QuietTime_Changed;
@@ -60,7 +61,6 @@ public sealed partial class BatteryPage : Page
         ShowAlertOptions();
         SingleEar.IsOn = App.Options.SingleEar;
         EarDetectionSwitch.IsOn = s.AutomaticEarDetection;
-        LowLatencySwitch.IsOn = false;
         AutoStartSwitch.IsOn = s.AutoStart;
         PopupSwitch.IsOn = s.ShowPopupOnConnect;
         RssiMinBox.Value = s.RssiMin;

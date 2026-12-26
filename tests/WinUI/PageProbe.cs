@@ -322,6 +322,7 @@ namespace AirPodsDesktop.Views
     {
         internal async Task ProbeAlerts()
         {
+            SelectArea(1);
             CellOptions.IsExpanded = true;
             await Task.Delay(150);
             var before = App.Options;
