@@ -1197,6 +1197,18 @@ try
         Equal(false, a.FullyCharged(d, 80));
         Equal(false, a.FullyCharged(d, 70));
     });
+    Check("A hidden ear or charging on the already-full side cannot arm the goal notification", () =>
+    {
+        var a = new BatteryAlerts();
+        var d = new DeviceInfo(1, "test", new(100, true, false), new(100, true, false), default, -50);
+        Equal(false, a.FullyCharged(d with { Left = new(-1, true, false) }));
+        Equal(false, a.FullyCharged(d));
+        Equal(false, a.FullyCharged(d with { Left = new(20, false, false) }));
+        Equal(false, a.FullyCharged(d));
+        Equal(false, a.FullyCharged(d with { Left = new(30, true, false) }));
+        Equal(false, a.FullyCharged(d with { Left = new(100, false, true) }));
+        Equal(false, a.FullyCharged(d));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

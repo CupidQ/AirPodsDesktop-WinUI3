@@ -62,11 +62,18 @@ internal sealed class BatteryAlerts
             _charging = false;
             _target = target;
         }
+        if (info.IsAnyInEar)
+        {
+            _charging = false;
+            return false;
+        }
+        if (info.Left.Percent is < 0 or > 100 || info.Right.Percent is < 0 or > 100) return false;
         var full = info.Left.Percent >= target && info.Right.Percent >= target;
-        var notify = full && _charging;
+        bool notify = full && _charging;
         if (full) _charging = false;
-        else if (info.Left.IsCharging || info.Right.IsCharging) _charging = true;
-        else if (info.IsAnyInEar) _charging = false;
+        else if ((info.Left.IsCharging && info.Left.Percent < target) ||
+                 (info.Right.IsCharging && info.Right.Percent < target)) _charging = true;
+        else if (!info.Left.IsCharging && !info.Right.IsCharging) _charging = false;
         return notify;
     }
 
