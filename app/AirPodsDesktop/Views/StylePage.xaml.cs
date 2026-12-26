@@ -34,6 +34,7 @@ public sealed partial class StylePage : Page
         Choice("迷你模式宽度", ["标准", "精简", "完整播放器"], p.MiniSize, value => App.Options with { MiniSize = value });
         Group("设备面板");
         Choice("首页间距", ["标准", "紧凑", "宽松"], p.DeviceDensity, value => App.Options with { DeviceDensity = value });
+        Switch("隐藏装饰插图", p.NoArt, value => App.Options with { NoArt = value });
         // More controls
     }
 

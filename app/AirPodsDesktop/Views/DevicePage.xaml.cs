@@ -198,7 +198,7 @@ public sealed partial class DevicePage : Page
 
     private void UpdateArtwork()
     {
-        var wide = DeviceHero.ActualWidth >= 490;
+        var wide = !App.Options.NoArt && DeviceHero.ActualWidth >= 490;
         var max = _renderedState?.Model is 11 or 12;
         EarbudsArtwork.Visibility = wide && !max ? Visibility.Visible : Visibility.Collapsed;
         MaxArtwork.Visibility = wide && max ? Visibility.Visible : Visibility.Collapsed;
@@ -265,6 +265,7 @@ public sealed partial class DevicePage : Page
     {
         var p = App.Options;
         PageBody.Spacing = p.DeviceDensity switch { 1 => 8, 2 => 24, _ => 16 };
+        UpdateArtwork();
         // Apply more
     }
 }
