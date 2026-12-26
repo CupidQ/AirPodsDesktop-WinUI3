@@ -12,6 +12,7 @@ public sealed partial class StylePage
     private void LoadProfiles(string? active = null)
     {
         Presets.Visibility = Studio.Catalog.Enabled("profiles") ? Visibility.Visible : Visibility.Collapsed;
+        PresetBox.Header = $"已保存的布局  ·  {App.Options.Profiles.Length} / 24";
         var profiles = App.Options.Profiles.Where(p => p.Name.Contains(FilterProfiles.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
         PresetBox.ItemsSource = profiles;
         PresetBox.SelectedItem = profiles.FirstOrDefault(p => p.Name == active) ?? profiles.FirstOrDefault();

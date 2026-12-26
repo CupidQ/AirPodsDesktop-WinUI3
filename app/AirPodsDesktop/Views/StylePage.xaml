@@ -102,15 +102,22 @@
                     </Expander>
                     <Button x:Name="ApplySelected" Content="应用所选布局" Click="ApplyLayout_Click" HorizontalAlignment="Stretch"/>
                     <Button x:Name="RevertProfile" Content="撤销外观调整" Visibility="Collapsed" Click="Revert_Click"/>
-                    <Button Content="用上方名称重命名" Click="RenameLayout_Click" HorizontalAlignment="Stretch"/>
-                    <Button Content="用上方名称复制所选布局" Click="CloneLayout_Click" HorizontalAlignment="Stretch"/>
-                            <Button Content="替换所选布局"><Button.Flyout><Flyout x:Name="ReplaceLayout">
-                        <Button Content="确认用当前布局覆盖所选方案" Click="ReplaceLayout_Click"/>
-                    </Flyout></Button.Flyout></Button>
-                    <Button Content="移除所选布局" Click="DeleteLayout_Click" HorizontalAlignment="Stretch"/>
-                    <Button Content="恢复上次移除" Click="RecoverLayout_Click" HorizontalAlignment="Stretch"/>
-
-                    <Button Content="置顶所选布局" Click="PromoteLayout_Click" HorizontalAlignment="Stretch"/>
+                    <Expander Header="管理所选方案" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <StackPanel Spacing="8">
+                            <Button Content="置顶" Click="PromoteLayout_Click"/>
+                            <Button Content="用上方名称重命名" Click="RenameLayout_Click"/>
+                            <Button Content="用上方名称另存副本" Click="CloneLayout_Click"/>
+                            <Button Content="替换所选布局">
+                                <Button.Flyout>
+                                    <Flyout x:Name="ReplaceLayout">
+                                        <Button Content="确认用当前布局覆盖所选方案" Click="ReplaceLayout_Click"/>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                            <Button Content="移除所选布局" Click="DeleteLayout_Click"/>
+                            <Button Content="恢复上次移除" Click="RecoverLayout_Click"/>
+                        </StackPanel>
+                    </Expander>
                     <!-- Presets -->
                 </StackPanel>
             </Expander>
