@@ -1,4 +1,3 @@
-using Windows.Media.Control;
 using Status = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionPlaybackStatus;
 
 namespace AirPodsDesktop.Services;

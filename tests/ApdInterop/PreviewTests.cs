@@ -66,5 +66,17 @@ internal static class PreviewTests
             Equal("a", preview.ReadAsync(source, 5, true, Load, () => true).Result!.Title);
             Equal(2, calls);
         });
+        check("Metadata completing after the OS changes sessions is dropped and never cached", () =>
+        {
+            var preview = new MediaPreview();
+            var source = new object();
+            bool current = true;
+            var value = new TaskCompletionSource<MediaCaption>();
+            var request = preview.ReadAsync(source, 10, true, _ => value.Task, () => current);
+            current = false;
+            value.SetResult(new MediaCaption("stale", ""));
+            Equal(true, request.Result == null);
+            Equal(true, preview.Cached(source, 10, true, Environment.TickCount64) == null);
+        });
     }
 }
