@@ -27,6 +27,7 @@
                             <ToggleMenuFlyoutItem x:Name="Newest" Text="最新事件在前" Click="Options_Click" />
                             <ToggleMenuFlyoutItem x:Name="GroupRepeats" Text="合并重复消息" Click="Options_Click" />
                             <ToggleMenuFlyoutItem x:Name="HideDetails" Text="只显示摘要" Click="Options_Click" />
+                            <ToggleMenuFlyoutItem x:Name="Mask" Text="隐藏常见标识符" Click="Options_Click" />
                         </MenuFlyout>
                     </Button.Flyout>
                 </Button>

@@ -30,4 +30,9 @@ internal static partial class LogExplorer
         foreach (var group in rows.GroupBy(line => Timestamp().Replace(line, "")))
             yield return group.Count() > 1 ? $"×{group.Count()}  {group.First()}" : group.First();
     }
+
+    [GeneratedRegex(@"(?i)(?:[A-F0-9]{2}[:-]){5}[A-F0-9]{2}|\b[A-F0-9]{12}\b|[A-Z]:\\Users\\[^\\\r\n]+|[\w.+-]+@[\w.-]+\.[A-Z]{2,}", RegexOptions.NonBacktracking)]
+    private static partial Regex Identifiers();
+
+    public static string Redact(string text) => Identifiers().Replace(text, "[已隐藏]");
 }

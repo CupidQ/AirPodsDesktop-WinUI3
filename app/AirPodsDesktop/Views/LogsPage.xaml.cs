@@ -130,6 +130,7 @@ public sealed partial class LogsPage : Page
         Counts.Text = $"匹配 {rows.Length} / {_entries.Length}    警告 {rows.Count(x => LogExplorer.Level(x) == 1)}    错误 {rows.Count(x => LogExplorer.Level(x) == 2)}";
         if (GroupRepeats.IsChecked) rows = LogExplorer.Group(rows).ToArray();
         if (HideDetails.IsChecked) rows = rows.Select(line => line.Split('\n', 2)[0].TrimEnd()).ToArray();
+        if (Mask.IsChecked) rows = rows.Select(LogExplorer.Redact).ToArray();
         LogText.Text = rows.Length == 0 ? "没有匹配的记录" : string.Join(Environment.NewLine, rows);
     }
 
