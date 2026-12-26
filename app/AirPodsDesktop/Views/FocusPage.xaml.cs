@@ -42,12 +42,14 @@ public sealed partial class FocusPage : Page
         Hold.Focus(FocusState.Keyboard);
     }
 
+    private string? _lastShownClock;
+
     private void Update()
     {
         RenderJournal();
         RenderRounds();
         Transition();
-        Phase.Text = Timer.Active ? "正在专注" : Timer.Duration > 0 ? "专注完成" : "准备好了";
+        string phase = Timer.Active ? "正在专注" : Timer.Duration > 0 ? "专注完成" : "准备好了";
         Time.Text = Timer.Duration > 0 ? Timer.Clock : Work == 0 ? "—" : $"{Work:00}:00";
         Time.FontSize = Time.Text.Length > 5 ? 30 : 36;
         Launch.IsEnabled = !Timer.Active && ReadPlan(out _);
@@ -57,6 +59,12 @@ public sealed partial class FocusPage : Page
         foreach (var field in Plan.Children.OfType<Control>()) field.IsEnabled = !Timer.Active;
         WearOnly.IsEnabled = true;
         if (Timer.Active) WearOnly.IsChecked = Timer.WearOnly;
+        if (_lastShownClock != Time.Text)
+        {
+            _lastShownClock = Time.Text;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Time,
+                Timer.Active ? $"本轮剩余 {Time.Text}" : $"每轮 {Work} 分钟");
+        }
         Total.Text = $"本次运行已完成 {Timer.CompletedRounds} 轮，累计专注 {TimeSpan.FromMilliseconds(Timer.CompletedMs).TotalMinutes:0.#} 分钟。";
         if (ReadPlan(out var plan))
         {
@@ -88,17 +96,18 @@ public sealed partial class FocusPage : Page
         Ring.Value = Timer.Duration == 0 ? 0 : (Timer.Duration - Timer.Left) * 100d / Timer.Duration;
         Finish.IsEnabled = Hold.IsEnabled = Timer.Active;
         Hold.Content = Timer.Paused ? "继续" : "暂停";
-        if (Timer.Active && Timer.Resting) Phase.Text = "休息中";
+        if (Timer.Active && Timer.Resting) phase = "休息中";
         if (Timer.Active && Timer.Waiting)
         {
-            Phase.Text = "等待戴上耳机";
+            phase = "等待戴上耳机";
             Due.Text = App.Core.IsScannerRunning ? "戴上任一只耳机后继续" : "扫描已暂停，可按 Ctrl+B 恢复扫描";
         }
         if (Timer.Active && Timer.Paused)
         {
-            Phase.Text = Timer.InterruptedBySleep ? "系统中断后已暂停" : "已暂停";
+            phase = Timer.InterruptedBySleep ? "系统中断后已暂停" : "已暂停";
             Due.Text = Timer.InterruptedBySleep ? "中断时间未计入，点继续恢复。" : "";
         }
+        if (Phase.Text != phase) Phase.Text = phase;
         DialCaption.Text = Timer.Active ? $"第 {Timer.Round} / {Timer.Rounds} 轮" :
             Timer.Duration > 0 ? "已完成" : "分钟";
         if (!Timer.Active && ReadPlan(out var preview))
