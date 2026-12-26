@@ -29,10 +29,11 @@ public sealed partial class HistoryPage
         if (!IsLoaded || !Studio.Catalog.Enabled("trend")) return;
         _rows = App.History.Samples.ToArray();
         PlotTrend();
+        MotionFx.Arrive(TrendPlot, y: 6);
     }
 
     private void TrendRefresh_Click(object sender, RoutedEventArgs e) => ReadTrend();
-    private void TrendChoice_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) PlotTrend(); }
+    private void TrendChoice_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) { PlotTrend(); MotionFx.Fade(TrendPlot); } }
     private void TrendPlot_SizeChanged(object sender, SizeChangedEventArgs e) { if (IsLoaded) PlotTrend(); }
 
     private void PlotTrend()
