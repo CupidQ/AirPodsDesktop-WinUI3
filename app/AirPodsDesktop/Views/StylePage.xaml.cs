@@ -147,8 +147,8 @@ public sealed partial class StylePage : Page
 
     private void ShowSummary()
     {
-        string Value(string title) => StyleOption.All.First(o => o.Title == title).Label(App.Options);
-        LayoutSummary.Text = $"{Value("窗口背景")}  ·  {Value("导航位置")}";
+        string Value(string key) => StyleOption.All.First(o => o.Key == key).Label(App.Options);
+        LayoutSummary.Text = $"{Value(nameof(DesktopPreferences.Material))}  ·  {Value(nameof(DesktopPreferences.Navigation))}";
         EffectSummary.Text = $"{MotionStatus.Text}  ·  {StyleOption.All.Count(o => o.Modified(App.Options))} 项个性化选择";
     }
 }

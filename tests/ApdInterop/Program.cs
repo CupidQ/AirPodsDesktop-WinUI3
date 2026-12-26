@@ -1006,6 +1006,7 @@ try
     {
         var p = new DesktopPreferences { LowThreshold = 30, StartHidden = true, DisabledModules = ["mixer"] };
         var fields = StyleOption.All;
+        Equal(fields.Count, fields.Select(f => f.Key).Distinct().Count());
         Equal(fields.Count, fields.Select(f => f.Title).Distinct().Count());
         foreach (var option in fields)
         {
