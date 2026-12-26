@@ -55,6 +55,7 @@
                     <TextBlock x:Name="NoteStatus" TextWrapping="Wrap" />
                     <Button Content="书签间距" Click="Range_Click" HorizontalAlignment="Stretch"/>
                     <Button Content="查看章节目录" Click="Timeline_Click" HorizontalAlignment="Stretch"/>
+                    <Button Content="合并同秒书签" Click="Combine_Click" HorizontalAlignment="Stretch"/>
                     <!-- actions -->
                 </StackPanel>
             </Expander>

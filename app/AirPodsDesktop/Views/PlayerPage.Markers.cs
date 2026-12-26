@@ -180,4 +180,13 @@ public sealed partial class PlayerPage
         NoteStatus.Text = string.Join(Environment.NewLine, sorted.Select((m,i)=>
             $"{i+1}. {m}   ·   {Stamp((i+1<sorted.Length?sorted[i+1].At:_length)-m.At)}"));
     }
+
+    private void Combine_Click(object sender, RoutedEventArgs e)
+    {
+        var merged = _marks.GroupBy(m=>(long)m.At.TotalSeconds).Select(g=>
+            new Mark(g.Min(m=>m.At), string.Join(" / ",g.Select(m=>m.Note).Where(x=>x.Length>0).Distinct()))).ToList();
+        _marks.Clear();
+        _marks.AddRange(merged);
+        ShowMarks();
+    }
 }
