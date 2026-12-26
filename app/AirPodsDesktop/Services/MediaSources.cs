@@ -15,4 +15,12 @@ internal sealed class MediaSources<T> where T : class
             if (live.Remove(session)) _order.Add(session);
         return _order;
     }
+
+    public T? Select(T? selected, T? system, bool follow)
+    {
+        bool Contains(T? candidate) => candidate != null && _order.Any(s => ReferenceEquals(candidate, s));
+        if (!follow && Contains(selected)) return selected;
+        if (Contains(system)) return system;
+        return follow ? null : _order.FirstOrDefault();
+    }
 }

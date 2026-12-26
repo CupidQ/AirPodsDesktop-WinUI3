@@ -21,5 +21,17 @@ internal static class MediaSourcesTests
             Equal(b, list.Reconcile([c, b])[0]);
             Equal(0, list.Reconcile([]).Count);
         });
+        check("Manual selection survives changes to the system session", () =>
+        {
+            var after = new MediaSources<object>();
+            var current = new object();
+            var selected = new object();
+            after.Reconcile([current, selected]);
+            Equal(selected, after.Select(selected, current, false));
+            Equal(current, after.Select(selected, current, true));
+            Equal(true, after.Select(selected, null, true) == null);
+            after.Reconcile([current]);
+            Equal(current, after.Select(selected, null, false));
+        });
     }
 }
