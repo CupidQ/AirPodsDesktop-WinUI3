@@ -15,24 +15,53 @@ public sealed partial class PlayerPage
         TrackTicks.Children.Clear();
         var show = !_private && MarkList.Items.Count > 0 && _length > TimeSpan.Zero && Markers.Visibility == Visibility.Visible;
         TrackTicks.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        if (!show || TrackTicks.ActualWidth <= 0) return;
-        var newest = _marks.Max(m => m.Id);
-        foreach (var point in MarkList.Items.OfType<Mark>())
+        if (!show) return;
+        var groups = ChapterLayout.Arrange(MarkList.Items.OfType<Mark>(), _length, TrackTicks.ActualWidth);
+        foreach (var group in groups)
         {
-            var selected = ReferenceEquals(MarkList.SelectedItem, point);
-            var tick = new Button
+            var button = new Button
             {
-                Content = new FontIcon { Glyph = selected ? "\uE73E" : "\uE840", FontSize = selected ? 14 : 11 },
+                Tag = group,
                 Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
-                Width = 20, Height = 18, Padding = new Thickness(0), MinWidth = 0, MinHeight = 0
+                Width = ChapterLayout.Target, Height = ChapterLayout.Target,
+                CornerRadius = new CornerRadius(16), Padding = new Thickness(0), MinWidth = 0, MinHeight = 0
             };
-            if (point.Id == newest) tick.Loaded += (_, _) => MotionFx.Pop(tick, 1.23f);
-            TrackTicks.Children.Add(tick);
-            Canvas.SetLeft(tick, Math.Max(0, TrackTicks.ActualWidth - 20) * Math.Clamp(point.At / _length, 0, 1));
-            ToolTipService.SetToolTip(tick, point.ToString());
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(tick, point.ToString());
-            tick.Click += async (_, _) => await GoToAsync(point.At);
+            button.Click += Tick_Click;
+            var first = group.Items[0];
+            bool multiple = group.Items.Count > 1;
+            button.Content = multiple ? group.Items.Count.ToString() : new FontIcon { Glyph = "\uE840", FontSize = 13 };
+            string description = multiple ? $"{group.Items.Count} 条书签，起于 {Stamp(first.At)}" : first.ToString();
+            ToolTipService.SetToolTip(button, description);
+            AutomationProperties.SetName(button, description);
+            Canvas.SetLeft(button, group.Left);
+            TrackTicks.Children.Add(button);
         }
+    }
+
+    private async void Tick_Click(object sender, RoutedEventArgs args)
+    {
+        if (_private || sender is not Button { Tag: ChapterGroup group } button) return;
+        if (group.Items.Count == 1) await ActivateMarkAsync(group.Items[0]);
+        else ShowGroup(button, group.Items);
+    }
+
+    private void ShowGroup(Button button, IReadOnlyList<Mark> items)
+    {
+        var menu = new MenuFlyout();
+        foreach (var mark in items)
+        {
+            var choice = new MenuFlyoutItem { Text = mark.ToString() };
+            choice.Click += async (_, _) => await ActivateMarkAsync(mark);
+            menu.Items.Add(choice);
+        }
+        menu.ShowAt(button);
+    }
+
+    private async Task ActivateMarkAsync(Mark mark)
+    {
+        if (_private || !_marks.Contains(mark)) return;
+        MarkList.SelectedItem = mark;
+        if (Position.IsEnabled) await GoToAsync(mark.At);
     }
 
     private Mark? _chapter;
