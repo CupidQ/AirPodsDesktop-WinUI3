@@ -19,12 +19,20 @@ public sealed partial class MainWindow
         if (custom)
         {
             SetTitleBar(DragRegion);
-            TitleBand.Padding = new Thickness(8, 0, 146, 0);
+            UpdateCaptionInsets();
         }
         else
         {
             SetTitleBar(null);
             AppWindow.TitleBar.ResetToDefault();
         }
+    }
+
+    private void UpdateCaptionInsets()
+    {
+        if (!_customTitle) return;
+        var bar = AppWindow.TitleBar;
+        var scale = RootGrid.XamlRoot?.RasterizationScale ?? 1;
+        TitleBand.Padding = new Thickness(8 + bar.LeftInset / scale, 0, Math.Max(138, bar.RightInset / scale) + 4, 0);
     }
 }

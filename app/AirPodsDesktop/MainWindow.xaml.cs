@@ -20,6 +20,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         SyncChrome();
+        RootGrid.Loaded += (_, _) => RootGrid.XamlRoot.Changed += (_, _) => UpdateCaptionInsets();
         ApplyAppearance();
         App.OptionsChanged += ApplyAppearance;
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
@@ -37,6 +38,7 @@ public sealed partial class MainWindow : Window
         RootGrid.SizeChanged += (_, e) =>
         {
             UpdateTracks(e.NewSize.Width);
+            UpdateCaptionInsets();
         };
         Shortcut(Windows.System.VirtualKey.K, () =>
         {
