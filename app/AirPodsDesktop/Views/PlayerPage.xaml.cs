@@ -25,6 +25,8 @@ public sealed partial class PlayerPage : Page
     public PlayerPage()
     {
         InitializeComponent();
+        Sleeve.Shadow = new Microsoft.UI.Xaml.Media.ThemeShadow();
+        Sleeve.Translation = new System.Numerics.Vector3(0, 0, 18);
         Position.ValueChanged += (_, _) => { if (!_autoPosition) _seeking = true; };
         Rate.ItemsSource = new[] { "0.5×", "0.75×", "1×", "1.25×", "1.5×", "1.75×", "2×" };
         Markers.Visibility = Studio.Catalog.Enabled("bookmarks") ? Visibility.Visible : Visibility.Collapsed;

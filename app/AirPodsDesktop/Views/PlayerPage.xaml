@@ -13,9 +13,12 @@
                 <Grid x:Name="Stage" RowSpacing="18" ColumnSpacing="22" SizeChanged="Stage_SizeChanged">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <Grid x:Name="Jacket" Width="194" Height="194" CornerRadius="16" Background="{ThemeResource SurfaceBrush}" HorizontalAlignment="Center">
+                    <Grid x:Name="Jacket" Width="194" Height="194" HorizontalAlignment="Center">
+                        <Border CornerRadius="18" Background="{ThemeResource SoftStrokeBrush}" Margin="6,12,6,-5"/>
+                        <Grid x:Name="Sleeve" CornerRadius="16" Background="{ThemeResource SurfaceBrush}">
                         <FontIcon Glyph="&#xE8D6;" FontSize="64" Foreground="{ThemeResource BrandBrush}"/>
                         <Image x:Name="Cover" Stretch="UniformToFill" AutomationProperties.Name="播放器提供的封面" />
+                        </Grid>
                     </Grid>
                     <StackPanel x:Name="TrackPanel" Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Center" Spacing="10">
                     <TextBlock x:Name="TrackName" TextWrapping="Wrap" FontSize="24" FontWeight="SemiBold" TextAlignment="Center" Text="等待播放器" />
