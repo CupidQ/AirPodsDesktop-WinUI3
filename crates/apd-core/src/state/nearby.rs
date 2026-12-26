@@ -18,6 +18,13 @@ pub(crate) struct Candidate {
     pub seen: u32,
 }
 
+#[derive(serde::Serialize)]
+#[serde(rename_all = "PascalCase")]
+pub(crate) struct List {
+    pub remaining: u64,
+    pub items: Vec<Candidate>,
+}
+
 struct Source {
     address: u64,
     last: Instant,
@@ -81,5 +88,27 @@ impl Nearby {
                 seen: 1,
             },
         });
+    }
+
+    pub fn list(&mut self, now: Instant) -> Option<List> {
+        if !self.prune(now) {
+            return None;
+        }
+        Some(List {
+            remaining: WINDOW
+                .as_secs()
+                .saturating_sub(now.saturating_duration_since(self.start).as_secs()),
+            items: self.records.iter().map(|v| v.item.clone()).collect(),
+        })
+    }
+
+    pub fn resolve(&mut self, token: u64, now: Instant) -> Option<u64> {
+        if !self.prune(now) {
+            return None;
+        }
+        self.records
+            .iter()
+            .find(|s| s.item.token == token && s.item.seen >= 2)
+            .map(|s| s.address)
     }
 }

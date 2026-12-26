@@ -171,6 +171,18 @@ impl Manager {
             enabled.then(|| Box::new(super::nearby::Nearby::new(Instant::now())));
     }
 
+    pub(crate) fn nearby(&self) -> Option<super::nearby::List> {
+        self.inner.lock().nearby.as_mut()?.list(Instant::now())
+    }
+
+    pub(crate) fn resolve_candidate(&self, token: u64) -> Option<u64> {
+        self.inner
+            .lock()
+            .nearby
+            .as_mut()?
+            .resolve(token, Instant::now())
+    }
+
     pub fn sample_broadcasts(&self, enable: bool) {
         self.inner.lock().sample = enable.then(|| Box::new(Sample::new(Instant::now())));
     }
