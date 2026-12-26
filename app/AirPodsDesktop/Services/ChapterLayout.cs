@@ -1,6 +1,6 @@
 namespace AirPodsDesktop.Services;
 
-internal readonly record struct ChapterGroup(double Left, IReadOnlyList<Mark> Items);
+internal sealed record ChapterGroup(double Left, IReadOnlyList<Mark> Items);
 
 internal readonly record struct ChapterSpan(Mark Start, TimeSpan End)
 {

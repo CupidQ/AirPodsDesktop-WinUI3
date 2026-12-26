@@ -13,21 +13,27 @@ public sealed partial class PlayerPage
     {
         if (TrackTicks == null) return;
         CloseChapterMenu();
-        TrackTicks.Children.Clear();
         var show = !_private && MarkList.Items.Count > 0 && _length > TimeSpan.Zero && Markers.Visibility == Visibility.Visible;
         TrackTicks.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        if (!show) return;
+        if (!show) { TrackTicks.Children.Clear(); return; }
         var groups = ChapterLayout.Arrange(MarkList.Items.OfType<Mark>(), _length, TrackTicks.ActualWidth);
-        foreach (var group in groups)
+        while (TrackTicks.Children.Count > groups.Count) TrackTicks.Children.RemoveAt(TrackTicks.Children.Count - 1);
+        for (int i = 0; i < groups.Count; i++)
         {
-            var button = new Button
+            var group = groups[i];
+            if (TrackTicks.Children.Count == i)
             {
-                Tag = group,
-                Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
-                Width = ChapterLayout.Target, Height = ChapterLayout.Target,
-                CornerRadius = new CornerRadius(16), Padding = new Thickness(0), MinWidth = 0, MinHeight = 0
-            };
-            button.Click += Tick_Click;
+                var created = new Button
+                {
+                    Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
+                    Width = ChapterLayout.Target, Height = ChapterLayout.Target,
+                    CornerRadius = new CornerRadius(16), Padding = new Thickness(0), MinWidth = 0, MinHeight = 0
+                };
+                created.Click += Tick_Click;
+                TrackTicks.Children.Add(created);
+            }
+            var button = (Button)TrackTicks.Children[i];
+            button.Tag = group;
             var first = group.Items[0];
             bool multiple = group.Items.Count > 1;
             button.Content = multiple ? group.Items.Count.ToString() : new FontIcon { Glyph = "\uE840", FontSize = 13 };
@@ -37,7 +43,6 @@ public sealed partial class PlayerPage
             AutomationProperties.SetHelpText(button, multiple ? "打开这一组，再选择书签" :
                 "可定位时直接跳转，否则选中笔记");
             Canvas.SetLeft(button, group.Left);
-            TrackTicks.Children.Add(button);
         }
     }
 
