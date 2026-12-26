@@ -51,6 +51,13 @@
                         </ToggleButton>
                     </Grid>
                     <Button x:Name="RestoreMode" IsEnabled="False" Content="切回上一模式" Click="RestoreMode_Click" />
+                    <Expander Header="快速场景" HorizontalAlignment="Stretch">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="专注开启降噪并关闭对话感知。交流切换到通透并开启对话感知。各项单独等待确认。" Style="{StaticResource SecondaryTextStyle}" />
+                            <Button x:Name="FocusScene" Content="专注" Click="Scene_Click" Tag="2" HorizontalAlignment="Stretch" />
+                            <Button x:Name="TalkScene" Content="交流" Click="Scene_Click" Tag="3" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Expander>
                     <CheckBox x:Name="ConversationCheck" Content="对话感知" IsChecked="{x:Null}" IsEnabled="False" Click="Conversation_Click" />
                     <CheckBox x:Name="OneEarCheck" Content="只戴一只耳机时允许降噪" IsChecked="{x:Null}" IsEnabled="False" Click="OneEar_Click" />
                     <CheckBox x:Name="DuckCheck" Content="对话时降低 Windows 输出音量" IsEnabled="False" Click="Duck_Click" />

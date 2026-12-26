@@ -41,6 +41,7 @@ public sealed partial class ControlPage : Page
         DuckCheck.IsEnabled = !_busy && connected && _snapshot?.ConversationAwareness == true;
         RestoreMode.IsEnabled = !_busy && connected && _previousMode is >= 1 and <= 4 &&
             (_previousMode != 4 || _snapshot?.AdaptiveSupported == true);
+        FocusScene.IsEnabled = TalkScene.IsEnabled = AncOption.IsEnabled && ConversationCheck.IsEnabled;
         BusyRing.IsActive = _busy;
     }
 
@@ -206,4 +207,19 @@ public sealed partial class ControlPage : Page
     }
 
     private static string Support(bool known) => known ? "可用" : "未确认";
+
+    private async void Scene_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || !uint.TryParse(button.Tag?.ToString(), out var mode) ||
+            _snapshot?.Device is not { } device) return;
+        await PerformAsync(async () =>
+        {
+            Require(await App.Controls.SetAsync(0, mode));
+            var current = await App.Controls.StateAsync();
+            if (!_loaded || current.Device?.Path != device.Path || current.ListeningMode != mode)
+                throw new InvalidOperationException("设备或模式已变化，已停止应用场景。");
+            var result = await App.Controls.SetAsync(1, mode == 3 ? 1u : 0u);
+            if (!result.Ok) throw new InvalidOperationException($"听音模式已更改，对话感知未确认：{result.Error}");
+        }, showSuccess: true);
+    }
 }
