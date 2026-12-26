@@ -37,14 +37,22 @@ public sealed partial class MainWindow
         UpdateSleepControls();
     }
 
+    private int? _sleepDue;
     private void UpdateSleepControls()
     {
         long now = Environment.TickCount64;
-        SleepMenu.Text = _sleep is { } plan ? $"定时停止播放   ·   {plan.Clock(now)}" :
+        string clock = _sleep?.Clock(now) ?? "";
+        if (SleepStatus.Text != clock) SleepStatus.Text = clock;
+        SleepMenu.Text = _sleep != null ? $"定时停止播放   ·   {clock}" :
             _sleepPending ? "正在确认播放源…" : "定时停止播放";
-        SleepStatus.Text = _sleep?.Clock(now) ?? "";
-        ToolTipService.SetToolTip(SleepBadge, _sleep is { } active ?
-            $"预计在 {DateTimeOffset.Now.Add(active.Remaining(now)):HH:mm} 暂停" : null);
+        var due = _sleep is { } active ? DateTimeOffset.Now.Add(active.Remaining(now)) : (DateTimeOffset?)null;
+        if (_sleepDue != (int?)due?.TimeOfDay.TotalMinutes)
+        {
+            _sleepDue = (int?)due?.TimeOfDay.TotalMinutes;
+            string help = due.HasValue ? $"预计在 {due:HH:mm} 暂停，点击调整" : "";
+            ToolTipService.SetToolTip(SleepBadge, due.HasValue ? help : null);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(SleepBadge, help);
+        }
         CancelSleep.IsEnabled = _sleepPending || _sleep != null;
         SleepDetails.Text = _sleep is { Target: null } ? "到时暂停系统播放源" : "仅暂停当前播放源";
         SleepExtend.Visibility = SleepShorten.Visibility = Show(_sleep != null);
