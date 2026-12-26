@@ -25,5 +25,6 @@ internal static partial class Catalog
         yield return new(group, "开盖对比", "统计盒盖打开和合上时的耳机充电比例", () => Measure(rows => string.Join("\n",rows.GroupBy(r=>r.Device.Case.IsLidOpened).Select(g=>$"{(g.Key?"开盖":"合盖")} · 耳机正在补电 {g.Count(r=>r.Charging)/(double)g.Count():P0}"))));
         yield return new(group, "取出时电量", "列出最近从盒中取出时左右耳可用电量", () => Measure(rows => {var v=Readings.Pairs(rows).Where(p=>p.A.Docked&&!p.B.Docked).Select(p=>p.B).TakeLast(5).ToArray();return v.Length==0?"未观察到取出事件":string.Join("\n",v.Select(r=>$"{r.At:HH:mm:ss} · 左 {r.Device.Left.Display} 右 {r.Device.Right.Display}"));}));
         yield return new(group, "充电期间意外下跌", "定位持续充电中同一侧电量反向下降的时刻", () => Measure(rows => Readings.ChargeEvents(rows,(a,b)=>a.Known&&b.Known&&((a.Device.Left.IsCharging&&b.Device.Left.IsCharging&&b.L<a.L)||(a.Device.Right.IsCharging&&b.Device.Right.IsCharging&&b.R<a.R)))));
+        yield return new(group, "低电量盒供电", "统计充电盒电量偏低时仍在给耳机充电的时段", () => Measure(rows => $"盒电量 ≤20% 且仍供电 {rows.Count(r=>r.C is >=0 and <=20 && r.Charging && !r.Power)} 点 · 最长连续 {Readings.Longest(rows,r=>r.C is >=0 and <=20 && r.Charging && !r.Power)} 点"));
     }
 }
