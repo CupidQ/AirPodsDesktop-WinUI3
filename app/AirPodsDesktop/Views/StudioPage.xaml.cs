@@ -7,7 +7,7 @@ namespace AirPodsDesktop.Views;
 public sealed partial class StudioPage : Page
 {
     private ToolTarget? _pending;
-    private static Tool? _lastTool;
+    private static string? _lastKey;
     private static readonly List<string> Recent = [];
     private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromSeconds(5) };
     private string? _last;
@@ -39,12 +39,16 @@ public sealed partial class StudioPage : Page
         KeyboardAccelerators.Add(find);
         Loaded += (_, _) =>
         {
-            var previous = _lastTool;
+            var previous = _lastKey;
             Section.ItemsSource = new[] { ToolIndex.Common, ToolIndex.All, ToolIndex.Pinned, ToolIndex.Recent }.Concat(Catalog.Items.Select(i => i.Group).Distinct()).ToArray();
             Section.SelectedIndex = 0;
             Populate();
             if (_pending is { } target) Open(target);
-            else if (previous != null) Library.SelectedItem = previous;
+            else if (previous != null && Catalog.Available(previous))
+            {
+                if (!Library.Items.OfType<Tool>().Any(t => t.Key == previous)) Section.SelectedItem = ToolIndex.All;
+                Library.SelectedItem = Library.Items.OfType<Tool>().FirstOrDefault(t => t.Key == previous);
+            }
         };
         Unloaded += (_, _) => { _revision++; _refresh.Stop(); };
         _refresh.Tick += (_, _) => { if (Run.IsEnabled && IsLoaded) Run_Click(this, new RoutedEventArgs()); };
@@ -80,7 +84,7 @@ public sealed partial class StudioPage : Page
     {
         _revision++;
         var item = Library.SelectedItem as Tool;
-        if (item != null) _lastTool = item;
+        if (item != null) _lastKey = item.Key;
         GroupBadge.Text = item?.Group ?? "";
         Heading.Text = item?.Name ?? "未找到工具";
         Interval.Visibility = item?.Group == "信号分析" || item?.Group == "充电检查" || item?.Group == "佩戴节奏" || item?.Group == "续航分析" ? Visibility.Visible : Visibility.Collapsed;
@@ -176,7 +180,14 @@ public sealed partial class StudioPage : Page
         Section.SelectedItem = ToolIndex.All;
         Keyword.Text = "";
         Populate();
-        Library.SelectedItem = Catalog.Items.FirstOrDefault(t => t.Key == key);
+        Library.SelectedItem = Library.Items.OfType<Tool>().FirstOrDefault(t => t.Key == key);
+        if (Library.SelectedItem == null)
+        {
+            Hint.Text = "该工具暂不可用，请在组件中检查启用状态。";
+            _showList = true;
+        }
+        else _showList = false;
+        LayoutTools();
         if (Library.SelectedItem != null) Library.ScrollIntoView(Library.SelectedItem);
         Scroller.ChangeView(null, 0, null, true);
     }
