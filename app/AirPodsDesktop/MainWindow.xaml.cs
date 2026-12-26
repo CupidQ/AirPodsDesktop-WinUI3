@@ -65,10 +65,11 @@ public sealed partial class MainWindow : Window
 
         // Wire tray
         _tray.Initialize();
-        _tray.OpenRequested += (_, _) => Activate();
+        _tray.OpenRequested += (_, _) => RestoreWindow();
         _tray.ScanRequested += (_, _) => ToggleScanning();
         _tray.PreviousRequested += (_, _) => _ = App.Playback.SendAsync(PlayerCommand.Previous);
         _tray.NextRequested += (_, _) => _ = App.Playback.SendAsync(PlayerCommand.Next);
+        _tray.MiniRequested += (_, _) => { RestoreWindow(); ToggleMini(); };
         _tray.ExitRequested += (_, _) => Close();
         Closed += (_, _) =>
         {
@@ -460,5 +461,13 @@ public sealed partial class MainWindow : Window
         _sleepAt = null;
         SleepStatus.Visibility = Visibility.Collapsed;
         if (DateTimeOffset.Now - at < TimeSpan.FromMinutes(1)) App.Core.MediaPause();
+    }
+
+    private void RestoreWindow()
+    {
+        AppWindow.Show();
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter)
+            presenter.Restore();
+        Activate();
     }
 }

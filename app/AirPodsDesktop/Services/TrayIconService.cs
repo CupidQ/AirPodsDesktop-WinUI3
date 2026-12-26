@@ -47,6 +47,7 @@ public sealed class TrayIconService : IDisposable
     public event EventHandler? ScanRequested;
     public event EventHandler? PreviousRequested;
     public event EventHandler? NextRequested;
+    public event EventHandler? MiniRequested;
     public event EventHandler? ExitRequested;
 
     public bool Scanning { get; set; }
@@ -153,6 +154,7 @@ public sealed class TrayIconService : IDisposable
         AppendMenuW(hMenu, MF_STRING, 106, Scanning ? "暂停扫描" : "开始扫描");
         AppendMenuW(hMenu, MF_STRING, 107, "上一首");
         AppendMenuW(hMenu, MF_STRING, 108, "下一首");
+        AppendMenuW(hMenu, MF_STRING, 109, "切换迷你窗口");
         AppendMenuW(hMenu, MF_STRING, 105, "退出");
 
         GetCursorPos(out var pt);
@@ -172,6 +174,7 @@ public sealed class TrayIconService : IDisposable
             case 106: ScanRequested?.Invoke(this, EventArgs.Empty); break;
             case 107: PreviousRequested?.Invoke(this, EventArgs.Empty); break;
             case 108: NextRequested?.Invoke(this, EventArgs.Empty); break;
+            case 109: MiniRequested?.Invoke(this, EventArgs.Empty); break;
             case 105: ExitRequested?.Invoke(this, EventArgs.Empty); break;
         }
     }
