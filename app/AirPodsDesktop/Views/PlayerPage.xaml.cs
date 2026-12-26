@@ -139,38 +139,6 @@ public sealed partial class PlayerPage : Page
     private async void Play_Click(object sender, RoutedEventArgs e) =>
         await Command(PlaybackService.ToggleAsync);
 
-    private async Task MetadataAsync(Session session, int revision)
-    {
-        if (_private || !App.Media.CanReveal) return;
-        try
-        {
-            var details = await session.TryGetMediaPropertiesAsync();
-            if (_private || !App.Media.CanReveal || revision != _revision || details == null) return;
-            SetCopyable(details.Title, details.Artist);
-            if (!string.IsNullOrWhiteSpace(details.Title)) TrackName.Text = details.Title;
-            MotionFx.Arrive(TrackName, y: 6);
-            MotionFx.Arrive(Artist, 48, y: 5);
-            Artist.Text = string.Join("  ·  ", new[] { details.Artist, details.AlbumTitle }.Where(x=>!string.IsNullOrWhiteSpace(x)));
-            if (App.Options.NoCovers || details.Thumbnail == null) { LastCover.Source = Cover.Source = null; return; }
-            using var stream = await details.Thumbnail.OpenReadAsync();
-            if (revision != _revision || _private || !App.Media.CanReveal || App.Options.NoCovers || stream.Size > 12 * 1024 * 1024) return;
-            var cover = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage { DecodePixelWidth = 388 };
-            await cover.SetSourceAsync(stream);
-            if (revision == _revision && !_private && App.Media.CanReveal && !App.Options.NoCovers)
-            {
-                Cover.Source = cover;
-                if (!App.Options.StaticCover && MotionFx.Enabled && App.Options.FadeLevel != 2)
-                {
-                    MotionFx.Fade(Cover, 0);
-                    await Task.Delay(330);
-                }
-                if (revision == _revision) LastCover.Source = null;
-            }
-        }
-        catch { if (revision == _revision) Message.Text = "当前播放器未提供媒体信息"; }
-        finally { if (revision == _revision) LastCover.Source = null; }
-    }
-
     private void Subscribe(Session? target)
     {
         try
