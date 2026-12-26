@@ -10,6 +10,11 @@ public sealed partial class StylePage
     {
         var store = App.Preferences;
         SettingsStatus.Text = store.Message;
+        var date = store.RecoveryDate;
+        RestoreDate.Text = date.HasValue ? $"上次备份  ·  {date:g}" : "尚未创建恢复点";
+        DeleteRestore.IsEnabled = date.HasValue;
+        SaveRestore.IsEnabled = store.Status == PreferenceStore.State.Ready;
+        UseRestore.IsEnabled = date.HasValue && store.Status == PreferenceStore.State.Ready;
         RepairSettings.Visibility = store.Status == PreferenceStore.State.Invalid ? Visibility.Visible : Visibility.Collapsed;
         if (store.Status != PreferenceStore.State.Ready) Recovery.IsExpanded = true;
     }
@@ -61,5 +66,43 @@ public sealed partial class StylePage
             SettingsLoaded();
         }
         catch (Exception ex) { SettingsStatus.Text = ex.Message; }
+    }
+
+    private async void SaveRestore_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (App.Preferences.RecoveryDate.HasValue &&
+                !await ConfirmSettings("覆盖上次恢复点？", "替换后只保留本次保存的设置。")) return;
+            if (!IsLoaded) return;
+            App.Preferences.CreateRecovery(App.Options);
+            ShowSettingsStatus();
+            SettingsStatus.Text = "已在本机保存恢复点。";
+        }
+        catch (Exception ex) { SettingsStatus.Text = ex.Message; }
+    }
+
+    private async void DeleteRestore_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (!await ConfirmSettings("删除恢复点？", "删除后不能恢复。当前设置不受影响。") || !IsLoaded) return;
+            App.Preferences.RemoveRecovery();
+            ShowSettingsStatus();
+        }
+        catch (Exception ex) { SettingsStatus.Text = ex.Message; }
+    }
+
+    private async void UseRestore_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var value = App.Preferences.ReadRecovery();
+            if (!await ConfirmSettings("使用本地恢复点？", Summary(value)) || !IsLoaded) return;
+            App.SaveOptions(value);
+            SettingsLoaded();
+            SettingsStatus.Text = "桌面设置已恢复，启动选项在下次打开时生效。";
+        }
+        catch (Exception ex) { SettingsStatus.Text = "无法恢复。 " + ex.Message; }
     }
 }
