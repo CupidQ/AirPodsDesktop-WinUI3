@@ -12,7 +12,7 @@ public sealed partial class StylePage
     private void LoadProfiles(string? active = null)
     {
         Presets.Visibility = Studio.Catalog.Enabled("profiles") ? Visibility.Visible : Visibility.Collapsed;
-        var profiles = App.Options.Profiles;
+        var profiles = App.Options.Profiles.Where(p => p.Name.Contains(FilterProfiles.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
         PresetBox.ItemsSource = profiles;
         PresetBox.SelectedItem = profiles.FirstOrDefault(p => p.Name == active) ?? profiles.FirstOrDefault();
     }
@@ -28,6 +28,7 @@ public sealed partial class StylePage
         }
         Save(App.Options with { Profiles = items });
         if (Problem.IsOpen) return false;
+        FilterProfiles.Text = "";
         LoadProfiles(select);
         PresetStatus.Text = message;
         PresetName.Text = "";
@@ -115,4 +116,5 @@ public sealed partial class StylePage
         if (SelectedProfile is not { } selected) { PresetStatus.Text = "请先选择布局"; return; }
         Store([selected, .. App.Options.Profiles.Where(p => p != selected)], selected.Name, "已置顶，打开本页时优先选中");
     }
+    private void FilterProfiles_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) LoadProfiles(SelectedProfile?.Name); }
 }

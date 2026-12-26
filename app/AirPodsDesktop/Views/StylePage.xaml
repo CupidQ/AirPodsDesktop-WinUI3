@@ -10,6 +10,7 @@
                     <TextBlock Text="保存窗口、启动布局、播放栏和设备面板。方案不改变耳机绑定、系统登录或提醒。" Style="{StaticResource SecondaryTextStyle}"/>
                     <TextBox x:Name="PresetName" Header="方案名称" MaxLength="36"/>
                     <Button Content="保存当前布局" Click="CaptureLayout_Click"/>
+                    <TextBox x:Name="FilterProfiles" PlaceholderText="查找方案" AutomationProperties.Name="查找方案" TextChanged="FilterProfiles_Changed"/>
                     <ComboBox x:Name="PresetBox" SelectionChanged="Layout_Changed" Header="已保存的布局" HorizontalAlignment="Stretch" PlaceholderText="暂无方案"/>
                     <TextBlock x:Name="PresetStatus" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
                     <CheckBox x:Name="UseWindow" Click="Scope_Click" Content="包含窗口" IsChecked="True"/>
