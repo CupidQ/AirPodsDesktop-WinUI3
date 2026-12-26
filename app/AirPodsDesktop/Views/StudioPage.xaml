@@ -80,6 +80,9 @@
                         <ComboBox x:Name="PlotType" Header="图表指标" HorizontalAlignment="Stretch" SelectedIndex="0" SelectionChanged="PlotType_Changed">
                             <ComboBoxItem Content="随工具切换"/><ComboBoxItem Content="信号强度"/>
                             <ComboBoxItem Content="双耳较低电量"/><ComboBoxItem Content="佩戴状态"/><ComboBoxItem Content="充电状态"/><ComboBoxItem Content="左右耳差距"/>
+                            <ComboBoxItem Content="左耳电量"/>
+                            <ComboBoxItem Content="右耳电量"/>
+                            <ComboBoxItem Content="充电盒电量"/>
                         </ComboBox>
                         <CheckBox x:Name="Stay" Content="实时更新时固定采样时刻"/>
                         <Slider x:Name="CursorPoint" AutomationProperties.Name="查看第几个采样" Minimum="0" StepFrequency="1" ValueChanged="Cursor_Changed"/>

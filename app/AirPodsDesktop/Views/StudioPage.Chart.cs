@@ -38,6 +38,9 @@ public sealed partial class StudioPage
             MetricKind.WearSide => "佩戴状态由低至高为未佩戴、左耳、右耳、双耳",
             MetricKind.ChargeSide => "充电状态由低至高为未充、左耳、右耳、双耳",
             MetricKind.LowerBattery => $"双耳较低电量 {low}–{high}%",
+            MetricKind.Left => $"左耳电量 {low}–{high}%",
+            MetricKind.Right => $"右耳电量 {low}–{high}%",
+            MetricKind.Case => $"充电盒电量 {low}–{high}%",
             _ => $"信号 {low} 至 {high} dBm"
         };
     }
@@ -48,6 +51,7 @@ public sealed partial class StudioPage
     {
         1 => MetricKind.Signal, 2 => MetricKind.LowerBattery, 3 => MetricKind.WearSide,
         4 => MetricKind.ChargeSide, 5 => MetricKind.Gap,
+        6 => MetricKind.Left, 7 => MetricKind.Right, 8 => MetricKind.Case,
         _ => (Library.SelectedItem as Tool)?.Group switch
         {
             "续航分析" => MetricKind.LowerBattery,
