@@ -13,5 +13,6 @@ internal static partial class Catalog
         yield return new(group, "短摘戴排查", "列出持续三个采样点以内的短暂状态", () => Measure(rows => Readings.Timeline(Readings.Runs(rows,r=>r.Wear).Skip(1).SkipLast(1).Where(s=>s.Count<=3))));
         yield return new(group, "双耳中断", "记录从双耳变成单耳或完全摘下的次数", () => Measure(rows => $"共 {Readings.Pairs(rows).Count(p=>p.A.Wear==3 && p.B.Wear!=3)} 次离开双耳状态"));
         yield return new(group, "先摘哪一侧", "比较双耳改为左耳和右耳的频率", () => Measure(rows => {var p=Readings.Pairs(rows).Where(p=>p.A.Wear==3).ToArray(); return $"先摘左耳 {p.Count(x=>x.B.Wear==2)} 次 · 先摘右耳 {p.Count(x=>x.B.Wear==1)} 次 · 同时摘下 {p.Count(x=>x.B.Wear==0)} 次"; }));
+        yield return new(group, "单耳习惯", "对比左右单耳独立使用的比例", () => Measure(rows => { var v=rows.Where(r=>r.Wear is 1 or 2).ToArray(); return v.Length==0?"未独立使用单耳":$"单耳使用中，左 {v.Count(r=>r.Wear==1)/(double)v.Length:P0} · 右 {v.Count(r=>r.Wear==2)/(double)v.Length:P0}"; }));
     }
 }
