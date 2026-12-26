@@ -589,14 +589,14 @@ public sealed partial class MainWindow : Window
         if (sender is not MenuFlyoutItem item || !int.TryParse(item.Tag?.ToString(), out var minutes)) return;
         _sleepAt = minutes == 0 ? null : DateTimeOffset.Now.AddMinutes(minutes);
         SleepStatus.Text = _sleepAt is { } time ? $"{time:HH:mm} 暂停" : "";
-        SleepStatus.Visibility = _sleepAt.HasValue ? Visibility.Visible : Visibility.Collapsed;
+        UpdateTracks(RootGrid.ActualWidth);
     }
 
     private void CheckSleep()
     {
         if (_sleepAt is not { } at || DateTimeOffset.Now < at) return;
         _sleepAt = null;
-        SleepStatus.Visibility = Visibility.Collapsed;
+        UpdateTracks(RootGrid.ActualWidth);
         if (DateTimeOffset.Now - at < TimeSpan.FromMinutes(1)) App.Core.MediaPause();
     }
 

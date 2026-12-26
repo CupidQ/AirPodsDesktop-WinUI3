@@ -267,17 +267,20 @@
         </Grid>
         <Border x:Name="BottomBar" Grid.Row="2" Background="{ThemeResource LayerFillColorDefaultBrush}"
                 BorderThickness="0,1,0,0" BorderBrush="{ThemeResource SoftStrokeBrush}" Padding="12,8">
-            <Grid ColumnSpacing="8">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <Button Style="{StaticResource SubtleButtonStyle}" Click="Home_Click" HorizontalAlignment="Stretch"
+            <Grid x:Name="TransportGrid" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="StripDevice" Style="{StaticResource SubtleButtonStyle}" Click="Home_Click" HorizontalAlignment="Stretch"
                         HorizontalContentAlignment="Left" ToolTipService.ToolTip="查看设备">
                     <StackPanel>
                         <TextBlock x:Name="StripName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                         <TextBlock x:Name="StripStatus" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </Button>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
-                    <TextBlock x:Name="SleepStatus" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource BrandBrush}" Visibility="Collapsed"/>
+                <StackPanel x:Name="TransportGroup" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
                     <Button x:Name="PreviousTrack" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="上一首"
                             AutomationProperties.Name="上一首" Tag="Previous" Click="Transport_Click" Padding="6">
                         <FontIcon Glyph="&#xE892;" FontSize="15" />
@@ -309,6 +312,10 @@
                             AutomationProperties.Name="下一首" Tag="Next" Click="Transport_Click" Padding="6">
                         <FontIcon Glyph="&#xE893;" FontSize="15" />
                     </Button>
+                </StackPanel>
+                <StackPanel x:Name="AudioGroup" Grid.Column="2" HorizontalAlignment="Right"
+                            Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                    <TextBlock x:Name="SleepStatus" VerticalAlignment="Center" FontSize="12" Foreground="{ThemeResource BrandBrush}" Visibility="Collapsed"/>
                     <Button x:Name="VolumeButton" Click="Volume_Click" Style="{StaticResource SubtleButtonStyle}"
                             ToolTipService.ToolTip="系统音量    Ctrl+Alt+V" AutomationProperties.Name="系统音量">
                         <FontIcon Glyph="&#xE767;" FontSize="16"/>

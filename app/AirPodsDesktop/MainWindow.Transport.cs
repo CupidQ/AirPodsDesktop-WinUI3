@@ -1,0 +1,29 @@
+using AirPodsDesktop.Services;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+
+namespace AirPodsDesktop;
+
+public sealed partial class MainWindow
+{
+    private BarLayout? _bar;
+
+    private void UpdateTracks(double width)
+    {
+        var p = App.Options;
+        bool volume = Studio.Catalog.Enabled("volume");
+        var available = width - BottomBar.Padding.Left - BottomBar.Padding.Right;
+        var plan = BarLayout.Fit(available, p, volume, Studio.Catalog.Enabled("mediaInfo"), _sleepAt.HasValue);
+        if (_bar == plan) return;
+        _bar = plan;
+        TransportGrid.ColumnDefinitions[2].Width = plan.Center ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
+        TransportGroup.Spacing = plan.Center ? 12 : 4;
+        PreviousTrack.Visibility = NextTrack.Visibility = Show(plan.Tracks);
+        VolumeButton.Visibility = Show(plan.Volume);
+        ScanToggle.Visibility = Show(plan.Scan);
+        SleepStatus.Visibility = Show(plan.Sleep);
+        StripDevice.Visibility = Show(plan.Name);
+    }
+
+    private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
+}

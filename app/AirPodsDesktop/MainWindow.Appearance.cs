@@ -31,7 +31,6 @@ public sealed partial class MainWindow
             1 => new Thickness(8, 2, 8, 2), 2 => new Thickness(16, 14, 16, 14), _ => new Thickness(12, 8, 12, 8)
         };
         UpdateTracks(RootGrid.ActualWidth);
-        ScanToggle.Visibility = p.HideScan ? Visibility.Collapsed : Visibility.Visible;
         StripStatus.Visibility = p.StripDetail == 3 ? Visibility.Collapsed : Visibility.Visible;
         if (_stripInfo != null) UpdateTrayTooltip(_stripInfo, force: true);
         App.History.CaptureEvents = Studio.Catalog.Enabled("events");
@@ -64,15 +63,8 @@ public sealed partial class MainWindow
             if (!Studio.Catalog.Enabled("focus")) CancelNotice(Services.NoticeKind.Focus);
         }
         if (!Studio.Catalog.Enabled("commands")) _recentCommands.Clear();
-        VolumeButton.Visibility = Studio.Catalog.Enabled("volume") ? Visibility.Visible : Visibility.Collapsed;
-        MiniVolume.Visibility = VolumeButton.Visibility;
+        MiniVolume.Visibility = Show(Studio.Catalog.Enabled("volume"));
         // Apply more
-    }
-
-    private void UpdateTracks(double width)
-    {
-        PreviousTrack.Visibility = NextTrack.Visibility = width < 500 || App.Options.HideTracks
-            ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private bool _following;
