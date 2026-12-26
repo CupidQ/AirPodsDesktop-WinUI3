@@ -58,9 +58,18 @@ public sealed partial class MainWindow
             _notices.Dismiss();
             return;
         }
-        BatteryNotice.Title = item.Title;
-        BatteryNotice.Message = item.Detail;
-        BatteryNotice.IsOpen = true;
+        NoticeTitle.Text = item.Title;
+        NoticeDetail.Text = item.Detail;
+        NoticeGlyph.Glyph = item.Kind switch
+        {
+            NoticeKind.LowBattery => "\uE850",
+            NoticeKind.Charge => "\uE945",
+            NoticeKind.Lid => "\uE7F6",
+            NoticeKind.Lost => "\uE702",
+            NoticeKind.Focus => "\uE916",
+            _ => "\uE823"
+        };
+        BatteryNotice.Visibility = Visibility.Visible;
         _hideNotice = App.Options.NoticeSeconds == 0 ? long.MaxValue :
             Environment.TickCount64 + App.Options.NoticeSeconds * 1000L;
     }
@@ -81,10 +90,10 @@ public sealed partial class MainWindow
         if ((_notices.Current != null || _notices.Count > 0) && QuietReason() == QuietHours.Reason.Focusing)
         {
             _notices.OnlyTimer();
-            if (_notices.Current == null) BatteryNotice.IsOpen = false;
+            if (_notices.Current == null) HideNotice();
         }
-        if (BatteryNotice.IsOpen && Environment.TickCount64 >= _hideNotice) BatteryNotice.IsOpen = false;
-        if (!BatteryNotice.IsOpen && (_notices.Current != null || _notices.Count > 0))
+        if (BatteryNotice.Visibility == Visibility.Visible && Environment.TickCount64 >= _hideNotice) HideNotice();
+        if (BatteryNotice.Visibility == Visibility.Collapsed && (_notices.Current != null || _notices.Count > 0))
         {
             _notices.Dismiss();
             PresentNext();
@@ -94,7 +103,7 @@ public sealed partial class MainWindow
     private void ClearNotices()
     {
         _notices.Clear();
-        BatteryNotice.IsOpen = false;
+        HideNotice();
     }
 
     private void CancelNotice(NoticeKind kind)
@@ -102,6 +111,19 @@ public sealed partial class MainWindow
         if (_notices.Count == 0 && _notices.Current == null) return;
         bool visible = _notices.Current?.Kind == kind;
         _notices.Cancel(kind);
-        if (visible) BatteryNotice.IsOpen = false;
+        if (visible) HideNotice();
+    }
+
+    private void HideNotice()
+    {
+        BatteryNotice.Visibility = Visibility.Collapsed;
+        NoticeTitle.Text = NoticeDetail.Text = "";
+    }
+
+    private void CloseNotice_Click(object sender, RoutedEventArgs e)
+    {
+        HideNotice();
+        _notices.Dismiss();
+        PresentNext();
     }
 }

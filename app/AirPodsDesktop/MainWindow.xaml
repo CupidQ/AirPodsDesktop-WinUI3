@@ -62,7 +62,28 @@
                 </Button>
             </Grid>
         </Border>
-        <InfoBar x:Name="BatteryNotice" Severity="Informational" />
+            <Border x:Name="BatteryNotice" Visibility="Collapsed" Background="{ThemeResource SurfaceBrush}"
+                    BorderBrush="{ThemeResource SoftStrokeBrush}" BorderThickness="0,0,0,1" Padding="16,10">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="NoticeBadge" Background="{ThemeResource HeroBrush}" CornerRadius="18"
+                            Width="36" Height="36" VerticalAlignment="Center">
+                        <FontIcon x:Name="NoticeGlyph" Glyph="&#xEA8F;" FontSize="17" Foreground="{ThemeResource BrandBrush}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite">
+                        <TextBlock x:Name="NoticeTitle" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="NoticeDetail" Style="{StaticResource SecondaryTextStyle}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                        <Button Click="CloseNotice_Click" Style="{StaticResource SubtleButtonStyle}"
+                                AutomationProperties.Name="关闭提醒" ToolTipService.ToolTip="关闭提醒">
+                            <FontIcon Glyph="&#xE711;" FontSize="13"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
         <InfoBar x:Name="MediaError" Severity="Informational" />
         </StackPanel>
         <NavigationView Grid.Row="1"
