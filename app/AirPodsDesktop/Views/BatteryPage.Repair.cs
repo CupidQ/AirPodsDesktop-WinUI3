@@ -49,4 +49,6 @@ public sealed partial class BatteryPage
             CheckDeviceFile.IsEnabled = true;
         }
     }
+
+    private void FileAvailability() => ShowDeviceFile(App.Core.SettingsIssue);
 }

@@ -24,6 +24,7 @@ public sealed partial class BatteryPage : Page
             App.Core.StateUpdated += OnState;
             App.Core.Lost += OnLost;
             App.Core.SettingsChanged += OnSettings;
+            App.Core.SettingsAvailabilityChanged += FileAvailability;
             App.Core.ScannerStatusChanged += ScanStateChanged;
             LoadSettings();
             Render(App.Core.GetState());
@@ -33,6 +34,7 @@ public sealed partial class BatteryPage : Page
             App.Core.StateUpdated -= OnState;
             App.Core.Lost -= OnLost;
             App.Core.SettingsChanged -= OnSettings;
+            App.Core.SettingsAvailabilityChanged -= FileAvailability;
             App.Core.ScannerStatusChanged -= ScanStateChanged;
         };
     }

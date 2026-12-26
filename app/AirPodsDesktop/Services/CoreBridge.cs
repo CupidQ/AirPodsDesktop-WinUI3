@@ -21,6 +21,16 @@ public sealed unsafe partial class CoreBridge : IDisposable
     public event EventHandler<AppSettings>? SettingsChanged;
     internal event Action? SettingsAvailabilityChanged;
     internal int SettingsIssue => Native.apd_settings_issue();
+    private void Persist(Action save)
+    {
+        try { save(); }
+        catch (IOException)
+        {
+            SettingsAvailabilityChanged?.Invoke();
+            throw;
+        }
+    }
+
 
     public event EventHandler<DeviceInfo?>? StateUpdated;
     public event EventHandler<bool>? LidToggled;
@@ -124,7 +134,7 @@ public sealed unsafe partial class CoreBridge : IDisposable
                 AutoStart = (byte)(s.AutoStart ? 1 : 0),
                 ShowPopupOnConnect = (byte)(s.ShowPopupOnConnect ? 1 : 0),
             };
-            CoreSettings.Commit(previous.AutoStart, s.AutoStart, StartupService.Change, () => Native.apd_set_settings(n));
+            Persist(() => CoreSettings.Commit(previous.AutoStart, s.AutoStart, StartupService.Change, () => Native.apd_set_settings(n)));
         }
         PublishSettings(s, rebinding);
     }
@@ -158,7 +168,7 @@ public sealed unsafe partial class CoreBridge : IDisposable
     public string GetTheme() => Native.Theme();
     public void SetTheme(string theme)
     {
-        Native.SetTheme(theme);
+        Persist(() => Native.SetTheme(theme));
         App.ApplyTheme(theme);
         SettingsChanged?.Invoke(this, GetSettings());
     }
