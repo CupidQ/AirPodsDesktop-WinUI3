@@ -21,7 +21,7 @@ internal sealed class SessionHistory
 
     public void Advance(DateTimeOffset now)
     {
-        if (_since is { } previous && Current?.IsAnyInEar == true)
+        if (CaptureDuration && _since is { } previous && Current?.IsAnyInEar == true)
         {
             var elapsed = now - previous;
             // Do not count suspension, clock adjustments, or long gaps as listening.
@@ -56,6 +56,7 @@ internal sealed class SessionHistory
 
     internal bool CaptureEvents { get; set; } = true;
     internal bool CaptureSignal { get; set; } = true;
+    internal bool CaptureDuration { get; set; } = true;
     private void Add(DateTimeOffset now, string category, string text)
     {
         if (!CaptureEvents) return;

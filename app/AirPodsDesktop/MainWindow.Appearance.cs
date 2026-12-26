@@ -39,6 +39,7 @@ public sealed partial class MainWindow
         if (_stripInfo != null) UpdateTrayTooltip(_stripInfo, force: true);
         App.History.CaptureEvents = Studio.Catalog.Enabled("events");
         App.History.CaptureSignal = Studio.Catalog.Enabled("shortsignal");
+        App.History.CaptureDuration = Studio.Catalog.Enabled("duration");
         // Apply more
     }
 
