@@ -50,6 +50,8 @@ public sealed partial class PlayerPage : Page
         _revision++;
         Message.Text = "";
         TrackName.Text = (Sources.SelectedItem as Choice)?.Name ?? "暂无播放";
+        Artist.Text = "";
+        if (Current is { } s) _ = MetadataAsync(s, _revision);
         UpdateActions();
     }
 
@@ -83,4 +85,17 @@ public sealed partial class PlayerPage : Page
 
     private async void Play_Click(object sender, RoutedEventArgs e) =>
         await Command(async s => s.GetPlaybackInfo().PlaybackStatus == Status.Playing ? await s.TryPauseAsync() : await s.TryPlayAsync());
+
+    private async Task MetadataAsync(Session session, int revision)
+    {
+        if (!Studio.Catalog.Enabled("mediaInfo")) return;
+        try
+        {
+            var details = await session.TryGetMediaPropertiesAsync();
+            if (revision != _revision || details == null) return;
+            if (!string.IsNullOrWhiteSpace(details.Title)) TrackName.Text = details.Title;
+            Artist.Text = string.Join("  ·  ", new[] { details.Artist, details.AlbumTitle }.Where(x=>!string.IsNullOrWhiteSpace(x)));
+        }
+        catch { if (revision == _revision) Message.Text = "当前播放器未提供媒体信息"; }
+    }
 }

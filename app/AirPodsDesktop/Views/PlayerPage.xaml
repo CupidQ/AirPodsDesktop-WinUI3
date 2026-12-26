@@ -13,6 +13,7 @@
             <Border Background="{ThemeResource HeroBrush}" Padding="22" CornerRadius="22">
                 <StackPanel Spacing="14">
                     <TextBlock x:Name="TrackName" TextWrapping="Wrap" FontSize="24" FontWeight="SemiBold" TextAlignment="Center" Text="等待播放器" />
+                    <TextBlock x:Name="Artist" TextAlignment="Center" Style="{StaticResource SecondaryTextStyle}" />
                     <StackPanel x:Name="TransportRow" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
                         <Button x:Name="PlayButton" Click="Play_Click" Style="{StaticResource PrimaryButtonStyle}" Content="播放或暂停" IsEnabled="False"/>
                     </StackPanel>
