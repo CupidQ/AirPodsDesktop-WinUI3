@@ -47,6 +47,12 @@ public sealed partial class PlayerPage
             _systemSource = manager.GetCurrentSession();
             var old = _sourceList.Select(Current, _systemSource, FollowSystem.IsChecked);
             ShowScope(old);
+            Sources.IsEnabled = choices.Length > 0;
+            bool waiting = old == null && choices.Length != 0;
+            Sources.PlaceholderText = choices.Length == 0 ? "暂无播放器" : "选择播放器";
+            EmptyTitle.Text = waiting ? "等待系统选择播放器" : "还没有播放内容";
+            EmptyGuide.Text = waiting ? "上方还有可用音源。手动选择一个播放器，或回到应用中开始播放。" :
+                "在音乐应用或浏览器里播放一首歌或一段视频。支持 Windows 媒体控制的应用会自动出现在这里。";
             if (SameChoices(choices) && ReferenceEquals(Current, old)) return;
             _updatingSources = true;
             try
