@@ -18,8 +18,8 @@
                     </StackPanel>
                             <TextBlock x:Name="Due" TextAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
                     <StackPanel x:Name="Adjustments" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-                        <Button Content="缩短 5 分钟" Click="Shorten_Click"/>
-                        <Button Content="延长 5 分钟" Click="Extend_Click"/>
+                        <Button x:Name="Shorten" Content="缩短 5 分钟" Click="Shorten_Click"/>
+                        <Button x:Name="Extend" Content="延长 5 分钟" Click="Extend_Click"/>
                     </StackPanel>
                     <Button x:Name="IgnoreWear" Click="IgnoreWear_Click" Content="本次改为普通计时" HorizontalAlignment="Center" Visibility="Collapsed"/>
                     <Button x:Name="SkipRest" Click="SkipRest_Click" Content="结束休息，进入下一轮" HorizontalAlignment="Center"/>

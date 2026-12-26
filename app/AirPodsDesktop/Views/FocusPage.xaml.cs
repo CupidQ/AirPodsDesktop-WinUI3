@@ -74,6 +74,8 @@ public sealed partial class FocusPage : Page
         IgnoreWear.Visibility = Timer.Active && Timer.Waiting ? Visibility.Visible : Visibility.Collapsed;
         SkipRest.Visibility = Timer.Active && Timer.Resting ? Visibility.Visible : Visibility.Collapsed;
         Adjustments.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
+        Shorten.IsEnabled = Timer.Active && Timer.Left > 300_000;
+        Extend.IsEnabled = Timer.Active && Timer.Duration <= 175 * 60_000;
         Due.Text = Timer.Active && !Timer.Paused ? $"预计 {DateTime.Now.AddMilliseconds(Timer.Left):HH:mm} 结束" : "";
         Ring.Value = Timer.Duration == 0 ? 0 : (Timer.Duration - Timer.Left) * 100d / Timer.Duration;
         Finish.IsEnabled = Hold.IsEnabled = Timer.Active;
@@ -97,8 +99,14 @@ public sealed partial class FocusPage : Page
     private bool ReadPlan(out FocusPlan plan) => FocusPlan.TryRead(Minutes.Value, Cycles.Value, Rest.Value, out plan);
     private int Work => ReadPlan(out var plan) ? plan.Work : 0;
     private void Minutes_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args) { if (IsLoaded) Update(); }
-    private void Extend_Click(object sender, RoutedEventArgs e) => Timer.Adjust(5);
-    private void Shorten_Click(object sender, RoutedEventArgs e) => Timer.Adjust(-5);
+    private void Extend_Click(object sender, RoutedEventArgs e)
+    {
+        if (Timer.Duration <= 175 * 60_000) Timer.Adjust(5);
+    }
+    private void Shorten_Click(object sender, RoutedEventArgs e)
+    {
+        if (Timer.Left > 300_000) Timer.Adjust(-5);
+    }
     private void SkipRest_Click(object sender, RoutedEventArgs e) => Timer.SkipRest(Environment.TickCount64);
 
     private void Preset_Changed(object sender, SelectionChangedEventArgs e)
