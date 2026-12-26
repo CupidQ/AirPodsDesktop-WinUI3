@@ -42,7 +42,7 @@ internal static partial class Catalog
             var start = rows[0].At;
             for (int i = 1; i < rows.Length; i++)
             {
-                run = Math.Abs(rows[i].Signal - rows[i-1].Signal) <= 3 && (rows[i].At - rows[i-1].At).TotalSeconds is > 0 and <= 3 ? run + 1 : 1;
+                run = Math.Abs(rows[i].Signal - rows[i-1].Signal) <= 3 && Readings.Adjacent(rows[i-1], rows[i]) ? run + 1 : 1;
                 if (run > best) { best = run; start = rows[i - run + 1].At; }
             }
             return $"从 {start:HH:mm:ss} 起连续 {best} 个点，相邻波动不超过 3 dB";

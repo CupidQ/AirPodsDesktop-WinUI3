@@ -15,6 +15,13 @@ internal static partial class Catalog
         }
     }
 
+    internal static string RunMetric(string name, params Reading[] samples)
+    {
+        _samples = samples;
+        return SignalTools().Concat(WearTools()).Concat(PowerTools()).Concat(ChargeTools())
+            .Single(tool => tool.Name == name).Run().GetAwaiter().GetResult();
+    }
+
     public static void Exercise()
     {
         var tools = new List<Tool>();

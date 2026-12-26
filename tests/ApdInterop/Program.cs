@@ -10,6 +10,14 @@ NativeLibrary.SetDllImportResolver(typeof(Native).Assembly,
 var directory = Path.Combine(Path.GetTempPath(), "apd-interop-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(directory);
 var passed = 0;
+static Reading At(double second, int wear = 0, int signal = -50, int left = 80,
+    bool docked = false, bool charging = false, bool open = false, int segment = 1)
+{
+    var d = new DeviceInfo(1, "X", new(left, charging, (wear & 1) != 0), new(70, charging, (wear & 2) != 0),
+        new(70, false, docked, open), (short)signal);
+    return new Reading(DateTimeOffset.UnixEpoch.AddSeconds(second), d, segment);
+}
+
 try
 {
     Check("Session clock, gaps and single ear", () =>
@@ -320,6 +328,10 @@ try
         var summary = AnalysisWindow.Describe([r, r with { At = r.At.AddSeconds(1) },
             r with { At = r.At.AddSeconds(50) }], true, _ => "test");
         Equal(true, summary.Contains("有效观察 1 秒 · 中断 1 次"));
+    });
+    Check("Steady RSSI cannot span two devices", () =>
+    {
+        Equal(true, Catalog.RunMetric("平稳时段", At(0), At(1, segment: 2)).Contains("连续 1 个点"));
     });
     Check("FFI layouts", () =>
     {
