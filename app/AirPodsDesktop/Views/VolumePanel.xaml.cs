@@ -46,6 +46,8 @@ public sealed partial class VolumePanel : UserControl
     private async Task UpdateAsync(OutputRequest? edit = null)
     {
         if (edit != null && !IsLoaded) return;
+        if (edit != null && edit.Application != _perApplication) return;
+        if (_perApplication && !Studio.Catalog.Enabled("mixer")) return;
         if (_busy || _lifetime == null || !Studio.Catalog.Enabled("volume")) return;
         var token = _lifetime.Token;
         _busy = true;
@@ -108,9 +110,15 @@ public sealed partial class VolumePanel : UserControl
         ToolTipService.SetToolTip(Destination, Destination.Text);
         ConfirmLouder.IsChecked = false;
         ConfirmLouder.Visibility = Visibility.Collapsed;
+        _binding = true;
         Preview.Value = device.Stamp.Level;
+        _binding = false;
+        Apply.IsEnabled = false;
+        Mute.IsEnabled = !_busy;
         Level.Text = $"{device.Stamp.Level}%";
-        Mute.Content = device.Stamp.Muted ? "取消静音" : "静音";
+        var scope = _perApplication ? "应用" : "系统";
+        Mute.Content = device.Stamp.Muted ? $"取消{scope}静音" : $"{scope}静音";
+        Apply.Content = $"应用到{scope}";
         Status.Text = device.Stamp.Muted ? "已静音" : "当前 Windows 输出音量";
     }
 
@@ -138,7 +146,7 @@ public sealed partial class VolumePanel : UserControl
 
     private void Preview_Changed(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
     {
-        if (_busy || _device is not { Stamp: var stamp }) return;
+        if (_binding || _busy || _device is not { Stamp: var stamp }) return;
         var next = (int)e.NewValue;
         _confirmedUnmute = false;
         ConfirmLouder.IsChecked = false;
