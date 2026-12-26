@@ -36,7 +36,7 @@ public sealed partial class PlayerPage
         ActiveSource.Visibility = SourceTools.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
         NoSource.Visibility = active ? Visibility.Collapsed : Visibility.Visible;
         Sources.IsEnabled = active || Sources.Items.Count != 0;
-        if (active && IsLoaded) _clock.Start();
+        if (active && IsLoaded && _surfaceVisible) _clock.Start();
         else _clock.Stop();
     }
 

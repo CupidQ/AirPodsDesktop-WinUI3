@@ -20,6 +20,7 @@ public sealed partial class PlayerPage
     {
         CancelArt();
         if (_private || !App.Media.CanReveal) return;
+        if (!_surfaceVisible) { _artPending = true; return; }
         using var load = _loadingArt = new CancellationTokenSource(TimeSpan.FromSeconds(6));
         bool hasDetails = false;
         try
@@ -81,20 +82,33 @@ public sealed partial class PlayerPage
         SleeveArt.Visibility = !contrast && empty ? Visibility.Visible : Visibility.Collapsed;
         MonoArt.Visibility = contrast && empty ? Visibility.Visible : Visibility.Collapsed;
         if (Cover.Source is not Microsoft.UI.Xaml.Media.Imaging.BitmapImage bitmap || !bitmap.IsAnimatedBitmap) return;
-        if (!MotionFx.Enabled || App.Options.StaticCover || XamlRoot is not { IsHostVisible: true }) bitmap.Stop();
+        if (!_surfaceVisible || !MotionFx.Enabled || App.Options.StaticCover || XamlRoot is not { IsHostVisible: true }) bitmap.Stop();
         else bitmap.Play();
     }
 
+    private bool _surfaceVisible = true;
+    private bool _artPending;
+
     internal void SetPlayerVisible(bool visible)
     {
+        if (_surfaceVisible == visible) return;
+        _surfaceVisible = visible;
         if (!visible)
         {
             _clock.Stop();
+            _artPending |= _loadingArt != null;
+            CancelArt();
+            LastCover.Source = null;
             ResetArtworkMotion();
             EndTemporaryReveal();
             return;
         }
         if (Current == null || !IsLoaded) return;
+        if (_artPending)
+        {
+            _artPending = false;
+            _ = MetadataAsync(Current, ++_revision);
+        }
         Tick();
         UpdateArtEffects();
         _clock.Start();
