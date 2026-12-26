@@ -37,9 +37,10 @@
                     <!-- Decorative artwork; all device status comes from the core. -->
                     <Viewbox x:Name="EarbudsArtwork" Grid.Column="1" Width="196" Height="150" IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw">
                         <Canvas Width="230" Height="176">
-                            <Ellipse Canvas.Left="31" Canvas.Top="4" Width="164" Height="164" Fill="{ThemeResource BrandBrush}" Opacity="0.075" />
+                            <Ellipse Canvas.Left="31" Canvas.Top="4" Width="164" Height="164" Stroke="{ThemeResource BrandBrush}" StrokeThickness="1" Opacity="0.18" />
                             <Ellipse Canvas.Left="44" Canvas.Top="17" Width="138" Height="138" Fill="{ThemeResource BrandBrush}" Opacity="0.09" />
-                            <Ellipse Canvas.Left="33" Canvas.Top="149" Width="164" Height="9" Fill="#200B1D" Opacity="0.07" />
+                            <Ellipse Canvas.Left="47" Canvas.Top="149" Width="62" Height="7" Fill="#200B1D" Opacity="0.09" />
+                            <Ellipse Canvas.Left="124" Canvas.Top="154" Width="59" Height="8" Fill="#200B1D" Opacity="0.08" />
                             <Canvas x:Name="LeftBud" Width="78" Height="120" Canvas.Left="25" Canvas.Top="14" RenderTransformOrigin="0.5,0.5">
                                 <Canvas.RenderTransform><CompositeTransform ScaleX="1" Rotation="-11"/></Canvas.RenderTransform>
                                 <Path Data="M28,15 C8,11 4,17 3,30 C2,43 10,50 26,47 Z" Fill="{StaticResource Ceramic}" Stroke="#CACBD3"/>
