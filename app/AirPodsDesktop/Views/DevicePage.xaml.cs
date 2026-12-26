@@ -174,7 +174,7 @@ public sealed partial class DevicePage : Page
         {
             StatusBadgeText.Text = running ? "设备已发现" : "扫描已暂停";
             StatusText.Text = running ? "正在接收设备广播，电量会自动更新。" : "扫描已暂停，显示最后收到的电量。";
-            BindDeviceButton.IsEnabled = true;
+            BindDeviceButton.IsEnabled = running && !UnbindDeviceButton.IsEnabled;
         }
         _renderedScannerRunning = running;
         if (previous?.Left != info.Left || previous?.Right != info.Right || previous?.Case != info.Case)
@@ -319,6 +319,7 @@ public sealed partial class DevicePage : Page
             "请在 Windows 蓝牙设置中完成配对，再打开充电盒。附近有其他耳机时请先移开。";
         FilterStatus.Text = settings.BoundDeviceAddress == 0 ? "当前接收所有匹配的广播" : "只接收已锁定的广播";
         UnbindDeviceButton.IsEnabled = settings.BoundDeviceAddress != 0;
+        BindDeviceButton.IsEnabled = !UnbindDeviceButton.IsEnabled && App.Core.IsScannerRunning && _renderedState != null;
         if (!BoundNotice.IsOpen && UnbindDeviceButton.IsEnabled) BringNotice(BoundNotice);
         SetNotice(BoundNotice, UnbindDeviceButton.IsEnabled);
         BoundNotice.Title = "已开启广播地址锁定";
@@ -381,15 +382,19 @@ public sealed partial class DevicePage : Page
     {
         var s = App.Core.GetSettings();
         var address = Native.apd_get_device_address();
-        if (address == 0) { StatusText.Text = "请先等待扫描到设备"; return; }
+        if (!App.Core.IsScannerRunning || _renderedState == null || address == 0)
+        {
+            FilterStatus.Text = "尚未发现可锁定的耳机。";
+            return;
+        }
         App.Core.SetSettings(s with { BoundDeviceAddress = address });
-        StatusText.Text = "已锁定当前广播地址，地址变化后请解除锁定。";
+        FilterStatus.Text = "已锁定当前广播地址，地址变化后请解除锁定。";
     }
 
     private void UnbindDevice_Click(object sender, RoutedEventArgs e)
     {
         App.Core.SetSettings(App.Core.GetSettings() with { BoundDeviceAddress = 0 });
-        StatusText.Text = "已解除地址锁定，正在扫描…";
+        FilterStatus.Text = App.Core.IsScannerRunning ? "已解除锁定，正接收附近的耳机。" : "已解除锁定。扫描仍处于暂停状态。";
     }
 
     private void Range_Changed(object sender, SelectionChangedEventArgs e)
