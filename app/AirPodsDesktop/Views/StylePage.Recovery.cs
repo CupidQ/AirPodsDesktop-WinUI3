@@ -38,6 +38,9 @@ public sealed partial class StylePage
     {
         ShowSettingsStatus();
         _previous = null;
+        _beforeEdit = null;
+        _removed = null;
+        Revert.Visibility = Visibility.Collapsed;
         FilterProfiles.Text = "";
         PresetName.Text = "";
         LoadProfiles();

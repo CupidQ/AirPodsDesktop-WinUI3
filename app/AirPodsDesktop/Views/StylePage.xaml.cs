@@ -64,9 +64,25 @@ public sealed partial class StylePage : Page
         }
     }
 
+    private DesktopPreferences? _beforeEdit;
+
     private void Save(DesktopPreferences options)
     {
-        try { App.SaveOptions(options); Problem.IsOpen = false; PreviewLayout(); ShowMotionStatus(); }
+        try
+        {
+            var before = App.Options;
+            App.SaveOptions(options);
+            if (StyleOption.All.Any(o => !o.Private && o.Read(before) != o.Read(options)) ||
+                before.Width != options.Width || before.Height != options.Height)
+            {
+                _beforeEdit = before;
+                Revert.Visibility = Visibility.Visible;
+                Revert.Content = "撤销外观调整";
+            }
+            Problem.IsOpen = false;
+            PreviewLayout();
+            ShowMotionStatus();
+        }
         catch (Exception ex)
         {
             Problem.Message = ex.Message;
@@ -101,5 +117,15 @@ public sealed partial class StylePage : Page
     private void LoadMotionEditors()
     {
         if (MotionControls.Children.Count == 0) Fill(MotionControls, _motion);
+    }
+
+    private void Revert_Click(object sender, RoutedEventArgs e)
+    {
+        if (_beforeEdit is not { } before) return;
+        bool redo = Revert.Content as string == "重做外观调整";
+        Save(StyleOption.Restore(App.Options, before) with { Width = before.Width, Height = before.Height });
+        if (Problem.IsOpen) return;
+        Revert.Content = redo ? "撤销外观调整" : "重做外观调整";
+        Build();
     }
 }

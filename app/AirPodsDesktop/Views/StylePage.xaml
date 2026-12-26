@@ -13,6 +13,7 @@
                            VerticalAlignment="Center" HorizontalAlignment="Right" AutomationProperties.LiveSetting="Polite"/>
             </Grid>
             <HyperlinkButton x:Name="ResetSearch" Content="显示全部设置" Visibility="Collapsed" Click="ResetSearch_Click"/>
+            <Button x:Name="Revert" Content="撤销外观调整" Visibility="Collapsed" Click="Revert_Click"/>
             <InfoBar x:Name="Problem" Severity="Error" />
             <StackPanel x:Name="Sections" Spacing="8"/>
             <Expander x:Name="MotionDemo" Header="动画与预览" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
