@@ -203,6 +203,7 @@ public sealed partial class PlayerPage : Page
         DispatcherQueue.TryEnqueue(() =>
         {
             if (!IsLoaded || !ReferenceEquals(Current, s)) return;
+            _seeking = false;
             ResetMarks();
             TrackName.Text = s.SourceAppUserModelId;
             Artist.Text = "";
@@ -250,7 +251,17 @@ public sealed partial class PlayerPage : Page
         catch { Clock.Text = "会话不可用"; }
     }
 
-    private bool _seeking, _autoPosition;
+    private bool _autoPosition;
+    private bool _seeking
+    {
+        get => SeekPanel.Visibility == Visibility.Visible;
+        set
+        {
+            if (value == _seeking) return;
+            SeekPanel.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+            if (value) MotionFx.Arrive(SeekPanel, y: -5);
+        }
+    }
     private async void Seek_Click(object sender, RoutedEventArgs e)
     {
         await Command(async s =>
