@@ -116,6 +116,10 @@ impl SettingsStore {
 }
 
 #[cfg(test)]
+#[path = "tests.rs"]
+mod persistence;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
