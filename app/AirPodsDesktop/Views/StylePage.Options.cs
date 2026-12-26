@@ -47,6 +47,7 @@ public sealed partial class StylePage
             var row = new Grid { ColumnSpacing = 10, RowSpacing = 6 };
             row.ColumnDefinitions.Add(new());
             row.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
+            row.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
             row.RowDefinitions.Add(new() { Height = GridLength.Auto });
             row.RowDefinitions.Add(new() { Height = GridLength.Auto });
             var title = new TextBlock
@@ -73,6 +74,26 @@ public sealed partial class StylePage
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(editor, option.Title);
             Grid.SetColumn(editor, 1);
             row.Children.Add(editor);
+            var reset = new Button
+            {
+                Content = new FontIcon { Glyph = "\uE777", FontSize = 14 },
+                Style = (Style)Application.Current.Resources["SubtleButtonStyle"],
+                Visibility = option.Modified(App.Options) && !option.Private ? Visibility.Visible : Visibility.Collapsed
+            };
+            var label = $"恢复{option.Title} · {option.Label(new())}";
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(reset, label);
+            ToolTipService.SetToolTip(reset, label);
+            reset.Click += (_, _) =>
+            {
+                Change(option, option.DefaultValue);
+                Build();
+            };
+            Grid.SetColumn(reset, 2);
+            row.Children.Add(reset);
+            void UpdateReset() => reset.Visibility = option.Modified(App.Options) && !option.Private
+                ? Visibility.Visible : Visibility.Collapsed;
+            row.Loaded += (_, _) => { App.OptionsChanged += UpdateReset; UpdateReset(); };
+            row.Unloaded += (_, _) => App.OptionsChanged -= UpdateReset;
             row.SizeChanged += (_, args) =>
             {
                 bool compact = args.NewSize.Width < 410 && option.Choices != null;
