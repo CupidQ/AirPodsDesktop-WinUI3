@@ -51,14 +51,17 @@ impl Default for Settings {
 
 impl Settings {
     pub fn config_dir() -> Option<PathBuf> {
-        std::env::var_os("APPDATA").map(|appdata| PathBuf::from(appdata).join("AirPodsDesktop"))
+        std::env::var_os("APPDATA")
+            .map(PathBuf::from)
+            .filter(|path| path.is_absolute())
+            .map(|path| path.join("AirPodsDesktop"))
     }
 
     pub fn config_path() -> Option<PathBuf> {
         Self::config_dir().map(|d| d.join("settings.json"))
     }
 
-    /// Load settings from disk, or defaults when missing/corrupt.
+    /// Use defaults only on first run. Suppress automatic actions on unreadable settings.
     pub fn load() -> Settings {
         SettingsStore::new().get()
     }

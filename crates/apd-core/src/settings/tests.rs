@@ -109,3 +109,11 @@ fn writer_lock_is_released_and_failure_is_retryable() {
     store.save(changed.clone()).unwrap();
     assert_eq!(t.open().value, changed);
 }
+
+#[test]
+fn no_configuration_directory_never_falls_back_to_the_working_directory() {
+    let mut missing = Store::open(None);
+    assert_eq!(missing.issue, Some(Issue::Unavailable));
+    assert_eq!(missing.save(Settings::default()), Err(Issue::Unavailable));
+    assert!(!missing.value.show_popup_on_connect);
+}

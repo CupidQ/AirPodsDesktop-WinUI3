@@ -5,7 +5,7 @@
 ## 环境
 
 - Windows 10 1809+ / Windows 11 x64。
-- Rust stable，MSVC 工具链。
+- Rust stable（文件锁使用 1.89 起的标准库 API），MSVC 工具链。
 - .NET 8 SDK。
 - Visual Studio 2022 Build Tools：C++ 桌面开发与 Windows SDK。
 - 打包另外需要 [Inno Setup 6.5+](https://jrsoftware.org/isdl.php) 和 Visual C++ x64 可再发行文件。
