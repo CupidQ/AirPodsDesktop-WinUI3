@@ -72,6 +72,12 @@
                         </ToggleButton>
                     </Grid>
                     <TextBlock x:Name="ActionText" Text="各项设置在收到耳机回传后开放；不支持的选项保持不可用。" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" Opacity="0.7" />
+                    <Expander Header="本页模式变化" HorizontalAlignment="Stretch">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="RecentModes" Text="暂无模式变化" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+                            <Button Content="清空记录" Click="ClearModes_Click"/>
+                        </StackPanel>
+                    </Expander>
                     <Button x:Name="RestoreMode" IsEnabled="False" Content="切回上一模式" Click="RestoreMode_Click" />
                     <Expander Header="快速场景" HorizontalAlignment="Stretch">
                         <StackPanel Spacing="10">

@@ -7,6 +7,7 @@ namespace AirPodsDesktop.Views;
 public sealed partial class ControlPage
 {
 
+    private readonly Queue<string> _modeEvents = new();
     private static string ModeName(int? mode) => mode switch
     {
         1 => "关闭", 2 => "主动降噪", 3 => "通透模式", 4 => "自适应", _ => "等待耳机回传"
@@ -16,6 +17,13 @@ public sealed partial class ControlPage
     {
         var mode = state.Phase == "connected" ? state.ListeningMode : null;
         ModeTitle.Text = ModeName(mode);
+        if (old?.Device?.Path != state.Device?.Path || state.Phase != "connected") ClearModes();
+        if (mode.HasValue && (old?.ListeningMode != mode || old?.Device?.Path != state.Device?.Path))
+        {
+            if (_modeEvents.Count == 12) _modeEvents.Dequeue();
+            _modeEvents.Enqueue($"{DateTime.Now:HH:mm:ss}   {ModeName(mode)}");
+            RecentModes.Text = string.Join(Environment.NewLine, _modeEvents.Reverse());
+        }
         if (mode == null) ConfirmedAt.Text = "";
         else if (old?.ListeningMode != mode || old?.Device?.Path != state.Device?.Path)
             ConfirmedAt.Text = $"本页于 {DateTime.Now:HH:mm:ss} 观察到此模式";
@@ -83,5 +91,12 @@ public sealed partial class ControlPage
                 DriverText.Text = "请从 Windows 设置打开蓝牙与设备。";
         }
         catch { DriverText.Text = "请从 Windows 设置打开蓝牙与设备。"; }
+    }
+
+    private void ClearModes_Click(object sender, RoutedEventArgs e) => ClearModes();
+    private void ClearModes()
+    {
+        _modeEvents.Clear();
+        RecentModes.Text = "暂无模式变化";
     }
 }
