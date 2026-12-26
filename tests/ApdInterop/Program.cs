@@ -220,6 +220,16 @@ try
         Equal(4, values.Sum(x => x.Count));
         Equal(3, values.Select(x => x.Segment).Distinct().Count());
     });
+    Check("Command search matches all words, prefers names and never executes", () =>
+    {
+        var calls = 0;
+        QuickCommand[] entries = [new("工具", "电量趋势", "battery", () => calls++),
+            new("页面", "电量", "battery power", () => calls++)];
+        Equal("电量", QuickCommand.Match(entries, "电量").First().Name);
+        Equal("电量趋势", QuickCommand.Match(entries, "BATTERY 趋势").Single().Name);
+        Equal(0, QuickCommand.Match(entries, "absent").Count());
+        Equal(0, calls);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

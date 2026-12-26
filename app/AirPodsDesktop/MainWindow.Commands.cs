@@ -64,7 +64,7 @@ public sealed partial class MainWindow
         try
         {
             var commands = Commands().OrderBy(c => _recentCommands.IndexOf(c.Key) is var index && index >= 0 ? index : 8).ToArray();
-            var query = new TextBox { PlaceholderText = "查找功能", MaxLength = 80 };
+            var query = new TextBox { PlaceholderText = "查找功能   > 操作   # 工具", MaxLength = 80 };
             var list = new ListView { MaxHeight = 270, IsItemClickEnabled = true };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(list, "匹配的功能");
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(query, "搜索命令");
@@ -93,7 +93,9 @@ public sealed partial class MainWindow
                 var source = scope.SelectedIndex <= 0 ? commands.AsEnumerable() : commands.Where(c => c.Group == scope.SelectedItem as string);
                 if (scope.SelectedIndex == 4) source = commands.Where(c => _recentCommands.Contains(c.Key));
                 if (scope.SelectedIndex == 5) source = commands.Where(c => c.Group == "工具" && App.Options.PinnedTools.Contains(c.Name));
-                list.ItemsSource = QuickCommand.Match(source, query.Text).ToArray();
+                if (query.Text.StartsWith('>')) source = commands.Where(c => c.Group == "操作");
+                if (query.Text.StartsWith('#')) source = commands.Where(c => c.Group == "工具");
+                list.ItemsSource = QuickCommand.Match(source, query.Text.TrimStart('>', '#')).ToArray();
                 count.Text = $"{list.Items.Count} 项结果";
                 list.SelectedIndex = list.Items.Count == 0 ? -1 : 0;
                 dialog.IsPrimaryButtonEnabled = list.SelectedItem != null;
