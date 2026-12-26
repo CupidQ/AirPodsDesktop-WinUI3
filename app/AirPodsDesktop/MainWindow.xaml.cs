@@ -288,6 +288,7 @@ public sealed partial class MainWindow : Window
             last.Left == info.Left && last.Right == info.Right && last.Case == info.Case &&
             _stripScanning == App.Core.IsScannerRunning) return;
         _stripInfo = info;
+        CancelResume.Visibility = _resumeAt.HasValue ? Visibility.Visible : Visibility.Collapsed;
         MiniReadings();
         _stripScanning = App.Core.IsScannerRunning;
         var label = info?.ModelName ?? (App.Core.IsScannerRunning ? "正在寻找耳机" :
@@ -495,6 +496,12 @@ public sealed partial class MainWindow : Window
         _resumeAt = DateTimeOffset.UtcNow.AddMinutes(minutes);
         App.Core.StopScanner();
         UpdateTrayTooltip(null);
+    }
+
+    private void CancelResume_Click(object sender, RoutedEventArgs e)
+    {
+        _resumeAt = null;
+        UpdateTrayTooltip(App.Core.GetState(), force: true);
     }
 
     private void CheckResume()

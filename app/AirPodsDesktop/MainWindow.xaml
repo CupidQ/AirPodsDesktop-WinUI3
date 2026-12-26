@@ -257,6 +257,7 @@
                                     <MenuFlyoutItem Text="暂停半小时" Tag="30" Click="SnoozeScan_Click"/>
                                     <MenuFlyoutItem Text="暂停 1 小时" Tag="60" Click="SnoozeScan_Click"/>
                                 </MenuFlyoutSubItem>
+                                <MenuFlyoutItem x:Name="CancelResume" Text="取消自动恢复" Visibility="Collapsed" Click="CancelResume_Click"/>
                                 <ToggleMenuFlyoutItem x:Name="PinWindow" Text="窗口置顶" Click="Pin_Click" />
                                 <MenuFlyoutSubItem Text="选择迷你视图">
                                     <MenuFlyoutItem Text="正在播放" Tag="3" Click="MiniView_Click"/>
