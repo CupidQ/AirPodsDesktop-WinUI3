@@ -89,12 +89,16 @@
             <ProgressBar x:Name="Working" IsIndeterminate="False" Visibility="Collapsed" AutomationProperties.Name="等待播放器确认" />
             <TextBlock x:Name="Message" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite" />
             <StackPanel x:Name="SourceTools" Visibility="Collapsed" Spacing="12">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-                <Button x:Name="QuickMark" Content="加书签" Click="Capture_Click"/>
-                <Button Content="隐藏曲目信息" x:Name="Privacy" Click="Privacy_Click" />
-            </StackPanel>
-            <ToggleSwitch x:Name="Simple" Header="精简显示" OnContent="只显示可用控制" OffContent="显示全部" Toggled="Simple_Toggled" />
-            <TextBlock Text="这里的按钮只控制所选播放器。底栏与入耳联动跟随系统当前会话。" Style="{StaticResource SecondaryTextStyle}" />
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Button x:Name="QuickMark" Click="Capture_Click" HorizontalAlignment="Stretch" ToolTipService.ToolTip="标记当前播放位置">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE8A4;" FontSize="14"/>
+                            <TextBlock Text="加书签"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="1" Content="隐藏曲目信息" x:Name="Privacy" Click="Privacy_Click" HorizontalAlignment="Stretch"/>
+                </Grid>
             <Expander x:Name="Markers" HorizontalContentAlignment="Stretch" Header="临时书签" HorizontalAlignment="Stretch">
                 <StackPanel Spacing="10">
                     <TextBlock Text="本页临时保存，切歌或离开即清除。" Style="{StaticResource SecondaryTextStyle}" />
@@ -156,6 +160,8 @@
             </Expander>
             <Expander Header="更多播放控制" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
             <StackPanel x:Name="Extras" Spacing="12">
+            <ToggleSwitch x:Name="Simple" Header="精简显示" OnContent="只显示可用控制" OffContent="显示全部" Toggled="Simple_Toggled" />
+            <TextBlock Text="这里的按钮只控制所选播放器。底栏与入耳联动跟随系统当前会话。" Style="{StaticResource SecondaryTextStyle}" />
                 <ComboBox x:Name="Rate" Header="播放速度" PlaceholderText="选择倍速" HorizontalAlignment="Stretch" SelectionChanged="Rate_Changed"/>
                 <Button x:Name="Shuffle" Content="随机播放" Click="Shuffle_Click" HorizontalAlignment="Stretch"/>
                 <ComboBox x:Name="Loop" Header="循环模式" PlaceholderText="切换循环" HorizontalAlignment="Stretch" SelectionChanged="Loop_Changed"><ComboBoxItem Content="关闭"/><ComboBoxItem Content="单曲"/><ComboBoxItem Content="列表"/></ComboBox>

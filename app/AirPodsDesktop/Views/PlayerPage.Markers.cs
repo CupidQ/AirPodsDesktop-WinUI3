@@ -336,6 +336,9 @@ public sealed partial class PlayerPage
         Markers.Visibility = QuickMark.Visibility = !_private && Studio.Catalog.Enabled("bookmarks")
             ? Visibility.Visible : Visibility.Collapsed;
         if (_private) Markers.IsExpanded = false;
+        Grid.SetColumn(Privacy, QuickMark.Visibility == Visibility.Visible ? 1 : 0);
+        Grid.SetColumnSpan(Privacy, QuickMark.Visibility == Visibility.Visible ? 1 : 2);
+        Grid.SetColumnSpan(QuickMark, Privacy.Visibility == Visibility.Visible ? 1 : 2);
         DrawTicks();
     }
 }
