@@ -8,6 +8,7 @@ namespace AirPodsDesktop;
 
 public sealed partial class MainWindow
 {
+    private readonly List<string> _recentCommands = [];
     private bool _commandsOpen;
 
     private IEnumerable<QuickCommand> Commands()
@@ -61,7 +62,7 @@ public sealed partial class MainWindow
         _commandsOpen = true;
         try
         {
-            var commands = Commands().ToArray();
+            var commands = Commands().OrderBy(c => _recentCommands.IndexOf(c.Key) is var index && index >= 0 ? index : 8).ToArray();
             var query = new TextBox { PlaceholderText = "查找功能", MaxLength = 80 };
             var list = new ListView { MaxHeight = 270, IsItemClickEnabled = true };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(list, "匹配的功能");
@@ -130,7 +131,13 @@ public sealed partial class MainWindow
             Update();
             var result = await dialog.ShowAsync();
             if (result == ContentDialogResult.Primary) chosen = list.SelectedItem as QuickCommand;
-            if (chosen != null) DispatcherQueue.TryEnqueue(() => chosen.Invoke());
+            if (chosen != null)
+            {
+                _recentCommands.Remove(chosen.Key);
+                _recentCommands.Insert(0, chosen.Key);
+                if (_recentCommands.Count > 8) _recentCommands.RemoveAt(8);
+                DispatcherQueue.TryEnqueue(() => chosen.Invoke());
+            }
         }
         catch (Exception error) { Serilog.Log.Warning(error, "Command dialog unavailable"); }
         finally { _commandsOpen = false; }

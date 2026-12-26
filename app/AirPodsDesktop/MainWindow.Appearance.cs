@@ -49,6 +49,7 @@ public sealed partial class MainWindow
         SyncChrome();
         UpdateCaptionInsets();
         PruneHistory();
+        if (!Studio.Catalog.Enabled("commands")) _recentCommands.Clear();
         // Apply more
     }
 
