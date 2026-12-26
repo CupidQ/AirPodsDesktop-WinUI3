@@ -22,5 +22,7 @@ internal static partial class Catalog
             var pair = Readings.Pairs(rows).Where(p => p.A.Signal > p.B.Signal).OrderByDescending(p => p.A.Signal - p.B.Signal).FirstOrDefault();
             return pair.B.Device == null ? "没有突降" : $"{pair.B.At:HH:mm:ss}  下降 {pair.A.Signal - pair.B.Signal} dB，至 {pair.B.Signal} dBm";
         }));
+        yield return new(group, "强弱分布", "按信号区间生成分布直方图", () => Measure(rows => string.Join("\n", rows.GroupBy(r => (int)Math.Floor(r.Signal / 10d) * 10).OrderByDescending(g => g.Key)
+            .Select(g => $"{g.Key}…{g.Key + 9}  {new string('▰', Math.Max(1, 16 * g.Count() / rows.Length))}  {g.Count()} 点"))));
     }
 }
