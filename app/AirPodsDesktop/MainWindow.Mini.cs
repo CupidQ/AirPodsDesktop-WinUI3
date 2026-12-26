@@ -9,6 +9,7 @@ namespace AirPodsDesktop;
 public sealed partial class MainWindow
 {
     private int _miniMode;
+    private int? _nextMiniMode;
     private void OpenMini()
     {
         if (_miniMode == 2 && !Studio.Catalog.Enabled("focus")) _miniMode = 0;
@@ -58,7 +59,7 @@ public sealed partial class MainWindow
     {
         if (sender is not MenuFlyoutItem { Tag: string id } || !int.TryParse(id, out var mode)) return;
         _miniMode = mode;
-        if (_restoreSize == null) ToggleMini();
+        if (_restoreSize == null) { _nextMiniMode = mode; ToggleMini(); }
         else OpenMini();
     }
 

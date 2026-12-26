@@ -463,6 +463,8 @@ public sealed partial class MainWindow : Window
             return;
         }
         if (presenter.State == OverlappedPresenterState.Maximized) presenter.Restore();
+        _miniMode = _nextMiniMode ?? Math.Clamp(App.Options.MiniView, 0, 3);
+        _nextMiniMode = null;
         _restoreSize = AppWindow.Size;
         NavView.Visibility = Visibility.Collapsed;
         OpenMini();
