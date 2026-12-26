@@ -47,4 +47,14 @@ public sealed partial class StylePage
         MotionFx.Arrive(DemoName, y: 6);
         MotionFx.Arrive(DemoDetails, 48, y: 5);
     }
+
+    private void DemoLow_Click(object sender, RoutedEventArgs e)
+    {
+        DemoSymbol.Glyph = "\uE7BA";
+        DemoName.Text = "电量偏低";
+        DemoDetails.Text = "预览数据 · 10%";
+        DemoLevel.Value = 10;
+        MotionFx.Arrive(DemoCard, y: -8);
+        MotionFx.Arrive(DemoDetails, y: -7);
+    }
 }
