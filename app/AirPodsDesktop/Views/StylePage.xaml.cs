@@ -22,7 +22,8 @@ public sealed partial class StylePage : Page
         var p = App.Options;
         ShowMotionStatus();
         MotionControls.Children.Clear();
-        foreach (var group in StyleOption.All.GroupBy(o => o.Section))
+        var terms = FindOption.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        foreach (var group in StyleOption.All.Where(o => o.Matches(terms)).GroupBy(o => o.Section))
         {
             if (group.Key == "动画") _panel = MotionControls;
             else Group(group.Key);
@@ -101,5 +102,10 @@ public sealed partial class StylePage : Page
             NoImbalance = defaults.NoImbalance,
         });
         Build();
+    }
+
+    private void FindOption_Changed(object sender, TextChangedEventArgs e)
+    {
+        if (IsLoaded) Build();
     }
 }

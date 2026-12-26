@@ -1018,6 +1018,14 @@ try
             }
         }
     });
+    Check("Search includes values and categories across multiple terms", () =>
+    {
+        var match = StyleOption.All.Single(f => f.Matches(["窗口", "云母"]));
+        Equal("窗口背景", match.Title);
+        Equal(false, match.Modified(new()));
+        Equal(true, match.Modified(new() { Material = 2 }));
+        Equal("桌面亚克力", match.Label(new() { Material = 2 }));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

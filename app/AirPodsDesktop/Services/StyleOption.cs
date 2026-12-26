@@ -5,6 +5,13 @@ internal sealed record StyleOption(
     Func<DesktopPreferences, int> Read,
     Func<DesktopPreferences, int, DesktopPreferences> Change)
 {
+    private static readonly DesktopPreferences Defaults = new();
+    public bool Modified(DesktopPreferences p) => Read(p) != Read(Defaults);
+    public string Label(DesktopPreferences p) => Choices == null ? (Read(p) == 1 ? "开启" : "关闭") : Choices[Read(p)];
+
+    public bool Matches(string[] terms) => terms.All(t =>
+        (Section + " " + Title + " " + string.Join(" ", Choices ?? [])).Contains(t, StringComparison.OrdinalIgnoreCase));
+
     public static readonly IReadOnlyList<StyleOption> All = [
         new("窗口", "窗口背景", ["云母", "云母 · 强调", "桌面亚克力", "纯色"],
             p => p.Material, (p, v) => p with { Material = v }),
