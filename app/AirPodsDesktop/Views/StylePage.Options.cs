@@ -13,7 +13,7 @@ public sealed partial class StylePage
         var panel = new StackPanel { Spacing = 12 };
         var group = new Expander
         {
-            Header = name, Content = panel, HorizontalAlignment = HorizontalAlignment.Stretch,
+            Header = Header(name, items), Content = panel, HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch
         };
         void Populate()
@@ -91,5 +91,29 @@ public sealed partial class StylePage
         if (option.Read(App.Options) == value) return;
         Save(option.Change(App.Options, value));
         if (ModifiedOnly.IsChecked == true) DispatcherQueue.TryEnqueue(Build);
+    }
+
+    private static FrameworkElement Header(string name, StyleOption[] items)
+    {
+        var line = new StackPanel { Spacing = 14, Orientation = Orientation.Horizontal };
+        var icon = name switch
+        {
+            "启动" => "\uE768", "播放栏" => "\uE8D6", "设备面板" => "\uE7F6",
+            "媒体隐私" => "\uE72E", "迷你视图" => "\uE8A7", _ => "\uE737"
+        };
+        line.Children.Add(new FontIcon { Glyph = icon, FontSize = 18 });
+        var text = new StackPanel { Spacing = 3 };
+        text.Children.Add(new TextBlock { Text = name, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        var detail = new TextBlock { Style = (Style)Application.Current.Resources["SecondaryTextStyle"] };
+        void Refresh()
+        {
+            int modified = items.Count(o => o.Modified(App.Options));
+            detail.Text = modified == 0 ? "使用默认设置" : $"{modified} 项已修改";
+        }
+        detail.Loaded += (_, _) => { App.OptionsChanged += Refresh; Refresh(); };
+        detail.Unloaded += (_, _) => App.OptionsChanged -= Refresh;
+        text.Children.Add(detail);
+        line.Children.Add(text);
+        return line;
     }
 }
