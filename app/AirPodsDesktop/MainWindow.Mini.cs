@@ -1,3 +1,4 @@
+using AirPodsDesktop.Views;
 using AirPodsDesktop.Services;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -47,9 +48,37 @@ public sealed partial class MainWindow
         MiniHeading.Text = _stripInfo is not { } info ? App.Core.IsScannerRunning ? "正在寻找耳机" : "扫描已暂停"
             : info.IsBothInEar ? "双耳佩戴中" : info.Left.IsInEar ? "左耳佩戴中" : info.Right.IsInEar ? "右耳佩戴中"
             : info.Case.IsLidOpened ? "充电盒已打开" : "电量速览";
-        ChangeReading(MiniLeft, _stripInfo?.Left.Display ?? "—");
-        ChangeReading(MiniRight, _stripInfo?.Right.Display ?? "—");
-        ChangeReading(MiniCase, _stripInfo?.Case.Display ?? "—");
+        RenderMiniCells();
+    }
+
+    private BatteryCell[]? _miniCells;
+    private uint? _miniDevice;
+
+    private void RenderMiniCells()
+    {
+        if (_miniMode != 0 || !_restoreSize.HasValue) return;
+        if (_stripInfo is not { } info)
+        {
+            if (_miniCells != null) foreach (var tile in _miniCells) tile.Clear();
+            _miniDevice = null;
+            return;
+        }
+        if (_miniCells == null)
+        {
+            _miniCells = [new(), new(), new()];
+            for (int i = 0; i < _miniCells.Length; i++)
+            {
+                var tile = _miniCells[i];
+                tile.UseCompactLayout();
+                Grid.SetColumn(tile, i);
+                MiniCells.Children.Add(tile);
+            }
+        }
+        bool same = _miniDevice == info.Model;
+        _miniDevice = info.Model;
+        _miniCells[0].Show(BatteryReading.Left(info), same);
+        _miniCells[1].Show(BatteryReading.Right(info), same);
+        _miniCells[2].Show(BatteryReading.Case(info), same);
     }
 
     private static void ChangeReading(TextBlock text, string next)

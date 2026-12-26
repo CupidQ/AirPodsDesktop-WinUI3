@@ -227,25 +227,6 @@
             </Grid>
             <Grid Grid.Row="1" x:Name="MiniCells" ColumnSpacing="6">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Background="{ThemeResource SurfaceBrush}" Padding="8" CornerRadius="12">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
-                        <TextBlock Text="左耳" HorizontalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
-                        <TextBlock x:Name="MiniLeft" FontWeight="SemiBold" FontSize="17" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="1" Background="{ThemeResource SurfaceBrush}" Padding="8" CornerRadius="12">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
-                        <TextBlock Text="右耳" HorizontalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
-                        <TextBlock x:Name="MiniRight" FontWeight="SemiBold" FontSize="17" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="2" Background="{ThemeResource SurfaceBrush}" Padding="8" CornerRadius="12">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
-                        <TextBlock Text="充电盒" HorizontalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
-                        <TextBlock x:Name="MiniCase" FontWeight="SemiBold" FontSize="17" HorizontalAlignment="Center"/>
-                    </StackPanel>
-                </Border>
-                <!-- miniCells -->
             </Grid>
             <StackPanel x:Name="MiniFocus" Grid.Row="1" VerticalAlignment="Center" Spacing="8" Visibility="Collapsed">
                 <TextBlock x:Name="MiniClock" HorizontalAlignment="Center" FontSize="28" FontWeight="SemiBold"/>
