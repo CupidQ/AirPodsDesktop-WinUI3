@@ -106,6 +106,7 @@ public sealed partial class BatteryCell : UserControl
     internal void ArrangeRow(bool row)
     {
         Body.ColumnSpacing = row ? 16 : 0;
+        Gauge.Width = Gauge.Height = row ? App.Options.LargeNumbers ? 90 : 74 : 100;
         Body.RowSpacing = row ? 5 : 10;
         Grid.SetRow(Gauge, row ? 0 : 1);
         Grid.SetRowSpan(Gauge, row ? 2 : 1);

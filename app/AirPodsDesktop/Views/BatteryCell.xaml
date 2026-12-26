@@ -14,7 +14,8 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <TextBlock x:Name="Label" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-            <Grid x:Name="Gauge" Grid.Row="1" Width="100" Height="100" HorizontalAlignment="Center">
+            <Viewbox x:Name="Gauge" Grid.Row="1" Width="100" Height="100" HorizontalAlignment="Center">
+              <Grid Width="100" Height="100">
                 <Ellipse x:Name="Track" Stroke="{ThemeResource SoftStrokeBrush}" StrokeThickness="6" Margin="4"/>
                 <Ellipse x:Name="Meter" Margin="4" Stroke="{ThemeResource BrandBrush}" StrokeThickness="6"
                          StrokeDashCap="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
@@ -29,7 +30,8 @@
                 </Border>
                 <TextBlock x:Name="Caption" FontSize="20" FontWeight="SemiBold"
                            VerticalAlignment="Center" HorizontalAlignment="Center"/>
-            </Grid>
+              </Grid>
+            </Viewbox>
             <TextBlock x:Name="StateText" Grid.Row="2" HorizontalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" FontSize="12"/>
         </Grid>
     </Border>
