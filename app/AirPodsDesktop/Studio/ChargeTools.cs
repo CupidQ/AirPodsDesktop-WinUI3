@@ -14,5 +14,6 @@ internal static partial class Catalog
         yield return new(group, "接触波动", "识别在盒状态下充电标志反复切换", () => Measure(rows => {var n=Readings.Pairs(rows).Count(p=>p.A.Docked && p.B.Docked && p.A.Charge!=p.B.Charge);return $"充电组合切换 {n} 次 · "+(n>=4?"建议检查耳机是否放稳。此现象也可能来自电量管理。":"暂未观察到频繁切换");}));
         yield return new(group, "归盒启动延迟", "从双耳放回到第一次充电信号的间隔", () => Measure(rows => {var p=Readings.Pairs(rows).LastOrDefault(p=>!p.A.Docked && p.B.Docked);if(p.B.Device==null)return "未观察到双耳归盒";var r=rows.Where(r=>r.At>=p.B.At).TakeWhile(r=>r.Docked).FirstOrDefault(r=>r.Charging);return r.Device==null?"归盒后未报告充电，满电时可能正常":$"归盒后约 {(r.At-p.B.At).TotalSeconds:0} 秒开始补电";}));
         yield return new(group, "充电盒外部供电", "汇总充电盒本身的充电时段", () => Measure(rows => Readings.Durations(rows,r=>r.Power?"盒正在充电":"盒未报告充电")));
+        yield return new(group, "同步补电", "找出盒与左右耳同时充电的最长连续区间", () => Measure(rows => $"三路同时充电 {rows.Count(r=>r.Power && r.Charge==3)} 点 · 最长连续 {Readings.Longest(rows,r=>r.Power && r.Charge==3)} 点"));
     }
 }
