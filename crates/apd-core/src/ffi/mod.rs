@@ -340,6 +340,28 @@ pub extern "C" fn apd_start_scanner() -> i32 {
     }
 }
 
+/// Begin a fresh 30-second count, or discard the current count. Does not start the radio.
+#[no_mangle]
+pub extern "C" fn apd_sample_broadcasts(enable: u8) {
+    app().manager.sample_broadcasts(enable != 0);
+}
+
+/// Return 1 for a snapshot, 0 if not sampling, -1 for null.
+///
+/// # Safety
+/// A non-null out pointer must be aligned and writable for one ScanSample.
+#[no_mangle]
+pub unsafe extern "C" fn apd_get_sample(out: *mut crate::state::sample::ScanSample) -> i32 {
+    if out.is_null() {
+        return -1;
+    }
+    if let Some(value) = app().manager.sample() {
+        unsafe { *out = value };
+        return 1;
+    }
+    0
+}
+
 /// Stop the BLE scanner.
 #[no_mangle]
 pub extern "C" fn apd_stop_scanner() -> i32 {

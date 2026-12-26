@@ -41,5 +41,6 @@
     <Compile Include="../../app/AirPodsDesktop/Services/MotionPlan.cs" Link="MotionPlan.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/ScanPrompt.cs" Link="ScanPrompt.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/BatteryReading.cs" Link="BatteryReading.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/ScanSample.cs" Link="ScanSample.cs" />
   </ItemGroup>
 </Project>
