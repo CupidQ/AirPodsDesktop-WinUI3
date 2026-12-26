@@ -24,6 +24,8 @@ public partial class App : Application
     {
         if (replacement != null) Preferences = replacement;
         if (!Options.DisabledModules.SequenceEqual(options.DisabledModules)) Studio.Catalog.Invalidate();
+        if (Options.SingleEar != options.SingleEar || Options.DelayMs != options.DelayMs ||
+            Options.PauseOnly != options.PauseOnly) Playback.Reset();
         Options = options;
         OptionsChanged?.Invoke();
     }

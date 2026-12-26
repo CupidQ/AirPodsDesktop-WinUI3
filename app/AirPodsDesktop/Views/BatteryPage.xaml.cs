@@ -175,7 +175,6 @@ public sealed partial class BatteryPage : Page
         {
             App.SaveOptions(options);
             ShowAlertOptions();
-            App.Playback.Reset();
             SettingsStatus.Text = "已保存";
         }
         catch (Exception error)
