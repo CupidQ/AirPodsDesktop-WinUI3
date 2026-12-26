@@ -96,11 +96,16 @@ internal static partial class MotionFx
         peak = new MotionPlan(App.Options).Peak(peak);
         if (peak == 1) return;
         if (!Ready(target)) return;
+        StartPulse(target, peak, delay, App.Options.Elastic);
+    }
+
+    private static void StartPulse(FrameworkElement target, float peak, int delay, bool elastic)
+    {
         var visual = ElementCompositionPreview.GetElementVisual(target);
         visual.StopAnimation("Scale");
         visual.CenterPoint = new Vector3((float)target.ActualWidth / 2, (float)target.ActualHeight / 2, 0);
         var c = visual.Compositor;
-        if (App.Options.Elastic && delay == 0)
+        if (elastic && (delay == 0 || App.Options.NoDelay))
         {
             var spring = c.CreateSpringVector3Animation();
             var plan = new MotionPlan(App.Options);
