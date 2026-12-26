@@ -17,6 +17,7 @@
                             <FontIcon Glyph="&#xE8C8;" FontSize="15" />
                         </Button>
                     </StackPanel>
+                    <CheckBox x:Name="KeepBaseline" Content="固定当前结果为对比基准" IsEnabled="False" />
                     <ProgressBar x:Name="Running" IsIndeterminate="True" Visibility="Collapsed"/>
                     <ToggleSwitch x:Name="Live" Header="实时检查" OnContent="每 5 秒更新" OffContent="手动运行" Toggled="Live_Toggled" />
                     <Border x:Name="Changes" Visibility="Collapsed" Background="{ThemeResource SurfaceBrush}" CornerRadius="10" Padding="12">

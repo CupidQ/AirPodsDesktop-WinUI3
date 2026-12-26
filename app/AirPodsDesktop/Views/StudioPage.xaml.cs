@@ -53,6 +53,8 @@ public sealed partial class StudioPage : Page
         Running.Visibility = Visibility.Collapsed;
         Pin.IsEnabled = item != null;
         _last = null;
+        KeepBaseline.IsEnabled = false;
+        KeepBaseline.IsChecked = false;
         Changes.Visibility = Visibility.Collapsed;
         Live.IsOn = false;
         Live.IsEnabled = item?.ReadOnly == true;
@@ -82,7 +84,8 @@ public sealed partial class StudioPage : Page
                 Delta.Text = _last == result ? "与上次一致" : diff.Length == 0 ? "部分内容已移除或调整顺序" :
                     "新变化\n" + string.Join(Environment.NewLine, diff.Take(5));
             }
-            _last = result;
+            if (KeepBaseline.IsChecked != true) _last = result;
+            KeepBaseline.IsEnabled = true;
         }
         catch (Exception ex)
         {
