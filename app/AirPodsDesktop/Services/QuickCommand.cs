@@ -7,6 +7,11 @@ internal sealed record QuickCommand(string Group, string Name, string Help, Acti
     public static IEnumerable<QuickCommand> Match(IEnumerable<QuickCommand> commands, string input)
     {
         var text = input.Trim();
-        return commands.Where(x => (x.Key + " " + x.Help).Contains(text, StringComparison.OrdinalIgnoreCase));
+        var tokens = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return commands.Where(command =>
+        {
+            var haystack = command.Key + " " + command.Help;
+            return tokens.All(token => haystack.Contains(token, StringComparison.OrdinalIgnoreCase));
+        });
     }
 }
