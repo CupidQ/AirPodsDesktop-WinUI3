@@ -278,9 +278,15 @@ public sealed partial class DevicePage : Page
     private void BatteryTiles_SizeChanged(object sender, SizeChangedEventArgs e)
         => ArrangeTiles(e.NewSize.Width);
 
+    private int _lastColumns;
     private void ArrangeTiles(double width)
     {
         var columns = !App.Options.VerticalTiles && width >= 480 ? 3 : 1;
+        if (_lastColumns != 0 && _lastColumns != columns)
+        {
+            MotionFx.Arrive(BatteryTiles, y: columns == 3 ? 5 : -5, alpha: .72f);
+        }
+        _lastColumns = columns;
         Border[] tiles = App.Options.InvertEars ? [RightTile, LeftTile, CaseTile] : [LeftTile, RightTile, CaseTile];
         for (var i = 0; i < tiles.Length; i++)
         {
