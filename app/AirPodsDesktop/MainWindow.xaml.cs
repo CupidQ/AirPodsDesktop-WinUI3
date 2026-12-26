@@ -399,6 +399,13 @@ public sealed partial class MainWindow : Window
         ["控制 · 对话感知"] = "Control", ["诊断 · 运行日志"] = "Logs"
     };
 
+    internal void OpenTool(Studio.ToolTarget target)
+    {
+        SelectPage("Studio");
+        if (ContentFrame.Content is StudioPage page) page.Open(target);
+        else DispatcherQueue.TryEnqueue(() => (ContentFrame.Content as StudioPage)?.Open(target));
+    }
+
     private IEnumerable<string> Targets(string input)
     {
         var query = input.Trim();
@@ -423,9 +430,8 @@ public sealed partial class MainWindow : Window
         sender.Text = "";
         if (!_destinations.TryGetValue(match, out var tag))
         {
-            StudioPage.Requested = match;
-            tag = "Studio";
-            if (ContentFrame.Content is StudioPage page) page.OpenRequested();
+            OpenTool(new(Key: match));
+            return;
         }
         SelectPage(tag);
     }

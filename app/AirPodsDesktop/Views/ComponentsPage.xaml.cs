@@ -42,8 +42,7 @@ public sealed partial class ComponentsPage : Page
                 var open = new HyperlinkButton { Content = "浏览工具" };
                 open.Click += (_, _) =>
                 {
-                    StudioPage.RequestedGroup = m.Name;
-                    (App.MainWindow as MainWindow)?.SelectPage("Studio");
+                    (App.MainWindow as MainWindow)?.OpenTool(new(Group: m.Name));
                 };
                 body.Children.Add(open);
             }

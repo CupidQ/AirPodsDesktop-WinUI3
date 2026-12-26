@@ -65,3 +65,5 @@ internal static class ToolIndex
             if (byKey.Remove(key, out var tool)) yield return tool;
     }
 }
+
+internal sealed record ToolTarget(string? Key = null, string? Group = null);

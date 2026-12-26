@@ -6,8 +6,7 @@ namespace AirPodsDesktop.Views;
 
 public sealed partial class StudioPage : Page
 {
-    internal static string? RequestedGroup;
-    internal static string? Requested;
+    private ToolTarget? _pending;
     private static Tool? _lastTool;
     private static readonly List<string> Recent = [];
     private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromSeconds(5) };
@@ -44,8 +43,8 @@ public sealed partial class StudioPage : Page
             Section.ItemsSource = new[] { ToolIndex.Common, ToolIndex.All, ToolIndex.Pinned, ToolIndex.Recent }.Concat(Catalog.Items.Select(i => i.Group).Distinct()).ToArray();
             Section.SelectedIndex = 0;
             Populate();
-            if (Requested == null && previous != null) Library.SelectedItem = previous;
-            OpenRequested();
+            if (_pending is { } target) Open(target);
+            else if (previous != null) Library.SelectedItem = previous;
         };
         Unloaded += (_, _) => { _revision++; _refresh.Stop(); };
         _refresh.Tick += (_, _) => { if (Run.IsEnabled && IsLoaded) Run_Click(this, new RoutedEventArgs()); };
@@ -160,19 +159,20 @@ public sealed partial class StudioPage : Page
         if (IsLoaded) Populate();
     }
 
-    internal void OpenRequested()
+    internal void Open(ToolTarget target)
     {
-        if (RequestedGroup is { } section)
+        if (!IsLoaded) { _pending = target; return; }
+        _pending = null;
+        Keyword.Text = "";
+        if (target.Group is { } section)
         {
-            RequestedGroup = null;
-            Keyword.Text = "";
             Section.SelectedItem = section;
             _showList = true;
             LayoutTools();
+            return;
         }
-        if (Requested is not { } key) return;
+        if (target.Key is not { } key) return;
         SafeOnly.IsChecked = false;
-        Requested = null;
         Section.SelectedItem = ToolIndex.All;
         Keyword.Text = "";
         Populate();

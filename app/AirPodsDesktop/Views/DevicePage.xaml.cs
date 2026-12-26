@@ -34,8 +34,7 @@ public sealed partial class DevicePage : Page
                 var shortcut = new HyperlinkButton { Content = key, HorizontalAlignment = HorizontalAlignment.Left };
                 shortcut.Click += (_, _) =>
                 {
-                    StudioPage.Requested = key;
-                    (App.MainWindow as MainWindow)?.SelectPage("Studio");
+                    (App.MainWindow as MainWindow)?.OpenTool(new(Key: key));
                 };
                 Shortcuts.Children.Add(shortcut);
                 var delay = Shortcuts.Children.Count * 42;

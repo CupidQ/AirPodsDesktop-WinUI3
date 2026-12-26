@@ -34,12 +34,8 @@ public sealed partial class MainWindow
         }
         foreach (var tool in Studio.Catalog.Items)
         {
-            yield return new("工具", tool.Key, tool.Hint + " " + Studio.ToolIndex.Aliases(tool.Group), () =>
-            {
-                StudioPage.Requested = tool.Key;
-                if (ContentFrame.Content is StudioPage current) current.OpenRequested();
-                SelectPage("Studio");
-            });
+            yield return new("工具", tool.Key, tool.Hint + " " + Studio.ToolIndex.Aliases(tool.Group),
+                () => OpenTool(new(Key: tool.Key)));
         }
         yield return new("操作", "实时电量面板", "显示三路电量 · battery", ShowBatteryPopup);
         yield return new("操作", "迷你窗口", "打开或还原 · mini", ToggleMini);
