@@ -33,6 +33,11 @@ public sealed partial class MainWindow
     private void UpdateCaptionInsets()
     {
         if (!_customTitle) return;
+        var width = RootGrid.ActualWidth;
+        TitleActions.Visibility = width >= 520 && _restoreSize == null ? Visibility.Visible : Visibility.Collapsed;
+        TitleNavigation.Visibility = width >= 410 && _restoreSize == null ? Visibility.Visible : Visibility.Collapsed;
+        TitleFind.Visibility = width >= 610 ? Visibility.Visible : Visibility.Collapsed;
+        TitleBattery.Visibility = width >= 560 ? Visibility.Visible : Visibility.Collapsed;
         var bar = AppWindow.TitleBar;
         var scale = RootGrid.XamlRoot?.RasterizationScale ?? 1;
         TitleBand.Padding = new Thickness(8 + bar.LeftInset / scale, 0, Math.Max(138, bar.RightInset / scale) + 4, 0);
