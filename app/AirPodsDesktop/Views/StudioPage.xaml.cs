@@ -286,10 +286,11 @@ public sealed partial class StudioPage : Page
         {
             1 => "信号分析", 2 => "续航分析", 3 => "佩戴节奏", 4 => "充电检查", _ => (Library.SelectedItem as Tool)?.Group
         };
-        var power = group == "续航分析";
-        var wear = group == "佩戴节奏";
-        var charge = group == "充电检查";
-        var values = rows.Select(r => (double)(charge ? r.Charge : wear ? r.Wear : power ? r.Weak : r.Signal)).Where(x => !power || x >= 0).ToArray();
+        var gap = PlotType.SelectedIndex == 5;
+        var power = gap || group == "续航分析";
+        var wear = !gap && group == "佩戴节奏";
+        var charge = !gap && group == "充电检查";
+        var values = rows.Select(r => (double)(gap ? (r.Known ? r.Gap : -1) : charge ? r.Charge : wear ? r.Wear : power ? r.Weak : r.Signal)).Where(x => !power || x >= 0).ToArray();
         if (values.Length < 2) { Chart.Visibility = Visibility.Collapsed; return; }
         var low = wear || charge ? 0 : values.Min();
         var high = wear || charge ? 3 : values.Max();
@@ -301,7 +302,7 @@ public sealed partial class StudioPage : Page
             points.Add(new Windows.Foundation.Point(8 + width * i / (values.Length - 1), y));
         }
         Series.Points = points;
-        Legend.Text = charge ? "充电状态 · 从低到高：未充 / 左 / 右 / 双耳" : wear ? "佩戴状态 · 从低到高：未佩戴 / 左 / 右 / 双耳" : power ? $"双耳较低电量 {low:0}–{high:0}% · 仅展示有效点" : $"信号   {low:0} 至 {high:0} dBm    ·    每秒采样，横轴按采样顺序";
+        Legend.Text = gap ? $"左右差距 {low:0}–{high:0} 个百分点" : charge ? "充电状态 · 从低到高：未充 / 左 / 右 / 双耳" : wear ? "佩戴状态 · 从低到高：未佩戴 / 左 / 右 / 双耳" : power ? $"双耳较低电量 {low:0}–{high:0}% · 仅展示有效点" : $"信号   {low:0} 至 {high:0} dBm    ·    每秒采样，横轴按采样顺序";
     }
 
     private bool _compact;
