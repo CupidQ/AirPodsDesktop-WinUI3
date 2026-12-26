@@ -1,11 +1,22 @@
 <Page x:Class="AirPodsDesktop.Views.StudioPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ScrollViewer x:Name="Scroller" Padding="28,20,28,32" HorizontalContentAlignment="Stretch">
-        <StackPanel Spacing="16" MaxWidth="860">
-            <TextBlock Text="工具库" Style="{StaticResource PageHeadingStyle}" />
+    <Grid x:Name="Desk" Padding="20,16,20,20" ColumnSpacing="16" RowSpacing="10" SizeChanged="Desk_SizeChanged">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="244"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <TextBlock Grid.ColumnSpan="2" Text="工具库" Style="{StaticResource PageHeadingStyle}" />
+        <Button Grid.ColumnSpan="2" x:Name="PaneToggle" HorizontalAlignment="Right" Content="选择工具" Click="PaneToggle_Click" />
+        <ScrollViewer Grid.Row="1" x:Name="ToolsPane" HorizontalContentAlignment="Stretch">
+            <StackPanel Spacing="10">
             <ComboBox x:Name="Section" HorizontalAlignment="Stretch" SelectionChanged="Section_Changed" AutomationProperties.Name="工具类别" />
             <TextBox x:Name="Keyword" PlaceholderText="查找工具或功能" AutomationProperties.Name="工具关键词" TextChanged="Keyword_Changed" />
+            <Button Content="清除本次工具记录" Click="Forget_Click" />
+            <TextBlock x:Name="ListLabel" Style="{StaticResource SecondaryTextStyle}" />
+            <Button x:Name="Batch" Click="Batch_Click" Content="检查当前列表的前 8 个只读工具" />
+            <ListView x:Name="Library" KeyDown="Library_KeyDown" SelectionChanged="Selected" AutomationProperties.Name="所有工具" MaxHeight="440" />
+            </StackPanel>
+        </ScrollViewer>
+        <ScrollViewer x:Name="Scroller" Grid.Row="1" Grid.Column="1" HorizontalContentAlignment="Stretch">
             <Border Background="{ThemeResource HeroBrush}" CornerRadius="18" Padding="20">
                 <StackPanel Spacing="12">
                     <TextBlock x:Name="Heading" FontWeight="SemiBold" FontSize="22" TextWrapping="Wrap" />
@@ -40,10 +51,6 @@
                     <TextBlock x:Name="Result" TextWrapping="Wrap" IsTextSelectionEnabled="True" LineHeight="24" AutomationProperties.LiveSetting="Polite" />
                 </StackPanel>
             </Border>
-            <Button Content="清除本次工具记录" Click="Forget_Click" />
-            <TextBlock x:Name="ListLabel" Style="{StaticResource SecondaryTextStyle}" />
-            <Button x:Name="Batch" Click="Batch_Click" Content="检查当前列表的前 8 个只读工具" />
-            <ListView x:Name="Library" KeyDown="Library_KeyDown" SelectionChanged="Selected" AutomationProperties.Name="所有工具" MaxHeight="440" />
-        </StackPanel>
-    </ScrollViewer>
+        </ScrollViewer>
+    </Grid>
 </Page>

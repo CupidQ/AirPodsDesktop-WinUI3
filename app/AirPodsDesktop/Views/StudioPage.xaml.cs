@@ -69,6 +69,8 @@ public sealed partial class StudioPage : Page
     private async void Run_Click(object sender, RoutedEventArgs args)
     {
         if (Library.SelectedItem is not Tool item) return;
+        _showList = false;
+        LayoutTools();
         Heading.Text = item.Name;
         int revision = ++_revision;
         Run.IsEnabled = false;
@@ -249,5 +251,30 @@ public sealed partial class StudioPage : Page
         }
         Series.Points = points;
         Legend.Text = charge ? "充电状态 · 从低到高：未充 / 左 / 右 / 双耳" : wear ? "佩戴状态 · 从低到高：未佩戴 / 左 / 右 / 双耳" : power ? $"双耳较低电量 {low:0}–{high:0}% · 仅展示有效点" : $"信号   {low:0} 至 {high:0} dBm    ·    每秒采样，横轴按采样顺序";
+    }
+
+    private bool _compact;
+    private bool _showList;
+    private void Desk_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        _compact = e.NewSize.Width < 620;
+        LayoutTools();
+    }
+
+    private void PaneToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _showList = !_showList;
+        LayoutTools();
+    }
+
+    private void LayoutTools()
+    {
+        PaneToggle.Visibility = _compact ? Visibility.Visible : Visibility.Collapsed;
+        PaneToggle.Content = _showList ? "查看结果" : "选择工具";
+        Desk.ColumnDefinitions[0].Width = _compact ? new GridLength(0) : new GridLength(244);
+        Desk.ColumnSpacing = _compact ? 0 : 16;
+        Grid.SetColumnSpan(ToolsPane, _compact ? 2 : 1);
+        ToolsPane.Visibility = !_compact || _showList ? Visibility.Visible : Visibility.Collapsed;
+        Scroller.Visibility = _compact && _showList ? Visibility.Collapsed : Visibility.Visible;
     }
 }

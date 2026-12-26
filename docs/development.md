@@ -40,7 +40,7 @@ cargo test -p apd-core --locked
 
 脚本完成构建与测试、自包含发布、运行组件打包，输出到 `dist/`：
 
-- `AirPodsDesktop-WinUI3-0.11.0-Setup-x64.exe`
+- `AirPodsDesktop-WinUI3-0.12.0-Setup-x64.exe`
 - `SHA256SUMS.txt`
 
 安装包包含 .NET、Windows App SDK 和 Visual C++ 运行组件。卸载保留个人设置和日志，并清理指向此安装目录的自启动项。
