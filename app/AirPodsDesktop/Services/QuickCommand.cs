@@ -12,6 +12,9 @@ internal sealed record QuickCommand(string Group, string Name, string Help, Acti
         {
             var haystack = command.Key + " " + command.Help;
             return tokens.All(token => haystack.Contains(token, StringComparison.OrdinalIgnoreCase));
-        });
+        }).OrderBy(x => text.Length == 0 ? 0 :
+            x.Name.Equals(text, StringComparison.OrdinalIgnoreCase) ? 0 :
+            x.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 1 :
+            x.Name.Contains(text, StringComparison.OrdinalIgnoreCase) ? 2 : 3);
     }
 }
