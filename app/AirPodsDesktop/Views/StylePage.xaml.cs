@@ -7,7 +7,7 @@ namespace AirPodsDesktop.Views;
 
 public sealed partial class StylePage : Page
 {
-    private StackPanel _panel = null!;
+
     public StylePage()
     {
         InitializeComponent();
@@ -48,39 +48,10 @@ public sealed partial class StylePage : Page
             var items = group.ToArray();
             if (group.Key == "动画")
             {
-                _panel = MotionControls;
-                Fill(items);
+                Fill(MotionControls, items);
             }
             else Sections.Children.Add(MakeGroup(group.Key, items, filtering));
         }
-    }
-
-    private void Fill(StyleOption[] items)
-    {
-        foreach (var option in items)
-        {
-            if (option.Choices != null)
-                Choice(option.Title, option.Choices, option.Read(App.Options), value => option.Change(App.Options, value));
-            else Switch(option.Title, option.Read(App.Options) == 1, value => option.Change(App.Options, value ? 1 : 0));
-        }
-    }
-
-    private void Choice(string title, string[] values, int selected, Func<int, DesktopPreferences> change)
-    {
-        var box = new ComboBox
-        {
-            Header = title, ItemsSource = values, SelectedIndex = Math.Clamp(selected, 0, values.Length-1),
-            HorizontalAlignment = HorizontalAlignment.Stretch
-        };
-        box.SelectionChanged += (_, _) => { if (box.SelectedIndex >= 0) Save(change(box.SelectedIndex)); };
-        _panel.Children.Add(box);
-    }
-
-    private void Switch(string title, bool enabled, Func<bool, DesktopPreferences> change)
-    {
-        var toggle = new ToggleSwitch { Header = title, IsOn = enabled, OnContent = "开启", OffContent = "关闭" };
-        toggle.Toggled += (_, _) => Save(change(toggle.IsOn));
-        _panel.Children.Add(toggle);
     }
 
     private void Save(DesktopPreferences options)
