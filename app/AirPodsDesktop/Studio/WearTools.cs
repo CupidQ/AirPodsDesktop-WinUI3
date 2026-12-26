@@ -11,5 +11,6 @@ internal static partial class Catalog
         yield return new(group, "时长分摊", "剔除时钟缺口，按四种状态累计秒数", () => Measure(rows => Readings.Durations(rows, r=>r.Side)));
         yield return new(group, "连续佩戴纪录", "跨单耳和双耳切换合并佩戴区间", () => Measure(rows => { var best=Readings.Runs(rows,r=>r.Wear==0?0:1).Where(x=>x.First.Wear!=0).MaxBy(x=>x.Seconds); return best==null?"没有佩戴记录":$"{best.First.At:HH:mm:ss} 开始，连续约 {best.Seconds:0} 秒"; }));
         yield return new(group, "短摘戴排查", "列出持续三个采样点以内的短暂状态", () => Measure(rows => Readings.Timeline(Readings.Runs(rows,r=>r.Wear).Skip(1).SkipLast(1).Where(s=>s.Count<=3))));
+        yield return new(group, "双耳中断", "记录从双耳变成单耳或完全摘下的次数", () => Measure(rows => $"共 {Readings.Pairs(rows).Count(p=>p.A.Wear==3 && p.B.Wear!=3)} 次离开双耳状态"));
     }
 }
