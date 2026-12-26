@@ -37,6 +37,7 @@ public sealed partial class PlayerPage
             if (_manager == null)
             {
                 manager.SessionsChanged += SessionsChanged;
+                manager.CurrentSessionChanged += CurrentSessionChanged;
                 _manager = manager;
             }
             var active = _sourceList.Reconcile(manager.GetSessions());
@@ -88,6 +89,9 @@ public sealed partial class PlayerPage
         if (Current is { } s) _ = MetadataAsync(s, _revision);
         UpdateActions();
     }
+
+    private void CurrentSessionChanged(GlobalSystemMediaTransportControlsSessionManager sender, CurrentSessionChangedEventArgs args)
+        => QueueRefresh(sender);
 
     private int _refreshPending;
     private void SessionsChanged(GlobalSystemMediaTransportControlsSessionManager sender, SessionsChangedEventArgs args)

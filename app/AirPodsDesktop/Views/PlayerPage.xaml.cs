@@ -41,7 +41,7 @@ public sealed partial class PlayerPage : Page
         ApplyBookmarkPrivacy();
         _clock.Tick += (_, _) => Tick();
         Loaded += Player_Loaded;
-        Unloaded += (_, _) => { _clock.Stop(); ResetMarks(); _revision++; _refreshId++; Current = null; Subscribe(null); LastCover.Source = Cover.Source = null; if (_manager != null) _manager.SessionsChanged -= SessionsChanged; _manager = null; };
+        Unloaded += (_, _) => { _clock.Stop(); ResetMarks(); _revision++; _refreshId++; Current = null; Subscribe(null); LastCover.Source = Cover.Source = null; if (_manager != null) { _manager.SessionsChanged -= SessionsChanged; _manager.CurrentSessionChanged -= CurrentSessionChanged; } _manager = null; };
     }
 
     private void UpdateActions()
