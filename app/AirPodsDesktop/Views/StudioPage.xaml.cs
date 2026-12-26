@@ -8,6 +8,7 @@ public sealed partial class StudioPage : Page
 {
     internal static string? Requested;
     private static readonly List<string> Recent = [];
+    private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromSeconds(5) };
     private int _revision;
 
     public StudioPage()
@@ -20,7 +21,8 @@ public sealed partial class StudioPage : Page
             Populate();
             OpenRequested();
         };
-        Unloaded += (_, _) => _revision++;
+        Unloaded += (_, _) => { _revision++; _refresh.Stop(); };
+        _refresh.Tick += (_, _) => { if (Run.IsEnabled && IsLoaded) Run_Click(this, new RoutedEventArgs()); };
     }
 
     private void Populate()
@@ -49,6 +51,8 @@ public sealed partial class StudioPage : Page
         Run.IsEnabled = item != null;
         Running.Visibility = Visibility.Collapsed;
         Pin.IsEnabled = item != null;
+        Live.IsOn = false;
+        Live.IsEnabled = item?.ReadOnly == true;
         Pin.Content = item != null && App.Options.PinnedTools.Contains(item.Key) ? "取消收藏" : "收藏";
         Result.Text = "";
     }
@@ -137,5 +141,11 @@ public sealed partial class StudioPage : Page
             e.Handled = true;
             Run_Click(sender, e);
         }
+    }
+
+    private void Live_Toggled(object sender, RoutedEventArgs args)
+    {
+        if (Live.IsOn && Library.SelectedItem is Tool { ReadOnly: true }) _refresh.Start();
+        else _refresh.Stop();
     }
 }
