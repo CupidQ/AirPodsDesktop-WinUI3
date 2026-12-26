@@ -104,6 +104,25 @@ internal static partial class MotionFx
         if (Ready(target)) StartFade(target, from, delay);
     }
 
+    internal static async Task CrossFadeAsync(FrameworkElement foreground, FrameworkElement backdrop,
+        CancellationToken cancellation)
+    {
+        if (!Ready(foreground) || App.Options.FadeLevel == 2 || App.Options.StaticCover) return;
+        var compositor = ElementCompositionPreview.GetElementVisual(foreground).Compositor;
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var batch = compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
+        batch.Completed += (_, _) => done.TrySetResult();
+        try
+        {
+            StartFade(foreground, 0, 0);
+            if (Ready(backdrop)) StartFade(backdrop, .25f, 0);
+        }
+        finally { batch.End(); }
+        // A hidden or discarded composition target may not signal completion.
+        try { await done.Task.WaitAsync(TimeSpan.FromSeconds(1), cancellation); }
+        catch (TimeoutException) { }
+    }
+
     private static void StartFade(FrameworkElement target, float from, int delay)
     {
         float final = (float)target.Opacity;

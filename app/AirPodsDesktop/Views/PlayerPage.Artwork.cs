@@ -43,11 +43,7 @@ public sealed partial class PlayerPage
             {
                 Cover.Source = art.Image;
                 SetTint(art.Tint);
-                if (!App.Options.StaticCover && MotionFx.Enabled && App.Options.FadeLevel != 2)
-                {
-                    MotionFx.Fade(Cover, 0);
-                    await Task.Delay(330);
-                }
+                await MotionFx.CrossFadeAsync(Cover, StageTint, load.Token);
                 if (revision == _revision) LastCover.Source = null;
             }
         }
