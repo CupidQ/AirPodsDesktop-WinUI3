@@ -357,6 +357,10 @@ try
     {
         Equal(true, Catalog.RunMetric("自动恢复窗口", At(0, 3), At(1), At(2, 3)).Contains("中途摘下 1 次"));
     });
+    Check("Dual wear transition must be observed on one device", () =>
+    {
+        Equal(true, Catalog.RunMetric("双耳就绪用时", At(0, 1), At(1, 3, segment: 2)).Contains("未观察到单耳转双耳"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
