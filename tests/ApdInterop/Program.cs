@@ -507,6 +507,12 @@ try
         Equal(At(135).At, points.First().HighAt);
         Equal(rows[^1].At, points.Last().At);
     });
+    Check("Categorical series preserve even one-sample side transitions", () =>
+    {
+        var points = TrendSeries.Build([At(0, 1), At(1, 2), At(2, 1), At(3, 3)], MetricKind.WearSide, 7200, 2);
+        Equal(4, points.Length);
+        Equal(true, points.All(p => p.Mean == p.Low && p.Low == p.High));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

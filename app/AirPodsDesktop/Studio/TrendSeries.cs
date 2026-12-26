@@ -25,6 +25,9 @@ internal readonly record struct TrendBucket(DateTimeOffset At, int Segment, int 
 
 internal static class TrendSeries
 {
+    public static bool Discrete(MetricKind metric) =>
+        metric is MetricKind.WearCount or MetricKind.ChargeCount or MetricKind.WearSide or MetricKind.ChargeSide;
+
     public static int? Value(Reading row, MetricKind metric) => metric switch
     {
         MetricKind.Left => row.L >= 0 ? row.L : null,
@@ -62,7 +65,8 @@ internal static class TrendSeries
             var column = (int)((row.At - start) / (end - start) * (capacity - 1));
             previous = row;
             int sample = value.Value;
-            if (result.Count != 0 && lastColumn == column && result[^1].Segment == segment)
+            if (result.Count != 0 && lastColumn == column && result[^1].Segment == segment &&
+                (!Discrete(metric) || result[^1].High == sample))
             {
                 result[^1] = result[^1].Add(row, sample);
             }
