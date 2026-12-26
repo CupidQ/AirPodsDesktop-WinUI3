@@ -26,7 +26,7 @@ internal sealed record AppearanceProfile(
     public static AppearanceProfile Capture(string name, DesktopPreferences p) =>
         new(name, p.Material, p.Navigation, p.PaneSize, p.Motion, p.StartPage, p.WindowSize, p.DefaultPin, p.BarDensity, p.HideTracks, p.HideScan, p.StripDetail, p.MiniSize, p.DeviceDensity, p.NoArt, p.NoSignal, p.LargeNumbers, p.InvertEars, p.VerticalTiles, p.NoImbalance);
 
-    public DesktopPreferences Apply(DesktopPreferences current, bool useLaunch = true, bool useWindow = true) => current with
+    public DesktopPreferences Apply(DesktopPreferences current, bool useBar = true, bool useLaunch = true, bool useWindow = true) => current with
     {
         Material = useWindow ? Material : current.Material,
         Navigation = useWindow ? Navigation : current.Navigation,
@@ -35,11 +35,11 @@ internal sealed record AppearanceProfile(
         StartPage = useLaunch ? StartPage : current.StartPage,
         WindowSize = useLaunch ? WindowSize : current.WindowSize,
         DefaultPin = useLaunch ? DefaultPin : current.DefaultPin,
-        BarDensity = BarDensity,
-        HideTracks = HideTracks,
-        HideScan = HideScan,
-        StripDetail = StripDetail,
-        MiniSize = MiniSize,
+        BarDensity = useBar ? BarDensity : current.BarDensity,
+        HideTracks = useBar ? HideTracks : current.HideTracks,
+        HideScan = useBar ? HideScan : current.HideScan,
+        StripDetail = useBar ? StripDetail : current.StripDetail,
+        MiniSize = useBar ? MiniSize : current.MiniSize,
         DeviceDensity = DeviceDensity,
         NoArt = NoArt,
         NoSignal = NoSignal,
