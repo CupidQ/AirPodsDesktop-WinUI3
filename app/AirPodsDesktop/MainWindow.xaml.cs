@@ -505,6 +505,7 @@ public sealed partial class MainWindow : Window
             _miniMedia.Clear();
             _miniVersion++;
             MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = "";
+            ToolTipService.SetToolTip(MiniMediaTime, null);
             ClearMiniCells();
             MiniPanel.Visibility = Visibility.Collapsed;
             NavView.Visibility = Visibility.Visible;

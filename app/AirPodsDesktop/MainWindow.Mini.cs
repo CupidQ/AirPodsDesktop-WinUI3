@@ -15,6 +15,7 @@ public sealed partial class MainWindow
     {
         if (ContentFrame.Content is Views.PlayerPage player) player.SetPlayerVisible(false);
         if (ContentFrame.Content is Views.StylePage style) style.CancelThemePreview();
+        if (NowPlayingPanel.IsOpen) NowPlayingPanel.Hide();
         UpdateCaptionInsets();
         HeaderMessages.MaxHeight = _miniMode == 1 ? 48 : 102;
         _miniMode = MiniLayout.Resolve(_miniMode, Studio.Catalog.Enabled("focus"));
@@ -24,6 +25,7 @@ public sealed partial class MainWindow
         MiniFocus.Visibility = _miniMode == 2 ? Visibility.Visible : Visibility.Collapsed;
         MiniMediaFrame.Visibility = Show(_miniMode == 3);
         MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = "";
+        ToolTipService.SetToolTip(MiniMediaTime, null);
         MiniPosition.Visibility = Visibility.Collapsed;
         MiniSeekControls.Visibility = Visibility.Collapsed;
         _miniMedia.Clear();
@@ -206,6 +208,7 @@ public sealed partial class MainWindow
             MiniPosition.Visibility = Visibility.Collapsed;
             MiniHeading.Text = "播放器";
             MiniMediaTime.Text = "";
+            ToolTipService.SetToolTip(MiniMediaTime, null);
             MiniByline.Visibility = Visibility.Visible;
             MiniSeekControls.Visibility = Visibility.Visible;
             MiniTitle.Text = "媒体信息已隐藏";
@@ -223,6 +226,7 @@ public sealed partial class MainWindow
             MiniPosition.Visibility = Show(frame.Time.Available);
             MiniPosition.Value = frame.Progress;
             MiniMediaTime.Text = frame.Clock;
+            ToolTipService.SetToolTip(MiniMediaTime, frame.Clock.Length == 0 ? null : frame.Clock);
             MiniSeekControls.Visibility = Show(frame.Time.Seekable);
             MiniByline.Visibility = Show(frame.Caption.Artist.Length != 0);
             MiniHeading.Text = frame.State + frame.Rate;

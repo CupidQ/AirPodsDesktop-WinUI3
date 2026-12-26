@@ -284,7 +284,7 @@
             <Border x:Name="MiniMediaFrame" Grid.Row="1" Visibility="Collapsed" Background="{ThemeResource SurfaceBrush}"
                     CornerRadius="14" Padding="14,8" BorderThickness="1" BorderBrush="{ThemeResource SoftStrokeBrush}">
                 <StackPanel x:Name="MiniMedia" VerticalAlignment="Center" Spacing="6">
-                <TextBlock x:Name="MiniTitle" FontWeight="SemiBold" FontSize="18" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="MiniTitle" AutomationProperties.LiveSetting="Polite" FontWeight="SemiBold" FontSize="18" TextTrimming="CharacterEllipsis"/>
                 <TextBlock x:Name="MiniByline" Style="{StaticResource SecondaryTextStyle}" MaxLines="1" TextTrimming="CharacterEllipsis"/>
                 <ProgressBar x:Name="MiniPosition" Visibility="Collapsed" AutomationProperties.Name="迷你播放进度" Foreground="{ThemeResource BrandBrush}"/>
                     <Grid ColumnSpacing="6">
