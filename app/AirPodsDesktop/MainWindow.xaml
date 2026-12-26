@@ -80,9 +80,17 @@
                     </StackPanel>
                 </Button>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                    <Button x:Name="PreviousTrack" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="上一首"
+                            AutomationProperties.Name="上一首" Tag="Previous" Click="Transport_Click" Padding="6">
+                        <FontIcon Glyph="&#xE892;" FontSize="15" />
+                    </Button>
                     <Button x:Name="Transport" Style="{StaticResource PrimaryButtonStyle}" Padding="10" CornerRadius="20"
                             ToolTipService.ToolTip="播放或暂停    Ctrl+P" AutomationProperties.Name="播放或暂停" Tag="Toggle" Click="Transport_Click">
                         <FontIcon Glyph="&#xE768;" FontSize="16" />
+                    </Button>
+                    <Button x:Name="NextTrack" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="下一首"
+                            AutomationProperties.Name="下一首" Tag="Next" Click="Transport_Click" Padding="6">
+                        <FontIcon Glyph="&#xE893;" FontSize="15" />
                     </Button>
                     <Button x:Name="ScanToggle" Click="ToggleScan_Click" Style="{StaticResource SubtleButtonStyle}">
                         <FontIcon x:Name="ScanGlyph" Glyph="&#xE768;" FontSize="16" />

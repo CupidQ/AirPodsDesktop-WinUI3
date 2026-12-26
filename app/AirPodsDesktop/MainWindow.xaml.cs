@@ -24,6 +24,10 @@ public sealed partial class MainWindow : Window
 
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
         RootGrid.Loaded += RootGrid_Loaded;
+        RootGrid.SizeChanged += (_, e) =>
+        {
+            PreviousTrack.Visibility = NextTrack.Visibility = e.NewSize.Width < 500 ? Visibility.Collapsed : Visibility.Visible;
+        };
         Shortcut(Windows.System.VirtualKey.K, () =>
         {
             NavView.IsPaneOpen = true;

@@ -17,6 +17,8 @@ internal sealed class PlaybackService
             PlayerCommand.Play => await session.TryPlayAsync(),
             PlayerCommand.Pause => await session.TryPauseAsync(),
             PlayerCommand.Toggle => await session.TryTogglePlayPauseAsync(),
+            PlayerCommand.Previous => await session.TrySkipPreviousAsync(),
+            PlayerCommand.Next => await session.TrySkipNextAsync(),
             _ => false
         };
     }
