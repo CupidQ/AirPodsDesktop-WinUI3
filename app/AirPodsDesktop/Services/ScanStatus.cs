@@ -4,7 +4,8 @@ namespace AirPodsDesktop.Services;
 // are local setup/teardown failures. Never request a new scan on a policy error.
 internal readonly record struct ScanStatus(int Code)
 {
-    public bool CanRetry => Code is not (5 or 6 or 9 or -100);
+    public bool SettingsBlocked => Code is <= -10 and >= -15;
+    public bool CanRetry => !SettingsBlocked && Code is not (5 or 6 or 9 or -100);
     public string? SettingsPage => Code switch
     {
         8 => "ms-settings:privacy-radios",
@@ -24,6 +25,7 @@ internal readonly record struct ScanStatus(int Code)
         -1 => "无法创建蓝牙扫描器，请检查适配器和驱动。",
         -2 => "蓝牙扫描启动失败，请检查蓝牙后重试。",
         -4 => "停止扫描时系统返回错误，旧设备数据已清除。",
+        <= -10 and >= -15 => CoreSettings.Message(Code),
         -100 => "扫描需要 Windows 低功耗蓝牙支持。",
         0 => "扫描已暂停",
         _ => "扫描意外中断，请确认蓝牙已开启后重试。"

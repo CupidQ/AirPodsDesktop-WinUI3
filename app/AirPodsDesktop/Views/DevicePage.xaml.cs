@@ -45,6 +45,7 @@ public sealed partial class DevicePage : Page
             App.Core.ScannerStatusChanged += OnScannerStatus;
             App.Core.ScannerFailed += OnScanFailure;
             App.Core.SettingsChanged += OnSettings;
+            App.Core.SettingsAvailabilityChanged += RefreshPrompt;
             UpdateActions();
             Render(App.Core.GetState());
             if (_renderedState == null || MotionFx.PageInMotion)
@@ -70,6 +71,7 @@ public sealed partial class DevicePage : Page
             App.Core.ScannerStatusChanged -= OnScannerStatus;
             App.Core.ScannerFailed -= OnScanFailure;
             App.Core.SettingsChanged -= OnSettings;
+            App.Core.SettingsAvailabilityChanged -= RefreshPrompt;
             ClearRenderedState();
         };
     }

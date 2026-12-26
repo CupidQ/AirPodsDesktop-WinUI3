@@ -67,6 +67,12 @@ public sealed unsafe partial class CoreBridge : IDisposable
     public void StartScanner()
     {
         if (!_started || _startPending || IsScannerRunning) return;
+        if (SettingsIssue is int issue && issue != 0)
+        {
+            ScanStatus = new(issue);
+            SettingsAvailabilityChanged?.Invoke();
+            return;
+        }
         ScanRequested?.Invoke();
         _startPending = true;
         var rc = Native.apd_start_scanner();
@@ -146,6 +152,7 @@ public sealed unsafe partial class CoreBridge : IDisposable
         var updated = GetSettings();
         App.Playback.Reset();
         App.ApplyTheme(GetTheme());
+        if (ScanStatus.SettingsBlocked) ScanStatus = default;
         PublishSettings(updated, previous.BoundDeviceAddress != updated.BoundDeviceAddress);
         SettingsAvailabilityChanged?.Invoke();
     }
