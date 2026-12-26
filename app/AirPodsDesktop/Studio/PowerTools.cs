@@ -69,10 +69,10 @@ internal static partial class Catalog
             return $"差距 {v[0].Gap} → {v[^1].Gap} 个百分点 · {(delta == 0 ? "持平" : delta > 0 ? "扩大" : "缩小")}";
         }));
         yield return new(group, "放电速率", "仅计算连续双耳使用至少 20 分钟且下降两档的区间", () => Measure(rows => {
-            var n = Enumerable.Reverse(rows)
+            var n = Readings.LatestRun(rows).Reverse()
                 .TakeWhile(r => r.Known && r.Device.IsBothInEar && !r.Charging)
                 .Reverse().ToArray();
-            if (n.Length < 2 || Readings.Pairs(n).Count() != n.Length-1) return "需要连续双耳使用样本";
+            if (n.Length < 2) return "需要连续双耳使用样本";
             var hours = (n[^1].At-n[0].At).TotalHours;
             var drop = n[0].Weak-n[^1].Weak;
             if (hours < 1d/3 || drop < 20 || Readings.Pairs(n).Any(p=>p.A.Weak < p.B.Weak || p.A.Weak-p.B.Weak > 10))

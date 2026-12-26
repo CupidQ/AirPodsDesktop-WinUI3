@@ -389,6 +389,13 @@ try
     {
         Equal(true, Catalog.RunMetric("电量平台期", At(0), At(1, left: -1)).Contains("左耳 最后采样未报告"));
     });
+    Check("Valid 20-minute discharge interval after a gap is independently usable", () =>
+    {
+        var samples = Enumerable.Range(0, 1201).Select(i => At(i, 3, left: 70 - (i / 600) * 10))
+            .Prepend(At(-80, 3)).ToArray();
+        Equal(true, Catalog.RunMetric("放电速率", samples).Contains("每小时下降约 60 个百分点"));
+        Equal(true, Catalog.RunMetric("放电速率", samples[..^1]).Contains("至少 20 分钟"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
