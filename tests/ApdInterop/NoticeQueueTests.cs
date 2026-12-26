@@ -41,5 +41,18 @@ internal static class NoticeQueueTests
             Equal<Notice?>(null, queue.Take(90000));
             Equal(0, queue.Count);
         });
+        check("An identical visible alert does not queue itself and obsolete items are cancellable", () =>
+        {
+            var queue = new NoticeQueue();
+            queue.Offer(new(NoticeKind.Lost, "disconnect", "", 0));
+            queue.Take(1);
+            queue.Offer(new(NoticeKind.Lost, "disconnect", "", 500));
+            Equal(0, queue.Count);
+            queue.Offer(new(NoticeKind.Lid, "lid", "", 501));
+            queue.Cancel(NoticeKind.Lost);
+            Equal<Notice?>(null, queue.Current);
+            queue.Cancel(NoticeKind.Lid);
+            Equal(0, queue.Count);
+        });
     }
 }

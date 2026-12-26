@@ -12,6 +12,8 @@ internal sealed class NoticeQueue
 
     public void Offer(Notice message)
     {
+        if (Current is { } active && active.Kind == message.Kind &&
+            active.Title == message.Title && active.Detail == message.Detail) return;
         int index = _pending.FindIndex(item => item.Kind == message.Kind);
         if (index < 0) _pending.Add(message);
         else _pending[index] = message;
@@ -51,4 +53,10 @@ internal sealed class NoticeQueue
         NoticeKind.LowBattery or NoticeKind.Focus => 60_000,
         _ => 30_000
     };
+
+    public void Cancel(NoticeKind kind)
+    {
+        _pending.RemoveAll(item => item.Kind == kind);
+        if (Current?.Kind == kind) Dismiss();
+    }
 }
