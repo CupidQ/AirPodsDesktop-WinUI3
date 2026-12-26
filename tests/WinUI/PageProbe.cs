@@ -87,6 +87,13 @@ namespace AirPodsDesktop
                 RootGrid.RequestedTheme = originalTheme;
                 if (App.Core.ScanStatus.Code != 0 || _retry.Waiting || _tray.WaitingToRetry)
                     throw new InvalidOperationException("Stale radio error or retry after theme change");
+                var appearanceBefore = App.Options;
+                try
+                {
+                    App.ApplyPreferences(appearanceBefore with { NativeMeter = true, LargeNumbers = true });
+                    home.CheckMeterChoice();
+                }
+                finally { App.ApplyPreferences(appearanceBefore); }
                 await home.ProbeBatteryCells(fake);
                 await home.ProbeDiagnosis();
                 Note("APD_UI scan_sample");
@@ -189,6 +196,8 @@ namespace AirPodsDesktop.Views
     public sealed partial class DevicePage
     {
         internal void RenderSample(DeviceInfo item) => Render(item);
+
+        internal void CheckMeterChoice() => LeftTile.CheckLargeGauge();
 
         internal void CheckBatteryTheme()
         {
@@ -583,6 +592,12 @@ namespace AirPodsDesktop.Views
 {
     public sealed partial class BatteryCell
     {
+        internal void CheckLargeGauge()
+        {
+            if (Meter.Visibility == Visibility.Visible || NativeGauge.Visibility != Visibility.Visible ||
+                Caption.FontSize < 25 || NativeGauge.Value != 80) throw new InvalidOperationException("Meter did not refresh");
+        }
+
         internal void CheckColor(Windows.UI.Color expected)
         {
             if (Meter.Stroke is not Microsoft.UI.Xaml.Media.SolidColorBrush brush || brush.Color != expected ||
