@@ -11,6 +11,15 @@ internal static partial class MotionFx
 {
     private static UISettings? _system;
     private static AccessibilitySettings? _access;
+    internal static bool HighContrast
+    {
+        get
+        {
+            try { return (_access ??= new AccessibilitySettings()).HighContrast; }
+            catch (System.Runtime.InteropServices.COMException) { return true; }
+        }
+    }
+
     public static bool Enabled
     {
         get
@@ -20,7 +29,7 @@ internal static partial class MotionFx
             try
             {
                 return (_system ??= new UISettings()).AnimationsEnabled
-                    && !(_access ??= new AccessibilitySettings()).HighContrast;
+                    && !HighContrast;
             }
             catch (System.Runtime.InteropServices.COMException) { return false; }
         }
@@ -34,7 +43,7 @@ internal static partial class MotionFx
             if (App.Options.Motion == 2) return "应用已选择静态显示";
             try
             {
-                if ((_access ??= new AccessibilitySettings()).HighContrast) return "高对比度模式已停用动效";
+                if (HighContrast) return "高对比度模式已停用动效";
                 if (!(_system ??= new UISettings()).AnimationsEnabled) return "Windows 已关闭动画";
                 if (App.Options.Travel == 2 && App.Options.FadeLevel == 2) return "位移与淡入均已关闭";
                 return App.Options.Travel == 2 ? "仅淡入" : "动画已开启";
