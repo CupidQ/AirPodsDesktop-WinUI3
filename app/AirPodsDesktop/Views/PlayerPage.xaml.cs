@@ -28,7 +28,12 @@ public sealed partial class PlayerPage : Page
         InitializeComponent();
         Sleeve.Shadow = new Microsoft.UI.Xaml.Media.ThemeShadow();
         Sleeve.Translation = new System.Numerics.Vector3(0, 0, 18);
-        Position.ValueChanged += (_, _) => { if (!_autoPosition) _seeking = true; };
+        Position.ValueChanged += (_, _) =>
+        {
+            if (_autoPosition || _length <= TimeSpan.Zero) return;
+            _seeking = true;
+            Clock.Text = "定位到 " + Stamp(_length * (Position.Value / 100));
+        };
         Rate.ItemsSource = new[] { "0.5×", "0.75×", "1×", "1.25×", "1.5×", "1.75×", "2×" };
         Markers.Visibility = Studio.Catalog.Enabled("bookmarks") ? Visibility.Visible : Visibility.Collapsed;
         _clock.Tick += (_, _) => Tick();
@@ -67,8 +72,8 @@ public sealed partial class PlayerPage : Page
         Artist.Text = "";
         Remaining.Text = "";
         _seeking = false;
-        Tick();
         ResetMarks();
+        Tick();
         Subscribe(Current);
         if (Current is { } s) _ = MetadataAsync(s, _revision);
         UpdateActions();
@@ -218,7 +223,15 @@ public sealed partial class PlayerPage : Page
         try
         {
             var timeline = Current?.GetTimelineProperties();
-            if (timeline == null || timeline.EndTime <= timeline.StartTime) { Clock.Text = "暂无进度"; Position.Value = 0; return; }
+            if (timeline == null || timeline.EndTime <= timeline.StartTime)
+            {
+                _length = _moment = TimeSpan.Zero;
+                _seeking = false;
+                Clock.Text = "暂无进度";
+                Remaining.Text = "";
+                Position.Value = 0;
+                return;
+            }
             var elapsed = timeline.Position - timeline.StartTime;
             var length = timeline.EndTime - timeline.StartTime;
             var info = Current?.GetPlaybackInfo();
