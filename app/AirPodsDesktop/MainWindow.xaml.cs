@@ -494,6 +494,7 @@ public sealed partial class MainWindow : Window
             MiniTitle.Text = MiniByline.Text = "";
             MiniPanel.Visibility = Visibility.Collapsed;
             NavView.Visibility = Visibility.Visible;
+            UpdateCaptionInsets();
             AppWindow.Resize(size);
             AppWindow.Move(_restorePosition);
             if (_wasMaximized) presenter.Maximize();

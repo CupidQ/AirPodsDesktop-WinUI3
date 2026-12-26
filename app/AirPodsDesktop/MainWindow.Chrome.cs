@@ -33,6 +33,8 @@ public sealed partial class MainWindow
     private void UpdateCaptionInsets()
     {
         if (!_customTitle) return;
+        if (_restoreSize != null) WindowLabel.Text = "AirPods Desktop";
+        else if (NavView.SelectedItem is NavigationViewItem item) WindowLabel.Text = "AirPods Desktop   /   " + item.Content;
         var width = RootGrid.ActualWidth;
         TitleActions.Visibility = width >= 520 && _restoreSize == null ? Visibility.Visible : Visibility.Collapsed;
         TitleNavigation.Visibility = width >= 410 && _restoreSize == null ? Visibility.Visible : Visibility.Collapsed;
