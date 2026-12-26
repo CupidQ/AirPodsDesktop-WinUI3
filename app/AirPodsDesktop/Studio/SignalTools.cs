@@ -37,5 +37,15 @@ internal static partial class Catalog
             var delta = rows.TakeLast(count).Average(r => r.Signal) - rows.Take(count).Average(r => r.Signal);
             return $"后半段较前半段 {delta:+0.0;-0.0;0} dB · 信号变化不代表实际距离";
         }));
+        yield return new(group, "平稳时段", "找出连续波动不超过 3 dB 的最长区间", () => Measure(rows => {
+            int best = 1, run = 1;
+            var start = rows[0].At;
+            for (int i = 1; i < rows.Length; i++)
+            {
+                run = Math.Abs(rows[i].Signal - rows[i-1].Signal) <= 3 && (rows[i].At - rows[i-1].At).TotalSeconds is > 0 and <= 3 ? run + 1 : 1;
+                if (run > best) { best = run; start = rows[i - run + 1].At; }
+            }
+            return $"从 {start:HH:mm:ss} 起连续 {best} 个点，相邻波动不超过 3 dB";
+        }));
     }
 }
