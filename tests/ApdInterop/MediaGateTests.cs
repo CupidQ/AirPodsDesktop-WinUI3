@@ -60,5 +60,13 @@ internal static class MediaGateTests
             policy.ApplyAsync(true, p).Wait();
             Equal(1, p.Commands.Count);
         });
+        check("Choose an explicit operation where available, support toggle-only media apps", () =>
+        {
+            Equal(PlayerCommand.Toggle, MediaCommandGate.ResolveToggle(true, false, false, true)!.Value);
+            Equal(PlayerCommand.Pause, MediaCommandGate.ResolveToggle(true, true, true, true)!.Value);
+            Equal(PlayerCommand.Play, MediaCommandGate.ResolveToggle(false, true, true, false)!.Value);
+            Equal(false, MediaCommandGate.ResolveToggle(false, false, true, false).HasValue);
+            Equal(false, MediaCommandGate.ResolveToggle(true, true, false, false).HasValue);
+        });
     }
 }

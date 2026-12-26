@@ -37,4 +37,12 @@ internal sealed class MediaCommandGate
         MediaResult.TimedOut => "播放器迟迟没有响应。操作可能仍在进行，请先确认播放状态。",
         _ => "播放器已不可用，请检查播放状态。"
     };
+
+    // Automatic actions use explicit Play/Pause only. A toggle is safe for a manual toggle intent.
+    public static PlayerCommand? ResolveToggle(bool playing, bool canPlay, bool canPause, bool canToggle)
+    {
+        if (playing && canPause) return PlayerCommand.Pause;
+        if (!playing && canPlay) return PlayerCommand.Play;
+        return canToggle ? PlayerCommand.Toggle : null;
+    }
 }
