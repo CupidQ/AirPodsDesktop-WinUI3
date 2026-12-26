@@ -29,6 +29,13 @@
                     <SolidColorBrush x:Key="SoftStrokeBrush" Color="#39383F" />
                     <SolidColorBrush x:Key="BrandBrush" Color="#FF809B" />
                 </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="PageBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="SurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="HeroBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="SoftStrokeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="BrandBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+                </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <Style x:Key="PageHeadingStyle" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="30" />
