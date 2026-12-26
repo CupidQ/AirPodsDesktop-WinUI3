@@ -23,5 +23,16 @@ internal static class SleepTests
             Equal(target, plan.Adjust(5, 350).Target!);
             Equal(plan, plan.Adjust(1, 240000));
         });
+        check("A changed playback source is never paused by a timer pinned to the old player", () =>
+        {
+            var original = new FakePlayer { Playing = true };
+            var next = new FakePlayer { Playing = true };
+            var plan = SleepPlan.Start(1, 0, original);
+            bool reset = false;
+            var text = plan.FinishAsync(61000, () => Task.FromResult<IPlayer?>(next), () => true, new(), () => reset = true).GetAwaiter().GetResult();
+            Equal(true, text.Contains("切换"));
+            Equal(false, reset);
+            Equal(0, next.Commands.Count);
+        });
     }
 }
