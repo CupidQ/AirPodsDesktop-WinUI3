@@ -29,12 +29,23 @@ internal sealed partial class PlaybackService
     }
 
     private void SessionChanged(GlobalSystemMediaTransportControlsSessionManager sender, CurrentSessionChangedEventArgs args)
-        => _dispatcher?.TryEnqueue(() => { Reset(); UpdateIndicator(); });
+        => _dispatcher?.TryEnqueue(() =>
+        {
+            if (_dispatcher == null || !ReferenceEquals(_manager, sender)) return;
+            UpdateIndicator();
+        });
 
     private void PlaybackChanged(Session sender, PlaybackInfoChangedEventArgs args)
         => _dispatcher?.TryEnqueue(() =>
         {
             if (ReferenceEquals(sender, _observed)) UpdateIndicator();
+        });
+
+    // The change notification is sufficient. Never open metadata or artwork for ear detection.
+    private void TrackChanged(Session sender, MediaPropertiesChangedEventArgs args)
+        => _dispatcher?.TryEnqueue(() =>
+        {
+            if (ReferenceEquals(sender, _observed)) InvalidateAutomatic();
         });
 
     private void UpdateIndicator()
@@ -45,9 +56,14 @@ internal sealed partial class PlaybackService
             var session = _manager?.GetCurrentSession();
             if (!ReferenceEquals(_observed, session))
             {
+                InvalidateAutomatic();
                 DetachObserved();
                 _observed = session;
-                if (session != null) session.PlaybackInfoChanged += PlaybackChanged;
+                if (session != null)
+                {
+                    session.PlaybackInfoChanged += PlaybackChanged;
+                    session.MediaPropertiesChanged += TrackChanged;
+                }
             }
             var status = session?.GetPlaybackInfo()?.PlaybackStatus;
             if (session != null) _ears.ExternalPlayback(session, status == Status.Paused);
@@ -76,5 +92,7 @@ internal sealed partial class PlaybackService
         if (old == null) return;
         try { old.PlaybackInfoChanged -= PlaybackChanged; }
         catch (Exception ex) { Log.Debug(ex, "Media player closed"); }
+        try { old.MediaPropertiesChanged -= TrackChanged; }
+        catch (Exception ex) { Log.Debug(ex, "Media metadata source closed"); }
     }
 }
