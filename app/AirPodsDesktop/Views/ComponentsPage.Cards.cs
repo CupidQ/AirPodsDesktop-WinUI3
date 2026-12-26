@@ -8,6 +8,8 @@ public sealed partial class ComponentsPage
 {
     private readonly HashSet<string> _expanded = [];
 
+    private bool Filtering => !string.IsNullOrWhiteSpace(Find.Text) || StateFilter.SelectedIndex > 0;
+
     private Expander CreateSection(string name, Module[] entries)
     {
         var section = new Expander
@@ -23,9 +25,17 @@ public sealed partial class ComponentsPage
             if (list.Children.Count > 0) return;
             foreach (var item in entries) list.Children.Add(CreateRow(item));
         }
-        section.Expanding += (_, _) => { _expanded.Add(name); Show(); };
-        section.Collapsed += (_, _) => { _expanded.Remove(name); list.Children.Clear(); };
-        if (_expanded.Contains(name) || Find.Text.Length > 0 || StateFilter.SelectedIndex > 0)
+        section.Expanding += (_, _) =>
+        {
+            if (!Filtering) _expanded.Add(name);
+            Show();
+        };
+        section.Collapsed += (_, _) =>
+        {
+            if (!Filtering) _expanded.Remove(name);
+            list.Children.Clear();
+        };
+        if (_expanded.Contains(name) || Filtering)
         {
             Show();
             section.IsExpanded = true;

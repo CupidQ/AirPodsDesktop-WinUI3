@@ -21,7 +21,8 @@ public sealed partial class ComponentsPage : Page
         Total.Text = $"已启用 {Catalog.Modules.Count(m => m.Enabled)} / {Catalog.Modules.Count}";
         Cards.Children.Clear();
         var modules = Catalog.Modules.AsEnumerable();
-        modules = modules.Where(m => (m.Name + m.Detail + m.Category).Contains(Find.Text.Trim(), StringComparison.OrdinalIgnoreCase));
+        var terms = Find.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        modules = modules.Where(m => terms.All(term => (m.Name + m.Detail + m.Category + ToolIndex.Aliases(m.Name)).Contains(term, StringComparison.OrdinalIgnoreCase)));
         modules = modules.Where(m => StateFilter.SelectedIndex switch { 1 => m.Enabled, 2 => !m.Enabled && !m.Suspended, 3 => m.Samples, 4 => m.Suspended, _ => true });
         if (!modules.Any()) Cards.Children.Add(new TextBlock { Text = "没有符合条件的组件" });
         foreach (var group in modules.GroupBy(m => m.Category))
