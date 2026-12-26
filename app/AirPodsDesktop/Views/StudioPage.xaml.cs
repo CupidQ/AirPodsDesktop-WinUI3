@@ -7,6 +7,7 @@ namespace AirPodsDesktop.Views;
 public sealed partial class StudioPage : Page
 {
     internal static string? Requested;
+    private static readonly List<string> Recent = [];
     private int _revision;
 
     public StudioPage()
@@ -14,7 +15,7 @@ public sealed partial class StudioPage : Page
         InitializeComponent();
         Loaded += (_, _) =>
         {
-            Section.ItemsSource = new[] { "所有类别", "收藏" }.Concat(Catalog.Items.Select(i => i.Group).Distinct()).ToArray();
+            Section.ItemsSource = new[] { "所有类别", "收藏", "最近运行" }.Concat(Catalog.Items.Select(i => i.Group).Distinct()).ToArray();
             Section.SelectedIndex = 0;
             Populate();
             OpenRequested();
@@ -26,10 +27,11 @@ public sealed partial class StudioPage : Page
     {
         var tools = Catalog.Items.AsEnumerable();
         if (Section.SelectedIndex == 1) tools = tools.Where(t => App.Options.PinnedTools.Contains(t.Key));
-        if (Section.SelectedIndex > 1) tools = tools.Where(t => t.Group == (string)Section.SelectedItem);
+        if (Section.SelectedIndex == 2) tools = tools.Where(t => Recent.Contains(t.Key)).OrderBy(t => Recent.IndexOf(t.Key));
+        if (Section.SelectedIndex > 2) tools = tools.Where(t => t.Group == (string)Section.SelectedItem);
         foreach (var token in Keyword.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
             tools = tools.Where(t => t.Key.Contains(token, StringComparison.OrdinalIgnoreCase) || t.Hint.Contains(token, StringComparison.OrdinalIgnoreCase));
-        tools = tools.OrderByDescending(t => App.Options.PinnedTools.Contains(t.Key));
+        if (Section.SelectedIndex != 2) tools = tools.OrderByDescending(t => App.Options.PinnedTools.Contains(t.Key));
         Library.ItemsSource = tools.ToArray();
         Library.SelectedIndex = Library.Items.Count == 0 ? -1 : 0;
         Describe();
@@ -57,6 +59,9 @@ public sealed partial class StudioPage : Page
         try
         {
             var result = await item.Run();
+            Recent.Remove(item.Key);
+            Recent.Insert(0, item.Key);
+            if (Recent.Count > 12) Recent.RemoveAt(12);
             if (revision == _revision) Result.Text = result;
         }
         catch (Exception ex)
