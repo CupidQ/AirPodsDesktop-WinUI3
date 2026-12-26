@@ -117,5 +117,17 @@ internal static class FocusTests
             Equal((false, true, false, 2), observed[2]);
             Equal(3, observed.Count);
         });
+        check("Zero-break plans proceed straight to work without fabricating a rest event", () =>
+        {
+            var t = new ListeningTimer();
+            var phases = new List<ListeningTimer.Boundary>();
+            t.Finished += phases.Add;
+            t.Start(1, 0, 3, 0);
+            for (int i = 1; i <= 18; i++) t.Tick(i * 10000L, true);
+            Equal(3, phases.Count);
+            Equal(false, phases.Any(p => p.WasResting));
+            Equal(true, phases[2].Complete);
+            Equal(0L, t.Remaining);
+        });
     }
 }

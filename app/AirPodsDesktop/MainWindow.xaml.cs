@@ -645,7 +645,11 @@ public sealed partial class MainWindow : Window
         }
         if (App.Timer.PauseMedia) _ = App.Playback.SendAsync(PlayerCommand.Pause);
         if (App.Timer.Quiet) return;
-        Notify(NoticeKind.Focus, "专注结束", "让耳朵休息一会儿。");
+        if (finished.Complete)
+            Notify(NoticeKind.Focus, "专注计划完成", $"已完成 {finished.Rounds} 轮，休息一下吧。");
+        else if (App.Timer.Resting)
+            Notify(NoticeKind.Focus, $"第 {finished.Round} 轮完成", $"现在休息 {App.Timer.RestMinutes} 分钟。");
+        else Notify(NoticeKind.Focus, $"第 {finished.Round} 轮完成", "下一轮专注已开始。");
     }
 
     private void TimerChanged()
