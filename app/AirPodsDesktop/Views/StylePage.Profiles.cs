@@ -120,4 +120,7 @@ public sealed partial class StylePage
 
     private void BuiltIn17_Click(object sender, RoutedEventArgs e) =>
         ApplyProfile(AppearanceProfile.Capture("小屏工作", new DesktopPreferences { Navigation = 1, BarDensity = 1, PaneSize = 1, DeviceDensity = 1, WindowSize = 1 }));
+
+    private void BuiltIn18_Click(object sender, RoutedEventArgs e) =>
+        ApplyProfile(AppearanceProfile.Capture("客厅远看", new DesktopPreferences { LargeNumbers = true, BarDensity = 2, PaneSize = 2, WindowSize = 2, DeviceDensity = 2 }));
 }
