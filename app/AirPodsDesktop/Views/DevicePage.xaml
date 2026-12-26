@@ -7,7 +7,7 @@
             <InfoBar x:Name="BoundNotice" Severity="Informational" IsClosable="False">
                 <InfoBar.ActionButton><Button Content="解除锁定" Click="UnbindDevice_Click" /></InfoBar.ActionButton>
             </InfoBar>
-            <Border Background="{ThemeResource HeroBrush}" CornerRadius="22" Padding="24,16">
+            <Border Background="{ThemeResource DeviceStageBrush}" CornerRadius="22" Padding="24,16">
                 <Border.Resources>
                     <LinearGradientBrush x:Key="Ceramic" StartPoint="0,0" EndPoint="1,0.45">
                         <GradientStop Color="#C6C6D0" Offset="0"/><GradientStop Color="#FFFFFF" Offset="0.24"/>

@@ -24,6 +24,11 @@
                     <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#A4113B" />
                     <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#891137" />
                     <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#A4113B" />
+                    <LinearGradientBrush x:Key="DeviceStageBrush" StartPoint="0,0" EndPoint="1,0.75">
+                        <GradientStop Color="#FFF3F6" Offset="0"/>
+                        <GradientStop Color="#FCE3EA" Offset="0.62"/>
+                        <GradientStop Color="#F9D5E2" Offset="1"/>
+                    </LinearGradientBrush>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Default">
                     <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#FF809B" />
@@ -40,8 +45,14 @@
                     <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FF99AF" />
                     <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#E96E88" />
                     <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#FF99AF" />
+                    <LinearGradientBrush x:Key="DeviceStageBrush" StartPoint="0,0" EndPoint="1,0.75">
+                        <GradientStop Color="#30202A" Offset="0"/>
+                        <GradientStop Color="#42202C" Offset="0.62"/>
+                        <GradientStop Color="#522537" Offset="1"/>
+                    </LinearGradientBrush>
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="DeviceStageBrush" Color="{ThemeResource SystemColorWindowColor}"/>
                     <SolidColorBrush x:Key="PageBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
                     <SolidColorBrush x:Key="SurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
                     <SolidColorBrush x:Key="HeroBrush" Color="{ThemeResource SystemColorWindowColor}" />
