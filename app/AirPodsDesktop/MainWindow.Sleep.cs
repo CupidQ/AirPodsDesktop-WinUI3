@@ -41,6 +41,7 @@ public sealed partial class MainWindow
         ToolTipService.SetToolTip(SleepBadge, _sleep is { } active ?
             $"预计在 {DateTimeOffset.Now.Add(active.Remaining(now)):HH:mm} 暂停" : null);
         CancelSleep.IsEnabled = _sleepPending || _sleep != null;
+        SleepDetails.Text = _sleep is { Target: null } ? "到时暂停系统播放源" : "仅暂停当前播放源";
         SleepExtend.Visibility = SleepShorten.Visibility = Show(_sleep != null);
         SleepExtend.IsEnabled = _sleep?.Remaining(now).TotalMinutes <= SleepPlan.MaxMinutes - 5;
         SleepShorten.IsEnabled = _sleep?.Remaining(now).TotalMinutes > 5;
@@ -53,7 +54,9 @@ public sealed partial class MainWindow
         long now = Environment.TickCount64;
         if (now < plan.Deadline)
         {
-            UpdateSleepControls();
+            if (AppWindow.IsVisible && AppWindow.Presenter is not Microsoft.UI.Windowing.OverlappedPresenter
+                { State: Microsoft.UI.Windowing.OverlappedPresenterState.Minimized })
+                UpdateSleepControls();
             return;
         }
         _sleep = null;

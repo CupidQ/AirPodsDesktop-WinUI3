@@ -425,6 +425,7 @@
                                 <ToggleMenuFlyoutItem x:Name="ShieldMedia" Text="本次隐藏所有曲目" Click="ShieldMedia_Click"/>
                                 <MenuFlyoutItem x:Name="ShowPlayer" Text="打开播放器" Icon="MusicInfo" Click="ShowPlayer_Click"/>
                                 <MenuFlyoutSubItem x:Name="SleepMenu" Text="定时停止播放">
+                                    <MenuFlyoutItem x:Name="SleepDetails" Text="仅暂停当前播放源" IsEnabled="False"/>
                                     <MenuFlyoutItem Text="15 分钟后" Tag="15" Click="Sleep_Click"/>
                                     <MenuFlyoutItem Text="30 分钟后" Tag="30" Click="Sleep_Click"/>
                                     <MenuFlyoutItem Text="60 分钟后" Tag="60" Click="Sleep_Click"/>

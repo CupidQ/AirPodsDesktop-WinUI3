@@ -44,6 +44,8 @@ public sealed partial class MainWindow : Window
         App.OptionsChanged += ApplyAppearance;
         AppWindow.Changed += (_, args) =>
         {
+            if ((args.DidVisibilityChange || args.DidPresenterChange) && AppWindow.IsVisible && _sleep != null)
+                UpdateSleepControls();
             if ((args.DidVisibilityChange || args.DidPresenterChange || args.DidSizeChange) &&
                 ContentFrame.Content is PlayerPage page)
                 page.SetPlayerVisible(AppWindow.IsVisible && !_restoreBounds.HasValue &&
