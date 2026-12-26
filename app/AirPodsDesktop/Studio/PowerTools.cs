@@ -24,5 +24,9 @@ internal static partial class Catalog
             if (dual.Length == 0) return "没有双耳使用样本";
             return $"左耳更低 {dual.Count(r=>r.L<r.R)} 点 · 右耳更低 {dual.Count(r=>r.R<r.L)} 点 · 一致 {dual.Count(r=>r.R==r.L)} 点";
         }));
+        yield return new(group, "差距峰值定位", "定位最大不平衡和当时佩戴状态", () => Measure(rows => {
+            var max = rows.Where(r=>r.Known).OrderByDescending(r=>r.Gap).FirstOrDefault();
+            return max.Device == null ? "暂无双耳读数" : $"{max.At:HH:mm:ss}  左 {max.L}%  右 {max.R}% · {(max.Device.IsBothInEar ? "双耳佩戴" : "未同时佩戴")}";
+        }));
     }
 }
