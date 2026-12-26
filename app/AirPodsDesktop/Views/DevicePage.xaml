@@ -178,6 +178,7 @@
                         <TextBlock x:Name="ElapsedCheck" Style="{StaticResource SecondaryTextStyle}"/>
                         <TextBlock x:Name="Finding" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
                         <TextBlock x:Name="SampleCounts" Style="{StaticResource SecondaryTextStyle}" IsTextSelectionEnabled="True"/>
+                        <Button x:Name="InspectFilter" Click="InspectFilter_Click" HorizontalAlignment="Stretch" Visibility="Collapsed"/>
                     </StackPanel>
                     <Button x:Name="ResetRange" Content="只恢复默认扫描范围" Click="DefaultRange_Click" HorizontalAlignment="Stretch"/>
                     <Button x:Name="RestoreAll" Content="恢复默认扫描范围并解除地址锁定" HorizontalAlignment="Stretch">

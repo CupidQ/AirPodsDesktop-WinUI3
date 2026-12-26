@@ -44,6 +44,10 @@ public sealed partial class DevicePage
     {
         if (Finding.Text != sample.Summary) Finding.Text = sample.Summary;
         if (SampleCounts.Text != sample.Counts) SampleCounts.Text = sample.Counts;
+        InspectFilter.Visibility = sample.Matched == 0 && (sample.Weak > 0 || sample.Outside > 0)
+            ? Visibility.Visible : Visibility.Collapsed;
+        InspectFilter.Content = sample.Weak > 0 ? "查看信号门槛" : "查看地址锁定";
+        _weak = sample.Weak > 0;
         CheckProgress.Value = sample.Elapsed;
         ElapsedCheck.Text = sample.Finished ? "30 秒检查完成" : $"正在接收   ·   还剩 {30 - sample.Elapsed} 秒";
     }
@@ -58,4 +62,8 @@ public sealed partial class DevicePage
         Finding.Text = SampleCounts.Text = ElapsedCheck.Text = "";
         CheckBroadcasts.Content = "检查 30 秒广播";
     }
+
+    private bool _weak;
+    private void InspectFilter_Click(object sender, RoutedEventArgs e) =>
+        Reveal(_weak ? RangeDetails : AddressDetails);
 }
