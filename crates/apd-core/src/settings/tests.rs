@@ -160,3 +160,20 @@ fn repair_archives_the_exact_original_and_is_reversible_before_confirmation() {
     assert_eq!(t.open().value, s.value);
     assert!(!s.value.automatic_ear_detection);
 }
+
+#[test]
+fn repair_cannot_replace_an_externally_fixed_or_newer_file() {
+    let t = Temp::new("race");
+    fs::write(t.file(), "{").unwrap();
+    let mut s = t.open();
+    let pending = s.preview().unwrap();
+    fs::write(t.file(), r#"{"schema":2}"#).unwrap();
+    assert_eq!(s.decide(pending.token, true), Err(Issue::Changed));
+    assert_eq!(s.preview().unwrap_err(), Issue::Newer);
+    fs::write(t.file(), "{}").unwrap();
+    let valid = s.preview().unwrap();
+    assert!(!valid.repair);
+    s.decide(valid.token, true).unwrap();
+    assert_eq!(s.issue, None);
+    assert_eq!(fs::read_to_string(t.file()).unwrap(), "{}");
+}
