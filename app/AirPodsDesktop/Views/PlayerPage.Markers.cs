@@ -34,6 +34,7 @@ public sealed partial class PlayerPage
         DrawTicks();
         MarkList.ItemsSource = _marks.Where(x=>x.Note.Contains(FilterMarks.Text.Trim(), StringComparison.OrdinalIgnoreCase)).OrderBy(m => m.At).ToArray();
         if (selected is Mark row && MarkList.Items.Contains(row)) MarkList.SelectedItem = row;
+        MarksCount.Text = $"当前列表 {MarkList.Items.Count} 条  ·  已使用 {_marks.Count} / 80";
         DrawTicks();
     }
 
