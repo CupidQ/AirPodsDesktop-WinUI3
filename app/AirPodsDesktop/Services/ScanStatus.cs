@@ -1,0 +1,23 @@
+namespace AirPodsDesktop.Services;
+
+// Positive values are Windows.Devices.Bluetooth.BluetoothError. Negative values
+// are local setup/teardown failures. Never request a new scan on a policy error.
+internal readonly record struct ScanStatus(int Code)
+{
+    public string Message => Code switch
+    {
+        1 => "当前没有可用的蓝牙适配器，请检查蓝牙开关或重新连接适配器。",
+        2 => "蓝牙资源正忙，关闭其他扫描工具后重试。",
+        3 => "蓝牙设备未连接，请检查适配器状态。",
+        5 => "系统策略禁止使用蓝牙，请联系设备管理员。",
+        6 or 9 => "当前适配器不支持所需的低功耗蓝牙扫描。",
+        7 => "蓝牙已关闭，请在 Windows 设置中打开蓝牙。",
+        8 => "Windows 要求授权，请检查设备访问权限。",
+        -1 => "无法创建蓝牙扫描器，请检查适配器和驱动。",
+        -2 => "蓝牙扫描启动失败，请检查蓝牙后重试。",
+        -4 => "停止扫描时系统返回错误，旧设备数据已清除。",
+        -100 => "扫描需要 Windows 低功耗蓝牙支持。",
+        0 => "扫描已暂停",
+        _ => "扫描意外中断，请确认蓝牙已开启后重试。"
+    };
+}

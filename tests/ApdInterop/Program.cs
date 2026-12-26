@@ -396,6 +396,14 @@ try
         Equal(true, Catalog.RunMetric("放电速率", samples).Contains("每小时下降约 60 个百分点"));
         Equal(true, Catalog.RunMetric("放电速率", samples[..^1]).Contains("至少 20 分钟"));
     });
+    Check("Windows radio failures yield specific recovery guidance", () =>
+    {
+        Equal(true, new ScanStatus(5).Message.Contains("策略"));
+        Equal(true, new ScanStatus(7).Message.Contains("已关闭"));
+        Equal(true, new ScanStatus(8).Message.Contains("授权"));
+        Equal(true, new ScanStatus(-1).Message.Contains("驱动"));
+        Equal(true, new ScanStatus(42).Message.Contains("意外中断"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

@@ -18,6 +18,7 @@ use crate::ble::{ManufacturerData, ReceivedAdvertisement};
 pub type OnReceived = Arc<dyn Fn(ReceivedAdvertisement) + Send + Sync>;
 /// Callback when the watcher starts or stops.
 pub type OnState = Arc<dyn Fn(WatcherState, Option<String>) + Send + Sync>;
+pub(crate) type OnStatus = Arc<dyn Fn(WatcherState, i32) + Send + Sync>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WatcherState {
@@ -47,7 +48,7 @@ pub struct AdvertisementData {
 
 struct Callbacks {
     on_received: Option<OnReceived>,
-    on_state: Option<OnState>,
+    on_state: Option<OnStatus>,
 }
 
 /// Owns a `BluetoothLEAdvertisementWatcher` and dispatches events.
@@ -79,6 +80,15 @@ impl BleWatcher {
     }
 
     pub fn set_on_state(&self, cb: OnState) {
+        self.set_on_status(Arc::new(move |state, code| {
+            cb(
+                state,
+                (code != 0).then(|| format!("BluetoothError({code})")),
+            );
+        }));
+    }
+
+    pub(crate) fn set_on_status(&self, cb: OnStatus) {
         self.callbacks.lock().on_state = Some(cb);
     }
 
@@ -119,23 +129,15 @@ impl BleWatcher {
             if !running.swap(false, Ordering::SeqCst) {
                 return Ok(());
             }
-            let mut error: Option<String> = None;
-            if let Some(args) = args.as_ref() {
-                if let Ok(err) = args.Error() {
-                    // 0 = Success
-                    if err.0 != 0 {
-                        error = Some(format!("BluetoothError({})", err.0));
-                    }
-                }
-            }
-            if error.is_none() {
-                if let Some(sender) = sender.as_ref() {
-                    if let Ok(status) = sender.Status() {
-                        if status == BluetoothLEAdvertisementWatcherStatus::Aborted {
-                            error = Some("Aborted".into());
-                        }
-                    }
-                }
+            let mut error = args
+                .as_ref()
+                .and_then(|event| event.Error().ok())
+                .map_or(0, |reason| reason.0);
+            if error == 0
+                && sender.as_ref().and_then(|watcher| watcher.Status().ok())
+                    == Some(BluetoothLEAdvertisementWatcherStatus::Aborted)
+            {
+                error = -3;
             }
             let callback = callbacks.lock().on_state.clone();
             if let Some(cb) = callback {
@@ -168,7 +170,7 @@ impl BleWatcher {
 
         let callback = self.callbacks.lock().on_state.clone();
         if let Some(cb) = callback {
-            cb(WatcherState::Started, None);
+            cb(WatcherState::Started, 0);
         }
         Ok(())
     }
@@ -182,10 +184,7 @@ impl BleWatcher {
         let result = self.watcher.Stop().map_err(|e| WatcherError(e.to_string()));
         let callback = self.callbacks.lock().on_state.clone();
         if let Some(cb) = callback {
-            cb(
-                WatcherState::Stopped,
-                result.as_ref().err().map(ToString::to_string),
-            );
+            cb(WatcherState::Stopped, if result.is_err() { -4 } else { 0 });
         }
         result
     }

@@ -67,7 +67,11 @@ public sealed partial class MainWindow : Window
         _detect = App.Core.GetSettings().AutomaticEarDetection;
         App.Core.LowBattery += OnLowBattery;
         App.Core.Lost += (_, _) => OnStateUpdated(this, null);
-        App.Core.ScannerFailed += (_, _) => ScanError.IsOpen = true;
+        App.Core.ScannerFailed += (_, _) =>
+        {
+            ScanError.Message = App.Core.ScanStatus.Message;
+            ScanError.IsOpen = true;
+        };
         App.Playback.Notice += message =>
         {
             MediaError.Message = message;

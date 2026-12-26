@@ -123,7 +123,7 @@ pub enum ApdEvent {
 /// `void (*)(uint32_t event, const ApdDeviceState* state, int32_t aux, void* user_data)`
 ///
 /// `state` is null for Lost/Disconnected/Scanner* events.
-/// `aux`: LidToggled → 1 opened / 0 closed; BothInEar → 1/0; Scanner* → error flag.
+/// `aux`: LidToggled → 1 opened / 0 closed; BothInEar → 1/0; ScannerStopped → BluetoothError or negative core error, zero on success.
 pub type ApdEventCallback = Option<
     unsafe extern "C" fn(
         event: u32,
@@ -298,17 +298,14 @@ pub extern "C" fn apd_start_scanner() -> i32 {
                             });
                         }
                     }));
-                    watcher.set_on_state(Arc::new(move |state, err| {
-                        let aux = if err.is_some() { 1 } else { 0 };
-                        match state {
-                            crate::ble::WatcherState::Started => ctx
-                                .sessions
-                                .start(id, || emit(ApdEvent::ScannerStarted, None, 0)),
-                            crate::ble::WatcherState::Stopped => ctx.sessions.stop(id, || {
-                                emit(ApdEvent::ScannerStopped, None, aux);
-                                ctx.manager.mark_lost();
-                            }),
-                        }
+                    watcher.set_on_status(Arc::new(move |state, aux| match state {
+                        crate::ble::WatcherState::Started => ctx
+                            .sessions
+                            .start(id, || emit(ApdEvent::ScannerStarted, None, 0)),
+                        crate::ble::WatcherState::Stopped => ctx.sessions.stop(id, || {
+                            emit(ApdEvent::ScannerStopped, None, aux);
+                            ctx.manager.mark_lost();
+                        }),
                     }));
                     match watcher.start() {
                         Ok(()) => {
