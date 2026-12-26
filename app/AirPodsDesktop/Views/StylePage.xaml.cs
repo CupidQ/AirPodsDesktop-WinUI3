@@ -24,6 +24,7 @@ public sealed partial class StylePage : Page
         Choice("侧栏宽度", ["标准", "紧凑", "宽松"], p.PaneSize, value => App.Options with { PaneSize = value });
         Choice("页面切换效果", ["滑入", "淡入", "关闭"], p.Motion, value => App.Options with { Motion = value });
         Choice("打开应用时显示", ["设备", "偏好", "耳机控制", "本次使用", "工具库", "诊断日志"], p.StartPage, value => App.Options with { StartPage = value });
+        Choice("启动窗口尺寸", ["标准", "小屏", "宽屏", "恢复上次大小"], p.WindowSize, value => App.Options with { WindowSize = value });
         // More controls
     }
 

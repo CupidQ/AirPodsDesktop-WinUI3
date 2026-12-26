@@ -77,6 +77,19 @@ public sealed partial class MainWindow : Window
         _tray.ExitRequested += (_, _) => { _exiting = true; Close(); };
         AppWindow.Closing += (_, args) =>
         {
+            if (App.Options.WindowSize == 3 && _restoreSize == null && RootGrid.XamlRoot is { } root &&
+                AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored })
+            {
+                try
+                {
+                    App.SaveOptions(App.Options with
+                    {
+                        Width = (int)(AppWindow.Size.Width / root.RasterizationScale),
+                        Height = (int)(AppWindow.Size.Height / root.RasterizationScale)
+                    });
+                }
+                catch (Exception ex) { Log.Warning(ex, "Failed to save window size"); }
+            }
             if (!_exiting && App.Options.CloseToTray && _tray.IsAvailable)
             {
                 args.Cancel = true;
@@ -146,9 +159,15 @@ public sealed partial class MainWindow : Window
         // XAML uses effective pixels; AppWindow sizes use physical pixels.
         var scale = RootGrid.XamlRoot.RasterizationScale;
         var workArea = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var (width, height) = App.Options.WindowSize switch
+        {
+            1 => (760, 560), 2 => (1180, 800),
+            3 when App.Options.Width >= 400 && App.Options.Height >= 320 => (App.Options.Width, App.Options.Height),
+            _ => (960, 640)
+        };
         AppWindow.Resize(new SizeInt32(
-            Math.Min((int)Math.Round(960 * scale), workArea.Width),
-            Math.Min((int)Math.Round(640 * scale), workArea.Height)));
+            Math.Min((int)Math.Round(width * scale), workArea.Width),
+            Math.Min((int)Math.Round(height * scale), workArea.Height)));
         UpdatePageInsets();
     }
 
