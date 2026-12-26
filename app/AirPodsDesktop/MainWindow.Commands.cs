@@ -44,6 +44,9 @@ public sealed partial class MainWindow
             var body = new StackPanel { Spacing = 10 };
             body.Children.Add(query);
             body.Children.Add(list);
+            var hint = new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)Application.Current.Resources["SecondaryTextStyle"] };
+            body.Children.Add(hint);
+            list.SelectionChanged += (_, _) => hint.Text = (list.SelectedItem as QuickCommand)?.Help ?? "没有匹配的命令";
             var dialog = new ContentDialog
             {
                 XamlRoot = RootGrid.XamlRoot, Title = "快速命令", RequestedTheme = RootGrid.ActualTheme,
