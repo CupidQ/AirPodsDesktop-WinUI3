@@ -1,4 +1,6 @@
 using System.Numerics;
+using Microsoft.UI.Dispatching;
+using Windows.UI.ViewManagement;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Hosting;
 
@@ -58,4 +60,50 @@ internal static partial class MotionFx
         }
         Active.Clear();
     }
+
+    private static DispatcherQueue? _dispatcher;
+    private static bool _watchMotion;
+    private static bool _watchContrast;
+    public static event Action? AvailabilityChanged;
+
+    internal static void Connect(DispatcherQueue dispatcher)
+    {
+        _dispatcher = dispatcher;
+        try
+        {
+            _access ??= new AccessibilitySettings();
+            _access.HighContrastChanged += ContrastChanged;
+            _watchContrast = true;
+            _system ??= new UISettings();
+            if (Windows.Foundation.Metadata.ApiInformation.IsEventPresent(
+                "Windows.UI.ViewManagement.UISettings", "AnimationsEnabledChanged"))
+            {
+                _system.AnimationsEnabledChanged += MotionChanged;
+                _watchMotion = true;
+            }
+        }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidCastException)
+        {
+            // On older versions each animation still reads the current OS policy.
+        }
+    }
+
+    internal static void Disconnect()
+    {
+        _dispatcher = null;
+        if (_watchMotion) _system!.AnimationsEnabledChanged -= MotionChanged;
+        if (_watchContrast) _access!.HighContrastChanged -= ContrastChanged;
+        _watchMotion = _watchContrast = false;
+        Active.Clear();
+    }
+
+    private static void MotionChanged(UISettings sender, UISettingsAnimationsEnabledChangedEventArgs e) => Refresh();
+    private static void ContrastChanged(AccessibilitySettings sender, object e) => Refresh();
+
+    private static void Refresh() => _dispatcher?.TryEnqueue(() =>
+    {
+        if (_dispatcher == null) return;
+        if (!Enabled) Finish();
+        AvailabilityChanged?.Invoke();
+    });
 }

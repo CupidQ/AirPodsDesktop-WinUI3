@@ -19,6 +19,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        MotionFx.Connect(DispatcherQueue);
         SyncChrome();
         RootGrid.ActualThemeChanged += (_, _) => UpdateTitleColors();
         RootGrid.Loaded += (_, _) => RootGrid.XamlRoot.Changed += (_, _) => UpdateCaptionInsets();
@@ -107,6 +108,7 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             App.OptionsChanged -= ApplyAppearance;
+            MotionFx.Disconnect();
             _tickTimer?.Stop();
             App.Timer.Finished -= TimerFinished;
             App.Timer.Changed -= TimerChanged;
