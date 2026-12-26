@@ -73,6 +73,15 @@ internal sealed class SessionHistory
         Current = null;
     }
 
+    public void Suspend(DateTimeOffset now)
+    {
+        if (Current == null) return;
+        Advance(now);
+        Current = null;
+        _since = null;
+        Add(now, "连接", "扫描暂停");
+    }
+
     public void Observe(DeviceInfo? next, DateTimeOffset now)
     {
         if (!Recording) return;

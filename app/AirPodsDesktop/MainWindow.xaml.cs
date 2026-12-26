@@ -77,7 +77,11 @@ public sealed partial class MainWindow : Window
         App.Core.ScannerStatusChanged += (_, started) =>
         {
             if (started) { _resumeAt = null; ScanError.IsOpen = false; }
-            if (!started) App.Playback.Reset();
+            if (!started)
+            {
+                App.Playback.Reset();
+                App.History.Suspend(DateTimeOffset.Now);
+            }
             UpdateScanButton();
             UpdateTrayTooltip(App.Core.GetState());
             Log.Information("Scanner {State}", started ? "started" : "stopped");

@@ -85,7 +85,7 @@ public sealed partial class HistoryPage : Page
     {
         if (!IsLoaded || Record.IsOn == App.History.Recording) return;
         App.History.SetRecording(Record.IsOn);
-        if (Record.IsOn) App.History.Observe(App.Core.GetState(), DateTimeOffset.Now);
+        if (Record.IsOn && App.Core.IsScannerRunning) App.History.Observe(App.Core.GetState(), DateTimeOffset.Now);
         UpdateView();
     }
 }

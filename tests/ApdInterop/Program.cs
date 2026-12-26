@@ -252,6 +252,23 @@ try
         history.Sample(t.AddSeconds(5));
         Equal(1d, history.Worn.TotalSeconds);
     });
+    Check("Scanner pause ends a session exactly once", () =>
+    {
+        var h = new SessionHistory();
+        var t = DateTimeOffset.UnixEpoch;
+        var device = new DeviceInfo(1, "X", new(80, false, true), default, default, -55);
+        h.Observe(device, t);
+        h.Sample(t.AddSeconds(1));
+        h.Suspend(t.AddSeconds(2));
+        h.Suspend(t.AddSeconds(3));
+        h.Sample(t.AddSeconds(3));
+        Equal(1, h.Samples.Count());
+        Equal(2d, h.Worn.TotalSeconds);
+        Equal(1, h.Events.Count(e => e.Detail == "扫描暂停"));
+        h.Observe(device, t.AddSeconds(3));
+        h.Sample(t.AddSeconds(4));
+        Equal(0, Readings.Pairs(h.Samples.ToArray()).Count());
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());
