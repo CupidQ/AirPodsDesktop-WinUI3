@@ -145,6 +145,8 @@ namespace AirPodsDesktop
                         await RenderPreview("empty-player");
                         await player.CheckStage();
                         await RenderPreview("player");
+                        await player.ProbeArt();
+                        Note("APD_UI artwork_pixels");
                         var settings = App.Options;
                         HideMedia();
                         NowPlaying_Click(Transport, new RoutedEventArgs());
@@ -730,6 +732,30 @@ namespace AirPodsDesktop.Views
 {
     public sealed partial class PlayerPage
     {
+        internal async Task ProbeArt()
+        {
+            using var stream = new InMemoryRandomAccessStream();
+            var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, stream);
+            var bytes = new byte[480 * 640 * 4];
+            for (int i = 0; i < bytes.Length; i += 4)
+            {
+                bytes[i] = 180;
+                bytes[i + 1] = 112;
+                bytes[i + 2] = 24;
+                bytes[i + 3] = 255;
+            }
+            encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, 480, 640, 96, 96, bytes);
+            await encoder.FlushAsync();
+            stream.Seek(0);
+            var art = await MediaArt.ReadAsync(stream, 240, false, CancellationToken.None);
+            if (art == null || art.Tint.Blue < 150 || art.Tint.Red > 55 || art.Image.DecodePixelWidth != 240 ||
+                art.Image.DecodePixelHeight != 320)
+                throw new InvalidOperationException("Media art sampled or scaled incorrectly");
+            await DisplayArtAsync(art, CancellationToken.None);
+            if (LastCover.Source != null || Cover.Source == null || SleeveArt.Visibility != Visibility.Collapsed ||
+                TintColor.Color.B < 150) throw new InvalidOperationException("Cover was not applied");
+        }
+
         internal void CheckPlayerPrivacy()
         {
             if (!_private || TrackName.Text != "曲目信息已隐藏" || Artist.Text.Length != 0 ||
