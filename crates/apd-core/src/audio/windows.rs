@@ -72,11 +72,19 @@ fn stamp(id: String, volume: &IAudioEndpointVolume) -> Result<Stamp, String> {
         if !(0.0..=1.0).contains(&scalar) {
             return Err("设备未报告有效的音量。".into());
         }
-        Ok(Stamp { id, scalar, muted })
+        Ok(Stamp {
+            id,
+            session: None,
+            scalar,
+            muted,
+        })
     }
 }
 
 pub(super) fn output(command: Request) -> Result<Snapshot, String> {
+    if command.application {
+        return Err("应用混音尚未就绪".into());
+    }
     let _apartment = Apartment::open()?;
     let endpoint = default_endpoint(command.role)?;
     let volume = volume(&endpoint)?;

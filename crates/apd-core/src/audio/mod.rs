@@ -10,6 +10,7 @@ pub(crate) mod windows;
 #[serde(deny_unknown_fields)]
 struct Stamp {
     id: String,
+    session: Option<String>,
     scalar: f32,
     muted: bool,
 }
@@ -26,6 +27,8 @@ struct Snapshot {
 #[serde(deny_unknown_fields)]
 struct Request {
     role: u8,
+    #[serde(default)]
+    application: bool,
     expected: Option<Stamp>,
     level: Option<u8>,
     mute: Option<bool>,
@@ -40,6 +43,13 @@ enum Edit {
 
 impl Request {
     fn validate(&self) -> Result<Edit, String> {
+        let session = self
+            .expected
+            .as_ref()
+            .and_then(|stamp| stamp.session.as_deref());
+        if self.application != session.is_some() || session.is_some_and(str::is_empty) {
+            return Err("应用音频会话无效，请刷新后再选择。".into());
+        }
         match (&self.expected, self.level, self.mute) {
             (None, None, None) => Ok(Edit::Read),
             (Some(_), Some(level @ 0..=100), None) => Ok(Edit::Level(f32::from(level) / 100.0)),
@@ -53,6 +63,9 @@ impl Request {
         if let Some(expected) = self.expected.as_ref() {
             if expected.id.is_empty() || expected.id != current.id {
                 return Err("Windows 已切换输出设备。请刷新后再调整。".into());
+            }
+            if expected.session != current.session {
+                return Err("音频会话已更换，请刷新后再选择。".into());
             }
             if expected.muted != current.muted
                 || !expected.scalar.is_finite()
@@ -113,6 +126,7 @@ mod tests {
     fn device(id: &str, scalar: f32, muted: bool) -> Stamp {
         Stamp {
             id: id.into(),
+            session: None,
             scalar,
             muted,
         }
@@ -122,6 +136,7 @@ mod tests {
     fn never_edit_a_different_output_or_override_an_external_change() {
         let command = Request {
             role: 0,
+            application: false,
             expected: Some(device("headset", 0.35, false)),
             level: Some(20),
             mute: None,
@@ -139,6 +154,7 @@ mod tests {
     fn reject_out_of_range_unobserved_and_ambiguous_writes() {
         let mut request = Request {
             role: 0,
+            application: false,
             expected: None,
             level: Some(30),
             mute: None,
@@ -152,5 +168,29 @@ mod tests {
         assert!(request.validate().is_err());
         request.level = None;
         assert_eq!(request.validate(), Ok(Edit::Mute(true)));
+    }
+
+    #[test]
+    fn never_fall_back_to_master_when_an_app_session_disappears() {
+        let mut expected = device("endpoint", 0.7, false);
+        expected.session = Some("original".into());
+        let mut request = Request {
+            role: 0,
+            application: true,
+            expected: Some(expected),
+            level: None,
+            mute: Some(true),
+        };
+        let mut actual = device("endpoint", 0.7, false);
+        assert!(request.check(&actual).is_err());
+        actual.session = Some("replacement".into());
+        assert!(request.check(&actual).is_err());
+        actual.session = Some("original".into());
+        assert_eq!(request.check(&actual), Ok(Edit::Mute(true)));
+        request.application = false;
+        assert!(request.validate().is_err());
+        request.application = true;
+        request.expected = None;
+        assert!(request.validate().is_err());
     }
 }
