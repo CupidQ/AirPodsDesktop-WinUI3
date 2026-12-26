@@ -67,39 +67,12 @@ public sealed partial class MainWindow : Window
         _detect = App.Core.GetSettings().AutomaticEarDetection;
         App.Core.LowBattery += OnLowBattery;
         App.Core.Lost += (_, _) => OnStateUpdated(this, null);
-        App.Core.ScanRequested += () =>
-        {
-            _scanPause.Cancel();
-            UpdateTrayTooltip(null, force: true);
-        };
-        App.Core.ScannerFailed += (_, _) =>
-        {
-            ScanError.Message = App.Core.ScanStatus.Message;
-            Log.Warning("Bluetooth scanner stopped with code {Code}", App.Core.ScanStatus.Code);
-            UpdateTrayTooltip(null, force: true);
-            var issue = App.Core.ScanStatus;
-            ScanRepair.Content = issue.Code == 8 ? "检查权限" : issue.SettingsPage != null ? "蓝牙设置" : "重试";
-            ScanRepair.Visibility = issue.CanRetry ? Visibility.Visible : Visibility.Collapsed;
-            ScanError.IsOpen = true;
-        };
+        WireScanner();
         App.Playback.Notice += message =>
         {
             MediaError.Message = message;
             MediaError.IsOpen = message.Length != 0;
         };
-        App.Core.ScannerStatusChanged += (_, started) =>
-        {
-            if (started) { _scanPause.Cancel(); ScanError.IsOpen = false; }
-            if (!started)
-            {
-                App.Playback.Reset();
-                App.History.Suspend(DateTimeOffset.Now);
-            }
-            UpdateScanButton();
-            UpdateTrayTooltip(App.Core.GetState());
-            Log.Information("Scanner {State}", started ? "started" : "stopped");
-        };
-
         // Wire tray
         _tray.Initialize();
         _tray.OpenRequested += (_, _) => RestoreWindow();
@@ -453,76 +426,6 @@ public sealed partial class MainWindow : Window
     private DeviceInfo? _stripInfo;
     private bool _stripScanning;
     private void Home_Click(object sender, RoutedEventArgs e) => SelectPage("Device");
-
-    private async void Bluetooth_Click(object sender, RoutedEventArgs e)
-    {
-        try { await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:bluetooth")); }
-        catch (Exception ex) { Log.Warning(ex, "Cannot open Bluetooth settings"); }
-    }
-
-    private void UpdateScanButton()
-    {
-        var running = App.Core.IsScannerRunning;
-        _tray.Scanning = running;
-        if (_scanPause.Active) _tray.SetTooltip($"AirPodsDesktop — 将在 {DateTimeOffset.Now.Add(_scanPause.Remaining(Environment.TickCount64)):HH:mm} 恢复扫描");
-        var label = running ? "暂停扫描" : "开始扫描";
-        ScanGlyph.Glyph = running ? "\uE769" : "\uE768";
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ScanToggle, label);
-        ToolTipService.SetToolTip(ScanToggle, label + "  Ctrl+B");
-    }
-
-    private void ToggleScan_Click(object sender, RoutedEventArgs e) => ToggleScanning();
-
-    private void ToggleScanning()
-    {
-        if (App.Core.IsScannerRunning) App.Core.StopScanner();
-        else App.Core.StartScanner();
-    }
-
-    private async void Retry_Click(object sender, RoutedEventArgs e)
-    {
-        if (App.Core.ScanStatus.SettingsPage is not { } settings)
-        {
-            App.Core.StartScanner();
-            return;
-        }
-        try
-        {
-            if (await Windows.System.Launcher.LaunchUriAsync(new Uri(settings))) return;
-        }
-        catch (Exception error) { Log.Warning(error, "Cannot open scanner settings"); }
-        ScanError.Message = "无法打开设置，请手动打开 Windows 设置，检查蓝牙与应用权限。";
-    }
-
-    private readonly ScanPause _scanPause = new();
-    private void SnoozeScan_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not MenuFlyoutItem { Tag: string value } ||
-            !int.TryParse(value, out int minutes) || minutes is < 1 or > 60) return;
-        _scanPause.Schedule(Environment.TickCount64, minutes);
-        App.Core.StopScanner();
-        UpdateTrayTooltip(null);
-    }
-
-    private void CancelResume_Click(object sender, RoutedEventArgs e)
-    {
-        _scanPause.Cancel();
-        UpdateTrayTooltip(App.Core.GetState(), force: true);
-    }
-
-    private void CheckResume()
-    {
-        if (!_scanPause.Active) return;
-        long now = Environment.TickCount64;
-        if (!_scanPause.TakeDue(now))
-        {
-            var remaining = _scanPause.Remaining(now);
-            string text = $"距恢复扫描 {remaining.Minutes + 60 * remaining.Hours:D2}:{remaining.Seconds:D2}";
-            if (StripStatus.Text != text) StripStatus.Text = text;
-            return;
-        }
-        App.Core.StartScanner();
-    }
 
     private void Pin_Click(object sender, RoutedEventArgs e)
     {
