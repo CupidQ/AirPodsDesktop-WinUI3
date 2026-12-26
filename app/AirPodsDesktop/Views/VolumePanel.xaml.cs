@@ -6,18 +6,23 @@ namespace AirPodsDesktop.Views;
 
 public sealed partial class VolumePanel : UserControl
 {
+    private readonly OutputVolume _volume;
     private OutputDevice? _device;
     private CancellationTokenSource? _lifetime;
     private int _role;
     private VolumeUndo? _undo;
     private bool _busy;
 
-    public VolumePanel()
+    public VolumePanel() : this(App.Volume) { }
+
+    internal VolumePanel(OutputVolume volume)
     {
+        _volume = volume;
         InitializeComponent();
         Loaded += async (_, _) =>
         {
             _lifetime = new CancellationTokenSource();
+            MotionFx.Arrive(Body, y: 5);
             await UpdateAsync();
         };
         Unloaded += (_, _) =>
@@ -41,7 +46,7 @@ public sealed partial class VolumePanel : UserControl
         SetBusy(true);
         try
         {
-            var result = await App.Volume.ExecuteAsync(edit ?? new(_role), token);
+            var result = await _volume.ExecuteAsync(edit ?? new(_role), token);
             if (token.IsCancellationRequested) return;
             _device = result.Device;
             Controls.Visibility = _device == null ? Visibility.Collapsed : Visibility.Visible;
@@ -58,6 +63,7 @@ public sealed partial class VolumePanel : UserControl
             UndoLevel.Visibility = _undo == null ? Visibility.Collapsed : Visibility.Visible;
             if (_undo != null) UndoLevel.Content = $"预览调整前的音量（{_undo.Previous}%）";
             Render(_device);
+            if (edit != null) MotionFx.Pop(Level, 1.04f);
             if (edit?.Mute is { } wanted && _device.Stamp.Muted != wanted)
                 Status.Text = "设备未接受静音变更，请刷新后核对。";
             if (edit?.Level is { } level)
@@ -75,6 +81,7 @@ public sealed partial class VolumePanel : UserControl
     private void SetBusy(bool busy)
     {
         Refresh.IsEnabled = !busy;
+        if (busy) Status.Text = "正在核对音频输出…";
         Role.IsEnabled = !busy;
         Mute.IsEnabled = !busy;
         Preview.IsEnabled = !busy;
@@ -150,6 +157,7 @@ public sealed partial class VolumePanel : UserControl
     private bool Approve(OutputStamp current, int target, bool unmute = false)
     {
         if (!VolumeSafety.NeedsConfirmation(current, target, unmute)) return true;
+        if (!_busy && _device == null) return false;
         if (ConfirmLouder.IsChecked == true && _confirmedUnmute == unmute) return true;
         _confirmedUnmute = unmute;
         ConfirmLouder.IsChecked = false;
