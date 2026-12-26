@@ -33,6 +33,8 @@ public sealed partial class DevicePage : Page
                     (App.MainWindow as MainWindow)?.SelectPage("Studio");
                 };
                 Shortcuts.Children.Add(shortcut);
+                var delay = Shortcuts.Children.Count * 42;
+                shortcut.Loaded += (_, _) => MotionFx.Arrive(shortcut, delay, y: 4);
             }
             App.Core.StateUpdated += OnState;
             App.Core.Lost += OnLost;
