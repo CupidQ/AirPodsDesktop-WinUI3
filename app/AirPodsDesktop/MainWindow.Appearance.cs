@@ -46,6 +46,7 @@ public sealed partial class MainWindow
         FocusNav.Visibility = Studio.Catalog.Enabled("focus") ? Visibility.Visible : Visibility.Collapsed;
         if (!Studio.Catalog.Enabled("focus") && App.Timer.Active) App.Timer.Stop();
         App.Timer.Record(Studio.Catalog.Enabled("focus") && Studio.Catalog.Enabled("journal"));
+        SyncChrome();
         // Apply more
     }
 

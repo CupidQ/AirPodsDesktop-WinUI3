@@ -11,7 +11,7 @@ public sealed partial class MainWindow
     private bool _customTitle;
     private void SyncChrome()
     {
-        var custom = AppWindowTitleBar.IsCustomizationSupported();
+        var custom = !App.Options.SystemTitle && AppWindowTitleBar.IsCustomizationSupported();
         if (custom == _customTitle) return;
         _customTitle = custom;
         ExtendsContentIntoTitleBar = custom;
