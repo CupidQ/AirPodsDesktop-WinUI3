@@ -19,6 +19,7 @@ public sealed partial class DevicePage
         if (!App.Core.IsScannerRunning) return;
         App.Core.SelectSource(true);
         Discover.Content = "结束查找";
+        BindDeviceButton.Visibility = UnbindDeviceButton.Visibility = Visibility.Collapsed;
         ChoiceArea.Visibility = Visibility.Visible;
         MotionFx.Arrive(ChoiceArea, y: 6);
         if (_sourceTimer == null)
@@ -38,6 +39,8 @@ public sealed partial class DevicePage
         _sources.Clear();
         _nextNumber = 0;
         ChoiceArea.Visibility = Visibility.Collapsed;
+        BindDeviceButton.Visibility = UnbindDeviceButton.Visibility = Visibility.Visible;
+        SourceTime.Text = "";
         Discover.Content = "查找附近的耳机";
     }
 
@@ -78,9 +81,12 @@ public sealed partial class DevicePage
                 button.Click += ChooseSource_Click;
                 MotionFx.Arrive(button, y: 5);
             }
+            if (row.Button.Tag is RadioSource previous && previous.Model == item.Model &&
+                previous.Ready == item.Ready && previous.Clue == item.Clue) continue;
             row.Name.Text = $"{CoreBridge.ModelName(item.Model)}   ·   来源 {row.Number}";
             row.Detail.Text = item.Clue;
             row.Button.Tag = item;
+            ToolTipService.SetToolTip(row.Button, item.Ready ? "确认前会再次检查这个来源" : "等待重复广播");
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(row.Button,
                 $"{row.Name.Text}，{item.Clue}，{(item.Ready ? "查看锁定选项" : "等待下一次广播")}");
             row.Button.IsEnabled = item.Ready;
