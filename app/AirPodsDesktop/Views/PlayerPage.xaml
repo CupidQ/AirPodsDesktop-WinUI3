@@ -31,6 +31,7 @@
             <TextBlock x:Name="Message" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite" />
             <StackPanel x:Name="Extras" Spacing="12">
                 <Button Content="取消定位，回到当前进度" Click="ResetSeek_Click" />
+                <ComboBox x:Name="Rate" Header="播放速度" PlaceholderText="选择倍速" HorizontalAlignment="Stretch" SelectionChanged="Rate_Changed"/>
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

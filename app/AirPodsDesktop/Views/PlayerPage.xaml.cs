@@ -25,6 +25,7 @@ public sealed partial class PlayerPage : Page
     {
         InitializeComponent();
         Position.ValueChanged += (_, _) => { if (!_autoPosition) _seeking = true; };
+        Rate.ItemsSource = new[] { "0.5×", "0.75×", "1×", "1.25×", "1.5×", "1.75×", "2×" };
         _clock.Tick += (_, _) => Tick();
         Loaded += async (_, _) => { _clock.Start(); await RefreshAsync(); };
         Unloaded += (_, _) => { _clock.Stop(); _revision++; Subscribe(null); Cover.Source = null; _manager = null; };
@@ -75,6 +76,8 @@ public sealed partial class PlayerPage : Page
         Prev.IsEnabled = controls?.IsPreviousEnabled == true;
         Next.IsEnabled = controls?.IsNextEnabled == true;
         Seek.IsEnabled = Position.IsEnabled = controls?.IsPlaybackPositionEnabled == true;
+        Rate.IsEnabled = controls?.IsPlaybackRateEnabled == true;
+        Rate.Header = $"播放速度 · 当前 {info?.PlaybackRate ?? 1:0.##}×";
         // Capabilities
     }
 
@@ -190,4 +193,12 @@ public sealed partial class PlayerPage : Page
     }
 
     private void ResetSeek_Click(object sender, RoutedEventArgs e) { _seeking = false; Tick(); }
+
+    private async void Rate_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (Rate.SelectedIndex < 0) return;
+        double rate = 0.5 + Rate.SelectedIndex * 0.25;
+        Rate.SelectedIndex = -1;
+        await Command(async s => await s.TryChangePlaybackRateAsync(rate));
+    }
 }
