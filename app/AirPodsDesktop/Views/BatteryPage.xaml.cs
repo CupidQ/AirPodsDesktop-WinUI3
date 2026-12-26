@@ -117,7 +117,12 @@ public sealed partial class BatteryPage : Page
 
     private static void Meter(TextBlock text, ProgressBar bar, string name, int percent, bool charging)
     {
-        text.Text = name + (percent >= 0 ? $"  {percent}%" + (charging ? " ⚡" : "") : "  --");
+        bool available = percent is >= 0 and <= 100;
+        text.Text = name + (available ? $"  {percent}%" + (charging ? " ⚡" : "") : "  暂无");
+        bar.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
+        string label = text.Text.Replace("⚡", "充电中");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(text, label);
+        ToolTipService.SetToolTip(text, label);
         bar.Value = Math.Clamp(percent, 0, 100);
     }
 
