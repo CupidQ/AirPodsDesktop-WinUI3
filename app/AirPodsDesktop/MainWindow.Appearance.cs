@@ -30,7 +30,7 @@ public sealed partial class MainWindow
                     { Kind = p.Material == 1 ? MicaKind.BaseAlt : MicaKind.Base },
                 _ => null
             };
-            RootGrid.Background = SystemBackdrop == null ? (Brush)Application.Current.Resources["PageBackgroundBrush"] : null;
+            OpaqueSurface.Visibility = SystemBackdrop == null ? Visibility.Visible : Visibility.Collapsed;
         }
         NavView.PaneDisplayMode = p.Navigation switch
         {
