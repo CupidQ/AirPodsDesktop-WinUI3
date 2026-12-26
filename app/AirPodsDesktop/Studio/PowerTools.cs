@@ -62,5 +62,11 @@ internal static partial class Catalog
             var missing = Readings.Longest(rows, r => r.C < 0);
             return missing == 0 ? "盒电量读数连续" : $"最长 {missing} 个点无读数，请开盖并放入一只耳机复测。";
         }));
+        yield return new(group, "左右耳落差变化", "对比首末两组完整读数判断是否趋于均衡", () => Measure(rows => {
+            var v = rows.Where(r=>r.Known).ToArray();
+            if (v.Length < 2) return "需要两个完整读数";
+            int delta = v[^1].Gap - v[0].Gap;
+            return $"差距 {v[0].Gap} → {v[^1].Gap} 个百分点 · {(delta == 0 ? "持平" : delta > 0 ? "扩大" : "缩小")}";
+        }));
     }
 }
