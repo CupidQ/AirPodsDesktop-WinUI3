@@ -58,5 +58,9 @@ internal static partial class Catalog
         yield return new(group, "电量平台期", "查看三路最近一次稳定读数持续的采样数", () => Measure(rows => Readings.Channels(rows, v => $"{v[^1]}% · 最近 {v.Reverse().TakeWhile(x=>x==v[^1]).Count()} 个有效点未变")));
         yield return new(group, "耗电档位分布", "比较双耳较低电量所在区间的频率", () => Measure(rows => !rows.Any(r=>r.Known) ? "暂无读数" : string.Join("\n", rows.Where(r => r.Known)
             .GroupBy(r=>r.Weak).OrderByDescending(g=>g.Key).Select(g=>$"{g.Key}%   {g.Count()} 点"))));
+        yield return new(group, "充电盒读数断档", "计算最长连续未知区间并给出恢复建议", () => Measure(rows => {
+            var missing = Readings.Longest(rows, r => r.C < 0);
+            return missing == 0 ? "盒电量读数连续" : $"最长 {missing} 个点无读数，请开盖并放入一只耳机复测。";
+        }));
     }
 }
