@@ -40,8 +40,8 @@ public sealed partial class ControlPage
     private void DrawMode(int? mode)
     {
         ModeVisual.Children.Clear();
-        ModeVisual.Visibility = mode.HasValue ? Visibility.Visible : Visibility.Collapsed;
-        if (mode == null) return;
+        ModeVisual.Visibility = mode.HasValue && Studio.Catalog.Enabled("modeArt") ? Visibility.Visible : Visibility.Collapsed;
+        if (ModeVisual.Visibility == Visibility.Collapsed) return;
         for (var index = 0; index < 19; index++)
         {
             var x = Math.Abs(index - 9);
