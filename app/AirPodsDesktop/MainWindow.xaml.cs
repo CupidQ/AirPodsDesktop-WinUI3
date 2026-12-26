@@ -74,6 +74,7 @@ public sealed partial class MainWindow : Window
 
         UpdateScanButton();
         Shortcut(Windows.System.VirtualKey.B, ToggleScanning);
+        Shortcut(Windows.System.VirtualKey.M, ToggleMini);
         NavView.SelectedItem = NavView.MenuItems[0];
         ContentFrame.Navigated += (_, _) => NavView.IsBackEnabled = ContentFrame.CanGoBack;
 
@@ -220,6 +221,7 @@ public sealed partial class MainWindow : Window
 
     internal void SelectPage(string tag)
     {
+        if (_restoreSize != null) ToggleMini();
         var item = NavView.MenuItems.Concat(NavView.FooterMenuItems)
             .OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag as string == tag);
         if (item != null) NavView.SelectedItem = item;
@@ -307,5 +309,24 @@ public sealed partial class MainWindow : Window
     {
         if (AppWindow.Presenter is OverlappedPresenter presenter)
             presenter.IsAlwaysOnTop = PinWindow.IsChecked;
+    }
+
+    private SizeInt32? _restoreSize;
+    private void Compact_Click(object sender, RoutedEventArgs e) => ToggleMini();
+    private void ToggleMini()
+    {
+        if (AppWindow.Presenter is not OverlappedPresenter presenter) return;
+        if (_restoreSize is { } size)
+        {
+            _restoreSize = null;
+            NavView.Visibility = Visibility.Visible;
+            AppWindow.Resize(size);
+            return;
+        }
+        if (presenter.State == OverlappedPresenterState.Maximized) presenter.Restore();
+        _restoreSize = AppWindow.Size;
+        NavView.Visibility = Visibility.Collapsed;
+        var scale = RootGrid.XamlRoot.RasterizationScale;
+        AppWindow.ResizeClient(new SizeInt32((int)(390 * scale), (int)(82 * scale)));
     }
 }
