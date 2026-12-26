@@ -127,6 +127,14 @@ public sealed partial class MainWindow : Window
         Shortcut(Windows.System.VirtualKey.J, () => SelectPage("Focus"));
         Shortcut(Windows.System.VirtualKey.H, HideToTray);
         Shortcut(Windows.System.VirtualKey.M, ToggleMini);
+        var escape = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = Windows.System.VirtualKey.Escape };
+        escape.Invoked += (_, args) =>
+        {
+            if (_restoreSize == null || Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(RootGrid.XamlRoot).Count > 0) return;
+            args.Handled = true;
+            ToggleMini();
+        };
+        RootGrid.KeyboardAccelerators.Add(escape);
         Shortcut(Windows.System.VirtualKey.I, () => NowPlaying_Click(this, new RoutedEventArgs()));
         Shortcut(Windows.System.VirtualKey.P, () => _ = App.Playback.SendAsync(PlayerCommand.Toggle));
         Shortcut(Windows.System.VirtualKey.F1, ShowHelp, Windows.System.VirtualKeyModifiers.None);

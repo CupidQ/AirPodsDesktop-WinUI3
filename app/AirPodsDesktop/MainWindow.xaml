@@ -106,6 +106,9 @@
                             <MenuFlyoutItem Text="停靠屏幕右上" Tag="RT" Click="Dock_Click"/>
                             <MenuFlyoutItem Text="停靠屏幕左下" Tag="LB" Click="Dock_Click"/>
                             <MenuFlyoutItem Text="停靠屏幕右下" Tag="RB" Click="Dock_Click"/>
+                            <MenuFlyoutSeparator/>
+                            <MenuFlyoutItem Text="召回主窗口" Click="Compact_Click"/>
+                            <MenuFlyoutItem Text="隐藏到托盘" Click="Hide_Click"/>
                             <!-- miniModes -->
                         </MenuFlyout></Button.Flyout>
                     </Button>
