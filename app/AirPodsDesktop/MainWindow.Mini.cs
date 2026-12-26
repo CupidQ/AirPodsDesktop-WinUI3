@@ -17,7 +17,7 @@ public sealed partial class MainWindow
         if (ContentFrame.Content is Views.StylePage style) style.CancelThemePreview();
         UpdateCaptionInsets();
         HeaderMessages.MaxHeight = _miniMode == 1 ? 48 : 102;
-        if (_miniMode == 2 && !Studio.Catalog.Enabled("focus")) _miniMode = 0;
+        _miniMode = MiniLayout.Resolve(_miniMode, Studio.Catalog.Enabled("focus"));
         if (_miniMode != 0) ClearMiniCells();
         MiniDiscovery.Visibility = Visibility.Collapsed;
         MiniFocus.Visibility = _miniMode == 2 ? Visibility.Visible : Visibility.Collapsed;
@@ -231,7 +231,7 @@ public sealed partial class MainWindow
     private void CycleMini()
     {
         if (_restoreSize == null) return;
-        _miniMode = _miniMode switch { 0 when Studio.Catalog.Enabled("focus") => 2, 0 or 2 => 3, _ => 0 };
+        _miniMode = MiniLayout.Cycle(_miniMode, Studio.Catalog.Enabled("focus"));
         OpenMini();
     }
 

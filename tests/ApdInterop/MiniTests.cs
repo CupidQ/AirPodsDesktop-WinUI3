@@ -31,5 +31,15 @@ internal static class MiniTests
                 Equal(true, size.Height is > 0 and <= 720 && size.Width is > 0 and <= 1024);
             }
         });
+        check("Keyboard cycling covers every enabled view and returns from strip mode", () =>
+        {
+            Equal(2, MiniLayout.Cycle(0, true));
+            Equal(3, MiniLayout.Cycle(0, false));
+            Equal(3, MiniLayout.Cycle(2, true));
+            Equal(1, MiniLayout.Cycle(3, true));
+            Equal(0, MiniLayout.Cycle(1, true));
+            Equal(0, MiniLayout.Resolve(2, false));
+            Equal(0, MiniLayout.Resolve(9, true));
+        });
     }
 }

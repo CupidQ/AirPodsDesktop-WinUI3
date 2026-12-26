@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "0.68.0"
+  #define AppVersion "0.69.0"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\..\dist\publish"

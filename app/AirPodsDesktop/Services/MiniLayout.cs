@@ -23,4 +23,15 @@ internal readonly record struct MiniLayout(int Width, int Height)
             (int)Math.Clamp(Math.Ceiling(dimension * scale), 1, Math.Max(1, maximum));
         return (Fit(Width, maxWidth), Fit(Height, maxHeight));
     }
+
+    public static int Resolve(int mode, bool focus) =>
+        mode is < 0 or > 3 || (mode == 2 && !focus) ? 0 : mode;
+
+    public static int Cycle(int mode, bool focus) => mode switch
+    {
+        0 when focus => 2,
+        0 or 2 => 3,
+        3 => 1,
+        _ => 0
+    };
 }
