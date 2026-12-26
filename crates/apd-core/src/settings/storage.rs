@@ -109,7 +109,7 @@ impl Store {
         if next == self.value {
             return Ok(next);
         }
-        let data = serde_json::to_vec_pretty(&next).map_err(|_| Issue::Invalid)?;
+        let data = encode(&next, self.bytes.as_deref())?;
         if data.len() > LIMIT {
             return Err(Issue::TooLarge);
         }
@@ -132,4 +132,19 @@ fn lock(path: &Path) -> Result<File, Issue> {
         std::fs::TryLockError::Error(_) => Issue::Unavailable,
     })?;
     Ok(file)
+}
+
+fn encode(value: &Settings, previous: Option<&[u8]>) -> Result<Vec<u8>, Issue> {
+    let mut fields = serde_json::to_value(value).map_err(|_| Issue::Invalid)?;
+    if let Some(previous) = previous {
+        let old: serde_json::Value =
+            serde_json::from_slice(previous.strip_prefix(&[239, 187, 191]).unwrap_or(previous))
+                .map_err(|_| Issue::Invalid)?;
+        if let (Some(old), Some(new)) = (old.as_object(), fields.as_object_mut()) {
+            for (name, value) in old {
+                new.entry(name).or_insert_with(|| value.clone());
+            }
+        }
+    }
+    serde_json::to_vec_pretty(&fields).map_err(|_| Issue::Invalid)
 }
