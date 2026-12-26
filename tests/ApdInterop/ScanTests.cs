@@ -91,5 +91,25 @@ internal static class ScanTests
                 Equal(false, c.CanResume(id));
             }
         });
+        check("Abort plus fallback sends one error, an old restart cannot alter the next cycle", () =>
+        {
+            var c = new ScanCycle();
+            c.RequestStart();
+            int serial = c.Serial;
+            int errors = 0;
+            foreach (var code in new[] { 7, -2 }) if (c.Complete(serial)) errors += code;
+            Equal(7, errors);
+            c.RequestStart();
+            Equal(false, c.Complete(serial));
+            Equal(true, c.Started(c.Serial));
+            c.RequestStop();
+            c.RequestStart();
+            int old = c.Serial;
+            c.Complete(old);
+            Equal(true, c.CanResume(old));
+            Equal(true, c.RequestStart());
+            Equal(false, c.CanResume(old));
+            Equal(false, c.Complete(old));
+        });
     }
 }
