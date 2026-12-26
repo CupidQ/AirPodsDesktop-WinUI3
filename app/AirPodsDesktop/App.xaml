@@ -18,6 +18,9 @@
                     <SolidColorBrush x:Key="HeroBrush" Color="#FCE9EF" />
                     <SolidColorBrush x:Key="SoftStrokeBrush" Color="#E9E7EC" />
                     <SolidColorBrush x:Key="BrandBrush" Color="#BD1745" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#BD1745" />
+                    <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#BD1745" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#BD1745" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Default">
                     <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#FF809B" />
@@ -28,6 +31,9 @@
                     <SolidColorBrush x:Key="HeroBrush" Color="#3A202B" />
                     <SolidColorBrush x:Key="SoftStrokeBrush" Color="#39383F" />
                     <SolidColorBrush x:Key="BrandBrush" Color="#FF809B" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#FF809B" />
+                    <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#FF809B" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#FF809B" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
                     <SolidColorBrush x:Key="PageBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
@@ -35,6 +41,9 @@
                     <SolidColorBrush x:Key="HeroBrush" Color="{ThemeResource SystemColorWindowColor}" />
                     <SolidColorBrush x:Key="SoftStrokeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
                     <SolidColorBrush x:Key="BrandBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="{ThemeResource SystemColorHotlightColor}" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <Style x:Key="PageHeadingStyle" TargetType="TextBlock">
@@ -69,6 +78,7 @@
                 <Setter Property="Padding" Value="16,10" />
             </Style>
             <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+                <Setter Property="Background" Value="{ThemeResource BrandBrush}"/>
                 <Setter Property="CornerRadius" Value="10" />
                 <Setter Property="Padding" Value="16,10" />
             </Style>
