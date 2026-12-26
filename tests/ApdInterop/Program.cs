@@ -588,6 +588,14 @@ try
     {
         Equal(true, MetricChecks.RunMetric("放电分账", At(0, right: -1), At(1, left: 70, right: -1)).Contains("左耳 累计下降 10 个百分点"));
     });
+    Check("Unused depleted ear cannot lower active-side battery", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("低电量暴露", At(0, 2, left: 0), At(1, 2, left: 0)).Contains("低电量 0/2"));
+    });
+    Check("Single worn side with an absent partner is measurable", () =>
+    {
+        Equal(true, MetricChecks.RunMetric("低电量暴露", At(0, 1, left: 10, right: -1), At(1, 1, left: 10, right: -1)).Contains("低电量 2/2"));
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

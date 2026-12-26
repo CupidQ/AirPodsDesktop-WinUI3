@@ -84,10 +84,12 @@ internal static class PowerTools
 
     private static string LowExposure(Reading[] rows)
     {
-        var use = rows.Where(r => r.Known && r.Device.IsAnyInEar && !r.Charging).ToArray();
-        if (use.Length == 0)
-            return "暂无有效佩戴样本";
-        return $"低电量使用 {use.Count(r => r.Weak <= 20) / (double)use.Length:P1} · 其中 ≤10% 有 {use.Count(r => r.Weak <= 10)} 点";
+        static int Active(BatteryInfo side) => side.IsInEar && !side.IsCharging ? side.Percent : -1;
+        var levels = rows.Select(r => Readings.LowerValid(Active(r.Device.Left), Active(r.Device.Right)))
+            .Where(v => v.HasValue).ToArray();
+        if (levels.Length == 0) return "暂无有效佩戴样本";
+        return $"佩戴侧低电量 {levels.Count(x => x <= 20)}/{levels.Length} 点 · " +
+            $"其中 ≤10% 有 {levels.Count(x => x <= 10)} 点";
     }
 
     private static string AlertReplay(Reading[] rows) => string.Join("\n", new[] { 10, 20, 30 }.Select(t =>
