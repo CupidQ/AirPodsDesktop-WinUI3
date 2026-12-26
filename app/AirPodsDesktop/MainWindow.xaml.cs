@@ -240,16 +240,19 @@ public sealed partial class MainWindow : Window
         UpdatePlaybackObserver();
         // XAML uses effective pixels; AppWindow sizes use physical pixels.
         var scale = RootGrid.XamlRoot.RasterizationScale;
-        var workArea = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var workArea = WorkArea(CurrentScreen);
         var (width, height) = App.Options.WindowSize switch
         {
             1 => (760, 560), 2 => (1180, 800),
             3 when App.Options.Width >= 400 && App.Options.Height >= 320 => (App.Options.Width, App.Options.Height),
             _ => (1032, 732)
         };
-        AppWindow.Resize(new SizeInt32(
-            Math.Min((int)Math.Round(width * scale), workArea.Width),
-            Math.Min((int)Math.Round(height * scale), workArea.Height)));
+        var initial = CurrentBounds with
+        {
+            Width = (int)Math.Round(width * scale),
+            Height = (int)Math.Round(height * scale)
+        };
+        Place(initial.Inside(workArea));
         if (App.Options.DefaultPin && AppWindow.Presenter is OverlappedPresenter presenter)
             presenter.IsAlwaysOnTop = PinWindow.IsChecked = true;
         UpdatePageInsets();
