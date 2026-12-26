@@ -407,4 +407,18 @@ public sealed partial class StudioPage : Page
     {
         if (_chartRows.Length > 0) CursorPoint.Value = Array.IndexOf(_chartRows, _chartRows.MinBy(x => x.Signal));
     }
+
+    private void NextEdge_Click(object sender, RoutedEventArgs e)
+    {
+        for (int i = (int)CursorPoint.Value + 1; i < _chartRows.Length; i++)
+        {
+            var a = _chartRows[i-1].Device;
+            var b = _chartRows[i].Device;
+            if (a.Left == b.Left && a.Right == b.Right && a.Case == b.Case) continue;
+            CursorPoint.Value = i;
+            return;
+        }
+        CursorPoint.Value = 0;
+        Hint.Text = "没有后续变化，已返回起点。";
+    }
 }
