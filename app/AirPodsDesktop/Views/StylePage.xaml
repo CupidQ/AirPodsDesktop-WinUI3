@@ -22,7 +22,12 @@
                         </Grid>
                     </Border>
                     <TextBlock x:Name="MotionStatus" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
-                    <Button Content="预览设备入场" Click="DemoEnter_Click" HorizontalAlignment="Stretch"/>
+                    <SplitButton Content="预览设备入场" Click="SplitDemo_Click" HorizontalAlignment="Stretch">
+                        <SplitButton.Flyout><MenuFlyout>
+                            <MenuFlyoutItem Text="充电完成" Click="DemoCharge_Click"/>
+                            <!-- demoMenu -->
+                        </MenuFlyout></SplitButton.Flyout>
+                    </SplitButton>
                     <TextBlock Text="预览使用示例数据，不发送耳机或播放指令。" Style="{StaticResource SecondaryTextStyle}"/>
                     <!-- MotionDemo -->
                 </StackPanel>

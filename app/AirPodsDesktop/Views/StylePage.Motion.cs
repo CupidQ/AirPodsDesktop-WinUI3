@@ -24,4 +24,15 @@ public sealed partial class StylePage
             : App.Options.Motion == 2 ? "应用已选择静态显示"
             : MotionFx.Enabled ? "动画已开启" : "Windows 动画或高对比度设置已停用动效";
     }
+    private void SplitDemo_Click(SplitButton sender, SplitButtonClickEventArgs args) => DemoEnter_Click(sender, new RoutedEventArgs());
+
+    private void DemoCharge_Click(object sender, RoutedEventArgs e)
+    {
+        DemoSymbol.Glyph = "\uE945";
+        DemoName.Text = "充电完成";
+        DemoDetails.Text = "预览数据 · 100%";
+        DemoLevel.Value = 100;
+        MotionFx.Arrive(DemoDetails, y: 7);
+        MotionFx.Pop(Disc, 1.075f, 65);
+    }
 }
