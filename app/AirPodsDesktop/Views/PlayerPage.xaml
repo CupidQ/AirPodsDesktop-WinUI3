@@ -82,8 +82,11 @@
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
-                    <Button Content="跳到上个标记" Click="Earlier_Click" HorizontalAlignment="Stretch"/>
-                    <Button Content="跳到下个标记" Click="Later_Click" HorizontalAlignment="Stretch"/>
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Button Content="上一标记" Click="Earlier_Click" HorizontalAlignment="Stretch"/>
+                    <Button Grid.Column="1" Content="下一标记" Click="Later_Click" HorizontalAlignment="Stretch"/>
+                    </Grid>
                     <Expander Header="精确跳转与回听" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="10">
                     <TextBox x:Name="TimeInput" Header="精确跳转" PlaceholderText="分:秒，例如 12:34" MaxLength="12" />
