@@ -114,4 +114,18 @@ public sealed partial class PlayerPage
     {
         if (IsLoaded) ShowMarks();
     }
+
+    private void CopyNotes_Click(object sender, RoutedEventArgs e)
+    {
+        var notes = MarkList.Items.OfType<Mark>().ToArray();
+        if (notes.Length == 0) return;
+        try
+        {
+            var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
+            package.SetText(string.Join(Environment.NewLine, notes.Select(m=>m.ToString())));
+            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
+            Message.Text = $"已复制 {notes.Length} 条时间笔记";
+        }
+        catch { Message.Text = "无法访问剪贴板"; }
+    }
 }
