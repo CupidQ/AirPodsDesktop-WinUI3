@@ -32,7 +32,10 @@ internal sealed partial class PlaybackService
         => _dispatcher?.TryEnqueue(() => { Reset(); UpdateIndicator(); });
 
     private void PlaybackChanged(Session sender, PlaybackInfoChangedEventArgs args)
-        => _dispatcher?.TryEnqueue(UpdateIndicator);
+        => _dispatcher?.TryEnqueue(() =>
+        {
+            if (ReferenceEquals(sender, _observed)) UpdateIndicator();
+        });
 
     private void UpdateIndicator()
     {
@@ -42,7 +45,7 @@ internal sealed partial class PlaybackService
             var session = _manager?.GetCurrentSession();
             if (!ReferenceEquals(_observed, session))
             {
-                if (_observed != null) _observed.PlaybackInfoChanged -= PlaybackChanged;
+                DetachObserved();
                 _observed = session;
                 if (session != null) session.PlaybackInfoChanged += PlaybackChanged;
             }
@@ -58,11 +61,20 @@ internal sealed partial class PlaybackService
         _listenerId++;
         _dispatcher = null;
         _indicator = null;
-        try
+        if (_manager != null)
         {
-            if (_manager != null) _manager.CurrentSessionChanged -= SessionChanged;
-            if (_observed != null) _observed.PlaybackInfoChanged -= PlaybackChanged;
+            try { _manager.CurrentSessionChanged -= SessionChanged; }
+            catch (Exception ex) { Log.Debug(ex, "Media manager closed"); }
         }
-        catch (Exception ex) { Log.Warning(ex, "Media session closed"); }
+        DetachObserved();
+    }
+
+    private void DetachObserved()
+    {
+        var old = _observed;
+        _observed = null;
+        if (old == null) return;
+        try { old.PlaybackInfoChanged -= PlaybackChanged; }
+        catch (Exception ex) { Log.Debug(ex, "Media player closed"); }
     }
 }
