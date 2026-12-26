@@ -37,6 +37,7 @@
                 <Button x:Name="Restart" Content="从头播放当前内容" Click="Restart_Click" HorizontalAlignment="Stretch"/>
                 <Button x:Name="StopButton" Content="停止播放" Click="StopButton_Click" HorizontalAlignment="Stretch"/>
                 <TextBlock x:Name="Remaining" Style="{StaticResource SecondaryTextStyle}"/>
+                <Button Content="选中系统当前会话" Click="UseCurrent_Click" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

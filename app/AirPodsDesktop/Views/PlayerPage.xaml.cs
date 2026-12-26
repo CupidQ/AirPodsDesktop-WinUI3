@@ -241,4 +241,16 @@ public sealed partial class PlayerPage : Page
 
     private void SessionsChanged(GlobalSystemMediaTransportControlsSessionManager sender, SessionsChangedEventArgs args)
         => DispatcherQueue.TryEnqueue(async () => { if (IsLoaded) await RefreshAsync(); });
+
+    private void UseCurrent_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var current = _manager?.GetCurrentSession();
+            var match = Sources.Items.OfType<Choice>().FirstOrDefault(x => ReferenceEquals(x.Source, current));
+            if (match != null) Sources.SelectedItem = match;
+            else Message.Text = "系统当前没有可匹配的会话";
+        }
+        catch { Message.Text = "无法读取系统当前会话"; }
+    }
 }
