@@ -95,6 +95,7 @@ public sealed partial class PlayerPage
         _surfaceVisible = visible;
         if (!visible)
         {
+            CloseChapterMenu();
             _clock.Stop();
             _artPending |= _loadingArt != null;
             CancelArt();

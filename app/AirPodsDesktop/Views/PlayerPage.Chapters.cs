@@ -12,6 +12,7 @@ public sealed partial class PlayerPage
     private void DrawTicks()
     {
         if (TrackTicks == null) return;
+        CloseChapterMenu();
         TrackTicks.Children.Clear();
         var show = !_private && MarkList.Items.Count > 0 && _length > TimeSpan.Zero && Markers.Visibility == Visibility.Visible;
         TrackTicks.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
@@ -47,6 +48,14 @@ public sealed partial class PlayerPage
 
     private Flyout? _chapterMenu;
 
+    private void CloseChapterMenu()
+    {
+        var menu = _chapterMenu;
+        _chapterMenu = null;
+        if (menu?.Content is ListView list) list.ItemsSource = null;
+        menu?.Hide();
+    }
+
     private void ShowGroup(Button button, IReadOnlyList<Mark> items)
     {
         _chapterMenu?.Hide();
@@ -73,7 +82,7 @@ public sealed partial class PlayerPage
 
     private async Task ActivateMarkAsync(Mark mark)
     {
-        if (_private || !_marks.Contains(mark)) return;
+        if (!IsLoaded || !_surfaceVisible || _private || !App.Media.CanReveal || !_marks.Contains(mark)) return;
         MarkList.SelectedItem = mark;
         if (Position.IsEnabled) await GoToAsync(mark.At);
     }

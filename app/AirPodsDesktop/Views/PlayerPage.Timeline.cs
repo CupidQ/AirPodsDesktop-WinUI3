@@ -109,6 +109,7 @@ public sealed partial class PlayerPage
         _length = _moment = TimeSpan.Zero;
         SyncSeeking(false);
         _seeking = false;
+        CloseChapterMenu();
         Chapter.Visibility = ChapterProgress.Visibility = TrackTicks.Visibility = Visibility.Collapsed;
         Clock.Text = status;
         DrawDuration(TimeSpan.Zero);
