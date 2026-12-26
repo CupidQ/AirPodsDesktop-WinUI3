@@ -96,6 +96,7 @@
                                     <MenuFlyoutItem Text="浅色" Tag="light" Click="Theme_Click" />
                                     <MenuFlyoutItem Text="深色" Tag="dark" Click="Theme_Click" />
                                 </MenuFlyoutSubItem>
+                                <MenuFlyoutItem Text="复制电量摘要" Click="Copy_Click" />
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>

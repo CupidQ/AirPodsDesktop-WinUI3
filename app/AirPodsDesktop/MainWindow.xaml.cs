@@ -355,4 +355,25 @@ public sealed partial class MainWindow : Window
     {
         if (sender is MenuFlyoutItem { Tag: string theme }) App.Core.SetTheme(theme);
     }
+
+    private async void Copy_Click(object sender, RoutedEventArgs e)
+    {
+        var summary = _stripInfo is null ? "暂时没有设备数据" : $"{StripName.Text} · {StripStatus.Text}";
+        try
+        {
+            if (_stripInfo != null)
+            {
+                var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
+                data.SetText(summary);
+                Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
+                summary = "已复制电量摘要";
+            }
+        }
+        catch (Exception ex) { Log.Warning(ex, "Clipboard unavailable"); summary = "无法访问剪贴板"; }
+
+        var tip = new Flyout { Content = new TextBlock { Text = summary } };
+        tip.ShowAt(MoreButton);
+        await Task.Delay(1800);
+        tip.Hide();
+    }
 }
