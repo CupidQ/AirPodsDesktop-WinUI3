@@ -50,4 +50,23 @@ internal sealed class BookmarkBook
         Removed = null;
         return row;
     }
+
+    private (long Id, TimeSpan At)? _move;
+    public bool CanRestoreMove => _move is { } previous && _rows.Any(row => row.Id == previous.Id);
+
+    public Mark? Move(Mark row, TimeSpan at)
+    {
+        if (at < TimeSpan.Zero) return null;
+        var changed = Update(row, row with { At = at });
+        if (changed != null && changed.At != row.At) _move = (row.Id, row.At);
+        return changed;
+    }
+
+    public Mark? RestoreMove()
+    {
+        if (_move is not { } previous || _rows.FirstOrDefault(x => x.Id == previous.Id) is not { } row) return null;
+        var result = Update(row, row with { At = previous.At });
+        _move = null;
+        return result;
+    }
 }

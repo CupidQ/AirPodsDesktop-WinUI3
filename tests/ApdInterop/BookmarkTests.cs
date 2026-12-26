@@ -39,5 +39,15 @@ internal static class BookmarkTests
             Equal(80, b.Rows.Count);
             Equal(true, b.RestoreRemoved() == null);
         });
+        check("Restoring a moved position preserves the edited note", () =>
+        {
+            var b = new BookmarkBook();
+            var row = b.Add(TimeSpan.FromSeconds(2), "old")!;
+            b.Rename(b.Move(row, TimeSpan.FromSeconds(3))!, "new");
+            var restored = b.RestoreMove()!;
+            Equal("new", restored.Note);
+            Equal(row.At, restored.At);
+            Equal(false, b.CanRestoreMove);
+        });
     }
 }
