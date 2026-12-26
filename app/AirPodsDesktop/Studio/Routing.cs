@@ -21,6 +21,7 @@ internal static partial class Catalog
         yield return new(group, "可替代麦克风", "列出非耳机且非免提名称的其他输入选项", async () => {var names=(await AudioDevices(false)).Where(d=>d.IsEnabled&&!IsHeadsetName(d.Name)&&!IsHandsFree(d.Name)).Select(x=>x.Name).ToArray();return names.Length==0?"没有匹配的替代输入":string.Join("\n",names);});
         yield return new(group, "物理设备配对核对", "枚举名称匹配的已配对经典蓝牙设备，不显示地址", async () => {var list=await DeviceInformation.FindAllAsync(BluetoothDevice.GetDeviceSelectorFromPairingState(true));var names=list.Where(x=>IsHeadsetName(x.Name)).Select(d=>d.Name).ToArray();return names.Length==0?"未找到匹配名称。请检查是否改过设备名或未授权蓝牙访问。":string.Join("\n",names);});
         yield return new(group, "蓝牙无线电状态", "读取系统蓝牙开关，不尝试开启或关闭", async () => {var a=await BluetoothAdapter.GetDefaultAsync();if(a==null)return "未发现蓝牙适配器";var radio=await a.GetRadioAsync();return radio==null?"无法读取无线电状态":$"{radio.Name} · {radio.State}";});
+        yield return new(group, "双模能力", "检查适配器是否同时支持 BLE 扫描和经典蓝牙", () => Adapter(a=>$"低功耗蓝牙 {(a.IsLowEnergySupported?"支持":"不支持")}\n经典蓝牙 {(a.IsClassicSupported?"支持":"不支持")}"));
     }
 
     private static async Task<DeviceInformation[]> AudioDevices(bool output) =>
