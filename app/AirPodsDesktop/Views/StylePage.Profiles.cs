@@ -82,17 +82,25 @@ public sealed partial class StylePage
         Store(App.Options.Profiles.Select(x => x == selected ? replacement : x).ToArray(), selected.Name, "已更新方案");
     }
     private AppearanceProfile? _removed;
+    private int _removedIndex;
 
     private void DeleteLayout_Click(object sender, RoutedEventArgs e)
     {
         if (SelectedProfile is not { } selected) { PresetStatus.Text = "请先选择布局"; return; }
-        if (Store(App.Options.Profiles.Where(p => p != selected).ToArray(), null, "已移除 " + selected.Name)) _removed = selected;
+        int index = Array.IndexOf(App.Options.Profiles, selected);
+        if (Store(App.Options.Profiles.Where(p => p != selected).ToArray(), null, "已移除 " + selected.Name))
+        {
+            _removed = selected;
+            _removedIndex = index;
+        }
     }
 
     private void RecoverLayout_Click(object sender, RoutedEventArgs e)
     {
         if (_removed == null) { PresetStatus.Text = "没有可恢复的方案"; return; }
-        if (Store([.. App.Options.Profiles, _removed], _removed.Name, "已恢复方案")) _removed = null;
+        var items = App.Options.Profiles.ToList();
+        items.Insert(Math.Clamp(_removedIndex, 0, items.Count), _removed);
+        if (Store(items.ToArray(), _removed.Name, "已恢复原顺序")) _removed = null;
     }
 
     private void Layout_Changed(object sender, SelectionChangedEventArgs e) => PreviewLayout();
@@ -116,20 +124,25 @@ public sealed partial class StylePage
     private void PromoteLayout_Click(object sender, RoutedEventArgs e)
     {
         if (SelectedProfile is not { } selected) { PresetStatus.Text = "请先选择布局"; return; }
+        if (selected == App.Options.Profiles.FirstOrDefault())
+        {
+            PresetStatus.Text = "这个方案已在首位。";
+            return;
+        }
         Store([selected, .. App.Options.Profiles.Where(p => p != selected)], selected.Name, "已置顶，打开本页时优先选中");
     }
     private void FilterProfiles_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) LoadProfiles(SelectedProfile?.Name); }
 
-    private void BuiltIn17_Click(object sender, RoutedEventArgs e) =>
+    private void CompactLayout_Click(object sender, RoutedEventArgs e) =>
         ApplyProfile(AppearanceProfile.Capture("小屏工作", new DesktopPreferences { Navigation = 1, BarDensity = 1, PaneSize = 1, DeviceDensity = 1, WindowSize = 1 }));
 
-    private void BuiltIn18_Click(object sender, RoutedEventArgs e) =>
+    private void LivingRoomLayout_Click(object sender, RoutedEventArgs e) =>
         ApplyProfile(AppearanceProfile.Capture("客厅远看", new DesktopPreferences { LargeNumbers = true, BarDensity = 2, PaneSize = 2, WindowSize = 2, DeviceDensity = 2 }));
 
-    private void BuiltIn19_Click(object sender, RoutedEventArgs e) =>
+    private void ReadingLayout_Click(object sender, RoutedEventArgs e) =>
         ApplyProfile(AppearanceProfile.Capture("安静阅读", new DesktopPreferences { Motion = 2, Material = 3, NoArt = true, NoSignal = true, HideScan = true, HideTracks = true, NoImbalance = true }));
 
-    private void BuiltIn20_Click(object sender, RoutedEventArgs e) =>
+    private void TouchLayout_Click(object sender, RoutedEventArgs e) =>
         ApplyProfile(AppearanceProfile.Capture("单手触控", new DesktopPreferences { Navigation = 3, BarDensity = 2, VerticalTiles = true, MiniSize = 2, LargeNumbers = true }));
 
     private DesktopPreferences Scoped(AppearanceProfile profile) =>

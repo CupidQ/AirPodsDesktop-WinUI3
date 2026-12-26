@@ -90,10 +90,10 @@
                     </Expander>
                     <Button Content="快速套用内置布局">
                         <Button.Flyout><MenuFlyout>
-                            <MenuFlyoutItem Text="小屏工作" Click="BuiltIn17_Click"/>
-                            <MenuFlyoutItem Text="客厅远看" Click="BuiltIn18_Click"/>
-                            <MenuFlyoutItem Text="安静阅读" Click="BuiltIn19_Click"/>
-                            <MenuFlyoutItem Text="单手触控" Click="BuiltIn20_Click"/>
+                            <MenuFlyoutItem Text="小屏工作" Click="CompactLayout_Click"/>
+                            <MenuFlyoutItem Text="客厅远看" Click="LivingRoomLayout_Click"/>
+                            <MenuFlyoutItem Text="安静阅读" Click="ReadingLayout_Click"/>
+                            <MenuFlyoutItem Text="单手触控" Click="TouchLayout_Click"/>
                             <!-- quick -->
                         </MenuFlyout></Button.Flyout>
                     </Button>
