@@ -20,7 +20,9 @@ public sealed partial class DevicePage : Page
         {
             ApplyDeviceLayout();
             Shortcuts.Children.Clear();
-            foreach (var key in App.Options.PinnedTools.Take(3))
+            foreach (var key in App.Options.PinnedTools
+                .Where(k => !Studio.Catalog.Modules.Any(m => !m.Enabled && k.StartsWith(m.Name + " · ", StringComparison.Ordinal)))
+                .Take(3))
             {
                 var shortcut = new HyperlinkButton { Content = key, HorizontalAlignment = HorizontalAlignment.Left };
                 shortcut.Click += (_, _) =>

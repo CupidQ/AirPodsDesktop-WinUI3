@@ -29,6 +29,8 @@ public sealed partial class ComponentsPage : Page
             };
             body.Children.Add(toggle);
             body.Children.Add(new TextBlock { Text = m.Detail, Style = (Style)Application.Current.Resources["SecondaryTextStyle"] });
+            var pins = App.Options.PinnedTools.Count(key => key.StartsWith(m.Name + " · ", StringComparison.Ordinal));
+            if (pins > 0) body.Children.Add(new TextBlock { Text = $"{pins} 项收藏" + (m.Enabled ? "" : "已暂时隐藏") });
             Cards.Children.Add(new Border { Child = body, Style = (Style)Application.Current.Resources["BatteryTileStyle"] });
         }
     }
