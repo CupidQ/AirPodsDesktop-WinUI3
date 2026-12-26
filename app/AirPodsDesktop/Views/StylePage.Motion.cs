@@ -9,6 +9,7 @@ public sealed partial class StylePage
 
     private void DemoEnter_Click(object sender, RoutedEventArgs e)
     {
+        PairDemo.Visibility = Visibility.Collapsed;
         DemoName.Text = "设备已发现";
         DemoSymbol.Glyph = "\uE7F6";
         DemoDetails.Text = "预览数据 · 双耳佩戴";
@@ -30,6 +31,7 @@ public sealed partial class StylePage
 
     private void DemoCharge_Click(object sender, RoutedEventArgs e)
     {
+        PairDemo.Visibility = Visibility.Collapsed;
         DemoSymbol.Glyph = "\uE945";
         DemoName.Text = "充电完成";
         DemoDetails.Text = "预览数据 · 100%";
@@ -40,6 +42,7 @@ public sealed partial class StylePage
 
     private void DemoPaused_Click(object sender, RoutedEventArgs e)
     {
+        PairDemo.Visibility = Visibility.Collapsed;
         var pause = DemoName.Text != "已暂停";
         DemoSymbol.Glyph = pause ? "\uE769" : "\uE768";
         DemoName.Text = pause ? "已暂停" : "正在播放";
@@ -52,6 +55,7 @@ public sealed partial class StylePage
 
     private void DemoLow_Click(object sender, RoutedEventArgs e)
     {
+        PairDemo.Visibility = Visibility.Collapsed;
         DemoSymbol.Glyph = "\uE7BA";
         DemoName.Text = "电量偏低";
         DemoDetails.Text = "预览数据 · 10%";
@@ -88,4 +92,12 @@ public sealed partial class StylePage
 
     private void MotionOff_Click(object sender, RoutedEventArgs e) =>
         PresetMotion(App.Options with { Motion = 2 });
+
+    private void DemoPair_Click(object sender, RoutedEventArgs e)
+    {
+        DemoEnter_Click(this, e);
+        PairDemo.Visibility = Visibility.Visible;
+        MotionFx.Arrive(LeftDemo, 50, y: 8, x: -5);
+        MotionFx.Arrive(RightDemo, 126, y: 8, x: 5);
+    }
 }

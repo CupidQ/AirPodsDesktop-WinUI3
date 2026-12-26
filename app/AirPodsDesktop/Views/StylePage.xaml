@@ -45,10 +45,20 @@
                             </StackPanel>
                         </Grid>
                     </Border>
+                    <Grid x:Name="PairDemo" Visibility="Collapsed" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border x:Name="LeftDemo" Background="{ThemeResource SurfaceBrush}" Padding="12" CornerRadius="12">
+                            <TextBlock Text="左耳  ·  80%" TextWrapping="Wrap"/>
+                        </Border>
+                        <Border x:Name="RightDemo" Grid.Column="1" Background="{ThemeResource SurfaceBrush}" Padding="12" CornerRadius="12">
+                            <TextBlock Text="右耳  ·  70%" TextWrapping="Wrap"/>
+                        </Border>
+                    </Grid>
                     <TextBlock x:Name="MotionTiming" TextWrapping="Wrap" FontWeight="SemiBold"/>
                     <TextBlock x:Name="MotionStatus" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
                     <SplitButton Content="预览设备入场" Click="SplitDemo_Click" HorizontalAlignment="Stretch">
                         <SplitButton.Flyout><MenuFlyout>
+                            <MenuFlyoutItem Text="左右耳依次连接" Click="DemoPair_Click"/>
                             <MenuFlyoutItem Text="充电完成" Click="DemoCharge_Click"/>
                             <MenuFlyoutItem Text="播放与暂停" Click="DemoPaused_Click"/>
                             <MenuFlyoutItem Text="低电量反馈" Click="DemoLow_Click"/>
