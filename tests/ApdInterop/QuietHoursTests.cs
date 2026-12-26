@@ -30,5 +30,16 @@ internal static class QuietHoursTests
             p = p with { QuietDays = 64 };
             Equal(true, QuietHours.Scheduled(p, friday.AddDays(1).AddHours(5)));
         });
+        check("Matching endpoints represent a full day and have a visible unambiguous label", () =>
+        {
+            var p = new DesktopPreferences { QuietNight = true, QuietFrom = 540, QuietUntil = 540, QuietDays = 2 };
+            var monday = new DateTime(2026, 12, 28, 9, 0, 0);
+            Equal(false, QuietHours.Scheduled(p, monday.AddSeconds(-1)));
+            Equal(true, QuietHours.Scheduled(p, monday.AddDays(1).AddSeconds(-1)));
+            Equal(false, QuietHours.Scheduled(p, monday.AddDays(1)));
+            Equal("周一 09:00 起 24 小时", QuietHours.Description(p));
+            Equal(false, QuietHours.Scheduled(p with { QuietNight = false }, monday));
+            Equal(127, (p with { QuietDays = 0 }).Validated().QuietDays);
+        });
     }
 }
