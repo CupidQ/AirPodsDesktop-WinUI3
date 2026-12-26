@@ -174,6 +174,8 @@
                     <Button x:Name="CheckBroadcasts" Content="检查 30 秒广播" Click="CheckBroadcasts_Click" HorizontalAlignment="Stretch"/>
                     <TextBlock Text="仅在本次检查中统计广播数量，不记录设备名称、地址或内容。" Style="{StaticResource SecondaryTextStyle}"/>
                     <StackPanel x:Name="Diagnosis" Visibility="Collapsed" Spacing="8">
+                        <ProgressBar x:Name="CheckProgress" Maximum="30" AutomationProperties.Name="已检查的秒数"/>
+                        <TextBlock x:Name="ElapsedCheck" Style="{StaticResource SecondaryTextStyle}"/>
                         <TextBlock x:Name="Finding" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
                     </StackPanel>
                     <Button x:Name="ResetRange" Content="只恢复默认扫描范围" Click="DefaultRange_Click" HorizontalAlignment="Stretch"/>

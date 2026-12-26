@@ -37,5 +37,7 @@ public sealed partial class DevicePage
     private void ShowDiagnosis(ScanSample sample)
     {
         if (Finding.Text != sample.Summary) Finding.Text = sample.Summary;
+        CheckProgress.Value = sample.Elapsed;
+        ElapsedCheck.Text = sample.Finished ? "30 秒检查完成" : $"正在接收   ·   还剩 {30 - sample.Elapsed} 秒";
     }
 }
