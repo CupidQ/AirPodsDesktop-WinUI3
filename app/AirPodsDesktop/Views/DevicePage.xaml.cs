@@ -316,10 +316,14 @@ public sealed partial class DevicePage : Page
         }
         _lastColumns = columns;
         BatteryCell[] tiles = App.Options.InvertEars ? [RightTile, LeftTile, CaseTile] : [LeftTile, RightTile, CaseTile];
+        if (BatteryTiles.Children[0] != tiles[0])
+        {
+            BatteryTiles.Children.Remove(tiles[0]);
+            BatteryTiles.Children.Insert(0, tiles[0]);
+        }
         for (var i = 0; i < tiles.Length; i++)
         {
             tiles[i].ArrangeRow(columns == 1);
-            tiles[i].KeyboardOrder = i;
             Grid.SetRow(tiles[i], i / columns);
             Grid.SetColumn(tiles[i], i % columns);
             Grid.SetColumnSpan(tiles[i], 3 / columns);

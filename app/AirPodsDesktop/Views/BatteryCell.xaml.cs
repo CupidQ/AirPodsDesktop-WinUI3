@@ -44,6 +44,7 @@ public sealed partial class BatteryCell : UserControl
         StateText.Text = value.State;
         Caption.FontSize = App.Options.LargeNumbers ? 26 : 20;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Surface, value.AccessibleLabel);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(Surface, "查看电量详情和提醒设置");
         ToolTipService.SetToolTip(Surface, value.AccessibleLabel + "\n" +
             (Studio.Catalog.Enabled("notices") ? value.WarningRule(App.Options) : "通知组件已关闭"));
         UpdateColors(value);
@@ -122,5 +123,5 @@ public sealed partial class BatteryCell : UserControl
         StateText.VerticalAlignment = row ? VerticalAlignment.Top : VerticalAlignment.Center;
     }
 
-    internal int KeyboardOrder { set => Surface.TabIndex = value; }
+
 }

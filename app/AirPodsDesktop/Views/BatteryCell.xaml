@@ -5,7 +5,7 @@
     <Button x:Name="Surface" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
             Background="{ThemeResource SurfaceBrush}" BorderBrush="{ThemeResource SoftStrokeBrush}"
             BorderThickness="1" Padding="16" CornerRadius="16" Click="Open_Click">
-        <Grid x:Name="Body" RowSpacing="10" ColumnSpacing="0">
+        <Grid x:Name="Body" AutomationProperties.AccessibilityView="Raw" RowSpacing="10" ColumnSpacing="0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
