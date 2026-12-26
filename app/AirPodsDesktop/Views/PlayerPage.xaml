@@ -2,11 +2,11 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer HorizontalContentAlignment="Stretch" Padding="24,18,24,32">
-        <StackPanel MaxWidth="770" Spacing="16">
+        <StackPanel x:Name="PlayerBody" MaxWidth="770" Spacing="16">
             <Grid x:Name="PlayerHeader" ColumnSpacing="10" RowSpacing="10" SizeChanged="PlayerHeader_SizeChanged">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                <TextBlock x:Name="PlayerHeading" Text="播放器" Style="{StaticResource PageHeadingStyle}" VerticalAlignment="Center" />
+                <TextBlock x:Name="PlayerHeading" AutomationProperties.HeadingLevel="Level1" Text="播放器" Style="{StaticResource PageHeadingStyle}" VerticalAlignment="Center" />
                 <Grid x:Name="SourceBar" Grid.Row="1" Grid.ColumnSpan="2" ColumnSpacing="6">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <ComboBox x:Name="Sources" HorizontalAlignment="Stretch" PlaceholderText="暂无播放器" AutomationProperties.Name="选择播放器" SelectionChanged="Source_Changed" />
@@ -62,11 +62,11 @@
                         </StackPanel>
                         <StackPanel x:Name="ActiveSource" Visibility="Collapsed" Spacing="8">
                     <TextBlock x:Name="PlaybackState" FontSize="13" FontWeight="SemiBold" TextAlignment="Center" Foreground="{ThemeResource BrandBrush}" AutomationProperties.LiveSetting="Polite"/>
-                    <Button x:Name="TitleButton" Click="Details_Click" Padding="0,2" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTipService.ToolTip="展开曲目信息">
-                    <TextBlock x:Name="TrackName" TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap" FontSize="26" FontWeight="SemiBold" TextAlignment="Center" Text="等待播放器" />
+                    <Button x:Name="TitleButton" AutomationProperties.HelpText="按下展开标题和艺人" Click="Details_Click" Padding="0,2" Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" ToolTipService.ToolTip="展开曲目信息">
+                    <TextBlock x:Name="TrackName" AutomationProperties.HeadingLevel="Level2" TextTrimming="CharacterEllipsis" MaxLines="2" TextWrapping="Wrap" FontSize="26" FontWeight="SemiBold" TextAlignment="Center" Text="等待播放器" />
                     </Button>
                     <TextBlock x:Name="Artist" TextAlignment="Center" FontSize="14" TextTrimming="CharacterEllipsis" MaxLines="2" Style="{StaticResource SecondaryTextStyle}" />
-                    <Slider x:Name="Position" Minimum="0" Maximum="100" IsEnabled="False" AutomationProperties.Name="播放位置" />
+                    <Slider x:Name="Position" AutomationProperties.HelpText="拖动预览位置，选择跳到此处后生效" Minimum="0" Maximum="100" IsEnabled="False" AutomationProperties.Name="播放位置" />
                     <Grid Margin="0,-10,0,2" ColumnSpacing="6">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <TextBlock x:Name="Clock" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" Typography.NumeralAlignment="Tabular"/>
