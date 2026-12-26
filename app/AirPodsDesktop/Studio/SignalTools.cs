@@ -73,5 +73,7 @@ internal static partial class Catalog
             }
             return $"完整恢复 {times.Count} 次 · " + (times.Count == 0 ? "暂无用时" : $"平均 {times.Average():0.0} 秒");
         }));
+        yield return new(group, "分钟摘要", "最近五个分钟桶内的均值和样本量", () => Measure(rows => string.Join("\n", rows.GroupBy(r => r.At.ToUnixTimeSeconds() / 60).TakeLast(5)
+            .Select(g => $"{g.First().At:HH:mm}   {g.Average(r => r.Signal):0.0} dBm · {g.Count()} 点"))));
     }
 }
