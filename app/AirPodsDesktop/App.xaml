@@ -16,6 +16,12 @@
                     <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF"/>
                     <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF"/>
                     <SolidColorBrush x:Key="ActionBackgroundBrush" Color="#BD1745"/>
+                    <SolidColorBrush x:Key="SliderThumbBackground" Color="#BD1745"/>
+                    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#BD1745" Opacity="0.88"/>
+                    <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#BD1745" Opacity="0.78"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFill" Color="#BD1745"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#BD1745" Opacity="0.88"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#BD1745" Opacity="0.78"/>
                     <SolidColorBrush x:Key="OnBrandBrush" Color="#FFFFFF"/>
                     <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#C41647" />
                     <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#C41647" Opacity="0.88" />
@@ -45,6 +51,12 @@
                     <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#1A1015"/>
                     <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#1A1015"/>
                     <SolidColorBrush x:Key="ActionBackgroundBrush" Color="#FF809B"/>
+                    <SolidColorBrush x:Key="SliderThumbBackground" Color="#FF809B"/>
+                    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#FF809B" Opacity="0.88"/>
+                    <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#FF809B" Opacity="0.78"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFill" Color="#FF809B"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#FF809B" Opacity="0.88"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#FF809B" Opacity="0.78"/>
                     <SolidColorBrush x:Key="OnBrandBrush" Color="#1A1015"/>
                     <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#FF809B" />
                     <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#FF809B" Opacity="0.88" />
@@ -74,6 +86,12 @@
                     <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="{ThemeResource SystemColorHighlightTextColor}"/>
                     <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="{ThemeResource SystemColorHighlightTextColor}"/>
                     <SolidColorBrush x:Key="ActionBackgroundBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+                    <SolidColorBrush x:Key="SliderThumbBackground" Color="{ThemeResource SystemColorHighlightColor}"/>
+                    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="{ThemeResource SystemColorHighlightColor}"/>
+                    <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="{ThemeResource SystemColorHighlightColor}"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFill" Color="{ThemeResource SystemColorHighlightColor}"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="{ThemeResource SystemColorHighlightColor}"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="{ThemeResource SystemColorHighlightColor}"/>
                     <SolidColorBrush x:Key="OnBrandBrush" Color="{ThemeResource SystemColorHighlightTextColor}"/>
                     <SolidColorBrush x:Key="DeviceStageBrush" Color="{ThemeResource SystemColorWindowColor}"/>
                     <SolidColorBrush x:Key="PageBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
