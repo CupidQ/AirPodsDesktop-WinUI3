@@ -108,6 +108,7 @@ public sealed partial class DevicePage : Page
             ClearRenderedState();
             UpdateArtwork();
             ChargeTip.IsOpen = false;
+            ChargeSummary.Text = "";
             BalanceTip.IsOpen = false;
             LeftBolt.Visibility = RightBolt.Visibility = CaseBolt.Visibility = Visibility.Collapsed;
             LeftBud.Opacity = RightBud.Opacity = 1;
@@ -152,6 +153,12 @@ public sealed partial class DevicePage : Page
             BindDeviceButton.IsEnabled = true;
         }
         _renderedScannerRunning = running;
+        if (previous?.Left != info.Left || previous?.Right != info.Right || previous?.Case != info.Case)
+        {
+            int charging = (info.Left.IsCharging ? 1 : 0) + (info.Right.IsCharging ? 1 : 0) + (info.Case.IsCharging ? 1 : 0);
+            ChargeSummary.Text = charging > 0 ? $"{charging} 项充电中" :
+                info.Left.Percent == 100 && info.Right.Percent == 100 ? "双耳已满" : "";
+        }
         if (previous?.Left.IsCharging != info.Left.IsCharging) Charging(LeftBolt, info.Left.IsCharging);
         if (previous?.Right.IsCharging != info.Right.IsCharging) Charging(RightBolt, info.Right.IsCharging);
         if (previous?.Case.IsCharging != info.Case.IsCharging) Charging(CaseBolt, info.Case.IsCharging);
