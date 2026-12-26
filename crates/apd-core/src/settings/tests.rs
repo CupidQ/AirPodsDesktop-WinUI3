@@ -45,3 +45,27 @@ fn legacy_utf8_unknowns_and_noop_save() {
     assert_eq!(json["plugin"]["label"], "自定义");
     assert_eq!(t.open().value, value);
 }
+
+#[test]
+fn incompatible_files_are_preserved_without_rearming_ear_actions() {
+    let t = Temp::new("broken");
+    for (bad, issue) in [
+        ("{", Issue::Invalid),
+        ("[]", Issue::Invalid),
+        (r#"{"schema":2}"#, Issue::Newer),
+        (
+            r#"{"bound_device_address":281474976710656}"#,
+            Issue::Invalid,
+        ),
+        (r#"{"rssi_min":-500}"#, Issue::Invalid),
+        (r#"{"theme":"lavender"}"#, Issue::Invalid),
+    ] {
+        fs::write(t.file(), bad).unwrap();
+        let mut s = t.open();
+        assert_eq!(s.save(Settings::default()), Err(issue));
+        assert!(!s.value.automatic_ear_detection);
+        assert_eq!(fs::read_to_string(t.file()).unwrap(), bad);
+    }
+    fs::write(t.file(), vec![b' '; 1024 * 1024 + 1]).unwrap();
+    assert_eq!(t.open().issue, Some(Issue::TooLarge));
+}
