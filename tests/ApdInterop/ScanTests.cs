@@ -111,5 +111,25 @@ internal static class ScanTests
             Equal(false, c.CanResume(old));
             Equal(false, c.Complete(old));
         });
+        check("Transition labels match the remaining action in every phase", () =>
+        {
+            var c = new ScanCycle();
+            Equal("开始扫描", c.Action);
+            c.RequestStart();
+            Equal(true, c.Starting);
+            Equal("取消启动", c.Action);
+            c.Started(c.Serial);
+            Equal("暂停扫描", c.Action);
+            c.RequestStop();
+            Equal(true, c.Stopping);
+            Equal("停止后恢复扫描", c.Action);
+            c.RequestStart();
+            Equal("取消恢复", c.Action);
+            c.RequestStop();
+            Equal(false, c.Queued);
+            c.Complete(c.Serial);
+            Equal(false, c.Pending);
+            Equal(null, c.Transition);
+        });
     }
 }
