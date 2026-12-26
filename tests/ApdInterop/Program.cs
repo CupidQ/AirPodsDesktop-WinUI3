@@ -1125,6 +1125,16 @@ try
         Equal(false, candidate.Any(char.IsSurrogate));
         Equal("Solo", LayoutTransfer.AvailableName("Solo", [p]));
     });
+    Check("Import bounds the file before allocating and also understands UTF8 BOM", () =>
+    {
+        var file = LayoutTransfer.Export(AppearanceProfile.Capture("desk", new()), true);
+        using var input = new MemoryStream([0xef, 0xbb, 0xbf, .. file]);
+        Equal("desk", LayoutTransfer.ReadAsync(input).GetAwaiter().GetResult().Name);
+        using var oversize = new MemoryStream(new byte[40000]);
+        try { LayoutTransfer.ReadAsync(oversize).GetAwaiter().GetResult(); throw new Exception("oversized import"); }
+        catch (InvalidDataException) { }
+        Equal(0L, oversize.Position);
+    });
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

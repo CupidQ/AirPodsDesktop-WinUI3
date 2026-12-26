@@ -60,4 +60,12 @@ internal static class LayoutTransfer
             if (!names.Contains(candidate)) return candidate;
         }
     }
+
+    public static async Task<AppearanceProfile> ReadAsync(Stream input)
+    {
+        if (input.Length > MaxBytes) throw new InvalidDataException("布局文件超过 32 KB。");
+        var data = new byte[checked((int)input.Length)];
+        await input.ReadExactlyAsync(data);
+        return Import(data);
+    }
 }
