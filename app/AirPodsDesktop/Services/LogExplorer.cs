@@ -52,5 +52,15 @@ internal static partial class LogExplorer
         RegexOptions.NonBacktracking | RegexOptions.CultureInvariant)]
     private static partial Regex InstanceIds();
 
-    public static string Redact(string text) => Identifiers().Replace(InstanceIds().Replace(Paths().Replace(text, Hidden), Hidden), Hidden);
+    [GeneratedRegex(@"(?i)(?:https?://|\b(?:device(?:name)?|username|token|password|authorization|address|设备名|用户名)[""']?[ \t]*[:=]|bearer +)[^\r\n]*",
+        RegexOptions.NonBacktracking | RegexOptions.CultureInvariant)]
+    private static partial Regex PrivateFields();
+
+    public static string Redact(string text)
+    {
+        text = PrivateFields().Replace(text, Hidden);
+        text = Paths().Replace(text, Hidden);
+        text = InstanceIds().Replace(text, Hidden);
+        return Identifiers().Replace(text, Hidden);
+    }
 }

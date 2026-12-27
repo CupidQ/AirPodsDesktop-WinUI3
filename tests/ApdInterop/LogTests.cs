@@ -27,5 +27,13 @@ internal static class LogTests
             Equal("{[已隐藏]} [已隐藏]", LogExplorer.Redact($"{{{guid}}} {sid}"));
             Equal("2026-10-11 12:30:01.120 +08:00 [WRN]", LogExplorer.Redact("2026-10-11 12:30:01.120 +08:00 [WRN]"));
         });
+        check("private fields and query strings are removed without crossing line boundaries", () =>
+        {
+            foreach (string field in new[] { "DeviceName = Alice 的 AirPods", "设备名: 小明",
+                "username: alex", "Authorization: Bearer sample", "https://local.test/x?q=private", "address=123456" })
+                Equal("[已隐藏]\n[INF] next", LogExplorer.Redact(field + "\n[INF] next"));
+            var text = LogExplorer.Redact("C:\\Users\\me\\x\nmail@test.com\nDevice=示例");
+            Equal(text, LogExplorer.Redact(text));
+        });
     }
 }
