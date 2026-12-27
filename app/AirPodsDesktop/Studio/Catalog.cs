@@ -25,7 +25,7 @@ internal static partial class Catalog
         yield return new(group, "连接检查", "核对蓝牙扫描、信号过滤与绑定状态", () =>
         {
             var state = App.Core.GetState();
-            var settings = App.Core.GetSettings();
+            var settings = App.Core.GetRadioSettings();
             return Task.FromResult(string.Join(Environment.NewLine,
                 App.Core.IsScannerRunning ? "扫描中" : "扫描已暂停",
                 state == null ? "尚未发现设备" : $"{state.ModelName}  ·  {state.Rssi} dBm",
@@ -39,10 +39,10 @@ internal static partial class Catalog
                 ear.IsInEar ? "佩戴" : ear.IsAvailable ? "未佩戴" : "无读数";
             return Task.FromResult(state == null ? "未收到广播" :
                 $"左耳 {Ear(state.Left)}  ·  右耳 {Ear(state.Right)}\n" +
-                (App.Core.GetSettings().AutomaticEarDetection ? "已启用自动媒体控制" : "自动媒体控制未启用"));
+                (App.Core.GetRadioSettings().AutomaticEarDetection ? "已启用自动媒体控制" : "自动媒体控制未启用"));
         });
         yield return new("播放", "媒体联动检查", "显示自动控制的有效策略和响应时间", () =>
-            Task.FromResult(!App.Core.GetSettings().AutomaticEarDetection ? "自动控制已关闭" :
+            Task.FromResult(!App.Core.GetRadioSettings().AutomaticEarDetection ? "自动控制已关闭" :
                 $"{(App.Options.SingleEar ? "摘下最后一只" : "摘下任意一只")}后暂停 · 稳定时间 {App.Options.DelayMs} ms\n" +
                 (App.Options.PauseOnly ? "不会自动恢复" : "两分钟内戴回可继续原会话")));
         yield return new("设备", "驱动可用性", "只枚举兼容接口，不连接或写入耳机", async () =>
@@ -62,7 +62,7 @@ internal static partial class Catalog
         {
             var state = await App.Controls.StateAsync();
             var notes = new List<string>();
-            if (!App.Core.GetSettings().AutomaticEarDetection) notes.Add("入耳检测关闭，摘戴策略不会执行。");
+            if (!App.Core.GetRadioSettings().AutomaticEarDetection) notes.Add("入耳检测关闭，摘戴策略不会执行。");
             if (state.DuckEnabled && state.ConversationAwareness != true) notes.Add("请先开启对话感知才能联动音量。");
             if (App.Options.SingleEar && state.OneEarAnc == false) notes.Add("单耳播放已开启，但单耳降噪未启用。");
             if (state.Phase != "connected") notes.Add("未连接控制通道，无法核对降噪和对话设置。");

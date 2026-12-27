@@ -6,6 +6,20 @@ internal static class CoreSettingsTests
 {
     public static void Run(Action<string, Action> check)
     {
+        check("Radio reads keep native fields, login follows Windows even if the persisted flag differs", () =>
+        {
+            var native = new Native.ApdSettings
+            {
+                RssiMin = -72, BoundDeviceAddress = 0xfedcba987654UL, AutomaticEarDetection = 1,
+                LowAudioLatency = 0, AutoStart = 1, ShowPopupOnConnect = 1
+            };
+            var device = RadioSettings.From(in native);
+            var expected = new AppSettings(-72, 0xfedcba987654UL, true, false, false, true);
+            Equal(expected, device.WithStartup(false));
+            native.AutoStart = 0;
+            Equal(device, RadioSettings.From(in native));
+            Equal(expected with { AutoStart = true }, device.WithStartup(true));
+        });
         check("Persisted change rolls back exactly once and preserves the failure", () =>
         {
             bool start = false;

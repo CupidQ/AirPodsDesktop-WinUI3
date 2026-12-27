@@ -14,7 +14,7 @@ internal static partial class Catalog
 {
     public static readonly IReadOnlyList<Module> Modules = [
         new("signal", "信号分析", "信号分布、稳定性和过滤模拟",
-            () => Measurements(SignalTools.Group, SignalTools.Create(() => App.Core.GetSettings().RssiMin)), true),
+            () => Measurements(SignalTools.Group, SignalTools.Create(() => App.Core.GetRadioSettings().RssiMin)), true),
         new("power", "续航分析", "电量偏差、行前检查与消耗趋势",
             () => Measurements(PowerTools.Group, PowerTools.Create()), true),
         new("wear", "佩戴节奏", "佩戴时间线、换耳和暂停策略",

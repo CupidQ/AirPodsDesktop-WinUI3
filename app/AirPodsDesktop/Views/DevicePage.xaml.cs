@@ -318,7 +318,7 @@ public sealed partial class DevicePage : Page
         Discover.IsEnabled = App.Core.IsScannerRunning;
         CheckBroadcasts.IsEnabled = App.Core.IsScannerRunning;
         StopScanButton.IsEnabled = App.Core.IsScannerRunning;
-        var settings = App.Core.GetSettings();
+        var settings = App.Core.GetRadioSettings();
         Advice.Text = !App.Core.IsScannerRunning
             ? App.Core.ScanStatus.Code != 0 ? App.Core.ScanStatus.Message : "扫描已暂停，请先开始扫描。" :
             settings.BoundDeviceAddress != 0 ? "耳机地址可能已更换。解除锁定后重新打开充电盒。" :
@@ -335,8 +335,9 @@ public sealed partial class DevicePage : Page
         ResetRange.IsEnabled = settings.RssiMin != -80;
         RestoreAll.IsEnabled = App.Core.ScanStatus.CanRetry;
         FilterText.Text = $"只接收 ≥ {settings.RssiMin} dBm 的广播。信号强度不能精确代表距离。";
+        var threshold = settings.RssiMin.ToString();
         RangePreset.SelectedItem = RangePreset.Items.OfType<ComboBoxItem>()
-            .FirstOrDefault(item => item.Tag?.ToString() == settings.RssiMin.ToString());
+            .FirstOrDefault(item => item.Tag?.ToString() == threshold);
         ShowTransition();
     }
 

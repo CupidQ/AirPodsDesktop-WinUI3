@@ -87,7 +87,7 @@ public sealed partial class MainWindow : Window
 
         App.Core.StateUpdated += OnStateUpdated;
         App.Core.LidToggled += OnLidToggled;
-        _detect = App.Core.GetSettings().AutomaticEarDetection;
+        _detect = App.Core.GetRadioSettings().AutomaticEarDetection;
         App.Core.LowBattery += OnLowBattery;
         App.Core.Lost += (_, _) => OnStateUpdated(this, null);
         WireScanner();
@@ -166,7 +166,7 @@ public sealed partial class MainWindow : Window
                     ShowSettingsError(error.Message);
             }
         };
-        _tray.EarDetectionChecked = App.Core.GetSettings().AutomaticEarDetection;
+        _tray.EarDetectionChecked = _detect;
         App.Core.SettingsChanged += (_, settings) =>
         {
             if (_detect != settings.AutomaticEarDetection) App.Playback.Reset();
@@ -375,8 +375,7 @@ public sealed partial class MainWindow : Window
         Log.Information("Lid {State}", opened ? "opened" : "closed");
         if (opened)
         {
-            var settings = App.Core.GetSettings();
-            if (settings.ShowPopupOnConnect)
+            if (App.Core.GetRadioSettings().ShowPopupOnConnect)
             {
                 _ = DispatcherQueue.TryEnqueue(() =>
                 {

@@ -709,6 +709,9 @@ namespace AirPodsDesktop.Views
 
         internal void CheckBeforeDiscovery()
         {
+            var full = App.Core.GetSettings();
+            if (App.Core.GetRadioSettings().WithStartup(full.AutoStart) != full)
+                throw new InvalidOperationException("Device view and settings read different radio parameters");
             if (BatteryTiles != null) throw new InvalidOperationException("Battery cards were created before discovery");
         }
 

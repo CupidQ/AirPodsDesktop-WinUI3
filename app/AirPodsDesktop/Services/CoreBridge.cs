@@ -87,21 +87,14 @@ public sealed unsafe partial class CoreBridge : IDisposable
         }
     }
 
-    public AppSettings GetSettings()
+    internal RadioSettings GetRadioSettings()
     {
-        unsafe
-        {
-            Native.ApdSettings s;
-            Native.apd_get_settings(&s);
-            return new AppSettings(
-                s.RssiMin,
-                s.BoundDeviceAddress,
-                s.AutomaticEarDetection != 0,
-                s.LowAudioLatency != 0,
-                StartupService.IsEnabled(),
-                s.ShowPopupOnConnect != 0);
-        }
+        Native.ApdSettings settings;
+        Native.apd_get_settings(&settings);
+        return RadioSettings.From(in settings);
     }
+
+    public AppSettings GetSettings() => GetRadioSettings().WithStartup(StartupService.IsEnabled());
 
     public void SetSettings(AppSettings s)
     {

@@ -96,12 +96,14 @@ public sealed partial class DevicePage
         if (step == 2)
         {
             if (!App.Core.IsScannerRunning) return "当前已暂停扫描，请先启动。";
-            var settings = App.Core.GetSettings();
-            if (App.Core.GetState() == null && settings.BoundDeviceAddress != 0)
+            if (App.Core.GetState() is { } device)
+                return $"已收到 {device.ModelName} 广播，信号 {device.Rssi} dBm。";
+            var settings = App.Core.GetRadioSettings();
+            if (settings.BoundDeviceAddress != 0)
                 return "当前锁定了广播地址。地址可能已随机变化，请在高级设置中核对后再解除。";
-            if (App.Core.GetState() == null && settings.RssiMin > -80)
+            if (settings.RssiMin > -80)
                 return $"当前只接收至少 {settings.RssiMin} dBm 的强信号，可尝试调至均衡模式。";
-            return App.Core.GetState() is { } device ? $"已收到 {device.ModelName} 广播，信号 {device.Rssi} dBm。" : "等待广播，请开合充电盒并靠近电脑。";
+            return "等待广播，请开合充电盒并靠近电脑。";
         }
         if (step == 3)
         {

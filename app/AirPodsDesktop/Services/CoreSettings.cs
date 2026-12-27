@@ -1,5 +1,20 @@
 namespace AirPodsDesktop.Services;
 
+// Device views only need the values held by the Rust core. Windows owns
+// startup registration, so only a full settings read should touch HKCU.
+internal readonly record struct RadioSettings(
+    short RssiMin, ulong BoundDeviceAddress, bool AutomaticEarDetection,
+    bool LowAudioLatency, bool ShowPopupOnConnect)
+{
+    public static RadioSettings From(in Native.ApdSettings s) => new(
+        s.RssiMin, s.BoundDeviceAddress, s.AutomaticEarDetection != 0,
+        s.LowAudioLatency != 0, s.ShowPopupOnConnect != 0);
+
+    public AppSettings WithStartup(bool enabled) => new(
+        RssiMin, BoundDeviceAddress, AutomaticEarDetection,
+        LowAudioLatency, enabled, ShowPopupOnConnect);
+}
+
 internal static class CoreSettings
 {
     public static string Message(int issue) => issue switch

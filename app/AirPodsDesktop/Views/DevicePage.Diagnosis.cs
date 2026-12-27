@@ -16,7 +16,7 @@ public sealed partial class DevicePage
         if (_sampleTimer?.IsEnabled == true) { ClearDiagnosis(); return; }
         CheckBroadcasts.Content = "结束检查并清除";
         Native.apd_sample_broadcasts(1);
-        var settings = App.Core.GetSettings();
+        var settings = App.Core.GetRadioSettings();
         _filters = (settings.RssiMin, settings.BoundDeviceAddress);
         Diagnosis.Visibility = Visibility.Visible;
         MotionFx.Arrive(Diagnosis, y: 6);

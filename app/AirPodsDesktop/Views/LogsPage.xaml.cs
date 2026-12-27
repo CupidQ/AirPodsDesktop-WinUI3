@@ -325,7 +325,7 @@ public sealed partial class LogsPage : Page
         return $"应用 {typeof(App).Assembly.GetName().Version}  ·  核心 {App.Core.CoreVersion}\n" +
             $"Windows {Environment.OSVersion.Version}  ·  .NET {Environment.Version}\n" +
             $"进程 {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}\n" +
-            $"扫描 {(App.Core.IsScannerRunning ? "运行中" : "已暂停")}  ·  信号下限 {App.Core.GetSettings().RssiMin} dBm";
+            $"扫描 {(App.Core.IsScannerRunning ? "运行中" : "已暂停")}  ·  信号下限 {App.Core.GetRadioSettings().RssiMin} dBm";
     }
 
     private void Advice_Click(object sender, RoutedEventArgs e)
@@ -333,7 +333,7 @@ public sealed partial class LogsPage : Page
         PauseForDetails();
         var hints = new List<string>();
         if (!App.Core.IsScannerRunning) hints.Add("扫描已暂停。请先打开系统蓝牙，再开始扫描。");
-        if (App.Core.GetSettings().BoundDeviceAddress != 0) hints.Add("已锁定广播地址。若设备已换址，请解除锁定。");
+        if (App.Core.GetRadioSettings().BoundDeviceAddress != 0) hints.Add("已锁定广播地址。若设备已换址，请解除锁定。");
         if (_entries.Any(x => LogExplorer.Level(x) > 0 && x.Contains("playback", StringComparison.OrdinalIgnoreCase)))
             hints.Add("播放器报告异常。请确认系统媒体面板能控制该应用。");
         if (_entries.Any(x => x.Contains("Low battery", StringComparison.OrdinalIgnoreCase))) hints.Add("日志含低电量提醒。请在设备页核对最新电量。");

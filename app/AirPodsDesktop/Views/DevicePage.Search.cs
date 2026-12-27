@@ -25,7 +25,7 @@ public sealed partial class DevicePage
         else if (!_waitTimer.IsEnabled && SearchWait.Visibility != Visibility.Visible) _waitTimer.Start();
         if (!found)
         {
-            var settings = App.Core.GetSettings();
+            var settings = App.Core.GetRadioSettings();
             var prompt = ScanPrompt.For(App.Core.IsScannerRunning, App.Core.ScanStatus,
                 settings.BoundDeviceAddress != 0, settings.RssiMin);
             StatusBadgeText.Text = prompt.Badge;
