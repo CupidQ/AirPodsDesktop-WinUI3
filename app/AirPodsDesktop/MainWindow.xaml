@@ -151,42 +151,42 @@
                     AutomationProperties.Name="搜索功能" TextChanged="Search_Changed" QuerySubmitted="Search_Submitted" />
             </NavigationView.AutoSuggestBox>
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="我的设备" Tag="Device" ToolTipService.ToolTip="Ctrl+1">
+                <NavigationViewItem Content="我的设备" Tag="Device" AutomationProperties.AcceleratorKey="Ctrl+1" ToolTipService.ToolTip="我的设备    Ctrl+1">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE7F6;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="电量与偏好" Tag="Battery" ToolTipService.ToolTip="Ctrl+2">
+                <NavigationViewItem Content="电量与偏好" Tag="Battery" AutomationProperties.AcceleratorKey="Ctrl+2" ToolTipService.ToolTip="电量与偏好    Ctrl+2">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE83F;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="耳机控制" Tag="Control" ToolTipService.ToolTip="Ctrl+3">
+                <NavigationViewItem Content="耳机控制" Tag="Control" AutomationProperties.AcceleratorKey="Ctrl+3" ToolTipService.ToolTip="耳机控制    Ctrl+3">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE713;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="本次使用" Tag="History" ToolTipService.ToolTip="Ctrl+5">
+                <NavigationViewItem Content="本次使用" Tag="History" AutomationProperties.AcceleratorKey="Ctrl+5" ToolTipService.ToolTip="本次使用    Ctrl+5">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE81C;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="工具库" Tag="Studio" ToolTipService.ToolTip="Ctrl+6">
+                <NavigationViewItem Content="工具库" Tag="Studio" AutomationProperties.AcceleratorKey="Ctrl+6" ToolTipService.ToolTip="工具库    Ctrl+6">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="播放器" x:Name="PlayerNav" Tag="Player">
+                <NavigationViewItem Content="播放器" x:Name="PlayerNav" Tag="Player" AutomationProperties.AcceleratorKey="Ctrl+8" ToolTipService.ToolTip="播放器    Ctrl+8">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE768;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="专注聆听" x:Name="FocusNav" Tag="Focus">
+                <NavigationViewItem Content="专注聆听" x:Name="FocusNav" Tag="Focus" AutomationProperties.AcceleratorKey="Ctrl+J" ToolTipService.ToolTip="专注聆听    Ctrl+J">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE916;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
-                <NavigationViewItem Content="组件" Tag="Components">
+                <NavigationViewItem Content="组件" Tag="Components" AutomationProperties.AcceleratorKey="Ctrl+9" ToolTipService.ToolTip="组件    Ctrl+9">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE74C;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="个性化" Tag="Style" ToolTipService.ToolTip="Ctrl+7">
+                <NavigationViewItem Content="个性化" Tag="Style" AutomationProperties.AcceleratorKey="Ctrl+7" ToolTipService.ToolTip="个性化    Ctrl+7">
                     <NavigationViewItem.Icon><FontIcon Glyph="&#xE790;" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="诊断日志" Tag="Logs" ToolTipService.ToolTip="Ctrl+4" Icon="Document" />
+                <NavigationViewItem Content="诊断日志" Tag="Logs" AutomationProperties.AcceleratorKey="Ctrl+4" ToolTipService.ToolTip="诊断日志    Ctrl+4" Icon="Document" />
             </NavigationView.FooterMenuItems>
             <Border Background="{ThemeResource PageBackgroundBrush}" CornerRadius="12,0,0,0"
                     BorderBrush="{ThemeResource SoftStrokeBrush}" BorderThickness="1,1,0,0">
