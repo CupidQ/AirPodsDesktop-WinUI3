@@ -89,8 +89,7 @@ public sealed partial class FocusPage
 
     private void DeleteReview_Click(object sender, RoutedEventArgs e)
     {
-        Timer.Record(false);
-        Timer.Record(Studio.Catalog.Enabled("journal") && Studio.Catalog.Enabled("focus"));
+        Timer.ClearJournal();
         GoalName.Text = Query.Text = "";
         RenderJournal(true);
         ReviewMessage.Text = "已清空回顾";

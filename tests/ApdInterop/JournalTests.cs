@@ -39,5 +39,19 @@ internal static class JournalTests
             Equal(3, t.CompletedRounds);
             Equal(3000L, t.CompletedMs);
         });
+        check("Opt out invalidates every undo reference, even after re-enabling", () =>
+        {
+            var t = new ListeningTimer { Subject = "private" };
+            t.Start(1, 0);
+            t.Adjust(-5);
+            t.Tick(1000, true);
+            t.Remove(t.Log.Single());
+            t.Record(false);
+            t.Record(true);
+            Equal("", t.Subject);
+            Equal(false, t.CanUndoRemove);
+            Equal(0, t.Log.Count);
+            Equal(1, t.CompletedRounds);
+        });
     }
 }

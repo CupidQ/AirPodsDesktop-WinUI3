@@ -16,10 +16,19 @@ internal sealed class ListeningTimer
     public bool Journal { get; private set; } = true;
     public void Record(bool on)
     {
+        if (Journal == on && (on || Subject.Length == 0)) return;
         Journal = on;
-        if (!on) Subject = "";
-        if (!on) _log.Clear();
-        if (!on) _removed = null;
+        if (!on) ClearJournal();
+        else { JournalVersion++; Changed?.Invoke(); }
+    }
+
+    public void ClearJournal()
+    {
+        _removed = null;
+        _log.Clear();
+        Subject = "";
+        JournalVersion++;
+        Changed?.Invoke();
     }
 
     public long CompletedMs { get; private set; }
