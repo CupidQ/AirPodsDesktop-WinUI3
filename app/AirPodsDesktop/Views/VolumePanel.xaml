@@ -24,6 +24,8 @@
             <TextBlock x:Name="Destination" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
             <TextBlock x:Name="Capabilities" Style="{StaticResource SecondaryTextStyle}" Visibility="Collapsed"/>
             <ProgressBar x:Name="Reading" IsIndeterminate="True" AutomationProperties.Name="正在读取输出"/>
+            <TextBlock x:Name="EditingTarget" Visibility="Collapsed" TextTrimming="CharacterEllipsis" MaxLines="1"
+                       FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
             <TextBlock x:Name="Level" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource BrandBrush}"/>
             <StackPanel x:Name="Controls" Spacing="8" Visibility="Collapsed">
                 <Slider x:Name="Preview" Minimum="0" Maximum="100" StepFrequency="1"

@@ -16,6 +16,9 @@ public sealed partial class VolumePanel
         ToolTipService.SetToolTip(Destination, null);
         _choices = [];
         _master = null;
+        EditingTarget.Visibility = Visibility.Collapsed;
+        EditingTarget.Text = "";
+        ToolTipService.SetToolTip(EditingTarget, null);
         ActiveOnly.Visibility = Visibility.Collapsed;
         ActiveOnly.IsChecked = false;
         _binding = true;
@@ -85,8 +88,15 @@ public sealed partial class VolumePanel
 
     private void Choose(MixerChoice? item)
     {
-        if (item == null) ToolTipService.SetToolTip(Destination, null);
+        if (item == null)
+        {
+            ToolTipService.SetToolTip(Destination, null);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Preview, "待应用的音量百分比");
+        }
         _device = item?.Device;
+        EditingTarget.Text = item == null ? "" : item.Name + "  ·  应用音量";
+        EditingTarget.Visibility = item == null ? Visibility.Collapsed : Visibility.Visible;
+        ToolTipService.SetToolTip(EditingTarget, item?.Name);
         _undo = null;
         UndoLevel.Visibility = Visibility.Collapsed;
         Controls.Visibility = item == null ? Visibility.Collapsed : Visibility.Visible;

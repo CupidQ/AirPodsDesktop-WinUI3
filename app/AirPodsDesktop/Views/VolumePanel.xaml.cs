@@ -163,7 +163,8 @@ public sealed partial class VolumePanel : UserControl
         var scope = _perApplication ? "应用" : "系统";
         Mute.Content = device.Stamp.Muted ? $"取消{scope}静音" : $"{scope}静音";
         Apply.Content = _perApplication ? "调整此应用" : "调整系统音量";
-        Status.Text = device.Stamp.Muted ? "已静音" : "当前 Windows 输出音量";
+        Status.Text = device.Stamp.Muted ? "已静音" : _perApplication ? "所选应用音量" :
+            _role == 1 ? "Windows 默认通话输出音量" : "Windows 默认媒体输出音量";
     }
 
     private async void Role_Changed(object sender, SelectionChangedEventArgs e)
