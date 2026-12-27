@@ -47,12 +47,22 @@ public sealed partial class ControlPage
             2 => "减少周围环境噪声，留意道路和安全提示。",
             3 => "让你更容易听见周围环境声。",
             4 => "由耳机根据环境改变噪声控制。",
-            _ => "请先连接控制通道，确认后才会显示当前状态。"
+            _ => "通道已连接，正在等待耳机回传设置。"
         };
         ModeIcon.Glyph = mode switch
         {
             1 => "\uE711", 2 => "\uE7F6", 3 => "\uE767", 4 => "\uE945", _ => "\uE9CE"
         };
+    }
+
+    private void ModeCard_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        bool narrow = e.NewSize.Width < 400;
+        ModeLogo.Width = ModeLogo.Height = narrow ? 48 : 76;
+        ModeLogo.CornerRadius = new(narrow ? 24 : 38);
+        ModeIcon.FontSize = narrow ? 22 : 32;
+        ModeLogo.Visibility = e.NewSize.Width < 290 ? Visibility.Collapsed : Visibility.Visible;
+        ModeCard.Padding = new(narrow ? 12 : 20);
     }
 
     private void DrawMode(int? mode)

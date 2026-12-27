@@ -58,16 +58,17 @@
                             <TextBlock Text="已连接" FontSize="13"/>
                         </StackPanel>
                     </Grid>
-                    <Border x:Name="ModeCard" CornerRadius="16" Background="{ThemeResource HeroBrush}" Padding="16">
+                    <Border x:Name="ModeCard" CornerRadius="16" Background="{ThemeResource DeviceStageBrush}"
+                            BorderBrush="{ThemeResource SoftStrokeBrush}" BorderThickness="1" Padding="20" SizeChanged="ModeCard_SizeChanged">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                            <Grid x:Name="ModeLogo" Width="64" Height="64" CornerRadius="32" Background="{ThemeResource SurfaceBrush}">
+                            <Grid x:Name="ModeLogo" Width="76" Height="76" CornerRadius="38" Background="{ThemeResource SurfaceBrush}">
                                 <FontIcon x:Name="ModeIcon" Glyph="&#xE7F6;" Foreground="{ThemeResource BrandBrush}" FontSize="28"/>
                             </Grid>
                             <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
-                                <TextBlock x:Name="ModeTitle" Text="等待耳机回传" TextWrapping="Wrap" FontSize="20" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+                                <TextBlock x:Name="ModeTitle" Text="等待耳机回传" TextWrapping="Wrap" FontSize="24" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
                                 <TextBlock x:Name="ModeHint" Style="{StaticResource SecondaryTextStyle}"/>
-                                <StackPanel x:Name="ModeVisual" Orientation="Horizontal" Spacing="3" Height="28" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw"/>
+                                <StackPanel x:Name="ModeVisual" Orientation="Horizontal" HorizontalAlignment="Left" Spacing="3" Height="28" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw"/>
                                 <TextBlock x:Name="ConfirmedAt" Style="{StaticResource SecondaryTextStyle}"/>
                                 <!-- modeCard -->
                             </StackPanel>
