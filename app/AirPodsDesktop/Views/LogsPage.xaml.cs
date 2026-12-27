@@ -60,53 +60,35 @@ public sealed partial class LogsPage : Page
         try
         {
             await _readGate.WaitAsync(token).ConfigureAwait(false);
-            string text;
+            LogWindow window;
             try
             {
-                text = await Task.Run(() => ReadLatestLog(token, file), token).ConfigureAwait(false);
+                window = await Task.Run(() => LogFileSet.Read(LogDir, file, token), token).ConfigureAwait(false);
             }
             finally { _readGate.Release(); }
-            Publish(text, version);
+            Publish(window, version);
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex)
+        catch (Exception)
         {
-            Publish($"读取日志失败: {ex.Message}", version);
+            Publish(new(null, [], "读取日志失败，请检查文件权限后重试。"), version);
         }
     }
 
-    private void Publish(string text, int version)
+    private void Publish(LogWindow window, int version)
     {
         _ = DispatcherQueue.TryEnqueue(() =>
         {
             // Old reads cannot overwrite a newer refresh or an unloaded page.
             if (_isLoaded && version == _refreshVersion)
             {
-                _previous = _entries;
-                _entries = LogExplorer.Parse(text);
+                _previous = window.Source != null && window.Source == _source ? _entries : null;
+                _entries = window.Entries;
+                _source = window.Source;
+                _readError = window.Error;
                 Render();
             }
         });
-    }
-
-    private static string ReadLatestLog(CancellationToken token, string? selected)
-    {
-        token.ThrowIfCancellationRequested();
-        if (!Directory.Exists(LogDir)) return "（暂无日志）";
-        if (selected != null) return Native.ReadLogTail(Path.Combine(LogDir, Path.GetFileName(selected)));
-        string? latest = null;
-        var latestTime = DateTime.MinValue;
-        foreach (var file in Directory.EnumerateFiles(LogDir, "apd-*.log"))
-        {
-            token.ThrowIfCancellationRequested();
-            var time = File.GetLastWriteTimeUtc(file);
-            if (latest is null || time > latestTime) { latest = file; latestTime = time; }
-        }
-        if (latest is null) return "（暂无日志）";
-        token.ThrowIfCancellationRequested();
-        var text = Native.ReadLogTail(latest);
-        token.ThrowIfCancellationRequested();
-        return text;
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshAsync();
@@ -118,13 +100,20 @@ public sealed partial class LogsPage : Page
             await Windows.Storage.StorageFolder.GetFolderFromPathAsync(LogDir));
     }
 
-    private string[] _previous = [];
+    private string? _source, _readError;
+    private string[]? _previous;
     private string[] _entries = [];
     private void Query_Changed(object sender, TextChangedEventArgs e) => Render();
 
     private void Render()
     {
         if (!_isLoaded) return;
+        if (_entries.Length == 0)
+        {
+            Counts.Text = _readError ?? "暂无可读日志";
+            LogText.Text = _readError ?? "打开扫描或播放功能后，刷新查看运行记录。";
+            return;
+        }
         var rows = LogExplorer.Filter(_entries, Query.Text, Severity.SelectedIndex).ToArray();
         if (!string.IsNullOrWhiteSpace(Exclude.Text))
             rows = rows.Where(x => !x.Contains(Exclude.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
@@ -135,7 +124,7 @@ public sealed partial class LogsPage : Page
         };
         if (terms.Length != 0) rows = rows.Where(x => terms.Any(t => x.Contains(t, StringComparison.OrdinalIgnoreCase))).ToArray();
         if (Newest.IsChecked) Array.Reverse(rows);
-        Counts.Text = $"匹配 {rows.Length} / {_entries.Length}    警告 {rows.Count(x => LogExplorer.Level(x) == 1)}    错误 {rows.Count(x => LogExplorer.Level(x) == 2)}";
+        Counts.Text = $"{_source}    匹配 {rows.Length} / {_entries.Length}    警告 {rows.Count(x => LogExplorer.Level(x) == 1)}    错误 {rows.Count(x => LogExplorer.Level(x) == 2)}";
         if (GroupRepeats.IsChecked) rows = LogExplorer.Group(rows).ToArray();
         if (HideDetails.IsChecked) rows = rows.Select(line => line.Split('\n', 2)[0].TrimEnd()).ToArray();
         if (Mask.IsChecked) rows = rows.Select(LogExplorer.Redact).ToArray();
@@ -187,7 +176,7 @@ public sealed partial class LogsPage : Page
     {
         _follow.Stop();
         Follow.IsChecked = false;
-        var delta = LogExplorer.Added(_previous, _entries);
+        var delta = _previous == null ? null : LogExplorer.Added(_previous, _entries);
         Counts.Text = delta == null ? "两次记录没有连续片段" : $"本次尾读新增 {delta.Length} 条可识别记录";
         LogText.Text = delta == null ? "日志可能已滚动或更换。刷新后再试。" :
             delta.Length == 0 ? "没有新记录" : LogExplorer.Redact(string.Join(Environment.NewLine, delta));

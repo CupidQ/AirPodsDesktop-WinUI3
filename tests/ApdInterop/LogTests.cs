@@ -51,5 +51,24 @@ internal static class LogTests
                 "apd-20261001_.log", "apd-20261001.log.bak", "apd-20261001_1234A.log", "apd-.log" })
                 Equal(false, LogFileSet.IsPart(file));
         });
+        check("read selects the latest part, keeps older files selectable and skips missing logs", () =>
+        {
+            var directory = Directory.CreateTempSubdirectory("apd-log-");
+            try
+            {
+                string original = Path.Combine(directory.FullName, "apd-20260428.log");
+                File.WriteAllText(original, "[WRN] first");
+                File.SetLastWriteTimeUtc(original, DateTime.UtcNow.AddDays(-1));
+                File.WriteAllText(Path.Combine(directory.FullName, "apd-20260428_001.log"), "[INF] new\ntrace");
+                File.WriteAllText(Path.Combine(directory.FullName, "apd-other.log"), "ignore");
+                Equal(2, LogFileSet.Recent(directory.FullName, default).Length);
+                var window = LogFileSet.Read(directory.FullName, null, default);
+                Equal("apd-20260428_001.log", window.Source);
+                Equal("[INF] new" + Environment.NewLine + "trace", window.Entries.Single());
+                Equal("[WRN] first", LogFileSet.Read(directory.FullName, Path.GetFileName(original), default).Entries.Single());
+                Equal(true, LogFileSet.Read(directory.FullName, "apd-20260401.log", default).Error != null);
+            }
+            finally { directory.Delete(true); }
+        });
     }
 }

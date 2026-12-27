@@ -27,4 +27,21 @@ internal static class LogFileSet
         return files.OrderByDescending(f => f.LastWriteTimeUtc).ThenByDescending(f => f.Name, StringComparer.Ordinal)
             .Take(31).Select(f => f.Name).ToArray();
     }
+
+    public static LogWindow Read(string directory, string? selected, CancellationToken cancellation)
+    {
+        cancellation.ThrowIfCancellationRequested();
+        string? part = selected ?? Recent(directory, cancellation).FirstOrDefault();
+        if (part == null) return new(null, []);
+        if (!IsPart(part)) return new(null, [], "不是当前应用的日志分卷。");
+        var path = Path.Combine(directory, part);
+        if (!File.Exists(path) || (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+            return new(null, [], "日志已轮换或不可读取，请选择最新日志。");
+        cancellation.ThrowIfCancellationRequested();
+        var text = Native.ReadLogTail(path);
+        cancellation.ThrowIfCancellationRequested();
+        return text.StartsWith("读取日志失败:", StringComparison.Ordinal)
+            ? new(null, [], "无法读取所选日志，请稍后重试。")
+            : new(part, LogExplorer.Parse(text));
+    }
 }
