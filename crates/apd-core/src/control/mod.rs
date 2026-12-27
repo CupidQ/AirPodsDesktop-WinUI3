@@ -262,8 +262,11 @@ fn run(
             handshake.drain(..handshake.len() - keep);
         }
     }
+    ensure_running(stop)?;
     device.write(&protocol::NOTIFICATIONS)?;
+    ensure_running(stop)?;
     device.write(&protocol::FEATURES)?;
+    ensure_running(stop)?;
     {
         let mut state = state.lock();
         state.phase = "connected";
@@ -374,6 +377,7 @@ mod tests {
         reads: VecDeque<Vec<u8>>,
         fail_write: bool,
         stop_on_empty: Option<Arc<AtomicBool>>,
+        stop_after_write: Option<(usize, Arc<AtomicBool>)>,
         duck_calls: Vec<bool>,
     }
     impl Transport for Fake {
@@ -382,6 +386,11 @@ mod tests {
                 return Err("write failed".into());
             }
             self.writes.push(p.to_vec());
+            if let Some((count, stop)) = &self.stop_after_write {
+                if self.writes.len() == *count {
+                    stop.store(true, Ordering::Release);
+                }
+            }
             Ok(())
         }
         fn read(&mut self, _: Duration) -> Result<Option<Vec<u8>>, String> {
@@ -562,5 +571,23 @@ mod tests {
         let (ready, _) = mpsc::channel();
         assert!(run(&mut fake, &connected(), &AtomicBool::new(true), rx, &ready).is_err());
         assert!(fake.writes.is_empty());
+    }
+    #[test]
+    fn cancelled_subscription_does_not_continue_or_signal_ready() {
+        for count in [2, 3] {
+            let stop = Arc::new(AtomicBool::new(false));
+            let mut fake = Fake {
+                reads: VecDeque::from([protocol::HANDSHAKE_ACK.to_vec()]),
+                stop_after_write: Some((count, stop.clone())),
+                ..Fake::default()
+            };
+            let (_, rx) = mpsc::sync_channel(1);
+            let (ready, received) = mpsc::channel();
+            let state = Mutex::new(Snapshot::default());
+            assert!(run(&mut fake, &state, &stop, rx, &ready).is_err());
+            assert_eq!(fake.writes.len(), count);
+            assert!(received.try_recv().is_err());
+            assert_ne!(state.lock().phase, "connected");
+        }
     }
 }
