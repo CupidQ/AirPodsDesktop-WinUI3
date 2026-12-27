@@ -249,6 +249,8 @@ public sealed partial class MainWindow : Window
         CheckSleep();
         if (_miniMode == 3 && _restoreBounds.HasValue) _ = RefreshMiniAsync();
         App.Timer.Tick(Environment.TickCount64, FocusWorn);
+        if (!_restoreBounds.HasValue && AppWindow.IsVisible && ContentFrame.Content is FocusPage focus)
+            focus.RefreshReviewTime();
         ExpireNotice();
     }
 

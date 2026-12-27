@@ -43,6 +43,13 @@ public sealed partial class FocusPage
         Summary.Text = Timer.Log.Count == 0 ? "暂无回顾" : FocusReview.Summary(_filtered);
         UpdateReviewActions();
     }
+    internal void RefreshReviewTime()
+    {
+        if (Review.IsExpanded && Period.SelectedIndex > 0) RenderJournal();
+    }
+
+    private void Review_Expanding(Expander sender, ExpanderExpandingEventArgs args) => RenderJournal();
+
     private bool _changingFilters;
     private void ResetReview_Click(object sender, RoutedEventArgs e)
     {
@@ -98,6 +105,7 @@ public sealed partial class FocusPage
 
     private void CopyReview_Click(object sender, RoutedEventArgs e)
     {
+        if (Period.SelectedIndex > 0) RenderJournal(true);
         if (_filtered.Length == 0) { ReviewMessage.Text = "暂无记录可复制"; return; }
         bool anonymous = Anonymous.IsChecked != false;
         ReviewMessage.Text = PrivateClipboard.Copy(FocusReview.Export(_filtered, anonymous))
