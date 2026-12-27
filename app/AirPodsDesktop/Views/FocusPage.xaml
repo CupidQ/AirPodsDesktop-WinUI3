@@ -160,7 +160,9 @@
                     </StackPanel>
                     <Button x:Name="UndoRemove" Content="撤销上次移除" Click="UndoRemove_Click" Visibility="Collapsed"/>
                     <TextBlock x:Name="ReviewMessage" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
-                    <CheckBox x:Name="Anonymous" Content="复制时隐藏任务名称" IsChecked="True"/>
+                    <CheckBox x:Name="Anonymous" Content="复制时隐藏任务名称" IsChecked="True" Click="Anonymous_Click"/>
+                    <TextBlock x:Name="CopyWarning" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}"
+                               Text="本次复制将包含任务名称。粘贴前请确认接收方。" AutomationProperties.LiveSetting="Polite"/>
                     <Button Content="清空回顾"><Button.Flyout>
                         <Flyout x:Name="ConfirmReview"><Button Content="确认清空所有专注回顾" Click="DeleteReview_Click"/></Flyout>
                     </Button.Flyout></Button>

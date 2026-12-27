@@ -25,7 +25,7 @@ public sealed partial class FocusPage
             RoundList.ItemsSource = null;
             Distribution.Children.Clear();
             ReviewMessage.Text = Summary.Text = GoalName.Text = Query.Text = "";
-            Anonymous.IsChecked = true;
+            ResetCopyMode();
             return;
         }
         var query = new FocusQuery(Query.Text, Period.SelectedIndex, SortRounds.SelectedIndex, ContinuousOnly.IsChecked == true);
@@ -103,6 +103,15 @@ public sealed partial class FocusPage
         Launch.Focus(FocusState.Keyboard);
     }
 
+    private void Anonymous_Click(object sender, RoutedEventArgs e) =>
+        CopyWarning.Visibility = Anonymous.IsChecked == false ? Visibility.Visible : Visibility.Collapsed;
+
+    private void ResetCopyMode()
+    {
+        Anonymous.IsChecked = true;
+        CopyWarning.Visibility = Visibility.Collapsed;
+    }
+
     private void CopyReview_Click(object sender, RoutedEventArgs e)
     {
         if (Period.SelectedIndex > 0) RenderJournal(true);
@@ -111,6 +120,7 @@ public sealed partial class FocusPage
         ReviewMessage.Text = PrivateClipboard.Copy(FocusReview.Export(_filtered, anonymous))
             ? anonymous ? "已复制回顾，未包含任务名" : "已复制回顾，包含任务名"
             : "无法使用受限剪贴板，未复制。";
+        ResetCopyMode();
     }
 
     private void RemoveRound_Click(object sender, RoutedEventArgs e)
@@ -139,6 +149,7 @@ public sealed partial class FocusPage
     private void DeleteReview_Click(object sender, RoutedEventArgs e)
     {
         Timer.ClearJournal();
+        ResetCopyMode();
         GoalName.Text = Query.Text = "";
         RenderJournal(true);
         ReviewMessage.Text = "已清空回顾";
