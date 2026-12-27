@@ -327,6 +327,11 @@ fn run(
 fn apply_data(state: &Mutex<Snapshot>, decoder: &mut Decoder, data: &[u8]) {
     let mut snapshot = state.lock();
     for notification in decoder.feed(data) {
+        if let protocol::Notification::Control(command) = notification {
+            if !snapshot.values.matches(command) {
+                snapshot.revision = next_id();
+            }
+        }
         snapshot.values.apply(notification);
     }
     if snapshot.values.listening_mode == Some(4) {
@@ -714,5 +719,20 @@ mod tests {
         s.lock().values.conversation_awareness = Some(true);
         read_updates(&mut fake, &s, &mut Decoder::default(), &stop).unwrap();
         assert!(fake.duck_calls.is_empty());
+    }
+    #[test]
+    fn real_setting_changes_advance_revision_even_if_reverted_in_one_read() {
+        let s = connected();
+        let mut d = Decoder::default();
+        let prev = s.lock().revision;
+        let anc = Command::from_ui(0, 2).unwrap().packet();
+        apply_data(&s, &mut d, &anc);
+        apply_data(&s, &mut d, &[4, 0, 4, 0, 0x4b, 0, 2, 0, 1, 1]);
+        assert_eq!(s.lock().revision, prev);
+        let mut both = Command::from_ui(0, 3).unwrap().packet().to_vec();
+        both.extend_from_slice(&anc);
+        apply_data(&s, &mut d, &both);
+        assert_ne!(s.lock().revision, prev);
+        assert_eq!(s.lock().values.listening_mode, Some(2));
     }
 }
