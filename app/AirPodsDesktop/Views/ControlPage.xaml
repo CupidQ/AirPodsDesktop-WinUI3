@@ -91,7 +91,7 @@
                                       HorizontalAlignment="Stretch" AutomationProperties.Name="通透" Padding="4,12" CornerRadius="12">
                             <StackPanel Spacing="6"><FontIcon Glyph="&#xE767;"/><TextBlock Text="通透" HorizontalAlignment="Center"/></StackPanel>
                         </ToggleButton>
-                        <ToggleButton x:Name="AdaptiveOption" ToolTipService.ToolTip="根据周围环境自动调节" Grid.Column="3" Tag="4" Click="Mode_Click" KeyDown="Mode_KeyDown"
+                        <ToggleButton x:Name="AdaptiveOption" ToolTipService.ShowOnDisabled="True" ToolTipService.ToolTip="根据周围环境自动调节" Grid.Column="3" Tag="4" Click="Mode_Click" KeyDown="Mode_KeyDown"
                                       HorizontalAlignment="Stretch" AutomationProperties.Name="自适应" Padding="4,12" CornerRadius="12">
                             <StackPanel Spacing="6"><FontIcon Glyph="&#xE945;"/><TextBlock Text="自适应" HorizontalAlignment="Center"/></StackPanel>
                         </ToggleButton>

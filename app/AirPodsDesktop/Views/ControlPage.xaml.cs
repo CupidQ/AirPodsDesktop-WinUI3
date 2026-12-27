@@ -137,7 +137,6 @@ public sealed partial class ControlPage : Page
         _rendering = true;
         try
         {
-            AdaptiveOption.IsEnabled = state.AdaptiveSupported;
             ConnectionText.Text = state.Device is null ? state.Message : $"{state.Device.Name}：{state.Message}";
             Capabilities.Text = $"听音模式    {Support(state.ListeningMode != null)}\n" +
                 $"自适应模式    {Support(state.AdaptiveSupported && state.ListeningMode != null)}\n" +
@@ -146,6 +145,13 @@ public sealed partial class ControlPage : Page
             ModeText.Text = state.Device?.Name ?? "听音模式";
             ToolTipService.SetToolTip(ModeText, ModeText.Text);
             ShowMode(state.ListeningMode);
+            var adaptiveHint = state.ListeningMode == null ? "等待耳机回传听音模式。" :
+                state.AdaptiveSupported ? "根据周围环境自动调节" : "尚未确认这副耳机支持自适应模式。";
+            ToolTipService.SetToolTip(AdaptiveOption, adaptiveHint);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(AdaptiveOption, adaptiveHint);
+            if (state.Phase == "connected" && ActionText.Text.Length == 0)
+                ActionText.Text = state.ListeningMode == null ? "正在等待耳机回传听音模式。" :
+                    !state.AdaptiveSupported ? adaptiveHint : "选择模式后，将等待耳机确认。";
             RestoreMode.Content = _previousMode.HasValue ? "切回" + ModeName(_previousMode) : "暂无上一模式";
             RestoreMode.Visibility = _previousMode.HasValue ? Visibility.Visible : Visibility.Collapsed;
             ConversationCheck.IsChecked = state.ConversationAwareness;
@@ -283,6 +289,8 @@ public sealed partial class ControlPage : Page
         var intent = new ControlIntent(_snapshot, setting, value);
         return PerformAsync(async token =>
         {
+            if (setting is 1 or 2)
+                ActionText.Text = $"等待耳机确认{(value == 1 ? "开启" : "关闭")}{(setting == 1 ? "对话感知" : "单耳降噪")}…";
             if (setting == 0) ActionText.Text = $"正在等待耳机确认「{ModeName((int)value)}」…";
             Require(await App.Controls.SetAsync(intent, token));
         }, confirmed: intent.Confirmed);
