@@ -353,7 +353,13 @@ public sealed partial class MainWindow
     private void MiniPanel_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         MiniHeading.Visibility = Show(e.NewSize.Width >= 300);
+        MiniPanel.Padding = e.NewSize.Width < 320 ? new Thickness(6, 6, 6, 6) : new Thickness(14, 6, 14, 6);
+        MiniMediaFrame.Padding = e.NewSize.Width < 320 ? new Thickness(7, 6, 7, 6) : new Thickness(14, 8, 14, 8);
+        MiniMedia.Spacing = e.NewSize.Height < 174 ? 3 : 6;
+        MiniTitle.FontSize = e.NewSize.Width < 320 || e.NewSize.Height < 174 ? 16 : 18;
+        MiniClock.FontSize = e.NewSize.Width < 300 ? 22 : 26;
         MiniPin.Visibility = Show(e.NewSize.Width >= 252);
+        MiniTabs.Spacing = e.NewSize.Width < 260 ? 0 : 3;
         MiniHeader.ColumnSpacing = e.NewSize.Width < 342 ? 4 : 8;
         if (_miniCells == null || _miniMode != 0) return;
         foreach (var tile in _miniCells) tile.FitCompact(e.NewSize.Width, e.NewSize.Height);
