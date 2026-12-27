@@ -110,7 +110,10 @@ namespace AirPodsDesktop
                 home.CheckSearch(false, false);
                 await Task.Delay(260);
                 await RenderPreview("search");
+                home.CheckBeforeDiscovery();
+                var firstUse = System.Diagnostics.Stopwatch.StartNew();
                 home.RenderSample(fake);
+                Note($"APD_UI discovery_sync_ms={firstUse.Elapsed.TotalMilliseconds:F2}");
                 home.CheckSearch(true, false);
                 UpdateTrayTooltip(fake);
                 await Task.Delay(850);
@@ -308,7 +311,9 @@ namespace AirPodsDesktop
                 Note("APD_UI window_restore");
                 LayoutMenu_Opening(this, new object());
                 if (MiniPanel != null) throw new InvalidOperationException("Mini panel was constructed before use");
+                firstUse.Restart();
                 ToggleMini();
+                Note($"APD_UI mini_sync_ms={firstUse.Elapsed.TotalMilliseconds:F2}");
                 await Task.Delay(620);
                 CheckBarBounds(false);
                 if ((MorePrevious.Visibility == Visibility.Visible) == (PreviousTrack.Visibility == Visibility.Visible) ||
@@ -664,6 +669,21 @@ namespace AirPodsDesktop.Views
 
         internal async Task ProbeDiagnosis()
         {
+            if (GuideContent != null) throw new InvalidOperationException("Setup wizard loaded before opening");
+            Guide.IsExpanded = true;
+            await Task.Delay(350);
+            if (GuideContent == null || StepJump.Items.Count != GuideSteps.Length || !GuideNext.IsEnabled)
+                throw new InvalidOperationException("First open did not populate the setup wizard");
+            StepJump.SelectedIndex = 1;
+            if (_guideStep != 1 || Family.Visibility != Visibility.Visible || !GuideTitle.Text.Contains("配对"))
+                throw new InvalidOperationException("Setup wizard cannot jump to pairing");
+            Guide.IsExpanded = false;
+            await Task.Delay(350);
+            Guide.IsExpanded = true;
+            await Task.Delay(350);
+            if (_guideStep != 1 || StepJump.Items.Count != GuideSteps.Length)
+                throw new InvalidOperationException("Setup state lost on reopen");
+            Guide.IsExpanded = false;
             Troubleshooting.IsExpanded = true;
             await Task.Delay(200);
             CheckBroadcasts_Click(this, new RoutedEventArgs());
@@ -687,11 +707,16 @@ namespace AirPodsDesktop.Views
                 throw new InvalidOperationException("Stale readings after stopping");
         }
 
+        internal void CheckBeforeDiscovery()
+        {
+            if (BatteryTiles != null) throw new InvalidOperationException("Battery cards were created before discovery");
+        }
+
         internal void CheckSearch(bool connected, bool failed)
         {
             if ((SearchCard.Visibility == Visibility.Visible) == connected ||
                 (PowerHeading.Visibility == Visibility.Visible) != connected ||
-                (BatteryTiles.Visibility == Visibility.Visible) != connected)
+                (BatteryTiles?.Visibility == Visibility.Visible) != connected)
                 throw new InvalidOperationException("Battery and discovery views conflict");
             if (!connected && (SearchHeadline.Text.Length == 0 || failed != (StatusBadgeText.Text == "扫描中断")))
                 throw new InvalidOperationException("Discovery action does not match radio state");

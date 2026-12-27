@@ -114,7 +114,7 @@
                            Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
                 <HyperlinkButton Grid.Column="2" Content="听音模式" Click="Control_Click" />
             </Grid>
-            <Grid x:Name="BatteryTiles" ColumnSpacing="12" RowSpacing="12" SizeChanged="BatteryTiles_SizeChanged">
+            <Grid x:Name="BatteryTiles" x:Load="False" ColumnSpacing="12" RowSpacing="12" SizeChanged="BatteryTiles_SizeChanged">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                 <views:BatteryCell x:Name="LeftTile"/>
@@ -140,7 +140,7 @@
             </Expander>
             <StackPanel x:Name="Shortcuts" Spacing="6" Visibility="Collapsed"/>
             <Expander x:Name="Guide" Header="首次使用与连接检查" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                <StackPanel Spacing="10">
+                <StackPanel x:Name="GuideContent" x:Load="False" Spacing="10">
                     <Grid ColumnSpacing="12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <Border Width="54" Height="54" Background="{ThemeResource HeroBrush}" CornerRadius="27">

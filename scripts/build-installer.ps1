@@ -121,6 +121,7 @@ $setupHash = (Get-FileHash -LiteralPath $setupFile -Algorithm SHA256).Hash.ToLow
 Set-Content -LiteralPath (Join-Path $packageRoot 'dist\SHA256SUMS.txt') `
     -Value "$setupHash  $([IO.Path]::GetFileName($setupFile))" -Encoding ascii
 Write-Host "Installer: $setupFile"
+Write-Host "APD_PACKAGE installer_sha256=$setupHash"
 
 if ($env:GITHUB_ACTIONS -eq 'true' -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted') {
     Write-Host "APD_METRIC installer_bytes=$((Get-Item -LiteralPath $setupFile).Length)"

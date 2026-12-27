@@ -24,6 +24,11 @@ public sealed partial class DevicePage
 
     private void GuideAt(int index)
     {
+        if (GuideContent == null)
+        {
+            _ = FindName(nameof(GuideContent));
+            StepJump.ItemsSource = GuideSteps.Select(x => x.Title).ToArray();
+        }
         _guideStep = Math.Clamp(index, 0, GuideSteps.Length - 1);
         MotionFx.Pop(GuideIcon, 1.15f);
         MotionFx.Arrive(GuideTip, 40, y: 5);

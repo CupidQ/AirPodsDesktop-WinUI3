@@ -8,7 +8,13 @@ public sealed partial class DevicePage
 {
     private void ShowReadings(bool found)
     {
-        PowerHeading.Visibility = BatteryTiles.Visibility = found ? Visibility.Visible : Visibility.Collapsed;
+        if (found && BatteryTiles == null)
+        {
+            _ = FindName(nameof(BatteryTiles));
+            ArrangeTiles(PageBody.ActualWidth);
+        }
+        PowerHeading.Visibility = found ? Visibility.Visible : Visibility.Collapsed;
+        if (BatteryTiles != null) BatteryTiles.Visibility = PowerHeading.Visibility;
         SearchCard.Visibility = found ? Visibility.Collapsed : Visibility.Visible;
         if (found || !App.Core.IsScannerRunning)
         {

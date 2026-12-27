@@ -20,10 +20,9 @@ public sealed partial class DevicePage : Page
         InitializeSearch();
         Troubleshooting.Collapsed += (_, _) => ClearDiagnosis();
         AddressDetails.Collapsed += (_, _) => EndSearch();
-        StepJump.ItemsSource = GuideSteps.Select(x => x.Title).ToArray();
         Guide.Visibility = Studio.Catalog.Enabled("setup") ? Visibility.Visible : Visibility.Collapsed;
         Guide.Expanding += (_, _) => GuideAt(_guideStep);
-        Guide.Collapsed += (_, _) => { _guideEpoch++; SetupDetail.Text = ""; };
+        Guide.Collapsed += (_, _) => { _guideEpoch++; if (GuideContent != null) SetupDetail.Text = ""; };
         _rssiTimer.Tick += (_, _) => FlushRssi();
         Loaded += (_, _) =>
         {
@@ -147,9 +146,12 @@ public sealed partial class DevicePage : Page
             UpdateArtwork();
             SetNotice(ChargeTip, false);
             ChargeSummary.Text = "";
-            LeftTile.Clear();
-            RightTile.Clear();
-            CaseTile.Clear();
+            if (BatteryTiles != null)
+            {
+                LeftTile.Clear();
+                RightTile.Clear();
+                CaseTile.Clear();
+            }
             SetNotice(BalanceTip, false);
             LeftBud.Opacity = RightBud.Opacity = 1;
             ModelText.Text = "你的 AirPods";
@@ -466,7 +468,7 @@ public sealed partial class DevicePage : Page
         UpdateArtwork();
         Signal.Visibility = RssiText.Visibility = p.NoSignal ? Visibility.Collapsed : Visibility.Visible;
         _lastColumns = 0;
-        ArrangeTiles(BatteryTiles.ActualWidth);
+        if (BatteryTiles != null) ArrangeTiles(BatteryTiles.ActualWidth);
         // Apply more
     }
 
