@@ -159,6 +159,11 @@ namespace AirPodsDesktop
                     if (ContentFrame.Content is not Page page || page.GetType().Name != tag + "Page" ||
                         !page.IsLoaded || page.ActualWidth < 100 || page.ActualHeight < 100)
                         throw new InvalidOperationException("Failed to load " + tag);
+                    if (page is Views.ControlPage controls)
+                    {
+                        await controls.ProbeControl(name => RenderPreview(name));
+                        Note("APD_UI control_selection");
+                    }
                     if (page is Views.HistoryPage history) await history.ProbeTrend(fake);
                     if (page is Views.PlayerPage player)
                     {
@@ -1293,6 +1298,50 @@ namespace AirPodsDesktop.Views
                 (t.WearOnly, t.Quiet, t.PauseMedia) = original;
                 t.Stop();
             }
+        }
+    }
+}
+
+namespace AirPodsDesktop.Views
+{
+    public sealed partial class ControlPage
+    {
+        internal async Task ProbeControl(Func<string, Task> capture)
+        {
+            for (int i = 0; (_busy || _polling) && i < 80; i++) await Task.Delay(50);
+            if (_busy || _polling) throw new InvalidOperationException("Control page did not settle");
+            _pollTimer.Stop();
+            var a = new ControlEndpoint("a", "AirPods Pro 2 · 控制设备 1", null);
+            var b = new ControlEndpoint("b", "AirPods Pro 2 · 控制设备 2", null);
+            var disconnected = new ControlSnapshot("disconnected", null, null, null, null, null,
+                false, false, null, "请选择已配对的耳机并连接控制通道");
+            PresentDevices(new([], null), null);
+            Render(disconnected);
+            await Task.Delay(400);
+            if (!DriverPanel.IsExpanded || ListeningCard.Visibility != Visibility.Collapsed ||
+                ConnectButton.Visibility != Visibility.Collapsed || RefreshButton.IsEnabled == false)
+                throw new InvalidOperationException("Control setup empty state");
+            await capture("control-setup");
+            PresentDevices(new([a, b], null), null);
+            if (ConnectButton.IsEnabled || DeviceSelector.SelectedItem != null)
+                throw new InvalidOperationException("Ambiguous control device");
+            var active = disconnected with { Phase = "connected", Device = a, ListeningMode = 2,
+                ConnectionId = 1, Revision = 20, ConversationAwareness = false, OneEarAnc = true,
+                Message = "控制通道已连接" };
+            Render(active);
+            await Task.Delay(540);
+            if (ConnectButton.IsEnabled || DeviceSelector.SelectedIndex != 0 || FocusScene.IsEnabled ||
+                !TalkScene.IsEnabled || AncOption.IsChecked != true || AdaptiveOption.IsEnabled ||
+                ListeningCard.Visibility != Visibility.Visible || ConnectionCard.Visibility != Visibility.Collapsed)
+                throw new InvalidOperationException("Control page active state");
+            ShowConnection(true);
+            DeviceSelector.SelectedIndex = 1;
+            if (!ConnectButton.IsEnabled || !TargetHint.Text.Contains(a.Name) || !TargetHint.Text.Contains(b.Name))
+                throw new InvalidOperationException("Missing switch context");
+            ShowConnection(false);
+            ControlScroll.ChangeView(null, 0, null, true);
+            await Task.Delay(400);
+            await capture("control");
         }
     }
 }
