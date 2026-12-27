@@ -119,6 +119,11 @@ public sealed partial class VolumePanel : UserControl
         Role.IsEnabled = AppFilter.IsEnabled = ActiveOnly.IsEnabled = Applications.IsEnabled = !busy;
         Mute.IsEnabled = !busy;
         Preview.IsEnabled = !busy;
+        Steps.IsHitTestVisible = !busy;
+        ResetPreview.IsEnabled = !busy && _device != null && (int)Preview.Value != _device.Stamp.Level;
+        StepDown.IsEnabled = !busy && Preview.Value > 0;
+        StepUp.IsEnabled = !busy && Preview.Value < 100;
+        ConfirmLouder.IsEnabled = UndoLevel.IsEnabled = !busy;
         Apply.IsEnabled = !busy && _device != null && (int)Preview.Value != _device.Stamp.Level;
         Reading.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -129,6 +134,7 @@ public sealed partial class VolumePanel : UserControl
         Capabilities.Text = device.Capabilities;
         Capabilities.Visibility = Capabilities.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         ToolTipService.SetToolTip(Destination, Destination.Text);
+        _confirmedUnmute = false;
         ConfirmLouder.IsChecked = false;
         ConfirmLouder.Visibility = Visibility.Collapsed;
         _binding = true;
@@ -136,6 +142,9 @@ public sealed partial class VolumePanel : UserControl
         _binding = false;
         Apply.IsEnabled = false;
         Mute.IsEnabled = !_busy;
+        StepDown.IsEnabled = !_busy && Preview.Value > 0;
+        StepUp.IsEnabled = !_busy && Preview.Value < 100;
+        ResetPreview.IsEnabled = false;
         Level.Text = $"{device.Stamp.Level}%";
         var scope = _perApplication ? "应用" : "系统";
         Mute.Content = device.Stamp.Muted ? $"取消{scope}静音" : $"{scope}静音";
@@ -179,6 +188,9 @@ public sealed partial class VolumePanel : UserControl
     {
         if (_binding || _busy || _device is not { Stamp: var stamp }) return;
         var next = (int)e.NewValue;
+        StepDown.IsEnabled = next > 0;
+        StepUp.IsEnabled = next < 100;
+        ResetPreview.IsEnabled = next != stamp.Level;
         _confirmedUnmute = false;
         ConfirmLouder.IsChecked = false;
         ConfirmLouder.Visibility = VolumeSafety.NeedsConfirmation(stamp, next) ? Visibility.Visible : Visibility.Collapsed;
@@ -226,7 +238,7 @@ public sealed partial class VolumePanel : UserControl
             return false;
         }
         if (!VolumeSafety.NeedsConfirmation(current, target, unmute)) return true;
-        if (!_busy && _device == null) return false;
+        if (_busy || _device?.Stamp != current) return false;
         if (ConfirmLouder.IsChecked == true && _confirmedUnmute == unmute) return true;
         _confirmedUnmute = unmute;
         ConfirmLouder.IsChecked = false;
