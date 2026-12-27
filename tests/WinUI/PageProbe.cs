@@ -163,6 +163,7 @@ namespace AirPodsDesktop
                     {
                         await controls.ProbeControl(name => RenderPreview(name));
                         Note("APD_UI control_selection");
+                        Note("APD_UI control_modes");
                     }
                     if (page is Views.HistoryPage history) await history.ProbeTrend(fake);
                     if (page is Views.PlayerPage player)
@@ -1342,6 +1343,24 @@ namespace AirPodsDesktop.Views
             ControlScroll.ChangeView(null, 0, null, true);
             await Task.Delay(400);
             await capture("control");
+            if (!MoveModeFocus(AncOption, Windows.System.VirtualKey.End) || AncOption.IsChecked != true ||
+                AwareOption.FocusState == FocusState.Unfocused)
+                throw new InvalidOperationException("Mode navigation changed selection");
+            Render(active with { ListeningMode = 3, ConversationAwareness = true, AdaptiveSupported = true,
+                DuckEnabled = true, Speaking = true, Revision = 22 });
+            await Task.Delay(580);
+            if (!RestoreMode.IsEnabled || !AdaptiveOption.IsEnabled || TalkScene.IsEnabled ||
+                !StopDuck.IsEnabled || DuckStatus.Visibility != Visibility.Visible ||
+                !DuckMessage.Text.Contains("正在对话") || _modeEvents.Count != 2)
+                throw new InvalidOperationException("Conversation state or mode history");
+            await capture("control-talk");
+            Render(active with { ConnectionId = 2, Revision = 24 });
+            if (_modeEvents.Count != 1 || RestoreMode.IsEnabled || DuckStatus.Visibility != Visibility.Collapsed)
+                throw new InvalidOperationException("Reconnected device reused stale controls");
+            Render(disconnected);
+            PresentDevices(new([b], null), "a");
+            if (Reconnect.IsEnabled || ConnectButton.IsEnabled || _modeEvents.Count != 0)
+                throw new InvalidOperationException("Removed endpoint stayed actionable");
         }
     }
 }
