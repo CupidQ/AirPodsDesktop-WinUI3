@@ -131,15 +131,17 @@
                         </Button>
                     </Grid>
                     <TextBlock x:Name="SceneHint" Style="{StaticResource SecondaryTextStyle}" />
-                    <Expander Header="对话与单耳控制" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <Expander x:Name="ConversationOptions" Header="对话与单耳控制" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="12">
-                    <CheckBox x:Name="ConversationCheck" Content="对话感知" IsChecked="{x:Null}" IsEnabled="False" Click="Conversation_Click" />
-                    <CheckBox x:Name="OneEarCheck" Content="只戴一只耳机时允许降噪" IsChecked="{x:Null}" IsEnabled="False" Click="OneEar_Click" />
-                    <CheckBox x:Name="DuckCheck" Content="对话时降低 Windows 输出音量" IsEnabled="False" Click="Duck_Click" />
-                    <TextBlock Text="音量联动会把当前默认输出的所有应用音量降至原来的 30%，对话结束后恢复。中途手动调过音量时保留新值。"
-                               TextWrapping="Wrap" Opacity="0.7" />
-                    <TextBlock x:Name="SpeakingText" AutomationProperties.LiveSetting="Polite" Text="对话状态：等待耳机回传" Opacity="0.7" />
-                    <TextBlock x:Name="VolumeText" TextWrapping="Wrap" />
+                            <CheckBox x:Name="ConversationCheck" Content="对话感知" IsChecked="{x:Null}" IsEnabled="False" Click="Conversation_Click" />
+                            <TextBlock x:Name="SpeakingText" AutomationProperties.LiveSetting="Polite" Style="{StaticResource SecondaryTextStyle}"/>
+                            <CheckBox x:Name="DuckCheck" IsEnabled="False" Click="Duck_Click">
+                                <TextBlock Text="对话时降低 Windows 输出音量" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <TextBlock x:Name="DuckHelp" Style="{StaticResource SecondaryTextStyle}"/>
+                            <TextBlock x:Name="VolumeText" TextWrapping="Wrap" Visibility="Collapsed" Foreground="{ThemeResource PowerLowBrush}"/>
+                            <CheckBox x:Name="OneEarCheck" Content="只戴一只耳机时允许降噪" IsChecked="{x:Null}" IsEnabled="False" Click="OneEar_Click" />
+                            <TextBlock x:Name="SingleHint" Style="{StaticResource SecondaryTextStyle}" Text="尚未收到单耳降噪设置。"/>
                         </StackPanel>
                     </Expander>
                     <Expander Header="设备能力" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">

@@ -171,8 +171,18 @@ public sealed partial class ControlPage : Page
                 ? "已暂停。重新开启耳机对话感知后，系统音量将继续联动。"
                 : state.Speaking == true ? "正在对话，已请求降低输出音量。"
                 : "等待对话。手动修改过的音量会保留。");
-            SpeakingText.Text = "对话状态：" + (state.Speaking switch { true => "正在对话", false => "未在对话", _ => "等待耳机回传" });
+            SpeakingText.Text = state.ConversationAwareness switch
+            {
+                null => "尚未收到对话感知设置。",
+                false => "对话感知已关闭。",
+                _ => state.Speaking switch { true => "正在对话", false => "未在对话", _ => "等待耳机回传对话状态" }
+            };
+            SingleHint.Visibility = state.OneEarAnc.HasValue ? Visibility.Collapsed : Visibility.Visible;
+            DuckHelp.Text = (state.ConversationAwareness == true ? "" : "请先开启对话感知。") +
+                "联动会把系统默认输出的所有应用音量降至原来的 30%，对话结束后恢复。若中途手动调整，保留新值。";
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(DuckCheck, DuckHelp.Text);
             VolumeText.Text = state.VolumeMessage ?? "";
+            VolumeText.Visibility = state.VolumeMessage == null ? Visibility.Collapsed : Visibility.Visible;
         }
         finally { _rendering = false; UpdateEnabled(); }
     }
