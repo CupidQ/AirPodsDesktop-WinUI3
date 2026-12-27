@@ -19,12 +19,29 @@ namespace AirPodsDesktop
             var help = KeyboardHelp();
             var query = (TextBox)help.Children[0];
             var count = (TextBlock)help.Children[1];
-            query.Text = "ctrl + alt + v";
-            await Task.Delay(90);
-            if (!count.Text.StartsWith("1 ")) throw new InvalidOperationException("Shortcut help filter");
-            query.Text = "不存在的操作";
-            await Task.Delay(90);
-            if (!count.Text.Contains("没有匹配")) throw new InvalidOperationException("Shortcut search empty state");
+            var dialog = new ContentDialog
+            {
+                XamlRoot = RootGrid.XamlRoot, RequestedTheme = RootGrid.ActualTheme,
+                Title = "键盘快捷键", Content = help, CloseButtonText = "关闭"
+            };
+            var pending = dialog.ShowAsync();
+            await Task.Delay(380);
+            try
+            {
+                query.Text = "ctrl + alt + v";
+                await Task.Delay(140);
+                if (!count.Text.StartsWith("1 ")) throw new InvalidOperationException("Shortcut help filter");
+                query.Text = "不存在的操作";
+                await Task.Delay(140);
+                if (!count.Text.Contains("没有匹配")) throw new InvalidOperationException("Shortcut search empty state");
+                if (!query.IsLoaded || query.ActualWidth < 100) throw new InvalidOperationException("Shortcut dialog is clipped");
+            }
+            finally
+            {
+                dialog.Hide();
+                await pending;
+                await Task.Delay(300);
+            }
             if (!Transport.Focus(FocusState.Keyboard)) throw new InvalidOperationException("Playback button unavailable");
             MoveRegion(true);
             await Task.Delay(100);
