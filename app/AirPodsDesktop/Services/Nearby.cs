@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Text.Json;
 
 namespace AirPodsDesktop.Services;
 
@@ -15,7 +14,7 @@ public static unsafe partial class Native
     internal static extern ulong apd_resolve_candidate(ulong token);
 
     internal static SourceList? ReadNearby() =>
-        PtrToUtf8AndFree(apd_nearby()) is { } json ? JsonSerializer.Deserialize<SourceList>(json) : null;
+        ReadJsonAndFree(apd_nearby(), DeviceJson.Default.SourceList);
 }
 
 internal sealed record SourceList(int Remaining, RadioSource[] Items);

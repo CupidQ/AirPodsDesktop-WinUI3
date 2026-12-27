@@ -1266,6 +1266,7 @@ try
     LogTests.Run(Check);
     HistoryPerformanceTests.Run(Check);
     SearchPerformanceTests.Run(Check);
+    JsonContractsTests.Run(Check);
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

@@ -12,16 +12,18 @@ public static unsafe partial class Native
     internal static extern int apd_decide_settings(ulong token, byte apply);
 
     internal static SettingsPreview PreviewSettings() =>
-        SettingsPreview.Parse(PtrToUtf8AndFree(apd_preview_settings()));
+        SettingsPreview.Validate(ReadJsonAndFree(apd_preview_settings(), DeviceJson.Default.SettingsPreview));
 }
 
 internal sealed record SettingsPreview(ulong Token, bool Repair, bool Missing, short Minimum,
     bool Bound, bool Detection, bool Popup, string? Theme, int Error = 0)
 {
-    public static SettingsPreview Parse(string? json)
+    public static SettingsPreview Parse(string? json) =>
+        Validate(JsonSerializer.Deserialize(json ?? "null", DeviceJson.Default.SettingsPreview));
+
+    internal static SettingsPreview Validate(SettingsPreview? preview)
     {
-        var preview = JsonSerializer.Deserialize<SettingsPreview>(json ?? "null") ??
-            throw new IOException("设备设置预览不可用。");
+        if (preview == null) throw new IOException("设备设置预览不可用。");
         CoreSettings.Check(preview.Error);
         if (preview.Token == 0 || preview.Theme is not ("system" or "dark" or "light"))
             throw new IOException("预览不完整，未应用更改。");

@@ -12,10 +12,10 @@ public static unsafe partial class Native
     private static extern IntPtr apd_output_sessions(byte role);
 
     internal static MixerReply Sessions(byte role) =>
-        ControlResponse<MixerReply>(apd_output_sessions(role));
+        ControlResponse(apd_output_sessions(role), ControlJson.Default.MixerReply);
 
     internal static OutputReply Output(OutputRequest request) =>
-        ControlResponse<OutputReply>(apd_output(OutputPayload(request)));
+        ControlResponse(apd_output(OutputPayload(request)), ControlJson.Default.OutputReply);
 
-    internal static string OutputPayload(OutputRequest request) => JsonSerializer.Serialize(request, ControlJson);
+    internal static string OutputPayload(OutputRequest request) => JsonSerializer.Serialize(request, ControlJson.Default.OutputRequest);
 }
