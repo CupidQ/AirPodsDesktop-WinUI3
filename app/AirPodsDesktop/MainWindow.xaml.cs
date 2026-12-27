@@ -261,12 +261,15 @@ public sealed partial class MainWindow : Window
             NavView.DisplayMode == NavigationViewDisplayMode.Minimal ? 32 : 0, 0, 0);
     }
 
+    private static string PageName(NavigationViewItem item) =>
+        item.Tag as string == "Focus" ? "专注聆听" : item.Content?.ToString() ?? "";
+
     private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
         if (args.SelectedItem is NavigationViewItem item)
         {
             var tag = item.Tag as string;
-            var label = tag == "Focus" ? "专注聆听" : item.Content?.ToString() ?? "";
+            var label = PageName(item);
             WindowLabel.Text = "AirPods Desktop   /   " + label;
             Title = label + " · AirPods Desktop";
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ContentFrame, label);
@@ -426,7 +429,11 @@ public sealed partial class MainWindow : Window
         if (_restoreBounds != null) ToggleMini();
         var item = NavView.MenuItems.Concat(NavView.FooterMenuItems)
             .OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag as string == tag);
-        if (item != null) NavView.SelectedItem = item;
+        if (item != null)
+        {
+            NavView.SelectedItem = item;
+            if (_customTitle) WindowLabel.Text = "AirPods Desktop   /   " + PageName(item);
+        }
         if (NavView.DisplayMode != NavigationViewDisplayMode.Expanded) NavView.IsPaneOpen = false;
     }
 

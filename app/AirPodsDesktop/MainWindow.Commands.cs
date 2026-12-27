@@ -16,7 +16,7 @@ public sealed partial class MainWindow
         foreach (var item in NavView.MenuItems.Concat(NavView.FooterMenuItems).OfType<NavigationViewItem>())
         {
             if (item.Tag is not string id || item.Visibility == Visibility.Collapsed) continue;
-            var name = id == "Focus" ? "专注聆听" : item.Content?.ToString() ?? id;
+            var name = PageName(item);
             var aliases = id switch
             {
                 "Player" => "播放器与临时书签 · media music podcast shuqian",
