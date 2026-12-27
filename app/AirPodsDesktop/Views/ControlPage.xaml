@@ -13,8 +13,11 @@
                                TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
                     <ComboBox x:Name="DeviceSelector" Visibility="Collapsed" SelectionChanged="DeviceSelector_SelectionChanged" DisplayMemberPath="Name" Header="选择要控制的耳机" PlaceholderText="请选择耳机" HorizontalAlignment="Stretch" />
                     <TextBlock x:Name="TargetHint" AutomationProperties.LiveSetting="Polite" Style="{StaticResource SecondaryTextStyle}"/>
-                    <Grid ColumnSpacing="8" RowSpacing="8" SizeChanged="ControlActions_SizeChanged">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Grid x:Name="ControlActions" ColumnSpacing="8" RowSpacing="8" SizeChanged="ControlActions_SizeChanged">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                         <Button x:Name="RefreshButton" Content="刷新设备" Click="Refresh_Click" Style="{StaticResource QuietButtonStyle}" HorizontalAlignment="Stretch" />
                         <Button x:Name="ConnectButton" Grid.Column="1" Content="连接控制通道" Click="Connect_Click" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Stretch" />

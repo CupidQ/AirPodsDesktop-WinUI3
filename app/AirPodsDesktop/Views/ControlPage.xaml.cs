@@ -59,6 +59,10 @@ public sealed partial class ControlPage : Page
             : connected && !current ? $"切换至 {selected.Name} 会断开 {_snapshot?.Device?.Name} 的控制通道。" : "";
         TargetHint.Visibility = TargetHint.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         DisconnectButton.IsEnabled = !_busy && (_snapshot?.Phase is "connected" or "error" or "connecting");
+        ConnectButton.Visibility = _endpoints.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        DisconnectButton.Visibility = _snapshot?.Phase is "connected" or "error" or "connecting"
+            ? Visibility.Visible : Visibility.Collapsed;
+        ArrangeActions(ControlActions.ActualWidth);
         OffOption.IsEnabled = AncOption.IsEnabled = AwareOption.IsEnabled = !_busy && connected && _snapshot?.ListeningMode != null;
         AdaptiveOption.IsEnabled = AncOption.IsEnabled && _snapshot?.AdaptiveSupported == true;
         ConversationCheck.IsEnabled = !_busy && connected && _snapshot?.ConversationAwareness != null;
@@ -78,15 +82,19 @@ public sealed partial class ControlPage : Page
         RefreshButton.Content = _busy ? "处理中…" : "刷新设备";
     }
 
-    private void ControlActions_SizeChanged(object sender, SizeChangedEventArgs e)
+    private void ControlActions_SizeChanged(object sender, SizeChangedEventArgs e) => ArrangeActions(e.NewSize.Width);
+
+    private void ArrangeActions(double width)
     {
-        var columns = e.NewSize.Width >= 480 ? 3 : 1;
-        Button[] buttons = [RefreshButton, ConnectButton, DisconnectButton];
-        for (var i = 0; i < buttons.Length; i++)
+        Button[] actions = [RefreshButton, ConnectButton, DisconnectButton];
+        var visible = actions.Where(b => b.Visibility == Visibility.Visible).ToArray();
+        if (visible.Length == 0) return;
+        int columns = width >= visible.Length * 164 ? visible.Length : 1;
+        for (var i = 0; i < visible.Length; i++)
         {
-            Grid.SetRow(buttons[i], i / columns);
-            Grid.SetColumn(buttons[i], i % columns);
-            Grid.SetColumnSpan(buttons[i], 3 / columns);
+            Grid.SetRow(visible[i], i / columns);
+            Grid.SetColumn(visible[i], i % columns * (6 / columns));
+            Grid.SetColumnSpan(visible[i], 6 / columns);
         }
     }
 
