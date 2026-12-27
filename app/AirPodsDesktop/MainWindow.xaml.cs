@@ -10,33 +10,147 @@ namespace AirPodsDesktop;
 
 public sealed partial class MainWindow : Window
 {
+    private readonly BatteryAlerts _alerts = new();
+    private bool _exiting;
+    private bool _detect;
     private DispatcherTimer? _tickTimer;
     private readonly TrayIconService _tray = new();
 
     public MainWindow()
     {
         InitializeComponent();
+        MotionFx.Connect(DispatcherQueue);
+        MotionFx.AvailabilityChanged += AccessibilityChanged;
+        SyncChrome();
+        RootGrid.ActualThemeChanged += (_, _) => UpdateTitleColors();
+        RootGrid.Loaded += (_, _) =>
+        {
+            var scale = RootGrid.XamlRoot.RasterizationScale;
+            RootGrid.XamlRoot.Changed += (root, _) =>
+            {
+                UpdateCaptionInsets();
+                if (root.RasterizationScale == scale) return;
+                scale = root.RasterizationScale;
+                if (_restoreBounds.HasValue) ScheduleMiniResize();
+            };
+        };
+        Activated += (_, args) =>
+        {
+            WindowLabel.Opacity = args.WindowActivationState == WindowActivationState.Deactivated ? .65 : 1;
+        };
+        ApplyAppearance();
+        MiniHeading.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) =>
+            ToolTipService.SetToolTip(MiniHeading, MiniHeading.Text));
+        App.OptionsChanged += ApplyAppearance;
+        AppWindow.Changed += (_, args) =>
+        {
+            if ((args.DidVisibilityChange || args.DidPresenterChange) && AppWindow.IsVisible && _sleep != null)
+                UpdateSleepControls();
+            if ((args.DidVisibilityChange || args.DidPresenterChange || args.DidSizeChange) &&
+                ContentFrame.Content is PlayerPage page)
+                page.SetPlayerVisible(AppWindow.IsVisible && !_restoreBounds.HasValue &&
+                    AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized });
+            if ((args.DidSizeChange || args.DidPresenterChange) &&
+                AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } &&
+                NowPlayingPanel.IsOpen) NowPlayingPanel.Hide();
+            if (args.DidVisibilityChange && !AppWindow.IsVisible && ContentFrame.Content is StylePage style)
+                style.CancelThemePreview();
+            if (args.DidVisibilityChange && !AppWindow.IsVisible)
+            {
+                if (NowPlayingPanel.IsOpen) NowPlayingPanel.Hide();
+                MotionFx.Finish();
+                _sleepEditor?.Hide();
+            }
+        };
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
         RootGrid.Loaded += RootGrid_Loaded;
+        AppWindow.Changed += (window, change) =>
+        {
+            if ((change.DidVisibilityChange || change.DidPresenterChange || change.DidSizeChange) &&
+                _restoreBounds.HasValue && _miniMode == 3 && _miniExposed != MiniExposed)
+            {
+                _miniExposed = MiniExposed;
+                ClearMiniMedia();
+                if (_miniExposed) _ = RefreshMiniAsync();
+            }
+        };
+        _mediaClock.Tick += async (_, _) => await RefreshMediaAsync();
+        App.Playback.TrackInvalidated += OnTrackInvalidated;
+        RootGrid.SizeChanged += (_, e) =>
+        {
+            UpdateTracks(e.NewSize.Width);
+            BrandPanel.Visibility = e.NewSize.Height < 650 ? Visibility.Collapsed : Visibility.Visible;
+            UpdateCaptionInsets();
+        };
+        RegisterShortcuts();
+        NavView.PaneOpened += (_, _) => CompleteSearchFocus();
+        NavView.PaneClosed += (_, _) => _focusSearch = false;
         NavView.DisplayModeChanged += (_, _) => UpdatePageInsets();
 
         App.Core.StateUpdated += OnStateUpdated;
         App.Core.LidToggled += OnLidToggled;
-        App.Core.BothInEar += OnBothInEar;
+        _detect = App.Core.GetRadioSettings().AutomaticEarDetection;
         App.Core.LowBattery += OnLowBattery;
-        App.Core.Lost += (_, _) => UpdateTrayTooltip(null);
-        App.Core.Disconnected += (_, _) => UpdateTrayTooltip(null);
-        App.Core.ScannerStatusChanged += (_, started) =>
-            Log.Information("Scanner {State}", started ? "started" : "stopped");
-
+        App.Core.Lost += (_, _) => OnStateUpdated(this, null);
+        WireScanner();
+        App.Core.SettingsAvailabilityChanged += UpdateSettingsIssue;
+        App.Playback.Notice += message =>
+        {
+            MediaError.Message = message;
+            MediaError.IsOpen = message.Length != 0;
+        };
         // Wire tray
-        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
-        _tray.Initialize(hwnd);
-        _tray.OpenRequested += (_, _) => Activate();
-        _tray.ExitRequested += (_, _) => Close();
+        _tray.Initialize();
+        _tray.OpenRequested += (_, _) => RestoreWindow();
+        _tray.ScanRequested += (_, _) => ToggleScanning();
+        _tray.RetryCancelled += (_, _) => CancelRetry();
+        _tray.PreviousRequested += (_, _) => _ = App.Playback.SendAsync(PlayerCommand.Previous);
+        _tray.NextRequested += (_, _) => _ = App.Playback.SendAsync(PlayerCommand.Next);
+        _tray.MiniRequested += (_, _) => { RestoreWindow(); ToggleMini(); };
+        _tray.ControlsRequested += (_, _) => { RestoreWindow(); SelectPage("Control"); };
+        _tray.SettingsRequested += (_, _) => { RestoreWindow(); SelectPage("Battery"); };
+        _tray.ExitRequested += (_, _) => { _exiting = true; Close(); };
+        AppWindow.Closing += (_, args) =>
+        {
+            if (App.Options.WindowSize == 3 && RootGrid.XamlRoot is { } root &&
+                (_restoreBounds.HasValue || AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored }))
+            {
+                try
+                {
+                    var saved = _restoreBounds ?? CurrentBounds;
+                    var scale = _restoreBounds.HasValue ? _restoreScale : root.RasterizationScale;
+                    var updated = App.Options with
+                    {
+                        Width = (int)Math.Round(saved.Width / scale),
+                        Height = (int)Math.Round(saved.Height / scale)
+                    };
+                    if (updated != App.Options) App.SaveOptions(updated);
+                }
+                catch (Exception ex) { Log.Warning(ex, "Failed to save window size"); }
+            }
+            if (!_exiting && App.Options.CloseToTray && _tray.IsAvailable)
+            {
+                args.Cancel = true;
+                AppWindow.Hide();
+            }
+        };
         Closed += (_, _) =>
         {
+            App.OptionsChanged -= ApplyAppearance;
+            MotionFx.AvailabilityChanged -= AccessibilityChanged;
+            MotionFx.Disconnect();
+            RetryWindowClosed();
             _tickTimer?.Stop();
+            _sleepGeneration++;
+            _sleep = null;
+            App.Timer.Finished -= TimerFinished;
+            App.Timer.Changed -= TimerChanged;
+            _mediaClock.Stop();
+            App.Playback.TrackInvalidated -= OnTrackInvalidated;
+            _miniMedia.Clear();
+            _panelMedia.Clear();
+            App.Playback.StopListening();
+            App.Playback.Reset();
             App.Core.Dispose();
             _tray.Dispose();
             Log.CloseAndFlush();
@@ -46,19 +160,71 @@ public sealed partial class MainWindow : Window
         _tray.EarDetectionToggled += (_, on) =>
         {
             var s = App.Core.GetSettings();
-            App.Core.SetSettings(s with { AutomaticEarDetection = on });
+            try { App.Core.SetSettings(s with { AutomaticEarDetection = on }); }
+            catch (IOException error)
+            {
+                _tray.EarDetectionChecked = s.AutomaticEarDetection;
+                if (AppWindow.IsVisible || !_tray.Notify("入耳检测未更改", error.Message))
+                    ShowSettingsError(error.Message);
+            }
         };
-        _tray.EarDetectionChecked = App.Core.GetSettings().AutomaticEarDetection;
-        App.Core.SettingsChanged += (_, settings) => _tray.EarDetectionChecked = settings.AutomaticEarDetection;
+        _tray.EarDetectionChecked = _detect;
+        App.Core.SettingsChanged += (_, settings) =>
+        {
+            if (_detect != settings.AutomaticEarDetection) App.Playback.Reset();
+            _detect = _tray.EarDetectionChecked = settings.AutomaticEarDetection;
+            UpdatePlaybackObserver();
+        };
 
-        NavView.SelectedItem = NavView.MenuItems[0];
+        UpdateScanButton();
+        SelectPage(App.Options.StartPage switch
+        {
+            1 => "Battery", 2 => "Control", 3 => "History", 4 => "Studio", 5 => "Logs", _ => "Device"
+        });
+        ContentFrame.Navigated += (_, args) =>
+        {
+            _lastContentFocus = null;
+            UpdateHistoryButtons();
+            MotionFx.PageEntry(ContentFrame, args.NavigationMode == Microsoft.UI.Xaml.Navigation.NavigationMode.Back);
+            if (_returnPageFocus)
+            {
+                _returnPageFocus = false;
+                var destination = args.Content;
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    if (!_exiting && !_restoreBounds.HasValue && ReferenceEquals(ContentFrame.Content, destination)
+                        && !DialogOpen() && Microsoft.UI.Xaml.Input.FocusManager.FindFirstFocusableElement(ContentFrame) is UIElement first)
+                        first.Focus(FocusState.Keyboard);
+                });
+            }
+        };
+        UpdateHistoryButtons();
 
         _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _tickTimer.Tick += (_, _) => App.Core.Tick();
+        _tickTimer.Tick += OnSecond;
+        App.Timer.Finished += TimerFinished;
+        App.Timer.Changed += TimerChanged;
         _tickTimer.Start();
 
         UpdateTrayTooltip(App.Core.GetState());
 
+    }
+
+    internal bool FocusWorn => _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning;
+
+    private void OnSecond(object? sender, object e)
+    {
+        if (_exiting) return;
+        App.Core.Tick();
+        App.History.Sample(DateTimeOffset.Now, Studio.Catalog.NeedsSamples);
+        CheckRetry();
+        CheckResume();
+        CheckSleep();
+        if (_miniMode == 3 && _restoreBounds.HasValue) _ = RefreshMiniAsync();
+        App.Timer.Tick(Environment.TickCount64, FocusWorn);
+        if (!_restoreBounds.HasValue && AppWindow.IsVisible && ContentFrame.Content is FocusPage focus)
+            focus.RefreshReviewTime();
+        ExpireNotice();
     }
 
     /// <summary>Forward Win32 tray messages if a message window is used.</summary>
@@ -67,13 +233,24 @@ public sealed partial class MainWindow : Window
     private void RootGrid_Loaded(object sender, RoutedEventArgs e)
     {
         RootGrid.Loaded -= RootGrid_Loaded;
-
+        UpdatePlaybackObserver();
         // XAML uses effective pixels; AppWindow sizes use physical pixels.
         var scale = RootGrid.XamlRoot.RasterizationScale;
-        var workArea = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
-        AppWindow.Resize(new SizeInt32(
-            Math.Min((int)Math.Round(960 * scale), workArea.Width),
-            Math.Min((int)Math.Round(640 * scale), workArea.Height)));
+        var workArea = WorkArea(CurrentScreen);
+        var (width, height) = App.Options.WindowSize switch
+        {
+            1 => (760, 560), 2 => (1180, 800),
+            3 when App.Options.Width >= 400 && App.Options.Height >= 320 => (App.Options.Width, App.Options.Height),
+            _ => (1032, 732)
+        };
+        var initial = CurrentBounds with
+        {
+            Width = (int)Math.Round(width * scale),
+            Height = (int)Math.Round(height * scale)
+        };
+        Place(initial.Inside(workArea));
+        if (App.Options.DefaultPin && AppWindow.Presenter is OverlappedPresenter presenter)
+            presenter.IsAlwaysOnTop = PinWindow.IsChecked = true;
         UpdatePageInsets();
     }
 
@@ -84,22 +261,37 @@ public sealed partial class MainWindow : Window
             NavView.DisplayMode == NavigationViewDisplayMode.Minimal ? 32 : 0, 0, 0);
     }
 
+    private static string PageName(NavigationViewItem item) =>
+        item.Tag as string == "Focus" ? "专注聆听" : item.Content?.ToString() ?? "";
+
     private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
         if (args.SelectedItem is NavigationViewItem item)
         {
             var tag = item.Tag as string;
+            var label = PageName(item);
+            WindowLabel.Text = "AirPods Desktop   /   " + label;
+            Title = label + " · AirPods Desktop";
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ContentFrame, label);
+            MotionFx.Fade(WindowLabel, .65f);
             var page = tag switch
             {
                 "Device" => typeof(DevicePage),
                 "Battery" => typeof(BatteryPage),
                 "Control" => typeof(ControlPage),
+                "History" => typeof(HistoryPage),
+                "Studio" => typeof(StudioPage),
+                "Style" => typeof(StylePage),
+                "Components" => typeof(ComponentsPage),
+                "Player" => typeof(PlayerPage),
+                "Focus" => typeof(FocusPage),
                 "Logs" => typeof(LogsPage),
                 _ => typeof(DevicePage),
             };
             if (ContentFrame.CurrentSourcePageType != page)
             {
-                ContentFrame.Navigate(page);
+                ContentFrame.Navigate(page, null, new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
+                if (ContentFrame.BackStack.Count > 24) ContentFrame.BackStack.RemoveAt(0);
             }
         }
     }
@@ -114,40 +306,86 @@ public sealed partial class MainWindow : Window
 
     private void OnStateUpdated(object? sender, DeviceInfo? info)
     {
+        if (info != null)
+        {
+            CancelNotice(NoticeKind.Lost);
+            if (!info.IsAnyInEar) CancelNotice(NoticeKind.Break);
+        }
+        else
+        {
+            CancelNotice(NoticeKind.LowBattery);
+            CancelNotice(NoticeKind.Charge);
+            CancelNotice(NoticeKind.Lid);
+            CancelNotice(NoticeKind.Break);
+        }
+        if (App.Core.Rebinding) _alerts.Reset();
+        else if (info == null) _alerts.StopCharging();
+        if (info == null && !App.Core.Rebinding && App.Options.LostAlert && _stripInfo?.IsAnyInEar == true && App.Core.IsScannerRunning)
+            Notify(NoticeKind.Lost, "暂时失去耳机信号", "已停止接收电量广播，请检查蓝牙和扫描范围。");
+        App.Playback.Observe(info, _detect && !App.Core.Picking && App.Core.IsScannerRunning);
+        if (info != null && Studio.Catalog.Enabled("notices") && _alerts.Check(info, App.Options) is { } warning)
+            Notify(NoticeKind.LowBattery, "电量偏低", warning);
+        if (info != null && Studio.Catalog.Enabled("notices") && App.Options.FullAlert && _alerts.FullyCharged(info, App.Options.ChargeGoal))
+            Notify(NoticeKind.Charge, App.Options.ChargeGoal == 100 ? "双耳已充满" : "已达到目标电量",
+                $"左耳和右耳均已达到 {App.Options.ChargeGoal}%。");
+        App.History.Observe(info, DateTimeOffset.Now);
         UpdateTrayTooltip(info);
     }
 
-    private void UpdateTrayTooltip(DeviceInfo? info)
+    private void UpdateTrayTooltip(DeviceInfo? info, bool force = false)
     {
+        if (!force && _stripInfo is { } last && info is not null && last.Model == info.Model &&
+            last.Left == info.Left && last.Right == info.Right && last.Case == info.Case &&
+            _stripScanning == App.Core.IsScannerRunning) return;
+        _stripInfo = info;
+        App.Timer.ObserveWear(Environment.TickCount64, FocusWorn);
+        CancelResume.Visibility = _scanPause.Active ? Visibility.Visible : Visibility.Collapsed;
+        MiniReadings();
+        _stripScanning = App.Core.IsScannerRunning;
+        var label = info?.ModelName ?? (App.Core.IsScannerRunning ? "正在寻找耳机" :
+            App.Core.ScanStatus.Code != 0 ? "扫描中断" : "扫描已暂停");
+        if (NavStatus.Text != label) NavStatus.Text = label;
+        StripName.Text = label;
+        DeviceGlyph.Glyph = info == null ? App.Core.IsScannerRunning ? "\uE702" : "\uE769" :
+            info.Left.IsCharging || info.Right.IsCharging || info.Case.IsCharging ? "\uE945" : "\uE7F6";
+        StripStatus.Text = _scanPause.Active ? $"将在 {DateTimeOffset.Now.Add(_scanPause.Remaining(Environment.TickCount64)):HH:mm} 恢复扫描" : info is null ? App.Core.ScanStatus.Code != 0 ? App.Core.ScanStatus.Message :
+            App.Core.IsScannerRunning ? "打开充电盒或戴上耳机" : "按 Ctrl+B 开始扫描" :
+            App.Options.StripDetail switch
+            {
+                1 => info.IsBothInEar ? "双耳佩戴" : info.Left.IsInEar ? "左耳佩戴" : info.Right.IsInEar ? "右耳佩戴" : "未佩戴",
+                2 when info.Left.IsAvailable && info.Right.IsAvailable => $"较低电量 {Math.Min(info.Left.Percent, info.Right.Percent)}%",
+                _ => $"左 {info.Left.Display}    右 {info.Right.Display}    盒 {info.Case.Display}"
+            };
+        var deviceSummary = StripStatus.Visibility == Visibility.Visible ? $"{label}，{StripStatus.Text}" : label;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(StripDevice, $"查看设备，{deviceSummary}");
+        ToolTipService.SetToolTip(StripDevice, deviceSummary);
         if (info is null)
         {
-            _tray.SetTooltip("AirPodsDesktop — 未连接");
+            if (_scanPause.Active) UpdateScanButton();
+            else if (_retry.Waiting)
+                _tray.SetTooltip($"AirPodsDesktop — 扫描中断，将自动重试（{_retry.Attempts + 1}/3）");
+            else _tray.SetTooltip("AirPodsDesktop — " + (App.Core.ScanStatus.Code != 0 ? App.Core.ScanStatus.Message : label));
             return;
         }
         _tray.SetTooltip(
-            $"{info.ModelName}  L {info.Left.Display}  R {info.Right.Display}  盒 {info.Case.Display}");
+            $"{info.ModelName}  左 {info.Left.Display}  右 {info.Right.Display}  盒 {info.Case.Display}");
     }
 
     private void OnLidToggled(object? sender, bool opened)
     {
+        if (!opened) CancelNotice(NoticeKind.Lid);
         Log.Information("Lid {State}", opened ? "opened" : "closed");
         if (opened)
         {
-            var settings = App.Core.GetSettings();
-            if (settings.ShowPopupOnConnect)
+            if (App.Core.GetRadioSettings().ShowPopupOnConnect)
             {
-                _ = DispatcherQueue.TryEnqueue(ShowBatteryPopup);
+                _ = DispatcherQueue.TryEnqueue(() =>
+                {
+                    if (!_exiting && App.Core.IsScannerRunning && App.Core.GetState() is { Case.IsLidOpened: true } info)
+                        Notify(NoticeKind.Lid, info.ModelName, $"左 {info.Left.Display}   右 {info.Right.Display}   盒 {info.Case.Display}");
+                });
             }
         }
-    }
-
-    private void OnBothInEar(object? sender, bool inEar)
-    {
-        var settings = App.Core.GetSettings();
-        if (!settings.AutomaticEarDetection) return;
-
-        if (inEar) App.Core.MediaPlay();
-        else App.Core.MediaPause();
     }
 
     private void OnLowBattery(object? sender, DeviceInfo? info)
@@ -156,11 +394,13 @@ public sealed partial class MainWindow : Window
         Log.Warning("Low battery: L={L} R={R}", info.Left.Display, info.Right.Display);
     }
 
+    private void Battery_Click(object sender, RoutedEventArgs e) => ShowBatteryPopup();
+
     private async void ShowBatteryPopup()
     {
         try
         {
-            var dialog = new BatteryPopup();
+            var dialog = new BatteryPopup { RequestedTheme = RootGrid.ActualTheme };
             dialog.XamlRoot = ContentFrame.XamlRoot;
             await dialog.ShowAsync();
         }
@@ -168,5 +408,268 @@ public sealed partial class MainWindow : Window
         {
             Log.Warning(ex, "Failed to show battery popup");
         }
+    }
+
+    private void NavView_BackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)
+        => GoBack();
+
+    private void GoBack()
+    {
+        if (!ContentFrame.CanGoBack) return;
+        ContentFrame.GoBack(new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
+        SelectPage(ContentFrame.CurrentSourcePageType.Name.Replace("Page", ""));
+    }
+
+    internal void SelectPage(string tag)
+    {
+        _focusSearch = false;
+        if (tag == "Focus" && !Studio.Catalog.Enabled("focus")) tag = "Components";
+        if (tag == "Player" && !Studio.Catalog.Enabled("player")) tag = "Components";
+        if (_restoreBounds != null) ToggleMini();
+        var item = NavView.MenuItems.Concat(NavView.FooterMenuItems)
+            .OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag as string == tag);
+        if (item != null)
+        {
+            NavView.SelectedItem = item;
+            if (_customTitle) WindowLabel.Text = "AirPods Desktop   /   " + PageName(item);
+        }
+        if (NavView.DisplayMode != NavigationViewDisplayMode.Expanded) NavView.IsPaneOpen = false;
+    }
+
+    private readonly Dictionary<string, string> _destinations = new()
+    {
+        ["个性化 · 外观与布局"] = "Style",
+        ["组件 · 管理功能"] = "Components",
+        ["播放器"] = "Player",
+        ["专注聆听"] = "Focus",
+        ["记录 · 本次使用"] = "History",
+        ["设备 · 电量与信号"] = "Device", ["扫描 · 广播地址"] = "Device",
+        ["偏好 · 主题与自启动"] = "Battery", ["偏好 · 入耳检测"] = "Battery",
+        ["偏好 · 开盖提醒"] = "Battery", ["控制 · 降噪与通透"] = "Control",
+        ["控制 · 对话感知"] = "Control", ["诊断 · 运行日志"] = "Logs"
+    };
+
+    internal void OpenTool(Studio.ToolTarget target)
+    {
+        SelectPage("Studio");
+        if (ContentFrame.Content is StudioPage page) page.Open(target);
+        else DispatcherQueue.TryEnqueue(() => (ContentFrame.Content as StudioPage)?.Open(target));
+    }
+
+    private IEnumerable<string> Targets(string input)
+    {
+        var query = input.Trim();
+        if (query.Length == 0) return [];
+        var pages = _destinations.Keys.Where(k => k.Contains(query, StringComparison.OrdinalIgnoreCase));
+        var tools = Studio.ToolIndex.Filter(Studio.Catalog.Items, Studio.ToolIndex.All, query,
+            App.Options.PinnedTools, [], false, false);
+        return pages.Concat(tools.Select(t => t.Key));
+    }
+
+    private void Search_Changed(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
+            sender.ItemsSource = Targets(sender.Text).Take(12).ToArray();
+    }
+
+    private void Search_Submitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        if (string.IsNullOrWhiteSpace(args.QueryText)) return;
+        var match = args.ChosenSuggestion as string ?? Targets(args.QueryText).FirstOrDefault();
+        if (match == null) return;
+        sender.Text = "";
+        if (!_destinations.TryGetValue(match, out var tag))
+        {
+            OpenTool(new(Key: match));
+            return;
+        }
+        SelectPage(tag);
+    }
+
+    private DeviceInfo? _stripInfo;
+    private bool _stripScanning;
+    private void Home_Click(object sender, RoutedEventArgs e) => SelectPage("Device");
+
+    private void Pin_Click(object sender, RoutedEventArgs e)
+    {
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+            presenter.IsAlwaysOnTop = PinWindow.IsChecked;
+        MiniPin.IsChecked = PinWindow.IsChecked;
+    }
+
+    private double _restoreScale;
+    private bool _wasMaximized;
+    private WindowRect? _restoreBounds;
+    private void Compact_Click(object sender, RoutedEventArgs e) => ToggleMini();
+    private void ToggleMini()
+    {
+        if (AppWindow.Presenter is not OverlappedPresenter presenter) return;
+        if (_restoreBounds is { } saved)
+        {
+            _restoreBounds = null;
+            _lastDocked = null;
+            _dockCorner = null;
+            SyncMiniTabs();
+            if (Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(RootGrid.XamlRoot) is Control focused &&
+                focused.FocusState == FocusState.Keyboard && IsInMiniHeaderOrBody(focused))
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    if (!_restoreBounds.HasValue && !_exiting) Transport.Focus(FocusState.Keyboard);
+                });
+            HeaderMessages.MaxHeight = double.PositiveInfinity;
+            ClearMiniMedia();
+            ClearMiniCells();
+            MiniPanel.Visibility = Visibility.Collapsed;
+            NavView.Visibility = Visibility.Visible;
+            if (ContentFrame.Content is PlayerPage page) page.SetPlayerVisible(true);
+            UpdateCaptionInsets();
+            RestoreBounds(saved);
+            if (_wasMaximized) presenter.Maximize();
+            if (!App.Options.StaticMini) MotionFx.Arrive(NavView, y: 10);
+            return;
+        }
+        _wasMaximized = presenter.State == OverlappedPresenterState.Maximized;
+        if (_wasMaximized) presenter.Restore();
+        _miniMode = _nextMiniMode ?? Math.Clamp(App.Options.MiniView, 0, 3);
+        _nextMiniMode = null;
+        _restoreBounds = CurrentBounds;
+        _restoreScale = RootGrid.XamlRoot.RasterizationScale;
+        NavView.Visibility = Visibility.Collapsed;
+        OpenMini();
+    }
+
+    private void Help_Click(object sender, RoutedEventArgs e) => ShowHelp();
+
+    private void About_Click(object sender, RoutedEventArgs e) => ShowHelp(about: true);
+
+    private ContentDialog HelpDialog(bool about)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = RootGrid.XamlRoot,
+            RequestedTheme = RootGrid.ActualTheme,
+            Title = about ? "关于 AirPods Desktop" : "键盘快捷键",
+            CloseButtonText = "关闭"
+        };
+        if (about)
+        {
+            var panel = (StackPanel)((DataTemplate)RootGrid.Resources["AboutTemplate"]).LoadContent();
+            panel.DataContext = App.VersionLabel;
+            dialog.Content = panel;
+        }
+        else dialog.Content = KeyboardHelp();
+        return dialog;
+    }
+
+    private bool _helpOpen;
+    private async void ShowHelp(bool about = false)
+    {
+        if (_helpOpen || _commandsOpen || _exiting || DialogOpen()) return;
+        _helpOpen = true;
+        int? restore = _restoreBounds.HasValue ? _miniMode : null;
+        try
+        {
+            if (restore.HasValue)
+            {
+                ToggleMini();
+                await Task.Yield();
+                if (_exiting || !RootGrid.IsLoaded || DialogOpen()) return;
+            }
+            await HelpDialog(about).ShowAsync();
+        }
+        catch (Exception ex) { Log.Warning(ex, "Help dialog unavailable"); }
+        finally
+        {
+            _helpOpen = false;
+            if (!_exiting && restore.HasValue && !_restoreBounds.HasValue && RootGrid.IsLoaded)
+            {
+                _nextMiniMode = restore.Value;
+                ToggleMini();
+            }
+        }
+    }
+
+    private void Theme_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuFlyoutItem { Tag: string theme }) return;
+        try { App.Core.SetTheme(theme); }
+        catch (IOException error) { ShowSettingsError(error.Message); }
+    }
+
+    private async void Copy_Click(object sender, RoutedEventArgs e)
+    {
+        var summary = _stripInfo is null ? "暂时没有设备数据" : $"{StripName.Text} · {StripStatus.Text}";
+        try
+        {
+            if (_stripInfo != null)
+            {
+                var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
+                data.SetText(summary);
+                Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
+                summary = "已复制电量摘要";
+            }
+        }
+        catch (Exception ex) { Log.Warning(ex, "Clipboard unavailable"); summary = "无法访问剪贴板"; }
+
+        var tip = new Flyout { Content = new TextBlock { Text = summary } };
+        tip.ShowAt(MoreButton);
+        await Task.Delay(1800);
+        tip.Hide();
+    }
+
+    private void RestoreWindow()
+    {
+        AppWindow.Show();
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter)
+            presenter.Restore();
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored })
+        {
+            var current = CurrentBounds;
+            var area = WorkArea(CurrentScreen);
+            if (!current.TitleVisible(area)) Place(current.Inside(area));
+        }
+        Activate();
+    }
+
+    private void Hide_Click(object sender, RoutedEventArgs e) => HideToTray();
+    internal void HideToTray()
+    {
+        if (_tray.IsAvailable) AppWindow.Hide();
+        else
+        {
+            MediaError.Message = "系统托盘不可用，窗口仍保持打开。";
+            MediaError.IsOpen = true;
+        }
+    }
+
+    private void TimerFinished(ListeningTimer.Boundary finished)
+    {
+        if (finished.WasResting)
+        {
+            if (!App.Timer.Quiet) Notify(NoticeKind.Focus, "休息结束",
+                App.Timer.Waiting ? "戴上耳机后开始下一轮专注。" : "下一轮专注已开始。");
+            return;
+        }
+        if (App.Timer.PauseMedia) _ = App.Playback.SendAsync(PlayerCommand.Pause);
+        if (App.Timer.Quiet) return;
+        if (finished.Complete)
+            Notify(NoticeKind.Focus, "专注计划完成", $"已完成 {finished.Rounds} 轮，休息一下吧。");
+        else if (App.Timer.Resting)
+            Notify(NoticeKind.Focus, $"第 {finished.Round} 轮完成", $"现在休息 {App.Timer.RestMinutes} 分钟。");
+        else Notify(NoticeKind.Focus, $"第 {finished.Round} 轮完成", "下一轮专注已开始。");
+    }
+
+    private void TimerChanged()
+    {
+        MiniFocusTick();
+        var t = App.Timer;
+        FocusNav.Content = !t.Active ? "专注聆听" :
+            (t.Paused ? "暂停  " : t.Waiting ? "等待  " : t.Resting ? "休息  " : "专注  ") + t.Clock;
+    }
+
+    private void ShowSettingsError(string message)
+    {
+        MediaError.Message = message;
+        MediaError.IsOpen = true;
     }
 }

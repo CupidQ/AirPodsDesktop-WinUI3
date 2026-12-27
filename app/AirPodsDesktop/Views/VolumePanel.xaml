@@ -1,0 +1,59 @@
+<UserControl x:Class="AirPodsDesktop.Views.VolumePanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer x:Name="Viewport" MaxHeight="420" HorizontalContentAlignment="Stretch">
+        <StackPanel x:Name="Body" MaxWidth="280" Spacing="10" Padding="4">
+            <Button x:Name="ReturnMaster" Click="ReturnMaster_Click" Content="返回系统音量"
+                    Visibility="Collapsed" Style="{StaticResource SubtleButtonStyle}"/>
+            <TextBlock x:Name="VolumeTitle" Text="系统音量" FontSize="20" FontWeight="SemiBold"/>
+            <ComboBox x:Name="Role" SelectedIndex="0" SelectionChanged="Role_Changed"
+                      AutomationProperties.Name="要调整的输出" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="媒体播放"/>
+                <ComboBoxItem Content="通话输出"/>
+                <ComboBoxItem Content="应用 · 媒体输出"/>
+                <ComboBoxItem Content="应用 · 通话输出"/>
+            </ComboBox>
+            <StackPanel x:Name="MixerPicker" Visibility="Collapsed" Spacing="6">
+                <TextBox x:Name="AppFilter" TextChanged="AppFilter_Changed" Visibility="Collapsed"
+                         PlaceholderText="筛选应用名称" AutomationProperties.Name="筛选应用名称"/>
+                <CheckBox Content="只显示活跃应用" x:Name="ActiveOnly" Click="FilterSessions_Click" Visibility="Collapsed"/>
+                <ComboBox x:Name="Applications" PlaceholderText="选择应用" HorizontalAlignment="Stretch"
+                          SelectionChanged="Application_Changed" AutomationProperties.Name="应用音频会话"/>
+                <TextBlock x:Name="MixerInfo" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}"/>
+            </StackPanel>
+            <TextBlock x:Name="Destination" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="Capabilities" Style="{StaticResource SecondaryTextStyle}" Visibility="Collapsed"/>
+            <ProgressBar x:Name="Reading" IsIndeterminate="True" AutomationProperties.Name="正在读取输出"/>
+            <TextBlock x:Name="EditingTarget" Visibility="Collapsed" TextTrimming="CharacterEllipsis" MaxLines="1"
+                       FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+            <TextBlock x:Name="Level" FontSize="28" FontWeight="SemiBold" Foreground="{ThemeResource BrandBrush}"/>
+            <StackPanel x:Name="Controls" Spacing="8" Visibility="Collapsed">
+                <Slider x:Name="Preview" Minimum="0" Maximum="100" StepFrequency="1"
+                        ValueChanged="Preview_Changed" AutomationProperties.Name="待应用的音量百分比"/>
+                <Grid x:Name="Steps" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="StepDown" Content="− 5" Tag="-5" Click="Step_Click" HorizontalAlignment="Stretch" AutomationProperties.Name="预览降低五个百分点"/>
+                    <Button Grid.Column="1" x:Name="ResetPreview" Content="还原" Click="Reset_Click" HorizontalAlignment="Stretch" AutomationProperties.Name="撤销音量预览"/>
+                    <Button Grid.Column="2" x:Name="StepUp" Content="＋ 5" Tag="5" Click="Step_Click" HorizontalAlignment="Stretch" AutomationProperties.Name="预览提高五个百分点"/>
+                </Grid>
+                <CheckBox x:Name="ConfirmLouder" Visibility="Collapsed">
+                    <TextBlock x:Name="RiskDetails" TextWrapping="Wrap" Text="我已核对输出设备和目标音量"/>
+                </CheckBox>
+                <Button x:Name="Apply" Content="应用音量" Style="{StaticResource PrimaryButtonStyle}"
+                        HorizontalAlignment="Stretch" Click="Apply_Click" IsEnabled="False"/>
+                <Button x:Name="UndoLevel" Content="预览上次音量" Click="Undo_Click"
+                        HorizontalAlignment="Stretch" Visibility="Collapsed"/>
+                <Button x:Name="Mute" Content="静音" Click="Mute_Click" HorizontalAlignment="Stretch"/>
+            </StackPanel>
+            <TextBlock x:Name="Status" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+            <Button x:Name="Refresh" Click="Refresh_Click" Content="刷新输出" HorizontalAlignment="Stretch"/>
+            <HyperlinkButton Click="MixerSettings_Click" Content="Windows 音量合成器"
+                             Visibility="Collapsed" x:Name="MixerSettings"/>
+            <HyperlinkButton Click="SoundSettings_Click" Content="Windows 声音设置"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

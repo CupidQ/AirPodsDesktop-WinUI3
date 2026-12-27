@@ -2,6 +2,8 @@
 
 pub mod battery;
 pub mod manager;
+pub(crate) mod nearby;
+pub mod sample;
 
 pub use battery::BatteryState;
 pub use manager::{

@@ -1,0 +1,232 @@
+using AirPodsDesktop.Services;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Windows.Media.Control;
+using Session = Windows.Media.Control.GlobalSystemMediaTransportControlsSession;
+using Capabilities = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionPlaybackControls;
+using Status = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionPlaybackStatus;
+
+namespace AirPodsDesktop.Views;
+
+public sealed partial class PlayerPage : Page
+{
+    private int _revision;
+    private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
+    private const string PendingCommand = "正在等待播放器响应…";
+    private int _commandId;
+    private bool _busy;
+    private bool? _playing;
+    private GlobalSystemMediaTransportControlsSessionManager? _manager;
+
+    public PlayerPage()
+    {
+        InitializeComponent();
+        SetTint(SleeveTint.Sunset);
+        PresentSource(false);
+        Artist.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) =>
+            Artist.Visibility = string.IsNullOrWhiteSpace(Artist.Text) ? Visibility.Collapsed : Visibility.Visible);
+        Artist.Visibility = Visibility.Collapsed;
+        Message.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) =>
+            Message.Visibility = string.IsNullOrWhiteSpace(Message.Text) ? Visibility.Collapsed : Visibility.Visible);
+        _private = !App.Media.ShowByDefault;
+        Privacy.Content = _private ? "显示曲目信息" : "隐藏曲目信息";
+        Privacy.IsEnabled = App.Media.CanReveal;
+        if (_private) ToolTipService.SetToolTip(Privacy, "仅在本页显示曲目与书签");
+        Privacy.Visibility = Privacy.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
+        Sleeve.Shadow = new Microsoft.UI.Xaml.Media.ThemeShadow();
+        Sleeve.Translation = new System.Numerics.Vector3(0, 0, 18);
+        Position.ValueChanged += (_, _) =>
+        {
+            if (_autoPosition || _length <= TimeSpan.Zero) return;
+            _seeking = true;
+            PreviewClock();
+        };
+        Rate.ItemsSource = new[] { "0.5×", "0.75×", "1×", "1.25×", "1.5×", "1.75×", "2×" };
+        ApplyBookmarkPrivacy();
+        var addBookmark = new Microsoft.UI.Xaml.Input.KeyboardAccelerator
+        {
+            Key = Windows.System.VirtualKey.D,
+            Modifiers = Windows.System.VirtualKeyModifiers.Control
+        };
+        addBookmark.Invoked += (_, args) =>
+        {
+            if (!_surfaceVisible || !IsLoaded || Current == null || _private || !QuickMark.IsEnabled ||
+                QuickMark.Visibility != Visibility.Visible || SourceTools.Visibility != Visibility.Visible) return;
+            args.Handled = true;
+            Capture_Click(QuickMark, new RoutedEventArgs());
+        };
+        KeyboardAccelerators.Add(addBookmark);
+        _clock.Tick += (_, _) => Tick();
+        Loaded += Player_Loaded;
+        Unloaded += Player_Unloaded;
+    }
+
+    private void UpdateActions()
+    {
+        GlobalSystemMediaTransportControlsSessionPlaybackInfo? info = null;
+        try { info = Current?.GetPlaybackInfo(); }
+        catch { Message.Text = "会话已关闭，请刷新。"; }
+        Working.IsIndeterminate = _busy && MotionFx.Enabled;
+        Working.Visibility = _busy ? Visibility.Visible : Visibility.Collapsed;
+        if (_busy) Message.Text = PendingCommand;
+        else if (Message.Text == PendingCommand) Message.Text = "";
+        var controls = _busy ? null : info?.Controls;
+        var playing = info?.PlaybackStatus == Status.Playing;
+        PlaybackState.Text = PlaybackService.PlaybackLabel(info?.PlaybackStatus);
+        if (_playing != playing && info != null)
+        {
+            if (_playing.HasValue && !App.Options.StaticCover) MotionFx.Pop(Jacket, playing ? 1.038f : .965f);
+            MotionFx.Pop(PlayGlyph, 1.16f);
+            _playing = playing;
+        }
+        PlayGlyph.Glyph = playing ? "\uE769" : "\uE768";
+        var label = playing ? "暂停" : "播放";
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PlayButton, label);
+        ToolTipService.SetToolTip(PlayButton, label);
+        PlayButton.IsEnabled = controls != null && MediaCommandGate.ResolveToggle(playing, controls.IsPlayEnabled,
+            controls.IsPauseEnabled, controls.IsPlayPauseToggleEnabled).HasValue;
+        Prev.IsEnabled = controls?.IsPreviousEnabled == true;
+        Next.IsEnabled = controls?.IsNextEnabled == true;
+        SyncSeeking(_timeline.Seekable && controls?.IsPlaybackPositionEnabled == true);
+        Rate.IsEnabled = controls?.IsPlaybackRateEnabled == true;
+        Rate.Header = $"播放速度 · 当前 {info?.PlaybackRate ?? 1:0.##}×";
+        Shuffle.Content = info?.IsShuffleActive == true ? "关闭随机播放" : "开启随机播放";
+        Shuffle.IsEnabled = controls?.IsShuffleEnabled == true;
+        Loop.IsEnabled = controls?.IsRepeatEnabled == true;
+        Loop.Header = info?.AutoRepeatMode switch
+        {
+            Windows.Media.MediaPlaybackAutoRepeatMode.Track => "循环 · 单曲",
+            Windows.Media.MediaPlaybackAutoRepeatMode.List => "循环 · 列表",
+            Windows.Media.MediaPlaybackAutoRepeatMode.None => "循环 · 关闭",
+            _ => "循环 · 未提供"
+        };
+        Restart.IsEnabled = controls?.IsPlaybackPositionEnabled == true;
+        StopButton.IsEnabled = controls?.IsStopEnabled == true;
+        if (!_busy) Support.Text = controls == null ? "当前没有可用控制" :
+            "播放器允许：" + string.Join(" · ", new[]
+            {
+                (controls.IsPlayEnabled,"播放"),(controls.IsPauseEnabled,"暂停"),(controls.IsNextEnabled,"下一首"),
+                (controls.IsPlayPauseToggleEnabled && !controls.IsPlayEnabled && !controls.IsPauseEnabled,"播放或暂停"),
+                (controls.IsPreviousEnabled,"上一首"),(controls.IsRepeatEnabled,"循环"),(controls.IsShuffleEnabled,"随机"),
+                (controls.IsPlaybackRateEnabled,"倍速"),(controls.IsPlaybackPositionEnabled,"进度")
+            }.Where(x=>x.Item1).Select(x=>x.Item2));
+        if (!_busy)
+        {
+            foreach (var button in new Control[] { Rate, Loop, Restart, StopButton, Seek, Shuffle, Prev, Next })
+                button.Visibility = Simple.IsOn && !button.IsEnabled ? Visibility.Collapsed : Visibility.Visible;
+        }
+        // Capabilities
+    }
+
+    private async Task Command(Func<Session,Task<bool>> send)
+    {
+        if (_busy || Current is not { } session) return;
+        var revision = _revision;
+        _busy = true;
+        int id = ++_commandId;
+        UpdateActions();
+        try
+        {
+            var result = await App.Playback.SendSelectedAsync(session, () => send(session));
+            if (revision == _revision)
+            {
+                Message.Text = result == MediaResult.Accepted ? "播放器已接受操作" : MediaCommandGate.Describe(result);
+                if (result == MediaResult.Accepted) MotionFx.Fade(Message);
+                else MotionFx.Arrive(Message, y: 0, x: -7);
+            }
+        }
+        finally
+        {
+            if (id == _commandId)
+            {
+                _busy = false;
+                if (IsLoaded) UpdateActions();
+            }
+        }
+    }
+
+    private async void Play_Click(object sender, RoutedEventArgs e) =>
+        await Command(PlaybackService.ToggleAsync);
+
+    private void Subscribe(Session? target)
+    {
+        try
+        {
+            if (_subscribed is { } old)
+            {
+                old.MediaPropertiesChanged -= MediaChanged;
+                old.PlaybackInfoChanged -= StatusChanged;
+            }
+        }
+        catch { /* the playback process has exited */ }
+        _subscribed = target;
+        if (target == null) return;
+        try
+        {
+            target.MediaPropertiesChanged += MediaChanged;
+            target.PlaybackInfoChanged += StatusChanged;
+        }
+        catch { Message.Text = "无法监听更新，可以手动刷新。"; }
+    }
+
+    private void MediaChanged(Session s, MediaPropertiesChangedEventArgs args) =>
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!IsLoaded || !ReferenceEquals(Current, s)) return;
+            _seeking = false;
+            ResetMarks();
+            ClearProgress("正在读取进度");
+            SetCopyable();
+            TrackName.Text = _private ? "曲目信息已隐藏" : (Sources.SelectedItem as Choice)?.Name ?? "播放器";
+            Artist.Text = "";
+            PrepareNextCover();
+            _ = MetadataAsync(s, ++_revision);
+        });
+
+    private void StatusChanged(Session s, PlaybackInfoChangedEventArgs args) =>
+        DispatcherQueue.TryEnqueue(() => { if (IsLoaded && ReferenceEquals(Current,s)) UpdateActions(); });
+
+    private async void Prev_Click(object sender, RoutedEventArgs e) => await Command(async s => await s.TrySkipPreviousAsync());
+    private async void Next_Click(object sender, RoutedEventArgs e) => await Command(async s => await s.TrySkipNextAsync());
+
+    private async void Rate_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (Rate.SelectedIndex < 0) return;
+        double rate = 0.5 + Rate.SelectedIndex * 0.25;
+        Rate.SelectedIndex = -1;
+        await Command(async s => await s.TryChangePlaybackRateAsync(rate));
+    }
+
+    private async void Shuffle_Click(object sender, RoutedEventArgs e) =>
+        await Command(async s => await s.TryChangeShuffleActiveAsync(s.GetPlaybackInfo().IsShuffleActive != true));
+
+    private async void Loop_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (Loop.SelectedIndex < 0) return;
+        var mode = Loop.SelectedIndex switch
+        {
+            1 => Windows.Media.MediaPlaybackAutoRepeatMode.Track, 2 => Windows.Media.MediaPlaybackAutoRepeatMode.List,
+            _ => Windows.Media.MediaPlaybackAutoRepeatMode.None
+        };
+        Loop.SelectedIndex = -1;
+        await Command(async s => await s.TryChangeAutoRepeatModeAsync(mode));
+    }
+
+    private async void Restart_Click(object sender, RoutedEventArgs e) =>
+        await GoToAsync(TimeSpan.Zero);
+
+    private async void StopButton_Click(object sender, RoutedEventArgs e) =>
+        await Command(async s => await s.TryStopAsync());
+
+    private void Simple_Toggled(object sender, RoutedEventArgs e) { if (IsLoaded) UpdateActions(); }
+
+    private void Details_Click(object sender, RoutedEventArgs e)
+    {
+        bool expand = TrackName.MaxLines != 0;
+        TrackName.MaxLines = Artist.MaxLines = expand ? 0 : 2;
+        ToolTipService.SetToolTip(TitleButton, expand ? "收起曲目信息" : "展开曲目信息");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(TitleButton,
+            expand ? "按下收起标题和艺人" : "按下展开标题和艺人");
+        MotionFx.Fade(TrackName, .65f);
+    }
+}

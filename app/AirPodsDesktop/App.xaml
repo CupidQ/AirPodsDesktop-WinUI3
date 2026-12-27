@@ -10,22 +10,153 @@
             </ResourceDictionary.MergedDictionaries>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="PageBackgroundBrush" Color="#F5F7F8" />
+                    <Color x:Key="ActionFillColor">#BD1745</Color>
+                    <Color x:Key="ActionHoverColor">#A4113B</Color>
+                    <Color x:Key="ActionPressColor">#891137</Color>
+                    <Color x:Key="ActionInkColor">#FFFFFF</Color>
+                    <SolidColorBrush x:Key="ShellTintBrush" Color="#B0F7F7FA"/>
+                    <SolidColorBrush x:Key="BarSurfaceBrush" Color="#EFFFFFFF"/>
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="ActionBackgroundBrush" Color="#BD1745"/>
+                    <SolidColorBrush x:Key="SliderThumbBackground" Color="#BD1745"/>
+                    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#BD1745" Opacity="0.88"/>
+                    <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#BD1745" Opacity="0.78"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFill" Color="#BD1745"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#BD1745" Opacity="0.88"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#BD1745" Opacity="0.78"/>
+                    <SolidColorBrush x:Key="OnBrandBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#C41647" />
+                    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#C41647" Opacity="0.88" />
+                    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#C41647" Opacity="0.78" />
+                    <SolidColorBrush x:Key="PageBackgroundBrush" Color="#F9F9FB" />
                     <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
-                    <SolidColorBrush x:Key="HeroBrush" Color="#EAF3F0" />
-                    <SolidColorBrush x:Key="SoftStrokeBrush" Color="#E5EAE8" />
-                    <SolidColorBrush x:Key="BrandBrush" Color="#327B68" />
+                    <SolidColorBrush x:Key="HeroBrush" Color="#FCE9EF" />
+                    <SolidColorBrush x:Key="SoftStrokeBrush" Color="#E9E7EC" />
+                    <SolidColorBrush x:Key="BrandBrush" Color="#BD1745" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#BD1745" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#BD1745" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#A4113B" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#891137" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#A4113B" />
+                    <LinearGradientBrush x:Key="DeviceStageBrush" StartPoint="0,0" EndPoint="1,0.75">
+                        <GradientStop Color="#FFF3F6" Offset="0"/>
+                        <GradientStop Color="#FCE3EA" Offset="0.62"/>
+                        <GradientStop Color="#F9D5E2" Offset="1"/>
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="PowerOkBrush" Color="#00784E" />
+                    <SolidColorBrush x:Key="PowerLowBrush" Color="#A34200" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Default">
-                    <SolidColorBrush x:Key="PageBackgroundBrush" Color="#181C20" />
-                    <SolidColorBrush x:Key="SurfaceBrush" Color="#22272B" />
-                    <SolidColorBrush x:Key="HeroBrush" Color="#243C35" />
-                    <SolidColorBrush x:Key="SoftStrokeBrush" Color="#35403E" />
-                    <SolidColorBrush x:Key="BrandBrush" Color="#87CDB6" />
+                    <Color x:Key="ActionFillColor">#FF809B</Color>
+                    <Color x:Key="ActionHoverColor">#FF99AF</Color>
+                    <Color x:Key="ActionPressColor">#FFB0BF</Color>
+                    <Color x:Key="ActionInkColor">#1A1015</Color>
+                    <SolidColorBrush x:Key="ShellTintBrush" Color="#C41C1C20"/>
+                    <SolidColorBrush x:Key="BarSurfaceBrush" Color="#EF222226"/>
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="#1A1015"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#1A1015"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#1A1015"/>
+                    <SolidColorBrush x:Key="ActionBackgroundBrush" Color="#FF809B"/>
+                    <SolidColorBrush x:Key="SliderThumbBackground" Color="#FF809B"/>
+                    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#FF809B" Opacity="0.88"/>
+                    <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#FF809B" Opacity="0.78"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFill" Color="#FF809B"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#FF809B" Opacity="0.88"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#FF809B" Opacity="0.78"/>
+                    <SolidColorBrush x:Key="OnBrandBrush" Color="#1A1015"/>
+                    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#FF809B" />
+                    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#FF809B" Opacity="0.88" />
+                    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#FF809B" Opacity="0.78" />
+                    <SolidColorBrush x:Key="PageBackgroundBrush" Color="#161619" />
+                    <SolidColorBrush x:Key="SurfaceBrush" Color="#232326" />
+                    <SolidColorBrush x:Key="HeroBrush" Color="#3A202B" />
+                    <SolidColorBrush x:Key="SoftStrokeBrush" Color="#39383F" />
+                    <SolidColorBrush x:Key="BrandBrush" Color="#FF809B" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#FF809B" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#FF809B" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FF99AF" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#E96E88" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#FF99AF" />
+                    <LinearGradientBrush x:Key="DeviceStageBrush" StartPoint="0,0" EndPoint="1,0.75">
+                        <GradientStop Color="#30202A" Offset="0"/>
+                        <GradientStop Color="#42202C" Offset="0.62"/>
+                        <GradientStop Color="#522537" Offset="1"/>
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="PowerOkBrush" Color="#55D69F" />
+                    <SolidColorBrush x:Key="PowerLowBrush" Color="#FFB479" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <StaticResource x:Key="ActionFillColor" ResourceKey="SystemColorHighlightColor"/>
+                    <StaticResource x:Key="ActionHoverColor" ResourceKey="SystemColorHighlightColor"/>
+                    <StaticResource x:Key="ActionPressColor" ResourceKey="SystemColorHighlightColor"/>
+                    <StaticResource x:Key="ActionInkColor" ResourceKey="SystemColorHighlightTextColor"/>
+                    <SolidColorBrush x:Key="ShellTintBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+                    <SolidColorBrush x:Key="BarSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="{ThemeResource SystemColorHighlightTextColor}"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="{ThemeResource SystemColorHighlightTextColor}"/>
+                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="{ThemeResource SystemColorHighlightTextColor}"/>
+                    <SolidColorBrush x:Key="ActionBackgroundBrush" Color="{ThemeResource SystemColorHighlightColor}"/>
+                    <SolidColorBrush x:Key="SliderThumbBackground" Color="{ThemeResource SystemColorHighlightColor}"/>
+                    <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="{ThemeResource SystemColorHighlightColor}"/>
+                    <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="{ThemeResource SystemColorHighlightColor}"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFill" Color="{ThemeResource SystemColorHighlightColor}"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="{ThemeResource SystemColorHighlightColor}"/>
+                    <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="{ThemeResource SystemColorHighlightColor}"/>
+                    <SolidColorBrush x:Key="OnBrandBrush" Color="{ThemeResource SystemColorHighlightTextColor}"/>
+                    <SolidColorBrush x:Key="DeviceStageBrush" Color="{ThemeResource SystemColorWindowColor}"/>
+                    <SolidColorBrush x:Key="PageBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="SurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="HeroBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="SoftStrokeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="BrandBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="{ThemeResource SystemColorHighlightColor}" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="{ThemeResource SystemColorHighlightColor}" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="{ThemeResource SystemColorHighlightColor}" />
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="PowerOkBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+                    <SolidColorBrush x:Key="PowerLowBrush" Color="{ThemeResource SystemColorHotlightColor}" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
+            <Style x:Key="StandardEllipse" TargetType="Ellipse">
+                <Setter Property="Stroke" Value="{ThemeResource BrandBrush}"/>
+            </Style>
+            <Style x:Key="StandardGauge" TargetType="ProgressRing">
+                <Setter Property="Foreground" Value="{ThemeResource BrandBrush}"/>
+            </Style>
+            <Style x:Key="ChargingEllipse" TargetType="Ellipse">
+                <Setter Property="Stroke" Value="{ThemeResource PowerOkBrush}"/>
+            </Style>
+            <Style x:Key="ChargingGauge" TargetType="ProgressRing">
+                <Setter Property="Foreground" Value="{ThemeResource PowerOkBrush}"/>
+            </Style>
+            <Style x:Key="LowEllipse" TargetType="Ellipse">
+                <Setter Property="Stroke" Value="{ThemeResource PowerLowBrush}"/>
+            </Style>
+            <Style x:Key="LowGauge" TargetType="ProgressRing">
+                <Setter Property="Foreground" Value="{ThemeResource PowerLowBrush}"/>
+            </Style>
+            <Style x:Key="PlotPathStyle" TargetType="Path">
+                <Setter Property="Stroke" Value="{ThemeResource BrandBrush}"/>
+            </Style>
+            <Style x:Key="PlotCursorStyle" TargetType="Line">
+                <Setter Property="Stroke" Value="{ThemeResource TextFillColorPrimaryBrush}"/>
+            </Style>
+            <Style TargetType="HyperlinkButton" BasedOn="{StaticResource DefaultHyperlinkButtonStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource BrandBrush}"/>
+                <Setter Property="MinHeight" Value="32"/>
+                <Setter Property="CornerRadius" Value="8"/>
+            </Style>
+            <Style x:Key="ThemeMarkStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource BrandBrush}"/>
+            </Style>
+            <Style x:Key="CurrentSceneLabel" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource BrandBrush}"/>
+            </Style>
             <Style x:Key="PageHeadingStyle" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="28" />
+                <Setter Property="FontSize" Value="30" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
@@ -38,18 +169,37 @@
                 <Setter Property="Background" Value="{ThemeResource SurfaceBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource SoftStrokeBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="20" />
+                <Setter Property="CornerRadius" Value="16" />
                 <Setter Property="Padding" Value="24" />
             </Style>
             <Style x:Key="BatteryTileStyle" TargetType="Border" BasedOn="{StaticResource SurfaceStyle}">
                 <Setter Property="Padding" Value="16" />
                 <Setter Property="CornerRadius" Value="16" />
             </Style>
+            <!-- WinUI 1.5 does not ship the later SubtleButtonStyle. -->
+            <Style x:Key="SubtleButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="CornerRadius" Value="9" />
+            </Style>
             <Style x:Key="QuietButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
                 <Setter Property="CornerRadius" Value="10" />
                 <Setter Property="Padding" Value="16,10" />
             </Style>
+            <Style x:Key="ActiveChapterStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource BrandBrush}"/>
+                <Setter Property="Background" Value="{ThemeResource HeroBrush}"/>
+                <Setter Property="BorderBrush" Value="{ThemeResource BrandBrush}"/>
+            </Style>
+            <Style x:Key="MiniTabStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="Width" Value="34"/>
+                <Setter Property="Height" Value="32"/>
+                <Setter Property="CornerRadius" Value="9"/>
+            </Style>
             <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+                <Setter Property="Background" Value="{ThemeResource ActionBackgroundBrush}"/>
+                <Setter Property="Foreground" Value="{ThemeResource OnBrandBrush}"/>
                 <Setter Property="CornerRadius" Value="10" />
                 <Setter Property="Padding" Value="16,10" />
             </Style>

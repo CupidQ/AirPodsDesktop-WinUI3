@@ -110,6 +110,9 @@ public static unsafe partial class Native
     public static extern unsafe int apd_get_settings(ApdSettings* settings);
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern int apd_settings_issue();
+
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
     public static extern int apd_set_settings(ApdSettings settings);
 
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
@@ -175,7 +178,7 @@ public static unsafe partial class Native
         var bytes = System.Text.Encoding.UTF8.GetBytes(theme + "\0");
         fixed (byte* p = bytes)
         {
-            apd_set_theme(p);
+            CoreSettings.Check(apd_set_theme(p));
         }
     }
 }

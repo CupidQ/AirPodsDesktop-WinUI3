@@ -123,9 +123,15 @@ pub enum ApdEvent {
 /// `void (*)(uint32_t event, const ApdDeviceState* state, int32_t aux, void* user_data)`
 ///
 /// `state` is null for Lost/Disconnected/Scanner* events.
-/// `aux`: LidToggled → 1 opened / 0 closed; BothInEar → 1/0; Scanner* → error flag.
-pub type ApdEventCallback =
-    Option<unsafe extern "C" fn(event: u32, state: *const ApdDeviceState, aux: i32, user_data: *mut c_void)>;
+/// `aux`: LidToggled → 1 opened / 0 closed; BothInEar → 1/0; ScannerStopped → BluetoothError or negative core error, zero on success.
+pub type ApdEventCallback = Option<
+    unsafe extern "C" fn(
+        event: u32,
+        state: *const ApdDeviceState,
+        aux: i32,
+        user_data: *mut c_void,
+    ),
+>;
 
 // ---------------------------------------------------------------------------
 // Global app context
@@ -133,7 +139,10 @@ pub type ApdEventCallback =
 
 struct AppContext {
     manager: Manager,
+    settings_write: Mutex<()>,
     settings: SettingsStore,
+    #[cfg(windows)]
+    sessions: crate::ble::session::Sessions,
     #[cfg(windows)]
     watcher: Mutex<Option<crate::ble::BleWatcher>>,
     callback: Mutex<Option<(ApdEventCallback, *mut c_void)>>,
@@ -156,13 +165,22 @@ fn app() -> &'static AppContext {
 
         AppContext {
             manager,
+            settings_write: Mutex::new(()),
             settings,
+            #[cfg(windows)]
+            sessions: Default::default(),
             #[cfg(windows)]
             watcher: Mutex::new(None),
             callback: Mutex::new(None),
             _handler_guard: Mutex::new(None),
         }
     })
+}
+
+pub(crate) fn json_string(value: impl serde::Serialize) -> *mut c_char {
+    CString::new(serde_json::to_string(&value).unwrap_or_default())
+        .map(CString::into_raw)
+        .unwrap_or(std::ptr::null_mut())
 }
 
 fn emit(event: ApdEvent, state: Option<&DeviceState>, aux: i32) {
@@ -253,7 +271,11 @@ pub extern "C" fn apd_init() -> i32 {
         ctx.manager.add_listener(listener);
         *initialized = Some(());
     });
-    if result.is_ok() { 0 } else { -99 }
+    if result.is_ok() {
+        0
+    } else {
+        -99
+    }
 }
 
 /// Start the BLE advertisement scanner.
@@ -267,31 +289,37 @@ pub extern "C" fn apd_start_scanner() -> i32 {
         let result = catch_unwind(AssertUnwindSafe(|| {
             let ctx = app();
             let mut guard = ctx.watcher.lock();
+            if let Some(problem) = ctx.settings.issue() {
+                return problem as i32;
+            }
             if guard.as_ref().is_some_and(|watcher| watcher.is_running()) {
                 return 0;
             }
             // Recreate a watcher that was aborted (for example when Bluetooth was disabled).
             guard.take();
+            ctx.manager.mark_lost();
             match crate::ble::BleWatcher::new() {
                 Ok(watcher) => {
-                    let manager = ctx.manager.clone();
-                    watcher.set_on_received(Arc::new(move |adv| {
-                        if let Some(payload) = adv.apple_payload() {
-                            if let Some(packet) = AirPodsPacket::parse(payload) {
-                                manager.on_advertisement(packet, adv.address, adv.rssi);
+                    let id = ctx.sessions.begin();
+                    watcher.set_on_report(Arc::new(move |report, address, rssi| {
+                        use crate::ble::report::AppleReport;
+                        ctx.sessions.receive(id, || match report {
+                            AppleReport::AirPods(packet) => {
+                                ctx.manager.on_advertisement(packet, address, rssi);
                             }
-                        }
+                            AppleReport::Other => ctx.manager.note_other_service(),
+                        });
                     }));
-                    watcher.set_on_state(Arc::new(|state, err| {
-                        let aux = if err.is_some() { 1 } else { 0 };
-                        match state {
-                            crate::ble::WatcherState::Started => {
-                                emit(ApdEvent::ScannerStarted, None, 0)
-                            }
-                            crate::ble::WatcherState::Stopped => {
-                                emit(ApdEvent::ScannerStopped, None, aux)
-                            }
-                        }
+                    watcher.set_on_status(Arc::new(move |state, aux| match state {
+                        crate::ble::WatcherState::Started => ctx
+                            .sessions
+                            .start(id, || emit(ApdEvent::ScannerStarted, None, 0)),
+                        crate::ble::WatcherState::Stopped => ctx.sessions.stop(id, || {
+                            ctx.manager.find_nearby(false);
+                            ctx.manager.sample_broadcasts(false);
+                            emit(ApdEvent::ScannerStopped, None, aux);
+                            ctx.manager.mark_lost();
+                        }),
                     }));
                     match watcher.start() {
                         Ok(()) => {
@@ -318,6 +346,48 @@ pub extern "C" fn apd_start_scanner() -> i32 {
     }
 }
 
+/// List anonymized advertising sources only during an explicit selection.
+#[no_mangle]
+pub extern "C" fn apd_find_nearby(enabled: u8) {
+    app().manager.find_nearby(enabled != 0);
+}
+
+#[no_mangle]
+pub extern "C" fn apd_nearby() -> *mut c_char {
+    app()
+        .manager
+        .nearby()
+        .map_or(std::ptr::null_mut(), json_string)
+}
+
+/// Validate the selected token again immediately before the user-authorized bind.
+#[no_mangle]
+pub extern "C" fn apd_resolve_candidate(token: u64) -> u64 {
+    app().manager.resolve_candidate(token).unwrap_or(0)
+}
+
+/// Begin a fresh 30-second count, or discard the current count. Does not start the radio.
+#[no_mangle]
+pub extern "C" fn apd_sample_broadcasts(enable: u8) {
+    app().manager.sample_broadcasts(enable != 0);
+}
+
+/// Return 1 for a snapshot, 0 if not sampling, -1 for null.
+///
+/// # Safety
+/// A non-null out pointer must be aligned and writable for one ScanSample.
+#[no_mangle]
+pub unsafe extern "C" fn apd_get_sample(out: *mut crate::state::sample::ScanSample) -> i32 {
+    if out.is_null() {
+        return -1;
+    }
+    if let Some(value) = app().manager.sample() {
+        unsafe { *out = value };
+        return 1;
+    }
+    0
+}
+
 /// Stop the BLE scanner.
 #[no_mangle]
 pub extern "C" fn apd_stop_scanner() -> i32 {
@@ -326,7 +396,10 @@ pub extern "C" fn apd_stop_scanner() -> i32 {
         let ctx = app();
         let mut guard = ctx.watcher.lock();
         if let Some(w) = guard.take() {
-            let _ = w.stop();
+            if let Err(error) = w.stop() {
+                log::warn!("failed to stop BLE watcher: {error}");
+                return -2;
+            }
         }
         0
     }
@@ -365,8 +438,10 @@ pub extern "C" fn apd_get_display_name() -> *mut c_char {
         .manager
         .current_state()
         .map(|s| s.display_name)
-        .unwrap_or_else(|| "AirPods".into());
-    CString::new(name).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
+        .unwrap_or("AirPods");
+    CString::new(name)
+        .map(|s| s.into_raw())
+        .unwrap_or(std::ptr::null_mut())
 }
 
 /// Current advertising address; zero when no device is available.
@@ -378,7 +453,11 @@ pub extern "C" fn apd_get_device_address() -> u64 {
 /// Request the core to poll lost-detection (call from a UI timer ~1 Hz).
 #[no_mangle]
 pub extern "C" fn apd_tick() {
-    app().manager.tick();
+    let ctx = app();
+    #[cfg(windows)]
+    ctx.sessions.ordered(|| ctx.manager.tick());
+    #[cfg(not(windows))]
+    ctx.manager.tick();
 }
 
 // ---------------------------------------------------------------------------
@@ -413,6 +492,32 @@ impl From<crate::settings::Settings> for ApdSettings {
     }
 }
 
+/// Preview contains no device identifiers. Caller frees the string.
+#[no_mangle]
+pub extern "C" fn apd_preview_settings() -> *mut c_char {
+    match app().settings.preview() {
+        Ok(info) => json_string(info),
+        Err(error) => json_string(serde_json::json!({"Error": error as i32})),
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn apd_decide_settings(token: u64, apply: u8) -> i32 {
+    let ctx = app();
+    let _transaction = ctx.settings_write.lock();
+    match ctx.settings.decide(token, apply != 0) {
+        Ok(Some(value)) => apply_filters(ctx, value),
+        Ok(None) => 0,
+        Err(issue) => issue as i32,
+    }
+}
+
+/// Negative settings issue, or 0 for a usable live snapshot.
+#[no_mangle]
+pub extern "C" fn apd_settings_issue() -> i32 {
+    app().settings.issue().map_or(0, |issue| issue as i32)
+}
+
 /// Read the current settings into `out`.
 ///
 /// # Safety
@@ -430,9 +535,9 @@ pub unsafe extern "C" fn apd_get_settings(out: *mut ApdSettings) -> i32 {
 #[no_mangle]
 pub extern "C" fn apd_set_settings(settings: ApdSettings) -> i32 {
     let ctx = app();
-    let store = ctx.settings.clone();
-    let manager = ctx.manager.clone();
-    store.update(|s| {
+    let _transaction = ctx.settings_write.lock();
+    let store = &ctx.settings;
+    let saved = store.update(|s| {
         s.rssi_min = settings.rssi_min;
         s.bound_device_address = settings.bound_device_address;
         s.automatic_ear_detection = settings.automatic_ear_detection != 0;
@@ -440,9 +545,23 @@ pub extern "C" fn apd_set_settings(settings: ApdSettings) -> i32 {
         s.auto_start = settings.auto_start != 0;
         s.show_popup_on_connect = settings.show_popup_on_connect != 0;
     });
-    let s = store.get();
-    manager.set_rssi_min(s.rssi_min);
-    manager.set_bound_address(s.bound_device_address);
+    let s = match saved {
+        Ok(s) => s,
+        Err(problem) => return problem as i32,
+    };
+    apply_filters(ctx, s)
+}
+
+fn apply_filters(ctx: &AppContext, s: crate::settings::Settings) -> i32 {
+    let manager = &ctx.manager;
+    let apply = || {
+        manager.set_rssi_min(s.rssi_min);
+        manager.set_bound_address(s.bound_device_address);
+    };
+    #[cfg(windows)]
+    ctx.sessions.ordered(apply);
+    #[cfg(not(windows))]
+    apply();
     0
 }
 
@@ -450,7 +569,9 @@ pub extern "C" fn apd_set_settings(settings: ApdSettings) -> i32 {
 #[no_mangle]
 pub extern "C" fn apd_get_theme() -> *mut c_char {
     let theme = app().settings.get().theme;
-    CString::new(theme).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut())
+    CString::new(theme)
+        .map(|s| s.into_raw())
+        .unwrap_or(std::ptr::null_mut())
 }
 
 /// Set the UI theme from a UTF-8 string.
@@ -469,8 +590,10 @@ pub unsafe extern "C" fn apd_set_theme(theme: *const c_char) -> i32 {
     if !matches!(s.as_str(), "system" | "light" | "dark") {
         return -2;
     }
-    app().settings.update(|st| st.theme = s);
-    0
+    app()
+        .settings
+        .update(|st| st.theme = s)
+        .map_or_else(|issue| issue as i32, |_| 0)
 }
 
 // ---------------------------------------------------------------------------
@@ -508,7 +631,9 @@ fn media_command(play: bool) -> i32 {
     use windows::Win32::System::WinRT::{RoInitialize, RoUninitialize, RO_INIT_MULTITHREADED};
     struct Apartment;
     impl Drop for Apartment {
-        fn drop(&mut self) { unsafe { RoUninitialize() }; }
+        fn drop(&mut self) {
+            unsafe { RoUninitialize() };
+        }
     }
     // Called from a C# worker thread, never the WinUI STA thread.
     if unsafe { RoInitialize(RO_INIT_MULTITHREADED) }.is_err() {
@@ -517,12 +642,19 @@ fn media_command(play: bool) -> i32 {
     let _apartment = Apartment;
     let result = catch_unwind(AssertUnwindSafe(|| {
         let controller = crate::media::MediaController::new()?;
-        if play { controller.play_blocking() } else { controller.pause_blocking() }
+        if play {
+            controller.play_blocking()
+        } else {
+            controller.pause_blocking()
+        }
     }));
     match result {
         Ok(Ok(true)) => 0,
         Ok(Ok(false)) => -3,
-        Ok(Err(error)) => { log::warn!("SMTC command failed: {error}"); -2 },
+        Ok(Err(error)) => {
+            log::warn!("SMTC command failed: {error}");
+            -2
+        }
         Err(_) => -99,
     }
 }

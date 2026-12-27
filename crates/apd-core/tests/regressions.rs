@@ -32,16 +32,32 @@ fn check_reconnect(use_tick: bool) {
     events.lock().unwrap().clear();
     manager.on_advertisement(packet(), 0xaa, -40);
     let events = events.lock().unwrap();
-    assert!(events.iter().any(|e| matches!(e, ManagerEvent::StateUpdated(_))));
-    assert!(events.iter().any(|e| matches!(e, ManagerEvent::LidToggled { opened: true })), "reconnected open lid did not emit popup trigger; events: {events:?}");
-    assert!(events.iter().any(|e| matches!(e, ManagerEvent::BothInEar { in_ear: true })), "reconnected inserted pods did not emit media trigger");
+    assert!(events
+        .iter()
+        .any(|e| matches!(e, ManagerEvent::StateUpdated(_))));
+    assert!(
+        events
+            .iter()
+            .any(|e| matches!(e, ManagerEvent::LidToggled { opened: true })),
+        "reconnected open lid did not emit popup trigger; events: {events:?}"
+    );
+    assert!(
+        events
+            .iter()
+            .any(|e| matches!(e, ManagerEvent::BothInEar { in_ear: true })),
+        "reconnected inserted pods did not emit media trigger"
+    );
 }
 
 #[test]
-fn reconnect_after_mark_lost() { check_reconnect(false); }
+fn reconnect_after_mark_lost() {
+    check_reconnect(false);
+}
 
 #[test]
-fn reconnect_after_timeout() { check_reconnect(true); }
+fn reconnect_after_timeout() {
+    check_reconnect(true);
+}
 
 #[test]
 fn binding_clears_previous_state_and_filters_addresses() {
@@ -62,7 +78,7 @@ fn binding_clears_previous_state_and_filters_addresses() {
 #[test]
 fn ffi_struct_layout_matches_managed_bindings() {
     use apd_core::ffi::*;
-    use std::mem::{size_of, offset_of};
+    use std::mem::{offset_of, size_of};
     assert_eq!(size_of::<ApdBattery>(), 8);
     assert_eq!(size_of::<ApdPod>(), 16);
     assert_eq!(size_of::<ApdCase>(), 12);

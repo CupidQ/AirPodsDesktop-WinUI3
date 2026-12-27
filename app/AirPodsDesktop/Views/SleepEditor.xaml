@@ -1,0 +1,18 @@
+<UserControl
+    x:Class="AirPodsDesktop.Views.SleepEditor"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Spacing="12" MaxWidth="292" MinWidth="196">
+        <TextBlock Text="定时暂停" FontSize="20" FontWeight="SemiBold"/>
+        <NumberBox x:Name="Minutes" Header="分钟数" Minimum="1" Maximum="180" SmallChange="1"
+                   LargeChange="5" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed"/>
+        <TextBlock x:Name="Until" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+        <CheckBox x:Name="Follow" Content="跟随系统播放源" IsChecked="False" Click="Follow_Click"/>
+        <TextBlock x:Name="Scope" Text="只暂停设置时的播放器。切换播放源后，其他应用不会受到影响。"
+                   TextWrapping="Wrap" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+        <Button x:Name="Clear" HorizontalAlignment="Stretch" Content="取消当前定时" Click="Clear_Click"
+                Visibility="Collapsed"/>
+        <Button x:Name="Schedule" HorizontalAlignment="Stretch" Content="开始定时"
+                Style="{StaticResource AccentButtonStyle}" Click="Schedule_Click"/>
+    </StackPanel>
+</UserControl>

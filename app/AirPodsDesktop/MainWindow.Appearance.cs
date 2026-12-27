@@ -1,0 +1,126 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+
+namespace AirPodsDesktop;
+
+public sealed partial class MainWindow
+{
+    private (bool, bool, bool, bool) _motionLimits;
+    private int? _material;
+    private void ApplyAppearance()
+    {
+        if (!App.Options.RetryScanning) CancelRetry();
+        UpdateSettingsIssue();
+        var p = App.Options;
+        var limits = (!Studio.Catalog.Enabled("motion") || p.Motion == 2, p.Travel == 2, p.FadeLevel == 2, p.NoPulse);
+        if (limits != _motionLimits)
+        {
+            Services.MotionFx.Finish();
+            _motionLimits = limits;
+        }
+        ApplyMaterial();
+        NavView.PaneDisplayMode = p.Navigation switch
+        {
+            1 => NavigationViewPaneDisplayMode.LeftCompact, 2 => NavigationViewPaneDisplayMode.Top,
+            3 => NavigationViewPaneDisplayMode.LeftMinimal, _ => NavigationViewPaneDisplayMode.Auto
+        };
+        NavView.OpenPaneLength = p.PaneSize switch { 1 => 190, 2 => 260, _ => 208 };
+        BottomBar.Padding = p.BarDensity switch
+        {
+            1 => new Thickness(8, 2, 8, 2), 2 => new Thickness(16, 14, 16, 14), _ => new Thickness(12, 8, 12, 8)
+        };
+        UpdateTracks(RootGrid.ActualWidth);
+        StripStatus.Visibility = p.StripDetail == 3 ? Visibility.Collapsed : Visibility.Visible;
+        if (_stripInfo != null) UpdateTrayTooltip(_stripInfo, force: true);
+        App.History.CaptureEvents = Studio.Catalog.Enabled("events");
+        App.History.CaptureSignal = Studio.Catalog.Enabled("shortsignal");
+        App.History.CaptureDuration = Studio.Catalog.Enabled("duration");
+        if (RootGrid.IsLoaded) UpdatePlaybackObserver();
+        ApplyMediaVisibility(App.Media.Shield);
+        PlayerNav.Visibility = Studio.Catalog.Enabled("player") ? Visibility.Visible : Visibility.Collapsed;
+        FocusNav.Visibility = Studio.Catalog.Enabled("focus") ? Visibility.Visible : Visibility.Collapsed;
+        if (!Studio.Catalog.Enabled("focus") && App.Timer.Active) App.Timer.Stop();
+        App.Timer.Record(Studio.Catalog.Enabled("focus") && Studio.Catalog.Enabled("journal"));
+        SyncChrome();
+        UpdateCaptionInsets();
+        PruneHistory();
+        MuteNotices.IsEnabled = Studio.Catalog.Enabled("notices");
+        if (!Studio.Catalog.Enabled("notices"))
+        {
+            _alerts.Reset();
+            ClearNotices();
+        }
+        else
+        {
+            if (!p.FullAlert)
+            {
+                _alerts.StopCharging();
+                CancelNotice(Services.NoticeKind.Charge);
+            }
+            if (!p.LostAlert) CancelNotice(Services.NoticeKind.Lost);
+            if (!p.BreakReminder) CancelNotice(Services.NoticeKind.Break);
+            if (!Studio.Catalog.Enabled("focus")) CancelNotice(Services.NoticeKind.Focus);
+        }
+        if (!Studio.Catalog.Enabled("commands")) _recentCommands.Clear();
+        MiniVolume.Visibility = Show(Studio.Catalog.Enabled("volume"));
+        if (_restoreBounds.HasValue)
+        {
+            if (_miniMode == 2 && !Studio.Catalog.Enabled("focus")) OpenMini();
+            else { SyncMiniTabs(); MiniReadings(); }
+        }
+        // Apply more
+    }
+
+    private (bool Indicator, bool EarDetection) _following;
+    private void UpdatePlaybackObserver()
+    {
+        var enabled = Studio.Catalog.Enabled("indicator");
+        if (_following == (enabled, _detect)) return;
+        _following = (enabled, _detect);
+        if (!enabled)
+        {
+            TransportGlyph.Glyph = "\uE768";
+            ToolTipService.SetToolTip(Transport, "播放或暂停");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Transport, "播放或暂停");
+            if (!_detect)
+            {
+                App.Playback.StopListening();
+                return;
+            }
+        }
+        App.Playback.Listen(DispatcherQueue, playing =>
+        {
+            if (!enabled) return;
+            TransportGlyph.Glyph = playing ? "\uE769" : "\uE768";
+            var name = playing ? "暂停播放" : "开始播放";
+            ToolTipService.SetToolTip(Transport, name + "  Ctrl+P");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Transport, name);
+        });
+
+    }
+
+    private void UpdateSettingsIssue()
+    {
+        var issue = App.Core.SettingsIssue;
+        bool desktop = App.Preferences.Status != Services.PreferenceStore.State.Ready;
+        SettingsIssue.Visibility = issue != 0 || desktop ? Visibility.Visible : Visibility.Collapsed;
+        SettingsIssueText.Text = issue == 0 ? "桌面设置暂时只读  ·  查看恢复选项" :
+            Services.CoreSettings.Message(issue) + "  查看设备设置";
+    }
+
+    private void SettingsIssue_Click(object sender, RoutedEventArgs e)
+    {
+        if (App.Core.SettingsIssue != 0) ReviewDeviceFile();
+        else SelectPage("Style");
+    }
+
+    internal void ReviewDeviceFile()
+    {
+        ShowPreferences(3);
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (ContentFrame.Content is Views.BatteryPage page) page.OpenDeviceFile();
+        });
+    }
+}

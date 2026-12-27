@@ -11,6 +11,9 @@ use windows::Devices::Bluetooth::Advertisement::{
     BluetoothLEAdvertisementWatcherStatus, BluetoothLEAdvertisementWatcherStoppedEventArgs,
 };
 use windows::Foundation::{EventRegistrationToken, TypedEventHandler};
+use windows::Storage::Streams::{DataReader, IBuffer};
+
+use crate::ble::report::{self, AppleReport};
 
 use crate::ble::{ManufacturerData, ReceivedAdvertisement};
 
@@ -18,6 +21,7 @@ use crate::ble::{ManufacturerData, ReceivedAdvertisement};
 pub type OnReceived = Arc<dyn Fn(ReceivedAdvertisement) + Send + Sync>;
 /// Callback when the watcher starts or stops.
 pub type OnState = Arc<dyn Fn(WatcherState, Option<String>) + Send + Sync>;
+pub(crate) type OnStatus = Arc<dyn Fn(WatcherState, i32) + Send + Sync>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WatcherState {
@@ -45,9 +49,17 @@ pub struct AdvertisementData {
     pub manufacturer_data: Vec<ManufacturerData>,
 }
 
+pub(crate) type OnReport = Arc<dyn Fn(AppleReport, u64, i16) + Send + Sync>;
+
+#[derive(Clone)]
+enum Receiver {
+    Full(OnReceived),
+    Report(OnReport),
+}
+
 struct Callbacks {
-    on_received: Option<OnReceived>,
-    on_state: Option<OnState>,
+    on_received: Option<Receiver>,
+    on_state: Option<OnStatus>,
 }
 
 /// Owns a `BluetoothLEAdvertisementWatcher` and dispatches events.
@@ -75,10 +87,23 @@ impl BleWatcher {
     }
 
     pub fn set_on_received(&self, cb: OnReceived) {
-        self.callbacks.lock().on_received = Some(cb);
+        self.callbacks.lock().on_received = Some(Receiver::Full(cb));
+    }
+
+    pub(crate) fn set_on_report(&self, cb: OnReport) {
+        self.callbacks.lock().on_received = Some(Receiver::Report(cb));
     }
 
     pub fn set_on_state(&self, cb: OnState) {
+        self.set_on_status(Arc::new(move |state, code| {
+            cb(
+                state,
+                (code != 0).then(|| format!("BluetoothError({code})")),
+            );
+        }));
+    }
+
+    pub(crate) fn set_on_status(&self, cb: OnStatus) {
         self.callbacks.lock().on_state = Some(cb);
     }
 
@@ -88,19 +113,17 @@ impl BleWatcher {
         }
 
         let callbacks = self.callbacks.clone();
+        let active = self.running.clone();
         let received_handler = TypedEventHandler::<
             BluetoothLEAdvertisementWatcher,
             BluetoothLEAdvertisementReceivedEventArgs,
         >::new(move |_sender, args| {
+            if !active.load(Ordering::SeqCst) {
+                return Ok(());
+            }
             if let Some(args) = args.as_ref() {
-                if let Some(data) = extract_advertisement(args) {
-                    if !data.manufacturer_data.is_empty() {
-                        let callback = callbacks.lock().on_received.clone();
-                        if let Some(cb) = callback {
-                            cb(data);
-                        }
-                    }
-                }
+                // Expired WinRT objects are ignored just like missing records.
+                let _ = dispatch_advertisement(args, &callbacks);
             }
             Ok(())
         });
@@ -111,24 +134,19 @@ impl BleWatcher {
             BluetoothLEAdvertisementWatcher,
             BluetoothLEAdvertisementWatcherStoppedEventArgs,
         >::new(move |sender, args| {
-            running.store(false, Ordering::SeqCst);
-            let mut error: Option<String> = None;
-            if let Some(args) = args.as_ref() {
-                if let Ok(err) = args.Error() {
-                    // 0 = Success
-                    if err.0 != 0 {
-                        error = Some(format!("BluetoothError({})", err.0));
-                    }
-                }
+            // A requested stop already notified the caller before this async event.
+            if !running.swap(false, Ordering::SeqCst) {
+                return Ok(());
             }
-            if error.is_none() {
-                if let Some(sender) = sender.as_ref() {
-                    if let Ok(status) = sender.Status() {
-                        if status == BluetoothLEAdvertisementWatcherStatus::Aborted {
-                            error = Some("Aborted".into());
-                        }
-                    }
-                }
+            let mut error = args
+                .as_ref()
+                .and_then(|event| event.Error().ok())
+                .map_or(0, |reason| reason.0);
+            if error == 0
+                && sender.as_ref().and_then(|watcher| watcher.Status().ok())
+                    == Some(BluetoothLEAdvertisementWatcherStatus::Aborted)
+            {
+                error = -3;
             }
             let callback = callbacks.lock().on_state.clone();
             if let Some(cb) = callback {
@@ -149,27 +167,35 @@ impl BleWatcher {
             .map_err(|e| WatcherError(e.to_string()))?;
         *self.stopped_token.lock() = Some(st);
 
-        self.watcher
-            .Start()
-            .map_err(|e| WatcherError(e.to_string()))?;
+        // A disabled adapter can abort while Start is still returning.
         self.running.store(true, Ordering::SeqCst);
+        if let Err(error) = self.watcher.Start() {
+            self.running.store(false, Ordering::SeqCst);
+            return Err(WatcherError(error.to_string()));
+        }
+        if !self.is_running() {
+            return Err(WatcherError("Scanner aborted during startup".into()));
+        }
 
         let callback = self.callbacks.lock().on_state.clone();
         if let Some(cb) = callback {
-            cb(WatcherState::Started, None);
+            cb(WatcherState::Started, 0);
         }
         Ok(())
     }
 
     pub fn stop(&self) -> Result<(), WatcherError> {
-        if !self.running.load(Ordering::SeqCst) {
+        // The FFI drops this watcher immediately. Do not rely on an OS callback
+        // whose registration will be removed in Drop.
+        if !self.running.swap(false, Ordering::SeqCst) {
             return Ok(());
         }
-        self.watcher
-            .Stop()
-            .map_err(|e| WatcherError(e.to_string()))?;
-        self.running.store(false, Ordering::SeqCst);
-        Ok(())
+        let result = self.watcher.Stop().map_err(|e| WatcherError(e.to_string()));
+        let callback = self.callbacks.lock().on_state.clone();
+        if let Some(cb) = callback {
+            cb(WatcherState::Stopped, if result.is_err() { -4 } else { 0 });
+        }
+        result
     }
 
     pub fn is_running(&self) -> bool {
@@ -189,51 +215,65 @@ impl Drop for BleWatcher {
     }
 }
 
-fn extract_advertisement(
+fn read_bytes(buffer: IBuffer, out: &mut [u8]) -> bool {
+    out.is_empty()
+        || DataReader::FromBuffer(&buffer)
+            .and_then(|reader| reader.ReadBytes(out))
+            .is_ok()
+}
+
+fn dispatch_advertisement(
     args: &BluetoothLEAdvertisementReceivedEventArgs,
-) -> Option<ReceivedAdvertisement> {
-    let address = args.BluetoothAddress().ok()?;
-    let rssi = args.RawSignalStrengthInDBm().ok()?;
-    // DateTime::UniversalTime is in 100-ns ticks since 1601-01-01.
-    let timestamp = args.Timestamp().ok()?.UniversalTime;
-
-    let advertisement = args.Advertisement().ok()?;
-    let mfrs = advertisement.ManufacturerData().ok()?;
-
-    let mut manufacturer_data = Vec::new();
-    for i in 0..mfrs.Size().unwrap_or(0) {
-        if let Ok(mfr) = mfrs.GetAt(i) {
-            let company_id = match mfr.CompanyId() {
-                Ok(id) if id == crate::protocol::VENDOR_ID => id,
-                _ => continue,
-            };
-            let data_buf = match mfr.Data().ok() {
-                Some(d) => d,
-                None => continue,
-            };
-            let len = data_buf.Length().unwrap_or(0) as usize;
-            let mut bytes = vec![0u8; len];
-            if len > 0 {
-                use windows::Storage::Streams::DataReader;
-                let reader = match DataReader::FromBuffer(&data_buf) {
-                    Ok(reader) => reader,
-                    Err(_) => continue,
-                };
-                if reader.ReadBytes(&mut bytes).is_err() {
-                    continue;
-                }
+    callbacks: &Mutex<Callbacks>,
+) -> windows::core::Result<()> {
+    let manufacturers = args.Advertisement()?.ManufacturerData()?;
+    let mut records = (0..manufacturers.Size()?)
+        .filter_map(|i| {
+            let record = manufacturers.GetAt(i).ok()?;
+            if record.CompanyId().ok()? != crate::protocol::VENDOR_ID {
+                return None;
             }
-            manufacturer_data.push(ManufacturerData {
-                company_id,
-                data: bytes,
-            });
-        }
+            let buffer = record.Data().ok()?;
+            Some((buffer.Length().unwrap_or(0) as usize, buffer))
+        })
+        .peekable();
+    if records.peek().is_none() {
+        return Ok(());
     }
 
-    Some(ReceivedAdvertisement {
-        address,
-        rssi,
-        timestamp,
-        manufacturer_data,
-    })
+    // Never hold this lock while calling the consumer.
+    let receiver = callbacks.lock().on_received.clone();
+    match receiver {
+        Some(Receiver::Report(callback)) => {
+            if let Some(report) = report::decode(records, read_bytes) {
+                callback(
+                    report,
+                    args.BluetoothAddress()?,
+                    args.RawSignalStrengthInDBm()?,
+                );
+            }
+        }
+        Some(Receiver::Full(callback)) => {
+            // The public Rust API still supplies every owned Apple payload.
+            let manufacturer_data: Vec<_> = records
+                .filter_map(|(len, buffer)| {
+                    let mut data = vec![0; len];
+                    read_bytes(buffer, &mut data).then_some(ManufacturerData {
+                        company_id: crate::protocol::VENDOR_ID,
+                        data,
+                    })
+                })
+                .collect();
+            if !manufacturer_data.is_empty() {
+                callback(ReceivedAdvertisement {
+                    address: args.BluetoothAddress()?,
+                    rssi: args.RawSignalStrengthInDBm()?,
+                    timestamp: args.Timestamp()?.UniversalTime,
+                    manufacturer_data,
+                });
+            }
+        }
+        None => {}
+    }
+    Ok(())
 }

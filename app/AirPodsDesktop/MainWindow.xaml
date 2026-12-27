@@ -5,52 +5,558 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="AirPodsDesktop">
 
-    <Grid x:Name="RootGrid" Background="{ThemeResource PageBackgroundBrush}">
-        <NavigationView
-            x:Name="NavView"
-            IsBackButtonVisible="Collapsed"
+    <Grid x:Name="RootGrid" Background="{ThemeResource ShellTintBrush}">
+        <Grid.Resources>
+            <!-- WinUI resolves these state brushes once in its default templates.
+                 Use dynamic palette colors here so checked states follow theme changes. -->
+            <ResourceDictionary>
+                <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{ThemeResource ActionFillColor}"/>
+                <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="{ThemeResource ActionHoverColor}"/>
+                <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="{ThemeResource ActionPressColor}"/>
+                <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="{ThemeResource ActionInkColor}"/>
+                <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="{ThemeResource ActionInkColor}"/>
+                <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="{ThemeResource ActionInkColor}"/>
+                <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="{ThemeResource ActionFillColor}"/>
+                <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="{ThemeResource ActionHoverColor}"/>
+                <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="{ThemeResource ActionPressColor}"/>
+                <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="{ThemeResource ActionFillColor}"/>
+                <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="{ThemeResource ActionHoverColor}"/>
+                <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="{ThemeResource ActionPressColor}"/>
+                <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="{ThemeResource ActionInkColor}"/>
+                <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="{ThemeResource ActionInkColor}"/>
+                <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="{ThemeResource ActionInkColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{ThemeResource ActionFillColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{ThemeResource ActionHoverColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{ThemeResource ActionPressColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="{ThemeResource ActionFillColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="{ThemeResource ActionHoverColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="{ThemeResource ActionPressColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="{ThemeResource ActionInkColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="{ThemeResource ActionInkColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="{ThemeResource ActionInkColor}"/>
+                <DataTemplate x:Key="AboutTemplate">
+                    <StackPanel Spacing="12" MaxWidth="420">
+                        <Border Style="{StaticResource SurfaceStyle}" Padding="16">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Source="ms-appx:///Assets/Square44x44Logo.png" Width="44" Height="44"
+                                       AutomationProperties.AccessibilityView="Raw"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                                    <TextBlock Text="{Binding}" FontWeight="SemiBold" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                                    <TextBlock Text="WinUI 3  ·  Rust  ·  GPL-3.0-or-later" Style="{StaticResource SecondaryTextStyle}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <TextBlock TextWrapping="Wrap" Text="收不到电量时，先在“我的设备”展开连接检查。播放或切歌无效时，请确认播放器已接入 Windows 媒体控件。"/>
+                        <StackPanel>
+                            <HyperlinkButton Content="在 GitHub 查看发布记录" Padding="0,4"
+                                             NavigateUri="https://github.com/CupidQ/AirPodsDesktop-WinUI3/releases"/>
+                            <HyperlinkButton Content="在 GitHub 反馈问题" Padding="0,4"
+                                             NavigateUri="https://github.com/CupidQ/AirPodsDesktop-WinUI3/issues"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="反馈时可附上方版本号和复现步骤。分享日志前请检查是否含有姓名、设备地址或文件路径。"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ResourceDictionary>
+        </Grid.Resources>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Border x:Name="OpaqueSurface" Grid.RowSpan="3" Background="{ThemeResource PageBackgroundBrush}"
+                IsHitTestVisible="False" Visibility="Collapsed"/>
+        <StackPanel>
+            <Grid x:Name="TitleBand" Height="34" ColumnSpacing="4" Visibility="Collapsed">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel x:Name="TitleNavigation" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <Button x:Name="TitleBack" Click="TitleBack_Click" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="返回    Alt+←" AutomationProperties.Name="返回" Padding="8" MinHeight="0">
+                        <FontIcon Glyph="&#xE72B;" FontSize="13"/>
+                    </Button>
+                    <Button x:Name="TitleForward" Click="TitleForward_Click" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="前进    Alt+→" AutomationProperties.Name="前进" Padding="8" MinHeight="0">
+                        <FontIcon Glyph="&#xE72A;" FontSize="13"/>
+                    </Button>
+                </StackPanel>
+                <Grid x:Name="DragRegion" Grid.Column="1" Background="Transparent" Padding="10,0" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Image AutomationProperties.AccessibilityView="Raw" Width="18" Height="18" Source="ms-appx:///Assets/Square44x44Logo.png"/>
+                    <TextBlock x:Name="WindowLabel" Grid.Column="1" Text="AirPods Desktop" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </Grid>
+                <StackPanel x:Name="TitleActions" Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal" Spacing="2">
+                    <Button x:Name="TitleFind" Style="{StaticResource SubtleButtonStyle}" Click="TitleFind_Click" ToolTipService.ToolTip="搜索功能" AutomationProperties.Name="搜索功能" Padding="8" MinHeight="0">
+                        <FontIcon Glyph="&#xE721;" FontSize="13"/>
+                    </Button>
+                    <Button x:Name="TitleBattery" Style="{StaticResource SubtleButtonStyle}" Click="TitleBattery_Click" ToolTipService.ToolTip="实时电量" AutomationProperties.Name="实时电量" Padding="8" MinHeight="0">
+                        <FontIcon Glyph="&#xE83F;" FontSize="13"/>
+                    </Button>
+                    <Button x:Name="TitleCompact" Style="{StaticResource SubtleButtonStyle}" Click="TitleCompact_Click" ToolTipService.ToolTip="迷你视图" AutomationProperties.Name="迷你视图" Padding="8" MinHeight="0">
+                        <FontIcon Glyph="&#xE8A7;" FontSize="13"/>
+                    </Button>
+                    <!-- titleButtons -->
+                </StackPanel>
+            </Grid>
+            <ScrollViewer x:Name="HeaderMessages" HorizontalContentAlignment="Stretch"
+                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" VerticalScrollMode="Auto">
+                <StackPanel x:Name="MessageStack" SizeChanged="MessageStack_SizeChanged">
+            <Button x:Name="SettingsIssue" Click="SettingsIssue_Click" Visibility="Collapsed"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="16,8">
+                <TextBlock x:Name="SettingsIssueText" TextWrapping="Wrap" Text="桌面设置暂时只读  ·  查看恢复选项" AutomationProperties.LiveSetting="Polite"/>
+            </Button>
+        <Border x:Name="ScanProblem" Visibility="Collapsed" Padding="16,10" Background="{ThemeResource SurfaceBrush}">
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE7BA;" Foreground="{ThemeResource BrandBrush}" FontSize="16"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                    <TextBlock x:Name="ScanError" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                    <TextBlock x:Name="RetrySchedule" Style="{StaticResource SecondaryTextStyle}" Visibility="Collapsed"/>
+                </StackPanel>
+                <Button Grid.Column="2" x:Name="ScanRepair" Content="重试" Click="Retry_Click"/>
+                <Button Grid.Column="3" x:Name="CloseScanProblem" Style="{StaticResource SubtleButtonStyle}" Click="DismissScanner_Click"
+                        AutomationProperties.Name="关闭蓝牙提示" ToolTipService.ToolTip="关闭蓝牙提示">
+                    <FontIcon Glyph="&#xE711;" FontSize="12"/>
+                </Button>
+            </Grid>
+        </Border>
+            <Border x:Name="BatteryNotice" Visibility="Collapsed" SizeChanged="Notice_SizeChanged"
+                    PointerEntered="Notice_Entered" PointerExited="Notice_Exited"
+                    GotFocus="Notice_GotFocus" LostFocus="Notice_LostFocus" Background="{ThemeResource SurfaceBrush}"
+                    BorderBrush="{ThemeResource SoftStrokeBrush}" BorderThickness="0,0,0,1" Padding="16,10">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="NoticeBadge" Background="{ThemeResource HeroBrush}" CornerRadius="18"
+                            Width="36" Height="36" VerticalAlignment="Center">
+                        <FontIcon x:Name="NoticeGlyph" Glyph="&#xEA8F;" FontSize="17" Foreground="{ThemeResource BrandBrush}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite">
+                        <TextBlock x:Name="NoticeTitle" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="NoticeDetail" Style="{StaticResource SecondaryTextStyle}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock x:Name="PendingNotices" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
+                        <Button x:Name="NoticeMenu" Style="{StaticResource SubtleButtonStyle}"
+                                AutomationProperties.Name="提醒操作" ToolTipService.ToolTip="提醒操作">
+                            <FontIcon Glyph="&#xE712;" FontSize="16"/>
+                            <Button.Flyout>
+                                <MenuFlyout x:Name="NoticeActions" Opened="NoticeActions_Opened" Closed="NoticeActions_Closed">
+                                    <MenuFlyoutItem x:Name="OpenNotice" Text="查看相关页面" Click="OpenNotice_Click"/>
+                                    <MenuFlyoutItem Text="免打扰 15 分钟" Tag="15" Click="Mute_Click"/>
+                                    <MenuFlyoutItem Text="清空所有提醒" Click="ClearNotices_Click"/>
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button Click="CloseNotice_Click" Style="{StaticResource SubtleButtonStyle}"
+                                AutomationProperties.Name="关闭提醒" ToolTipService.ToolTip="关闭提醒">
+                            <FontIcon Glyph="&#xE711;" FontSize="13"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        <InfoBar x:Name="MediaError" Severity="Informational" />
+                </StackPanel>
+            </ScrollViewer>
+        </StackPanel>
+        <NavigationView Grid.Row="1"
+            x:Name="NavView" AutomationProperties.Name="应用导航"
+            IsBackButtonVisible="Visible" BackRequested="NavView_BackRequested"
             IsSettingsVisible="False"
             PaneDisplayMode="Auto"
             CompactModeThresholdWidth="640"
-            ExpandedModeThresholdWidth="900"
+            ExpandedModeThresholdWidth="856"
             OpenPaneLength="208"
             ItemInvoked="NavView_ItemInvoked"
             SelectionChanged="NavView_SelectionChanged">
 
+            <NavigationView.Resources>
+                <ResourceDictionary>
+                    <ResourceDictionary.ThemeDictionaries>
+                        <ResourceDictionary x:Key="Light">
+                            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#BD1745"/>
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="Default">
+                            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#FF809B"/>
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="HighContrast">
+                            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="{ThemeResource SystemColorHighlightTextColor}"/>
+                        </ResourceDictionary>
+                    </ResourceDictionary.ThemeDictionaries>
+                </ResourceDictionary>
+            </NavigationView.Resources>
             <NavigationView.PaneHeader>
-                <StackPanel Margin="16,20,12,24" Spacing="8">
-                    <FontIcon Glyph="&#xE7F6;" FontSize="28" Foreground="{ThemeResource BrandBrush}" HorizontalAlignment="Left" />
-                    <TextBlock Text="AirPods Desktop" FontSize="16" FontWeight="SemiBold" />
-                    <TextBlock Text="让聆听，更轻松" Style="{StaticResource SecondaryTextStyle}" />
+                <StackPanel x:Name="BrandPanel" Margin="8,4,4,10" Orientation="Horizontal" Spacing="8">
+                    <Border Background="{ThemeResource HeroBrush}" Width="36" Height="36" CornerRadius="11">
+                        <FontIcon Glyph="&#xE7F6;" Foreground="{ThemeResource BrandBrush}" FontSize="21"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="AirPods" FontSize="17" FontWeight="SemiBold" />
+                    <TextBlock x:Name="NavStatus" Text="尚未连接" MaxWidth="112" TextTrimming="CharacterEllipsis" MaxLines="1" Style="{StaticResource SecondaryTextStyle}" />
+                    </StackPanel>
                 </StackPanel>
             </NavigationView.PaneHeader>
+            <NavigationView.AutoSuggestBox>
+                <AutoSuggestBox x:Name="Search" AutomationProperties.LandmarkType="Search" PlaceholderText="搜索功能" QueryIcon="Find"
+                    AutomationProperties.Name="搜索功能" TextChanged="Search_Changed" QuerySubmitted="Search_Submitted" />
+            </NavigationView.AutoSuggestBox>
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="我的设备" Tag="Device">
+                <NavigationViewItem Content="我的设备" Tag="Device" AutomationProperties.AcceleratorKey="Ctrl+1" ToolTipService.ToolTip="我的设备    Ctrl+1">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE7F6;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="电量与偏好" Tag="Battery">
+                <NavigationViewItem Content="电量与偏好" Tag="Battery" AutomationProperties.AcceleratorKey="Ctrl+2" ToolTipService.ToolTip="电量与偏好    Ctrl+2">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE83F;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem Content="耳机控制" Tag="Control">
+                <NavigationViewItem Content="耳机控制" Tag="Control" AutomationProperties.AcceleratorKey="Ctrl+3" ToolTipService.ToolTip="耳机控制    Ctrl+3">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE713;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem Content="本次使用" Tag="History" AutomationProperties.AcceleratorKey="Ctrl+5" ToolTipService.ToolTip="本次使用    Ctrl+5">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE81C;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="工具库" Tag="Studio" AutomationProperties.AcceleratorKey="Ctrl+6" ToolTipService.ToolTip="工具库    Ctrl+6">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="播放器" x:Name="PlayerNav" Tag="Player" AutomationProperties.AcceleratorKey="Ctrl+8" ToolTipService.ToolTip="播放器    Ctrl+8">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE768;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="专注聆听" x:Name="FocusNav" Tag="Focus" AutomationProperties.AcceleratorKey="Ctrl+J" ToolTipService.ToolTip="专注聆听    Ctrl+J">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE916;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.FooterMenuItems>
-                <NavigationViewItem Content="诊断日志" Tag="Logs" Icon="Document" />
+                <NavigationViewItem Content="组件" Tag="Components" AutomationProperties.AcceleratorKey="Ctrl+9" ToolTipService.ToolTip="组件    Ctrl+9">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE74C;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="个性化" Tag="Style" AutomationProperties.AcceleratorKey="Ctrl+7" ToolTipService.ToolTip="个性化    Ctrl+7">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE790;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="诊断日志" Tag="Logs" AutomationProperties.AcceleratorKey="Ctrl+4" ToolTipService.ToolTip="诊断日志    Ctrl+4" Icon="Document" />
             </NavigationView.FooterMenuItems>
-            <Frame x:Name="ContentFrame" Background="{ThemeResource PageBackgroundBrush}">
-                <Frame.ContentTransitions>
-                    <TransitionCollection>
-                        <EntranceThemeTransition IsStaggeringEnabled="False" />
-                    </TransitionCollection>
-                </Frame.ContentTransitions>
+            <Border Background="{ThemeResource PageBackgroundBrush}" CornerRadius="12,0,0,0"
+                    BorderBrush="{ThemeResource SoftStrokeBrush}" BorderThickness="1,1,0,0">
+            <Frame x:Name="ContentFrame" AutomationProperties.LandmarkType="Main" AutomationProperties.Name="当前页面">
             </Frame>
+            </Border>
         </NavigationView>
+        <Grid x:Name="MiniPanel" AutomationProperties.LandmarkType="Main" AutomationProperties.Name="迷你视图" Grid.Row="1" Visibility="Collapsed" Padding="14,6" RowSpacing="8" SizeChanged="MiniPanel_SizeChanged">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid x:Name="MiniHeader" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Spacing="3" x:Name="MiniTabs" AutomationProperties.Name="切换迷你视图">
+                    <ToggleButton x:Name="MiniPowerTab" KeyDown="MiniTab_KeyDown" Style="{StaticResource MiniTabStyle}" Tag="0" Click="MiniView_Click"
+                                  AutomationProperties.Name="电量速览" ToolTipService.ToolTip="电量速览">
+                        <FontIcon Glyph="&#xE7F6;" FontSize="15"/>
+                    </ToggleButton>
+                    <ToggleButton x:Name="MiniFocusTab" KeyDown="MiniTab_KeyDown" Style="{StaticResource MiniTabStyle}" Tag="2" Click="MiniView_Click"
+                                  AutomationProperties.Name="专注倒计时" ToolTipService.ToolTip="专注倒计时">
+                        <FontIcon Glyph="&#xE916;" FontSize="15"/>
+                    </ToggleButton>
+                    <ToggleButton x:Name="MiniMediaTab" KeyDown="MiniTab_KeyDown" Style="{StaticResource MiniTabStyle}" Tag="3" Click="MiniView_Click"
+                                  AutomationProperties.Name="正在播放" ToolTipService.ToolTip="正在播放">
+                        <FontIcon Glyph="&#xE8D6;" FontSize="15"/>
+                    </ToggleButton>
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="电量速览" x:Name="MiniHeading" TextAlignment="Center" FontSize="13" FontWeight="SemiBold"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
+                    <ToggleButton x:Name="MiniPin" Checked="MiniPinChanged" Unchecked="MiniPinChanged" Click="MiniPin_Click" ToolTipService.ToolTip="窗口置顶" AutomationProperties.Name="窗口置顶" CornerRadius="16" Padding="8"><FontIcon Glyph="&#xE718;" FontSize="13"/></ToggleButton>
+                    <Button x:Name="MiniMenuButton" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="更多迷你操作" AutomationProperties.Name="更多迷你操作" Padding="0" Width="32" Height="32">
+                        <FontIcon Glyph="&#xE712;" FontSize="14"/>
+                        <Button.Flyout><MenuFlyout Opening="LayoutMenu_Opening">
+                            <MenuFlyoutItem Text="仅播放栏" Tag="1" Click="MiniView_Click"/>
+                            <MenuFlyoutItem Text="下一种视图    Ctrl+Shift+M" Click="CycleMini_Click"/>
+                            <MenuFlyoutItem x:Name="MiniNextScreen" Text="移到下一块屏幕" Visibility="Collapsed" Click="NextScreen_Click"/>
+                            <MenuFlyoutSubItem Text="停靠屏幕">
+                                <MenuFlyoutItem Text="左上角" Tag="LT" Click="Dock_Click"/>
+                                <MenuFlyoutItem Text="右上角" Tag="RT" Click="Dock_Click"/>
+                                <MenuFlyoutItem Text="左下角" Tag="LB" Click="Dock_Click"/>
+                                <MenuFlyoutItem Text="右下角" Tag="RB" Click="Dock_Click"/>
+                                <MenuFlyoutItem Text="居中并解除停靠" Tag="Center" Click="Dock_Click"/>
+                            </MenuFlyoutSubItem>
+                            <MenuFlyoutSeparator/>
+                            <MenuFlyoutItem Text="睡眠定时…" Click="CustomSleep_Click"/>
+                            <MenuFlyoutItem Text="召回主窗口" Click="Compact_Click"/>
+                            <MenuFlyoutItem Text="隐藏到托盘" Click="Hide_Click"/>
+                            <MenuFlyoutItem Text="上一首" Tag="Previous" Click="MiniTransport_Click"/>
+                            <MenuFlyoutItem Text="下一首" Tag="Next" Click="MiniTransport_Click"/>
+                            <MenuFlyoutItem x:Name="MiniHideMedia" Text="切回电量并隐藏媒体详情" Click="HideMiniTrack_Click"/>
+                            <MenuFlyoutItem x:Name="MiniVolume" Text="系统音量" Click="MiniVolume_Click"/>
+                        </MenuFlyout></Button.Flyout>
+                    </Button>
+                    <Button x:Name="MiniRestore" Padding="0" Width="32" Height="32" Style="{StaticResource SubtleButtonStyle}" Click="Compact_Click" ToolTipService.ToolTip="恢复主窗口    Ctrl+M" AutomationProperties.Name="恢复主窗口">
+                        <FontIcon FontSize="15" Glyph="&#xE8A7;"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+            <Border Grid.Row="1" x:Name="MiniDiscovery" Background="{ThemeResource SurfaceBrush}" CornerRadius="14"
+                    BorderBrush="{ThemeResource SoftStrokeBrush}" BorderThickness="1" Padding="14,8" Visibility="Collapsed">
+                <Grid VerticalAlignment="Center" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="44" Height="44" CornerRadius="22" Background="{ThemeResource HeroBrush}" VerticalAlignment="Center">
+                        <FontIcon x:Name="MiniRadio" Glyph="&#xE702;" FontSize="21" Foreground="{ThemeResource BrandBrush}"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
+                        <TextBlock x:Name="MiniAdvice" Style="{StaticResource SecondaryTextStyle}" MaxLines="2" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
+                        <HyperlinkButton x:Name="MiniDiscover" Content="查看设备" Padding="0,2" Click="MiniDiscover_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Grid Grid.Row="1" x:Name="MiniCells" ColumnSpacing="6">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            </Grid>
+            <Border x:Name="MiniFocus" Visibility="Collapsed" Grid.Row="1" CornerRadius="14" Background="{ThemeResource SurfaceBrush}"
+                    BorderThickness="1" BorderBrush="{ThemeResource SoftStrokeBrush}" Padding="14,10">
+                <Grid ColumnSpacing="14" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="7" VerticalAlignment="Center">
+                        <TextBlock x:Name="MiniPhase" AutomationProperties.LiveSetting="Polite" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource BrandBrush}" TextTrimming="CharacterEllipsis"/>
+
+                        <TextBlock x:Name="MiniClock" Typography.NumeralAlignment="Tabular" FontSize="26" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                <ProgressBar x:Name="MiniProgress" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="当前专注进度"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+                        <Button x:Name="MiniHold" HorizontalAlignment="Stretch" Content="前往专注" Click="MiniHold_Click"
+                                Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" Padding="12,9"/>
+                        <Button x:Name="MiniSkipBreak" Click="MiniSkipBreak_Click" HorizontalAlignment="Stretch"
+                                Visibility="Collapsed" Content="跳过休息"/>
+                        <Button x:Name="MiniResumeWithoutWear" Click="MiniResumeWithoutWear_Click" HorizontalAlignment="Stretch"
+                                Visibility="Collapsed" Content="普通计时" ToolTipService.ToolTip="本次不再等待佩戴耳机"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Border x:Name="MiniMediaFrame" Grid.Row="1" Visibility="Collapsed" Background="{ThemeResource SurfaceBrush}"
+                    CornerRadius="14" Padding="14,8" BorderThickness="1" BorderBrush="{ThemeResource SoftStrokeBrush}">
+                <StackPanel x:Name="MiniMedia" VerticalAlignment="Center" Spacing="6">
+                <Grid ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="MiniTitle" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"
+                                   FontWeight="SemiBold" FontSize="18" TextTrimming="CharacterEllipsis"/>
+                        <Button x:Name="MiniOpenPlayer" Grid.Column="1" Width="32" Height="32" Padding="0" Style="{StaticResource SubtleButtonStyle}"
+                                Click="MiniOpenPlayer_Click" AutomationProperties.Name="展开播放器" ToolTipService.ToolTip="展开播放器">
+                            <FontIcon Glyph="&#xE8A7;" FontSize="14"/>
+                        </Button>
+                    </Grid>
+                <TextBlock x:Name="MiniByline" Style="{StaticResource SecondaryTextStyle}" MaxLines="1" TextTrimming="CharacterEllipsis"/>
+                <ProgressBar x:Name="MiniPosition" Visibility="Collapsed" AutomationProperties.Name="迷你播放进度" Foreground="{ThemeResource BrandBrush}"/>
+                    <Grid ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="MiniTimeSwitch" Click="MiniTimeSwitch_Click" Visibility="Collapsed"
+                                Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Left" Padding="2,4"
+                                AutomationProperties.Name="切换播放时间和剩余时间">
+                            <TextBlock x:Name="MiniMediaTime" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"
+                                       Typography.NumeralAlignment="Tabular" MaxLines="1" TextTrimming="CharacterEllipsis"/>
+                        </Button>
+                        <StackPanel x:Name="MiniSeekControls" Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button Content="−15 s" Click="Transport_Click" Tag="Rewind" AutomationProperties.Name="后退 15 秒" Padding="10,4"/>
+                            <Button Content="+15 s" Click="Transport_Click" Tag="Forward" AutomationProperties.Name="前进 15 秒" Padding="10,4"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+        <Border x:Name="BottomBar" AutomationProperties.LandmarkType="Custom" AutomationProperties.LocalizedLandmarkType="播放栏" Grid.Row="2" Background="{ThemeResource BarSurfaceBrush}"
+                BorderThickness="0,1,0,0" BorderBrush="{ThemeResource SoftStrokeBrush}" Padding="12,8">
+            <Grid x:Name="TransportGrid" ColumnSpacing="8" VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="StripDevice" Style="{StaticResource SubtleButtonStyle}" Click="Home_Click" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left" ToolTipService.ToolTip="查看设备">
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border x:Name="StripIcon" VerticalAlignment="Center" Width="36" Height="36" CornerRadius="10"
+                                Background="{ThemeResource HeroBrush}" Visibility="Collapsed">
+                            <FontIcon x:Name="DeviceGlyph" Glyph="&#xE7F6;" Foreground="{ThemeResource BrandBrush}" FontSize="18"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="StripName" MaxLines="1" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="StripStatus" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+                <StackPanel x:Name="TransportGroup" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                    <Button x:Name="PreviousTrack" Width="38" Height="38" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="上一首"
+                            AutomationProperties.Name="上一首" Tag="Previous" Click="Transport_Click" Padding="6">
+                        <FontIcon Glyph="&#xE892;" FontSize="15" />
+                    </Button>
+                    <Button x:Name="Transport" RightTapped="Transport_RightTapped" Style="{StaticResource PrimaryButtonStyle}" Padding="0" CornerRadius="20"
+                            ToolTipService.ToolTip="播放或暂停    Ctrl+P" AutomationProperties.Name="播放或暂停" Tag="Toggle" Click="Transport_Click">
+        <FlyoutBase.AttachedFlyout>
+            <Flyout x:Name="NowPlayingPanel" Closed="NowPlaying_Closed">
+                <StackPanel x:Name="PreviewContent" Spacing="10" Width="280">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="PanelState" Text="系统播放器" FontSize="13" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" Foreground="{ThemeResource BrandBrush}" FontWeight="SemiBold"/>
+                        <Button x:Name="PanelOpen" Grid.Column="1" Width="34" Height="34" Padding="0" Click="ShowPlayer_Click"
+                                Style="{StaticResource SubtleButtonStyle}" AutomationProperties.Name="打开播放器" ToolTipService.ToolTip="打开播放器">
+                            <FontIcon Glyph="&#xE8A7;" FontSize="16"/>
+                        </Button>
+                    </Grid>
+                    <TextBlock x:Name="MediaTitle" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock x:Name="MediaArtist" MaxLines="2" TextTrimming="CharacterEllipsis" Style="{StaticResource SecondaryTextStyle}" />
+                    <Button x:Name="RevealPanel" Content="仅在此面板显示" Visibility="Collapsed" HorizontalAlignment="Stretch"
+                            Click="RevealPanel_Click"/>
+                    <ProgressBar x:Name="PlaybackProgress" AutomationProperties.Name="播放进度" Foreground="{ThemeResource BrandBrush}" />
+                    <TextBlock x:Name="TimeCode" HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular" Style="{StaticResource SecondaryTextStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Button x:Name="PanelPrevious" Tag="Previous" Click="Transport_Click" Style="{StaticResource SubtleButtonStyle}"
+                                Padding="0" Width="42" Height="42" CornerRadius="21" AutomationProperties.Name="上一首" ToolTipService.ToolTip="上一首">
+                            <FontIcon Glyph="&#xE892;" FontSize="17"/>
+                        </Button>
+                        <Button x:Name="PanelToggle" Tag="Toggle" Click="Transport_Click" Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="0" Width="46" Height="46" CornerRadius="23" AutomationProperties.Name="播放或暂停">
+                            <FontIcon x:Name="PanelToggleIcon" Glyph="&#xE768;" FontSize="18"/>
+                        </Button>
+                        <Button x:Name="PanelNext" Tag="Next" Click="Transport_Click" Style="{StaticResource SubtleButtonStyle}"
+                                Padding="0" Width="42" Height="42" CornerRadius="21" AutomationProperties.Name="下一首" ToolTipService.ToolTip="下一首">
+                            <FontIcon Glyph="&#xE893;" FontSize="17"/>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel x:Name="PanelSkip" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                        <Button Tag="Rewind" Content="后退 15 秒" Click="Transport_Click"/>
+                        <Button Tag="Forward" Content="前进 15 秒" Click="Transport_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Flyout>
+        </FlyoutBase.AttachedFlyout>
+                        <FontIcon x:Name="TransportGlyph" Glyph="&#xE768;" FontSize="16" />
+                    </Button>
+                    <Button x:Name="NextTrack" Width="38" Height="38" Style="{StaticResource SubtleButtonStyle}" ToolTipService.ToolTip="下一首"
+                            AutomationProperties.Name="下一首" Tag="Next" Click="Transport_Click" Padding="6">
+                        <FontIcon Glyph="&#xE893;" FontSize="15" />
+                    </Button>
+                </StackPanel>
+                <StackPanel x:Name="AudioGroup" Grid.Column="2" HorizontalAlignment="Right"
+                            Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                    <Button x:Name="SleepBadge" Visibility="Collapsed" Click="CustomSleep_Click" MaxWidth="92" Padding="6,4"
+                            Style="{StaticResource SubtleButtonStyle}" AutomationProperties.Name="调整睡眠定时">
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE823;" FontSize="13" Foreground="{ThemeResource BrandBrush}" />
+                            <TextBlock x:Name="SleepStatus" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{ThemeResource BrandBrush}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="QuickPlaying" Width="38" Height="38" Padding="0" Click="NowPlaying_Click" Style="{StaticResource SubtleButtonStyle}"
+                            ToolTipService.ToolTip="正在播放    Ctrl+I" AutomationProperties.Name="打开正在播放" Visibility="Collapsed">
+                        <FontIcon x:Name="QuickMediaGlyph" Glyph="&#xE8D6;" FontSize="16"/>
+                    </Button>
+                    <Button x:Name="VolumeButton" Width="38" Height="38" Padding="0" Click="Volume_Click" Style="{StaticResource SubtleButtonStyle}"
+                            ToolTipService.ToolTip="系统音量    Ctrl+Alt+V" AutomationProperties.Name="系统音量">
+                        <FontIcon Glyph="&#xE767;" FontSize="16"/>
+                    </Button>
+                    <Button x:Name="ScanToggle" Width="38" Height="38" Padding="0" Click="ToggleScan_Click" Style="{StaticResource SubtleButtonStyle}">
+                        <FontIcon x:Name="ScanGlyph" Glyph="&#xE768;" FontSize="16" />
+                    </Button>
+                    <Button Style="{StaticResource SubtleButtonStyle}" x:Name="MoreButton" Width="38" Height="38" Padding="0"
+                            ToolTipService.ToolTip="更多操作" AutomationProperties.Name="更多操作">
+                        <FontIcon Glyph="&#xE712;" FontSize="18"/>
+                        <Button.Flyout>
+                            <MenuFlyout Opening="LayoutMenu_Opening">
+                                <MenuFlyoutItem x:Name="MorePlaying" Text="正在播放" Click="NowPlaying_Click"/>
+                                <MenuFlyoutItem x:Name="ExitStrip" Text="恢复主窗口    Esc" Visibility="Collapsed" Click="Compact_Click" />
+                                <MenuFlyoutItem x:Name="NextStripMode" Text="返回电量速览" Visibility="Collapsed" Tag="0" Click="MiniView_Click"/>
+                                <MenuFlyoutItem x:Name="MorePrevious" Icon="Previous" Text="上一首" Tag="Previous" Click="Transport_Click"/>
+                                <MenuFlyoutItem x:Name="MoreNext" Icon="Next" Text="下一首" Tag="Next" Click="Transport_Click"/>
+                                <MenuFlyoutItem x:Name="MoreVolume" Icon="Volume" Text="系统音量" Click="MiniVolume_Click"/>
+                                <MenuFlyoutItem x:Name="MoreScan" Text="开始扫描" Click="ToggleScan_Click"/>
+                                <ToggleMenuFlyoutItem x:Name="ShieldMedia" Text="本次隐藏所有曲目" Click="ShieldMedia_Click"/>
+                                <MenuFlyoutItem x:Name="ShowPlayer" Text="打开播放器" Icon="MusicInfo" Click="ShowPlayer_Click"/>
+                                <MenuFlyoutSubItem x:Name="SleepMenu" Text="定时停止播放">
+                                    <MenuFlyoutItem x:Name="SleepDetails" Text="仅暂停当前播放源" IsEnabled="False"/>
+                                    <MenuFlyoutItem Text="15 分钟后" Tag="15" Click="Sleep_Click"/>
+                                    <MenuFlyoutItem Text="30 分钟后" Tag="30" Click="Sleep_Click"/>
+                                    <MenuFlyoutItem Text="60 分钟后" Tag="60" Click="Sleep_Click"/>
+                                    <MenuFlyoutItem Text="自定义定时…" Click="CustomSleep_Click"/>
+                                    <MenuFlyoutItem x:Name="SleepExtend" Text="延长 5 分钟" Visibility="Collapsed" Tag="5" Click="AdjustSleep_Click"/>
+                                    <MenuFlyoutItem x:Name="SleepShorten" Text="缩短 5 分钟" Visibility="Collapsed" Tag="-5" Click="AdjustSleep_Click"/>
+                                    <MenuFlyoutItem x:Name="CancelSleep" Text="取消定时" IsEnabled="False" Tag="0" Click="Sleep_Click"/>
+                                </MenuFlyoutSubItem>
+                                <MenuFlyoutSubItem x:Name="MuteNotices" Text="临时免打扰">
+                                    <MenuFlyoutItem Text="15 分钟" Tag="15" Click="Mute_Click"/>
+                                    <MenuFlyoutItem Text="1 小时" Tag="60" Click="Mute_Click"/>
+                                    <MenuFlyoutItem Text="2 小时" Tag="120" Click="Mute_Click"/>
+                                    <MenuFlyoutItem Text="4 小时" Tag="240" Click="Mute_Click"/>
+                                    <MenuFlyoutItem x:Name="CancelMute" Text="取消临时免打扰" Tag="0" Click="Mute_Click" IsEnabled="False"/>
+                                </MenuFlyoutSubItem>
+                                <MenuFlyoutSeparator/>
+                                <MenuFlyoutSubItem Text="设备与电量">
+                                    <MenuFlyoutItem Text="查看设备" Click="Home_Click" />
+                                    <MenuFlyoutItem Text="实时电量面板" Click="Battery_Click" />
+                                    <MenuFlyoutItem Text="复制电量摘要" Click="Copy_Click" />
+                                    <MenuFlyoutItem Text="打开蓝牙设置" Click="Bluetooth_Click" />
+                                </MenuFlyoutSubItem>
+                                <MenuFlyoutSubItem Text="暂时停止扫描">
+                                    <MenuFlyoutItem Text="暂停 5 分钟" Tag="5" Click="SnoozeScan_Click"/>
+                                    <MenuFlyoutItem Text="暂停 10 分钟" Tag="10" Click="SnoozeScan_Click"/>
+                                    <MenuFlyoutItem Text="暂停半小时" Tag="30" Click="SnoozeScan_Click"/>
+                                    <MenuFlyoutItem Text="暂停 1 小时" Tag="60" Click="SnoozeScan_Click"/>
+                                </MenuFlyoutSubItem>
+                                <MenuFlyoutItem x:Name="CancelResume" Text="取消自动恢复" Visibility="Collapsed" Click="CancelResume_Click"/>
+                                <MenuFlyoutSeparator/>
+                                <MenuFlyoutItem x:Name="MoreToggleMini" Text="切换迷你窗口    Ctrl+M" Click="Compact_Click" />
+                                <MenuFlyoutSubItem Text="选择迷你视图">
+                                    <MenuFlyoutItem Text="正在播放" Tag="3" Click="MiniView_Click"/>
+                                    <MenuFlyoutItem x:Name="MoreMiniFocus" Text="专注倒计时" Tag="2" Click="MiniView_Click"/>
+                                    <MenuFlyoutItem Text="仅播放栏" Tag="1" Click="MiniView_Click"/>
+                                    <MenuFlyoutItem Text="迷你电量速览" Tag="0" Click="MiniView_Click"/>
+                                </MenuFlyoutSubItem>
+                                <MenuFlyoutSubItem Text="窗口布局">
+                                    <ToggleMenuFlyoutItem x:Name="PinWindow" Text="窗口置顶" Click="Pin_Click" />
+                                    <MenuFlyoutItem Text="居中显示" Tag="Center" Click="ArrangeWindow_Click"/>
+                                    <MenuFlyoutItem Text="左半屏" Tag="Left" Click="ArrangeWindow_Click"/>
+                                    <MenuFlyoutItem Text="右半屏" Tag="Right" Click="ArrangeWindow_Click"/>
+                                    <MenuFlyoutItem Text="靠右窄栏" Tag="Sidebar" Click="ArrangeWindow_Click"/>
+                                    <MenuFlyoutItem x:Name="UndoLayout" IsEnabled="False" Text="恢复上次窗口布局" Click="UndoArrange_Click"/>
+                                    <MenuFlyoutItem x:Name="NextScreen" Text="移到下一块屏幕" Visibility="Collapsed" Click="NextScreen_Click"/>
+                                </MenuFlyoutSubItem>
+                                <MenuFlyoutSubItem Text="外观">
+                                    <MenuFlyoutItem Text="跟随系统" Tag="system" Click="Theme_Click" />
+                                    <MenuFlyoutItem Text="浅色" Tag="light" Click="Theme_Click" />
+                                    <MenuFlyoutItem Text="深色" Tag="dark" Click="Theme_Click" />
+                                </MenuFlyoutSubItem>
+                                <MenuFlyoutSeparator/>
+                                <MenuFlyoutItem x:Name="MoreCommands" Text="快速命令    Ctrl+Shift+P" Click="Commands_Click"/>
+                                <MenuFlyoutItem Text="键盘快捷键    F1" Click="Help_Click" />
+                                <MenuFlyoutItem Text="关于与支持" Click="About_Click" />
+                                <MenuFlyoutItem Text="隐藏到托盘    Ctrl+H" Click="Hide_Click" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
     </Grid>
 </Window>

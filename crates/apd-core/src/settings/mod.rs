@@ -3,8 +3,9 @@
 //! Stored as JSON in `%APPDATA%\AirPodsDesktop\settings.json`, matching the
 //! spirit of the original `Core::Settings` module.
 
-use std::fs;
+mod storage;
 use std::path::PathBuf;
+pub use storage::Issue;
 
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
@@ -50,42 +51,48 @@ impl Default for Settings {
 
 impl Settings {
     pub fn config_dir() -> Option<PathBuf> {
-        std::env::var_os("APPDATA").map(|appdata| PathBuf::from(appdata).join("AirPodsDesktop"))
+        std::env::var_os("APPDATA")
+            .map(PathBuf::from)
+            .filter(|path| path.is_absolute())
+            .map(|path| path.join("AirPodsDesktop"))
     }
 
     pub fn config_path() -> Option<PathBuf> {
         Self::config_dir().map(|d| d.join("settings.json"))
     }
 
-    /// Load settings from disk, or defaults when missing/corrupt.
+    /// Use defaults only on first run. Suppress automatic actions on unreadable settings.
     pub fn load() -> Settings {
-        match Self::config_path() {
-            Some(path) if path.exists() => fs::read_to_string(&path)
-                .ok()
-                .and_then(|s| serde_json::from_str(&s).ok())
-                .unwrap_or_default(),
-            _ => Settings::default(),
-        }
+        SettingsStore::new().get()
     }
 
     /// Save settings to disk. Creates the config directory when needed.
     pub fn save(&self) -> std::io::Result<()> {
-        let path = Self::config_path().ok_or_else(|| {
-            std::io::Error::new(std::io::ErrorKind::NotFound, "APPDATA not available")
-        })?;
-        if let Some(dir) = path.parent() {
-            fs::create_dir_all(dir)?;
-        }
-        let json = serde_json::to_string_pretty(self)
-            .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
-        fs::write(path, json)
+        SettingsStore::new()
+            .replace(self.clone())
+            .map(|_| ())
+            .map_err(|issue| std::io::Error::other(format!("settings save failed: {issue:?}")))
     }
+}
+
+/// Only the settings a user can review, excluding Bluetooth addresses and names.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct Preview {
+    pub token: u64,
+    pub repair: bool,
+    pub missing: bool,
+    pub minimum: i16,
+    pub bound: bool,
+    pub detection: bool,
+    pub popup: bool,
+    pub theme: String,
 }
 
 /// Shared live settings handle.
 #[derive(Clone)]
 pub struct SettingsStore {
-    inner: std::sync::Arc<Mutex<Settings>>,
+    inner: std::sync::Arc<Mutex<storage::Store>>,
 }
 
 impl Default for SettingsStore {
@@ -97,27 +104,41 @@ impl Default for SettingsStore {
 impl SettingsStore {
     pub fn new() -> Self {
         SettingsStore {
-            inner: std::sync::Arc::new(Mutex::new(Settings::load())),
+            inner: std::sync::Arc::new(Mutex::new(storage::Store::open(Settings::config_path()))),
         }
     }
 
     pub fn get(&self) -> Settings {
-        self.inner.lock().clone()
+        self.inner.lock().value.clone()
     }
 
-    pub fn update<F: FnOnce(&mut Settings)>(&self, f: F) -> Settings {
-        let mut g = self.inner.lock();
-        f(&mut g);
-        let snapshot = g.clone();
-        let _ = snapshot.save();
-        snapshot
+    pub fn issue(&self) -> Option<Issue> {
+        self.inner.lock().issue
     }
 
-    pub fn replace(&self, settings: Settings) {
-        let _ = settings.save();
-        *self.inner.lock() = settings;
+    pub fn update<F: FnOnce(&mut Settings)>(&self, f: F) -> Result<Settings, Issue> {
+        let mut state = self.inner.lock();
+        let mut next = state.value.clone();
+        f(&mut next);
+        state.save(next)
+    }
+
+    pub fn preview(&self) -> Result<Preview, Issue> {
+        self.inner.lock().preview()
+    }
+
+    pub fn decide(&self, token: u64, apply: bool) -> Result<Option<Settings>, Issue> {
+        self.inner.lock().decide(token, apply)
+    }
+
+    pub fn replace(&self, settings: Settings) -> Result<Settings, Issue> {
+        self.inner.lock().save(settings)
     }
 }
+
+#[cfg(test)]
+#[path = "tests.rs"]
+mod persistence;
 
 #[cfg(test)]
 mod tests {

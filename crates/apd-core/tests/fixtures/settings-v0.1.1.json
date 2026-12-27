@@ -1,0 +1,11 @@
+{
+  "rssi_min": -70,
+  "bound_device_address": 2199023255553,
+  "bound_device_name": "测试耳机",
+  "automatic_ear_detection": false,
+  "low_audio_latency": true,
+  "auto_start": false,
+  "theme": "dark",
+  "language": "zh-CN",
+  "show_popup_on_connect": false
+}

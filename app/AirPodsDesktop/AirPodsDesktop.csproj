@@ -15,12 +15,20 @@
     <UseRidGraph>true</UseRidGraph>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>enable</Nullable>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <AssemblyTitle>AirPodsDesktop</AssemblyTitle>
     <Product>AirPodsDesktop</Product>
-    <Version>0.1.1</Version>
+    <Version>1.0.0</Version>
   </PropertyGroup>
+
+  <PropertyGroup Condition="'$(ApdPageProbe)' == 'true'">
+    <DefineConstants>$(DefineConstants);APD_PAGE_PROBE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ApdPageProbe)' == 'true'">
+    <Compile Include="..\..\tests\WinUI\PageProbe.cs" Link="PageProbe.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <Content Include="Assets\**\*">
@@ -32,7 +40,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.5.240802000" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1742" />
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
     <PackageReference Include="Serilog" Version="4.0.1" />
     <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
     <PackageReference Include="Serilog.Sinks.Debug" Version="3.0.0" />

@@ -1,0 +1,185 @@
+<Page x:Class="AirPodsDesktop.Views.FocusPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer x:Name="Scroller" HorizontalContentAlignment="Stretch" Padding="24,18,24,32">
+        <StackPanel MaxWidth="890" Spacing="18">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="专注聆听" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource PageHeadingStyle}"/>
+                <Button Grid.Column="1" x:Name="Mini" Click="Mini_Click" VerticalAlignment="Center"
+                        ToolTipService.ToolTip="在迷你窗口中查看计时" AutomationProperties.Name="打开迷你专注窗口">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE8A7;" FontSize="14"/>
+                        <TextBlock x:Name="MiniLabel" Text="迷你窗口"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <Grid x:Name="Stage" Background="{ThemeResource DeviceStageBrush}" CornerRadius="20"
+                  Padding="24,20" ColumnSpacing="24" RowSpacing="0" SizeChanged="Stage_SizeChanged">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Viewbox x:Name="Dial" Width="176" Height="176" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Grid Width="176" Height="176">
+                    <Ellipse Stroke="{ThemeResource BrandBrush}" Opacity="0.25" StrokeThickness="5" Margin="6"/>
+                    <Ellipse Stroke="{ThemeResource BrandBrush}" StrokeThickness="4" Margin="17" StrokeDashArray="0.42,1.39" Opacity="0.5"/>
+                    <ProgressRing x:Name="Ring" ActualThemeChanged="Ring_ActualThemeChanged" IsIndeterminate="False" IsActive="True" Width="176" Height="176"
+                                  Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="本轮进度"/>
+                    <Viewbox MaxWidth="122" MaxHeight="94" StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <StackPanel Spacing="2">
+                        <TextBlock x:Name="Time" Text="25:00" HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular"
+                                   FontSize="36" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="DialCaption" Text="分钟" HorizontalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
+                    </StackPanel>
+                    </Viewbox>
+                    </Grid>
+                </Viewbox>
+                <StackPanel x:Name="Session" Grid.Column="1" VerticalAlignment="Center" Spacing="10">
+                    <TextBlock x:Name="ActiveGoal" TextTrimming="CharacterEllipsis" Visibility="Collapsed"
+                               FontSize="13" Foreground="{ThemeResource BrandBrush}" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="Phase" AutomationProperties.HeadingLevel="Level2" FontSize="23" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap"/>
+                    <Grid x:Name="RoundsTrack" ColumnSpacing="5" Height="5" HorizontalAlignment="Stretch"/>
+                    <TextBlock x:Name="Due" Style="{StaticResource SecondaryTextStyle}"/>
+                    <StackPanel x:Name="Actions" Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="Launch" Content="开始专注" Click="Launch_Click" Style="{StaticResource PrimaryButtonStyle}" />
+                        <Button x:Name="Hold" Click="Hold_Click" Style="{StaticResource PrimaryButtonStyle}" />
+                        <Button x:Name="Finish" Content="结束" Padding="16,10" CornerRadius="10">
+                            <Button.Flyout>
+                                <Flyout x:Name="FinishPanel" Opening="FinishPanel_Opening">
+                                    <StackPanel Spacing="12" MaxWidth="244">
+                                        <TextBlock x:Name="StopDetail" TextWrapping="Wrap"/>
+                                        <Button Content="结束本次计划" Click="Finish_Click" HorizontalAlignment="Stretch"/>
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel x:Name="Adjustments" Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="Shorten" Content="− 5 分钟" Click="Shorten_Click" AutomationProperties.Name="缩短五分钟"/>
+                        <Button x:Name="Extend" Content="+ 5 分钟" Click="Extend_Click" AutomationProperties.Name="延长五分钟"/>
+                    </StackPanel>
+                    <Button x:Name="IgnoreWear" Click="IgnoreWear_Click" Content="本次改为普通计时" Visibility="Collapsed"/>
+                    <Button x:Name="SkipRest" Click="SkipRest_Click" Content="结束休息，进入下一轮"/>
+                    <TextBlock x:Name="Overall" Style="{StaticResource SecondaryTextStyle}"/>
+                </StackPanel>
+            </Grid>
+            <Grid ColumnSpacing="12" x:Name="PlanHeader">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="专注计划" VerticalAlignment="Center" AutomationProperties.HeadingLevel="Level2" FontSize="20" FontWeight="SemiBold"/>
+                <ComboBox Grid.Column="1" x:Name="Presets" PlaceholderText="快速套用" SelectionChanged="Preset_Changed"
+                          AutomationProperties.Name="选择专注计划">
+                    <ComboBoxItem Content="短阅读 · 15 分钟"/>
+                    <ComboBoxItem Content="番茄钟 · 4 × 25 分钟"/>
+                    <ComboBoxItem Content="深度聆听 · 2 × 50 分钟"/>
+                </ComboBox>
+            </Grid>
+            <StackPanel x:Name="Plan" Spacing="14">
+                <Grid x:Name="Parameters" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <NumberBox x:Name="Minutes" Header="每轮专注（分钟）" Minimum="1" Maximum="180" Value="25" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed" />
+                    <NumberBox x:Name="Cycles" Header="专注轮数" Minimum="1" Maximum="12" Value="1" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed"/>
+                    <NumberBox x:Name="Rest" Header="轮间休息（分钟）" Minimum="0" Maximum="60" Value="5"
+                               ToolTipService.ToolTip="多轮计划可设轮间休息，设为 0 可连续专注" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed"/>
+                </Grid>
+                <Grid ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="Estimate" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
+                    <Button x:Name="UndoPreset" Grid.Column="1" Click="UndoPreset_Click" Visibility="Collapsed"
+                            Content="撤销套用" Style="{StaticResource SubtleButtonStyle}"/>
+                </Grid>
+                <TextBox x:Name="GoalName" PlaceholderText="本次任务（选填，仅在本次运行中保留）" MaxLength="48" AutomationProperties.Name="本次任务"/>
+                <Expander x:Name="Options" Header="佩戴、播放与提醒" HorizontalAlignment="Stretch">
+                    <StackPanel Spacing="6">
+                        <CheckBox x:Name="WearOnly" Click="WearOnly_Click" Content="仅在佩戴耳机时累计专注时间"/>
+                        <CheckBox x:Name="PauseMedia" Click="SessionOption_Click" Content="每轮结束时暂停系统当前播放器"/>
+                        <CheckBox x:Name="Quiet" Click="SessionOption_Click" Content="仅显示计时，不发送专注通知"/>
+                        <TextBlock Text="系统挂起或超过 10 秒无响应后自动暂停。退出应用会结束本次计划。" Style="{StaticResource SecondaryTextStyle}"/>
+                    </StackPanel>
+                </Expander>
+                <StackPanel x:Name="Defaults" Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="SavePlan" Content="设为默认计划" Click="SavePlan_Click"/>
+                    <Button x:Name="Reload" Content="恢复默认值" Click="Reload_Click"/>
+                </StackPanel>
+                <TextBlock x:Name="PlanStatus" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
+                <Expander x:Name="TimeTable" Header="预计时间表" Expanding="TimeTable_Expanding" HorizontalAlignment="Stretch">
+                    <TextBlock x:Name="Schedule" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                </Expander>
+            <!-- plan -->
+            </StackPanel>
+            <TextBlock x:Name="Total" TextWrapping="Wrap" Style="{StaticResource SecondaryTextStyle}"/>
+            <Expander x:Name="Review" Expanding="Review_Expanding" HorizontalAlignment="Stretch" Header="专注回顾">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="最近 60 轮 · 仅在本次运行中保留" Style="{StaticResource SecondaryTextStyle}"/>
+                    <TextBox x:Name="Query" PlaceholderText="查找任务" AutomationProperties.Name="查找任务" TextChanged="Query_Changed"/>
+                    <ComboBox x:Name="Period" SelectedIndex="0" Header="回顾范围" SelectionChanged="Review_Changed" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="全部"/><ComboBoxItem Content="今天"/><ComboBoxItem Content="最近一小时"/>
+                    </ComboBox>
+                    <ComboBox x:Name="SortRounds" SelectedIndex="0" Header="排序" SelectionChanged="Review_Changed" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="最新优先"/><ComboBoxItem Content="时长优先"/><ComboBoxItem Content="按任务名"/>
+                    </ComboBox>
+                    <Button x:Name="ResetReview" Content="清除筛选" HorizontalAlignment="Left" Click="ResetReview_Click" Visibility="Collapsed"/>
+                    <TextBlock x:Name="Coverage" Style="{StaticResource SecondaryTextStyle}"/>
+                    <TextBlock x:Name="Summary" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <CheckBox x:Name="ContinuousOnly" Content="只看未手动暂停的轮次" Click="Continuous_Click"/>
+            <!-- filters -->
+                    <ListView x:Name="RoundList" SelectionChanged="RoundList_SelectionChanged" MaxHeight="220" AutomationProperties.Name="已完成的专注"/>
+                    <Expander Header="各任务投入" x:Name="TaskBreakdown" HorizontalAlignment="Stretch" Expanding="Breakdown_Expanding">
+                        <StackPanel x:Name="Distribution" Spacing="10"/>
+                    </Expander>
+                    <NumberBox x:Name="Target" Header="当前筛选的目标时长（分钟）" Minimum="1" Maximum="1440" Value="120" SpinButtonPlacementMode="Inline" ValueChanged="Target_Changed"/>
+                    <ProgressBar x:Name="TargetProgress" AutomationProperties.Name="目标进度"/>
+                    <TextBlock x:Name="TargetStatus" Style="{StaticResource SecondaryTextStyle}"/>
+                    <StackPanel x:Name="ReviewActions" Orientation="Horizontal" Spacing="8">
+                        <Button Content="复用本轮" Click="Reapply_Click" x:Name="Reapply"/>
+                        <Button x:Name="CopyReview" Content="复制回顾" Click="CopyReview_Click"/>
+                        <Button x:Name="RemoveRound" Content="移除" Click="RemoveRound_Click"/>
+                        <!-- reviewButtons -->
+                    </StackPanel>
+                    <Button x:Name="UndoRemove" Content="撤销上次移除" Click="UndoRemove_Click" Visibility="Collapsed"/>
+                    <TextBlock x:Name="ReviewMessage" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
+                    <CheckBox x:Name="Anonymous" Content="复制时隐藏任务名称" IsChecked="True" Click="Anonymous_Click"/>
+                    <TextBlock x:Name="CopyWarning" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}"
+                               Text="本次复制将包含任务名称。粘贴前请确认接收方。" AutomationProperties.LiveSetting="Polite"/>
+                    <Button x:Name="ClearReview" Content="清空回顾"><Button.Flyout>
+                        <Flyout x:Name="ConfirmReview"><Button Content="确认清空所有专注回顾" Click="DeleteReview_Click"/></Flyout>
+                    </Button.Flyout></Button>
+                    <Button x:Name="ResetStats" Content="重置计时统计">
+                        <Button.Flyout>
+                            <Flyout x:Name="ResetTotalsFlyout">
+                                <StackPanel MaxWidth="250" Spacing="12">
+                                    <TextBlock Text="只重置累计轮数和时长，回顾记录和正在运行的计划会保留。" TextWrapping="Wrap"/>
+                                    <Button Content="重置本次累计" Click="ResetStats_Click"/>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+            <!-- review -->
+                </StackPanel>
+            </Expander>
+            <!-- sections -->
+        </StackPanel>
+    </ScrollViewer>
+</Page>

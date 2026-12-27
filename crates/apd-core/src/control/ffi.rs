@@ -1,14 +1,10 @@
 //! Caller-owned UTF-8 JSON ABI; existing device/settings layouts are unchanged.
 use super::{endpoints, CONTROL};
 use serde_json::json;
-use std::ffi::{c_char, CStr, CString};
+use std::ffi::{c_char, CStr};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-fn string(value: impl serde::Serialize) -> *mut c_char {
-    CString::new(serde_json::to_string(&value).unwrap_or_default())
-        .map(CString::into_raw)
-        .unwrap_or(std::ptr::null_mut())
-}
+use crate::ffi::json_string as string;
 
 fn action(f: impl FnOnce() -> Result<(), String>) -> *mut c_char {
     let result =
@@ -68,6 +64,12 @@ pub extern "C" fn apd_control_set(setting: u32, value: u32) -> *mut c_char {
     action(|| CONTROL.set(setting, value))
 }
 
+/// Reject stale UI actions on the worker before a packet is written.
+#[no_mangle]
+pub extern "C" fn apd_control_set_checked(setting: u32, value: u32, revision: u64) -> *mut c_char {
+    action(|| CONTROL.submit(setting, value, Some(revision)))
+}
+
 /// Local opt-in: duck Windows output during device-reported conversations.
 #[no_mangle]
 pub extern "C" fn apd_control_set_duck(enabled: u8) -> *mut c_char {
@@ -78,4 +80,10 @@ pub extern "C" fn apd_control_set_duck(enabled: u8) -> *mut c_char {
         CONTROL.set_duck_enabled(enabled == 1);
         Ok(())
     })
+}
+
+/// Enabling system-wide volume changes requires current, confirmed conversation awareness.
+#[no_mangle]
+pub extern "C" fn apd_control_enable_duck(revision: u64) -> *mut c_char {
+    action(|| CONTROL.enable_duck(revision))
 }

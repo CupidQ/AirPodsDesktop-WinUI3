@@ -31,6 +31,8 @@ public sealed class TrayIconService : IDisposable
 
     private IntPtr _hwnd;
     private IntPtr _hIcon;
+    private bool _ownsIcon;
+    public bool IsAvailable => _added;
     private bool _added;
     private string _tooltip = "AirPodsDesktop";
     private IntPtr _msgHwnd;
@@ -42,15 +44,31 @@ public sealed class TrayIconService : IDisposable
     public event EventHandler<bool>? EarDetectionToggled;
     public event EventHandler? PauseRequested;
     public event EventHandler? PlayRequested;
+    public event EventHandler? ScanRequested;
+    public event EventHandler? RetryCancelled;
+    public bool WaitingToRetry { get; set; }
+    public event EventHandler? PreviousRequested;
+    public event EventHandler? NextRequested;
+    public event EventHandler? MiniRequested;
+    public event EventHandler? ControlsRequested;
+    public event EventHandler? SettingsRequested;
     public event EventHandler? ExitRequested;
 
+    public string ScanAction { get; set; } = "开始扫描";
     public bool EarDetectionChecked { get; set; } = true;
 
-    public void Initialize(IntPtr ownerHwnd)
+    public void Initialize()
     {
-        // Create a message-only window to receive tray callbacks (no subclassing of the XAML window).
+        // A hidden top-level tool window also receives the Explorer restart broadcast.
+        var taskbarCreated = RegisterWindowMessageW("TaskbarCreated");
         _wndProc = (hWnd, msg, wParam, lParam) =>
         {
+            if (taskbarCreated != 0 && msg == taskbarCreated)
+            {
+                AddIcon();
+                if (!_added) OpenRequested?.Invoke(this, EventArgs.Empty);
+                return IntPtr.Zero;
+            }
             if (msg == WM_TRAYICON)
             {
                 HandleCallback(msg, lParam);
@@ -66,11 +84,20 @@ public sealed class TrayIconService : IDisposable
             lpszClassName = "AirPodsDesktop.TrayMsgWindow",
         };
         RegisterClassW(ref wc);
-        _msgHwnd = CreateWindowExW(0, "AirPodsDesktop.TrayMsgWindow", "", 0, 0, 0, 0, 0, new IntPtr(-3), IntPtr.Zero, wc.hInstance, IntPtr.Zero);
+        _msgHwnd = CreateWindowExW(0x80, "AirPodsDesktop.TrayMsgWindow", "", 0x80000000, 0, 0, 0, 0, IntPtr.Zero, IntPtr.Zero, wc.hInstance, IntPtr.Zero);
         _hwnd = _msgHwnd;
 
-        _hIcon = LoadIconW(IntPtr.Zero, new IntPtr(32512)); // IDI_APPLICATION
+        _hIcon = LoadImageW(IntPtr.Zero, Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"),
+            1, GetSystemMetrics(49), GetSystemMetrics(50), 0x10); // IMAGE_ICON, SM_CX/YSMICON, LR_LOADFROMFILE
+        _ownsIcon = _hIcon != IntPtr.Zero;
+        if (!_ownsIcon) _hIcon = LoadIconW(IntPtr.Zero, new IntPtr(32512));
 
+        AddIcon();
+    }
+
+    private void AddIcon()
+    {
+        if (_hwnd == IntPtr.Zero) return;
         var nid = new NOTIFYICONDATA
         {
             cbSize = (uint)Marshal.SizeOf<NOTIFYICONDATA>(),
@@ -84,9 +111,24 @@ public sealed class TrayIconService : IDisposable
         _added = Shell_NotifyIconW(NIM_ADD, ref nid);
     }
 
+    public bool Notify(string title, string message)
+    {
+        if (!_added) return false;
+        var data = new NOTIFYICONDATA
+        {
+            cbSize = (uint)Marshal.SizeOf<NOTIFYICONDATA>(),
+            hWnd = _hwnd, uID = 1, uFlags = 0x10, // NIF_INFO
+            szInfoTitle = title[..Math.Min(title.Length, 63)],
+            szInfo = message[..Math.Min(message.Length, 255)],
+            dwInfoFlags = 0x01 | 0x10 // NIIF_INFO | NIIF_NOSOUND
+        };
+        return Shell_NotifyIconW(NIM_MODIFY, ref data);
+    }
+
     public void SetTooltip(string text)
     {
-        if (!_added || text == _tooltip) return;
+        if (!_added) { _tooltip = text; return; }
+        if (text == _tooltip) return;
         var nid = new NOTIFYICONDATA
         {
             cbSize = (uint)Marshal.SizeOf<NOTIFYICONDATA>(),
@@ -117,12 +159,23 @@ public sealed class TrayIconService : IDisposable
     private void ShowMenu()
     {
         var hMenu = CreatePopupMenu();
+        if (hMenu == IntPtr.Zero) return;
+        AppendMenuW(hMenu, MF_STRING | 0x00000001, 0, _tooltip.Replace("&", "&&"));
+        AppendMenuW(hMenu, MF_SEPARATOR, 0, string.Empty);
         AppendMenuW(hMenu, MF_STRING, 100, "打开主界面");
         AppendMenuW(hMenu, MF_SEPARATOR, 0, string.Empty);
         AppendMenuW(hMenu, MF_STRING | (EarDetectionChecked ? MF_CHECKED : 0), 101, "入耳检测");
         AppendMenuW(hMenu, MF_SEPARATOR, 0, string.Empty);
         AppendMenuW(hMenu, MF_STRING, 103, "暂停媒体");
         AppendMenuW(hMenu, MF_STRING, 104, "播放媒体");
+        AppendMenuW(hMenu, MF_SEPARATOR, 0, string.Empty);
+        AppendMenuW(hMenu, MF_STRING, 106, ScanAction);
+        if (WaitingToRetry) AppendMenuW(hMenu, MF_STRING, 112, "取消自动重试");
+        AppendMenuW(hMenu, MF_STRING, 107, "上一首");
+        AppendMenuW(hMenu, MF_STRING, 108, "下一首");
+        AppendMenuW(hMenu, MF_STRING, 109, "切换迷你窗口");
+        AppendMenuW(hMenu, MF_STRING, 110, "耳机控制");
+        AppendMenuW(hMenu, MF_STRING, 111, "电量与偏好");
         AppendMenuW(hMenu, MF_SEPARATOR, 0, string.Empty);
         AppendMenuW(hMenu, MF_STRING, 105, "退出");
 
@@ -135,11 +188,17 @@ public sealed class TrayIconService : IDisposable
         {
             case 100: OpenRequested?.Invoke(this, EventArgs.Empty); break;
             case 101:
-                EarDetectionChecked = !EarDetectionChecked;
-                EarDetectionToggled?.Invoke(this, EarDetectionChecked);
+                EarDetectionToggled?.Invoke(this, !EarDetectionChecked);
                 break;
             case 103: PauseRequested?.Invoke(this, EventArgs.Empty); break;
             case 104: PlayRequested?.Invoke(this, EventArgs.Empty); break;
+            case 106: ScanRequested?.Invoke(this, EventArgs.Empty); break;
+            case 112: RetryCancelled?.Invoke(this, EventArgs.Empty); break;
+            case 107: PreviousRequested?.Invoke(this, EventArgs.Empty); break;
+            case 108: NextRequested?.Invoke(this, EventArgs.Empty); break;
+            case 109: MiniRequested?.Invoke(this, EventArgs.Empty); break;
+            case 110: ControlsRequested?.Invoke(this, EventArgs.Empty); break;
+            case 111: SettingsRequested?.Invoke(this, EventArgs.Empty); break;
             case 105: ExitRequested?.Invoke(this, EventArgs.Empty); break;
         }
     }
@@ -163,6 +222,7 @@ public sealed class TrayIconService : IDisposable
             _msgHwnd = IntPtr.Zero;
             _wndProc = null;
         }
+        if (_ownsIcon) { DestroyIcon(_hIcon); _ownsIcon = false; }
         GC.SuppressFinalize(this);
     }
 
@@ -249,4 +309,16 @@ public sealed class TrayIconService : IDisposable
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr LoadImageW(IntPtr instance, string name, uint type, int width, int height, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int index);
+
+    [DllImport("user32.dll")]
+    private static extern bool DestroyIcon(IntPtr icon);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint RegisterWindowMessageW(string name);
 }

@@ -66,10 +66,17 @@ if (-not (Test-Path $rustDll)) { throw "apd_core.dll not produced" }
 Write-Host "==> Building WinUI 3 app..." -ForegroundColor Cyan
 $dotnet = Find-DotNet
 $csproj = Join-Path $Root "app\AirPodsDesktop\AirPodsDesktop.csproj"
-& $dotnet build $csproj -c Release -p:Platform=x64 /nr:false
+$runPageProbe = $env:GITHUB_ACTIONS -eq 'true' -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted'
+& $dotnet build $csproj -c Release -p:Platform=x64 "-p:ApdPageProbe=$runPageProbe" /nr:false
 if ($LASTEXITCODE -ne 0) { throw "dotnet build failed" }
 
 $outDir = Join-Path $Root "app\AirPodsDesktop\bin\x64\Release\net8.0-windows10.0.19041.0"
 Copy-Item $rustDll (Join-Path $outDir "apd_core.dll") -Force
 Write-Host "==> Done. Output: $outDir" -ForegroundColor Green
 Get-ChildItem $outDir | Where-Object { $_.Name -match '^(AirPodsDesktop|apd_core)\.(exe|dll)$' } | Format-Table Name, Length
+
+if ($runPageProbe) {
+    $probeExe = Join-Path $outDir 'win-x64\AirPodsDesktop.exe'
+    if (!(Test-Path -LiteralPath $probeExe)) { $probeExe = Join-Path $outDir 'AirPodsDesktop.exe' }
+    & (Join-Path $PSScriptRoot 'test-pages.ps1') -AppPath $probeExe
+}

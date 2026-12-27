@@ -10,29 +10,78 @@ public sealed partial class DevicePage : Page
     private DeviceInfo? _renderedState;
     private bool? _renderedScannerRunning;
     private short? _pendingRssi;
+    private bool _wasSearching;
     private short? _displayedRssi;
+    private long _lastBand;
 
     public DevicePage()
     {
         InitializeComponent();
+        InitializeSearch();
+        Troubleshooting.Collapsed += (_, _) => ClearDiagnosis();
+        AddressDetails.Collapsed += (_, _) => EndSearch();
+        Guide.Visibility = Studio.Catalog.Enabled("setup") ? Visibility.Visible : Visibility.Collapsed;
+        Guide.Expanding += (_, _) => GuideAt(_guideStep);
+        Guide.Collapsed += (_, _) => { _guideEpoch++; if (GuideContent != null) SetupDetail.Text = ""; };
         _rssiTimer.Tick += (_, _) => FlushRssi();
         Loaded += (_, _) =>
         {
+            MotionFx.AvailabilityChanged += UpdateArtwork;
+            ApplyDeviceLayout();
+            AutoRetry.IsOn = App.Options.RetryScanning;
+            App.OptionsChanged += UpdateRetryToggle;
+            App.OptionsChanged += RefreshAppearance;
+            Shortcuts.Children.Clear();
+            foreach (var key in App.Options.PinnedTools.Where(Studio.Catalog.Available).Take(3))
+            {
+                var shortcut = new HyperlinkButton { Content = key, HorizontalAlignment = HorizontalAlignment.Left };
+                shortcut.Click += (_, _) =>
+                {
+                    (App.MainWindow as MainWindow)?.OpenTool(new(Key: key));
+                };
+                Shortcuts.Children.Add(shortcut);
+                var delay = Shortcuts.Children.Count * 42;
+                shortcut.Loaded += (_, _) => MotionFx.Arrive(shortcut, delay, y: 4);
+            }
+            Shortcuts.Visibility = Shortcuts.Children.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
             App.Core.StateUpdated += OnState;
             App.Core.Lost += OnLost;
-            App.Core.Disconnected += OnLost;
             App.Core.ScannerStatusChanged += OnScannerStatus;
+            App.Core.ScanTransition += ShowTransition;
+            App.Core.ScannerFailed += OnScanFailure;
             App.Core.SettingsChanged += OnSettings;
+            App.Core.SettingsAvailabilityChanged += UpdateAvailability;
             UpdateActions();
             Render(App.Core.GetState());
+            if (_renderedState == null || MotionFx.PageInMotion)
+            {
+                MotionFx.Fade(DeviceHero, .76f, 35);
+                return;
+            }
+            MotionFx.Arrive(DeviceHero, y: 14);
+            var first = App.Options.InvertEars ? RightTile : LeftTile;
+            var second = App.Options.InvertEars ? LeftTile : RightTile;
+            MotionFx.Arrive(first, 50);
+            MotionFx.Arrive(second, 88);
+            MotionFx.Arrive(CaseTile, 126);
         };
         Unloaded += (_, _) =>
         {
+            App.OptionsChanged -= UpdateRetryToggle;
+            App.OptionsChanged -= RefreshAppearance;
+            MotionFx.AvailabilityChanged -= UpdateArtwork;
+            _guideEpoch++;
+            EndSearch();
+            ClearDiagnosis();
+            Array.Clear(_checks);
+            _waitTimer.Stop();
             App.Core.StateUpdated -= OnState;
             App.Core.Lost -= OnLost;
-            App.Core.Disconnected -= OnLost;
             App.Core.ScannerStatusChanged -= OnScannerStatus;
+            App.Core.ScanTransition -= ShowTransition;
+            App.Core.ScannerFailed -= OnScanFailure;
             App.Core.SettingsChanged -= OnSettings;
+            App.Core.SettingsAvailabilityChanged -= UpdateAvailability;
             ClearRenderedState();
         };
     }
@@ -41,10 +90,31 @@ public sealed partial class DevicePage : Page
     private void OnLost(object? sender, EventArgs e) => Render(null);
     private void OnScannerStatus(object? sender, bool running)
     {
+        if (Guide.IsExpanded && _guideStep == 2) GuideAt(2);
+        if (ScanPanel.IsExpanded) MotionFx.Fade(ScanActions);
         UpdateActions();
         Render(App.Core.GetState());
     }
-    private void OnSettings(object? sender, AppSettings settings) => UpdateActions();
+    private void UpdateAvailability()
+    {
+        UpdateActions();
+        RefreshPrompt();
+    }
+
+    private void OnScanFailure(object? sender, EventArgs e)
+    {
+        UpdateActions();
+        StatusText.Text = App.Core.ScanStatus.Message;
+        Render(null);
+    }
+
+    private void OnSettings(object? sender, AppSettings settings)
+    {
+        if (App.Core.Picking && Native.ReadNearby() == null) EndSearch();
+        if (_filters != (settings.RssiMin, settings.BoundDeviceAddress)) ClearDiagnosis();
+        UpdateActions();
+        if (_renderedState == null) ShowReadings(false);
+    }
 
     private void ClearRenderedState()
     {
@@ -62,56 +132,129 @@ public sealed partial class DevicePage : Page
             _ = DispatcherQueue.TryEnqueue(() => Render(info));
             return;
         }
+        if (info == null || _renderedState == null) ShowReadings(info != null);
         if (info is null)
         {
+            if (_renderedState != null)
+            {
+                MotionFx.Fade(ModelText);
+                MotionFx.Arrive(SearchCard, y: -6);
+                MotionFx.Arrive(StatusBadgeText, y: -4);
+            }
+            _wasSearching = true;
             ClearRenderedState();
-            StatusBadgeText.Text = App.Core.IsScannerRunning ? "正在寻找" : "扫描已暂停";
+            UpdateArtwork();
+            SetNotice(ChargeTip, false);
+            ChargeSummary.Text = "";
+            if (BatteryTiles != null)
+            {
+                LeftTile.Clear();
+                RightTile.Clear();
+                CaseTile.Clear();
+            }
+            SetNotice(BalanceTip, false);
+            LeftBud.Opacity = RightBud.Opacity = 1;
             ModelText.Text = "你的 AirPods";
-            DeviceHintText.Text = "打开充电盒，让耳机靠近电脑。";
+            DeviceHintText.Text = App.Core.IsScannerRunning
+                ? "收到广播后会显示左右耳与充电盒的电量。"
+                : "仍可使用播放控制和偏好设置。";
+            Signal.Value = -100;
             RssiText.Text = "尚未收到设备信号";
             StatusText.Text = App.Core.IsScannerRunning
                 ? "正在接收附近的广播，发现设备后会自动更新。"
-                : "开始扫描，查看附近 AirPods 的电量。";
-            LeftBatteryBar.Value = RightBatteryBar.Value = CaseBatteryBar.Value = 0;
-            LeftBatteryText.Text = RightBatteryText.Text = CaseBatteryText.Text = "—";
-            LeftInEarText.Text = RightInEarText.Text = LidText.Text = "等待电量";
+                : App.Core.ScanStatus.Code == 0 ? "开始扫描，查看附近 AirPods 的电量。" : App.Core.ScanStatus.Message;
             BindDeviceButton.IsEnabled = false;
             return;
         }
 
+        if (_renderedState == null && Guide.IsExpanded && _guideStep == 2)
+        {
+            SetupDetail.Text = $"刚刚收到 {info.ModelName} 广播，可以继续。";
+            MotionFx.Pop(GuideNext);
+        }
         var previous = _renderedState;
         _renderedState = info;
+        if (previous?.Model != info.Model)
+        {
+            UpdateArtwork();
+            if (previous != null || _wasSearching)
+            {
+                if (previous == null)
+                {
+                    MotionFx.Arrive(LeftTile, App.Options.InvertEars ? 64 : 24, y: 9);
+                    MotionFx.Arrive(RightTile, App.Options.InvertEars ? 24 : 64, y: 9);
+                    MotionFx.Arrive(CaseTile, 104, y: 9);
+                }
+                MotionFx.Arrive(ModelText, y: 7);
+                MotionFx.Pop(EarbudsArtwork, 1.065f);
+                MotionFx.Pop(MaxArtwork, 1.065f);
+            }
+        }
+        _wasSearching = false;
         var running = App.Core.IsScannerRunning;
         if (previous is null || _renderedScannerRunning != running)
         {
             StatusBadgeText.Text = running ? "设备已发现" : "扫描已暂停";
-            DeviceHintText.Text = "电量和佩戴状态会在这里更新。";
             StatusText.Text = running ? "正在接收设备广播，电量会自动更新。" : "扫描已暂停，显示最后收到的电量。";
-            BindDeviceButton.IsEnabled = true;
+            BindDeviceButton.IsEnabled = running && !UnbindDeviceButton.IsEnabled;
         }
         _renderedScannerRunning = running;
+        if (previous?.Left != info.Left || previous?.Right != info.Right || previous?.Case != info.Case)
+        {
+            int charging = (info.Left.IsCharging ? 1 : 0) + (info.Right.IsCharging ? 1 : 0) + (info.Case.IsCharging ? 1 : 0);
+            ChargeSummary.Text = charging > 0 ? $"{charging} 项充电中" :
+                info.Left.Percent == 100 && info.Right.Percent == 100 ? "双耳已满" : "";
+            ChargeSummary.Visibility = ChargeSummary.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+        bool sameDevice = previous?.Model == info.Model;
+        if (!sameDevice || previous!.Left != info.Left) LeftTile.Show(BatteryReading.Left(info), sameDevice);
+        if (!sameDevice || previous!.Right != info.Right) RightTile.Show(BatteryReading.Right(info), sameDevice);
+        if (!sameDevice || previous!.Case != info.Case) CaseTile.Show(BatteryReading.Case(info), sameDevice);
         if (previous?.ModelName != info.ModelName) ModelText.Text = info.ModelName;
 
-        if (previous?.Left.Percent != info.Left.Percent)
-            LeftBatteryBar.Value = info.Left.IsAvailable ? info.Left.Percent : 0;
-        if (previous?.Right.Percent != info.Right.Percent)
-            RightBatteryBar.Value = info.Right.IsAvailable ? info.Right.Percent : 0;
-        if (previous?.Case.Percent != info.Case.Percent)
-            CaseBatteryBar.Value = info.Case.IsAvailable ? info.Case.Percent : 0;
+        if (previous?.Left.IsInEar != info.Left.IsInEar || previous?.Right.IsInEar != info.Right.IsInEar)
+        {
+            var leftBefore = (float)LeftBud.Opacity;
+            var rightBefore = (float)RightBud.Opacity;
+            LeftBud.Opacity = info.IsAnyInEar && !info.Left.IsInEar ? 0.36 : 1;
+            RightBud.Opacity = info.IsAnyInEar && !info.Right.IsInEar ? 0.36 : 1;
+            if (previous != null && EarbudsArtwork.Visibility == Visibility.Visible)
+            {
+                if (leftBefore != (float)LeftBud.Opacity) MotionFx.Fade(LeftBud, leftBefore);
+                if (rightBefore != (float)RightBud.Opacity) MotionFx.Fade(RightBud, rightBefore);
+            }
+            if (previous != null)
+            {
+                MotionFx.Arrive(DeviceHintText, y: info.IsAnyInEar ? 5 : -5);
+                if (previous.Left.IsInEar != info.Left.IsInEar) MotionFx.Pop(LeftTile, info.Left.IsInEar ? 1.026f : .98f);
+                if (previous.Right.IsInEar != info.Right.IsInEar) MotionFx.Pop(RightTile, info.Right.IsInEar ? 1.026f : .98f);
+            }
+            DeviceHintText.Text = info.IsBothInEar ? "双耳佩戴中" : info.Left.IsInEar ? "正在使用左耳" :
+                info.Right.IsInEar ? "正在使用右耳" : "当前未佩戴";
+        }
 
-        if (previous?.Left.Percent != info.Left.Percent || previous?.Left.IsCharging != info.Left.IsCharging)
-            LeftBatteryText.Text = info.Left.IsAvailable ? info.Left.Display : "—";
-        if (previous?.Right.Percent != info.Right.Percent || previous?.Right.IsCharging != info.Right.IsCharging)
-            RightBatteryText.Text = info.Right.IsAvailable ? info.Right.Display : "—";
-        if (previous?.Case.Percent != info.Case.Percent || previous?.Case.IsCharging != info.Case.IsCharging)
-            CaseBatteryText.Text = info.Case.IsAvailable ? info.Case.Display : "—";
+        if (previous?.Left != info.Left || previous?.Right != info.Right)
+        {
+            var gap = info.Left.Percent - info.Right.Percent;
+            var earlier = BalanceTip.IsOpen;
+            SetNotice(BalanceTip, !App.Options.NoImbalance && info.Left.IsAvailable && info.Right.IsAvailable && Math.Abs(gap) >= 20 &&
+                !info.Left.IsCharging && !info.Right.IsCharging);
+            if (!earlier && BalanceTip.IsOpen)
+            {
+                BringNotice(BalanceTip);
+                MotionFx.Pop(gap > 0 ? RightTile : LeftTile, 1.025f);
+            }
+            if (BalanceTip.IsOpen) BalanceTip.Title = $"{(gap > 0 ? "右耳" : "左耳")}电量低 {Math.Abs(gap)} 个百分点，可先放回盒中充电";
+        }
 
-        if (previous?.Left != info.Left)
-            LeftInEarText.Text = info.Left.IsInEar ? "正在佩戴" : info.Left.IsCharging ? "充电中" : info.Left.IsAvailable ? "未佩戴" : "等待电量";
-        if (previous?.Right != info.Right)
-            RightInEarText.Text = info.Right.IsInEar ? "正在佩戴" : info.Right.IsCharging ? "充电中" : info.Right.IsAvailable ? "未佩戴" : "等待电量";
-        if (previous?.Case.IsLidOpened != info.Case.IsLidOpened)
-            LidText.Text = info.Case.IsLidOpened ? "盒盖已打开" : "盒盖已合上";
+        if (previous?.Left != info.Left || previous?.Right != info.Right || previous?.Case != info.Case)
+        {
+            bool lowCase = BatteryReading.Case(info).Low(App.Options);
+            bool lowBuds = BatteryReading.Left(info).Low(App.Options) || BatteryReading.Right(info).Low(App.Options);
+            if (!ChargeTip.IsOpen && (lowBuds || lowCase)) BringNotice(ChargeTip);
+            SetNotice(ChargeTip, lowBuds || lowCase);
+            ChargeTip.Title = lowCase ? (lowBuds ? "耳机和充电盒电量偏低" : "记得为充电盒充电") : "耳机电量偏低";
+        }
 
         // Only RSSI display is throttled; battery, lid and ear state stay immediate.
         _pendingRssi = info.Rssi;
@@ -129,28 +272,118 @@ public sealed partial class DevicePage : Page
         _rssiTimer.Stop();
         if (_renderedState != null && _pendingRssi is short rssi && _displayedRssi != rssi)
         {
-            RssiText.Text = $"信号强度 · {rssi} dBm";
+            static int Band(short value) => value >= -55 ? 2 : value >= -75 ? 1 : 0;
+            if (!App.Options.StaticSignal && _displayedRssi is short old && Band(old) != Band(rssi) && Environment.TickCount64 - _lastBand > 4_000)
+            {
+                _lastBand = Environment.TickCount64;
+                MotionFx.Fade(RssiText, .58f);
+            }
+            Signal.Value = Math.Clamp((int)rssi, -100, -30);
+            RssiText.Text = $"{(rssi >= -55 ? "信号强" : rssi >= -75 ? "信号一般" : "信号弱，请靠近电脑")}  ·  {rssi} dBm";
             _displayedRssi = rssi;
         }
         _pendingRssi = null;
     }
 
+    private void ShowTransition()
+    {
+        if (App.Core.TransitionText is not { } message) return;
+        if (!App.Core.IsScannerRunning)
+        {
+            _waitTimer.Stop();
+            ClearDiagnosis();
+            if (_sourceTimer?.IsEnabled == true) EndSearch();
+        }
+        ScanPanel.Header = message;
+        StartScanButton.IsEnabled = !App.Core.ScanWanted;
+        StopScanButton.IsEnabled = App.Core.ScanWanted;
+        StartScanButton.Content = App.Core.ScanWanted ? "开始扫描" : App.Core.ScanAction;
+        StopScanButton.Content = App.Core.ScanWanted ? App.Core.ScanAction : "暂停扫描";
+        SearchPrimary.IsEnabled = false;
+        Discover.IsEnabled = CheckBroadcasts.IsEnabled = BindDeviceButton.IsEnabled = false;
+    }
+
     private void UpdateActions()
     {
-        StartScanButton.IsEnabled = !App.Core.IsScannerRunning;
+        // A radio can abort within milliseconds of starting. Do not expand and
+        // collapse the native Expander during its first layout or steal focus.
+        SearchPrimary.IsEnabled = true;
+        StopScanButton.Content = "暂停扫描";
+        StartScanButton.IsEnabled = !App.Core.IsScannerRunning && App.Core.ScanStatus.CanRetry;
+        StartScanButton.Content = App.Core.ScanStatus.Code == 0 ? "开始扫描" : "重试扫描";
+        ScanPanel.Header = App.Core.IsScannerRunning ? "正在扫描附近的耳机" :
+            App.Core.ScanStatus.Code == 0 ? "扫描已暂停" : "扫描中断";
+        if (!App.Core.IsScannerRunning && (_confirming || _sourceTimer?.IsEnabled == true)) EndSearch();
+        if (!App.Core.IsScannerRunning) ClearDiagnosis();
+        Discover.IsEnabled = App.Core.IsScannerRunning;
+        CheckBroadcasts.IsEnabled = App.Core.IsScannerRunning;
         StopScanButton.IsEnabled = App.Core.IsScannerRunning;
-        UnbindDeviceButton.IsEnabled = App.Core.GetSettings().BoundDeviceAddress != 0;
+        var settings = App.Core.GetRadioSettings();
+        Advice.Text = !App.Core.IsScannerRunning
+            ? App.Core.ScanStatus.Code != 0 ? App.Core.ScanStatus.Message : "扫描已暂停，请先开始扫描。" :
+            settings.BoundDeviceAddress != 0 ? "耳机地址可能已更换。解除锁定后重新打开充电盒。" :
+            settings.RssiMin > -80 ? "当前只接收较强信号，可以调低门槛或靠近电脑。" :
+            "请在 Windows 蓝牙设置中完成配对，再打开充电盒。附近有其他耳机时请先移开。";
+        string address = settings.BoundDeviceAddress != 0 ? "仅锁定设备" : "所有匹配设备";
+        ScanDetails.Text = $"{address}   ·   ≥ {settings.RssiMin} dBm";
+        FilterStatus.Text = settings.BoundDeviceAddress == 0 ? "当前接收所有匹配的广播" : "只接收已锁定的广播";
+        UnbindDeviceButton.IsEnabled = settings.BoundDeviceAddress != 0;
+        BindDeviceButton.IsEnabled = !UnbindDeviceButton.IsEnabled && App.Core.IsScannerRunning && _renderedState != null;
+        if (!BoundNotice.IsOpen && UnbindDeviceButton.IsEnabled) BringNotice(BoundNotice);
+        SetNotice(BoundNotice, UnbindDeviceButton.IsEnabled);
+        BoundNotice.Title = "已开启广播地址锁定";
+        ResetRange.IsEnabled = settings.RssiMin != -80;
+        RestoreAll.IsEnabled = App.Core.ScanStatus.CanRetry;
+        FilterText.Text = $"只接收 ≥ {settings.RssiMin} dBm 的广播。信号强度不能精确代表距离。";
+        var threshold = settings.RssiMin.ToString();
+        RangePreset.SelectedItem = RangePreset.Items.OfType<ComboBoxItem>()
+            .FirstOrDefault(item => item.Tag?.ToString() == threshold);
+        ShowTransition();
     }
 
     private void DeviceHero_SizeChanged(object sender, SizeChangedEventArgs e)
-        => EarbudsArtwork.Visibility = e.NewSize.Width >= 440 ? Visibility.Visible : Visibility.Collapsed;
+        => UpdateArtwork();
+
+    private void UpdateArtwork()
+    {
+        var wide = !MotionFx.HighContrast && Studio.Catalog.Enabled("art") && !App.Options.NoArt && DeviceHero.ActualWidth >= 490;
+        var max = _renderedState?.Model is 11 or 12;
+        bool wasHidden = EarbudsArtwork.Visibility == Visibility.Collapsed && MaxArtwork.Visibility == Visibility.Collapsed;
+        EarbudsArtwork.Visibility = wide && !max ? Visibility.Visible : Visibility.Collapsed;
+        MaxArtwork.Visibility = wide && max ? Visibility.Visible : Visibility.Collapsed;
+        if (wasHidden && wide) MotionFx.Arrive(max ? MaxArtwork : EarbudsArtwork, y: 0, x: 14);
+    }
+
+    private void PowerHeading_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        bool stacked = e.NewSize.Width < 370;
+        Grid.SetColumn(ChargeSummary, stacked ? 0 : 1);
+        Grid.SetColumnSpan(ChargeSummary, stacked ? 3 : 1);
+        Grid.SetRow(ChargeSummary, stacked ? 1 : 0);
+    }
 
     private void BatteryTiles_SizeChanged(object sender, SizeChangedEventArgs e)
+        => ArrangeTiles(e.NewSize.Width);
+
+    private int _lastColumns;
+    private void ArrangeTiles(double width)
     {
-        var columns = e.NewSize.Width >= 480 ? 3 : 1;
-        Border[] tiles = [LeftTile, RightTile, CaseTile];
+        var columns = !App.Options.VerticalTiles && width >= 480 ? 3 : 1;
+        if (columns == _lastColumns) return;
+        if (_lastColumns != 0 && _lastColumns != columns)
+        {
+            MotionFx.Arrive(BatteryTiles, y: columns == 3 ? 5 : -5, alpha: .72f);
+        }
+        _lastColumns = columns;
+        BatteryCell[] tiles = App.Options.InvertEars ? [RightTile, LeftTile, CaseTile] : [LeftTile, RightTile, CaseTile];
+        if (BatteryTiles.Children[0] != tiles[0])
+        {
+            BatteryTiles.Children.Remove(tiles[0]);
+            BatteryTiles.Children.Insert(0, tiles[0]);
+        }
         for (var i = 0; i < tiles.Length; i++)
         {
+            tiles[i].ArrangeRow(columns == 1);
             Grid.SetRow(tiles[i], i / columns);
             Grid.SetColumn(tiles[i], i % columns);
             Grid.SetColumnSpan(tiles[i], 3 / columns);
@@ -172,18 +405,91 @@ public sealed partial class DevicePage : Page
         }
     }
 
-    private void BindDevice_Click(object sender, RoutedEventArgs e)
+    private bool SaveFilters(AppSettings settings)
     {
-        var s = App.Core.GetSettings();
+        try { App.Core.SetSettings(settings); return true; }
+        catch (IOException error)
+        {
+            UpdateActions();
+            FilterStatus.Text = error.Message;
+            FilterText.Text = error.Message;
+            Advice.Text = error.Message;
+            return false;
+        }
+    }
+
+    private async void BindDevice_Click(object sender, RoutedEventArgs e)
+    {
         var address = Native.apd_get_device_address();
-        if (address == 0) { StatusText.Text = "请先等待扫描到设备"; return; }
-        App.Core.SetSettings(s with { BoundDeviceAddress = address });
-        StatusText.Text = $"已锁定广播地址 {address:X12}；地址变化后请解除锁定";
+        if (!App.Core.IsScannerRunning || _renderedState is not { } device || address == 0)
+        {
+            FilterStatus.Text = "尚未发现可锁定的耳机。";
+            return;
+        }
+        await ConfirmSource($"{device.ModelName}   ·   {device.Rssi} dBm",
+            () => Native.apd_get_device_address() == address ? address : 0);
     }
 
     private void UnbindDevice_Click(object sender, RoutedEventArgs e)
     {
-        App.Core.SetSettings(App.Core.GetSettings() with { BoundDeviceAddress = 0 });
-        StatusText.Text = "已解除地址锁定，正在扫描…";
+        if (!SaveFilters(App.Core.GetSettings() with { BoundDeviceAddress = 0 })) return;
+        FilterStatus.Text = App.Core.IsScannerRunning ? "已解除锁定，正接收附近的耳机。" : "已解除锁定。扫描仍处于暂停状态。";
+    }
+
+    private void Range_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (RangePreset.SelectedItem is not ComboBoxItem item || !short.TryParse(item.Tag?.ToString(), out var threshold)) return;
+        var settings = App.Core.GetSettings();
+        if (settings.RssiMin != threshold) SaveFilters(settings with { RssiMin = threshold });
+    }
+
+    private void RestoreScan_Click(object sender, RoutedEventArgs e)
+    {
+        RestoreConfirm.Hide();
+        if (!SaveFilters(App.Core.GetSettings() with { RssiMin = -80, BoundDeviceAddress = 0 })) return;
+        if (!App.Core.IsScannerRunning && App.Core.ScanStatus.CanRetry) App.Core.StartScanner();
+    }
+
+    private void Control_Click(object sender, RoutedEventArgs e) => (App.MainWindow as MainWindow)?.SelectPage("Control");
+
+    private void RefreshAppearance()
+    {
+        if (!IsLoaded) return;
+        ApplyDeviceLayout();
+        if (_renderedState is not { } state) { ShowReadings(false); return; }
+        LeftTile.Show(BatteryReading.Left(state), true);
+        RightTile.Show(BatteryReading.Right(state), true);
+        CaseTile.Show(BatteryReading.Case(state), true);
+    }
+
+    private void ApplyDeviceLayout()
+    {
+        var p = App.Options;
+        PageBody.Spacing = p.DeviceDensity switch { 1 => 8, 2 => 24, _ => 16 };
+        UpdateArtwork();
+        Signal.Visibility = RssiText.Visibility = p.NoSignal ? Visibility.Collapsed : Visibility.Visible;
+        _lastColumns = 0;
+        if (BatteryTiles != null) ArrangeTiles(BatteryTiles.ActualWidth);
+        // Apply more
+    }
+
+    private static void SetNotice(InfoBar notice, bool show)
+    {
+        if (show) notice.Visibility = Visibility.Visible;
+        notice.IsOpen = show;
+        if (!show) notice.Visibility = Visibility.Collapsed;
+    }
+
+    private void BringNotice(InfoBar notice)
+    {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (notice.IsOpen && IsLoaded) MotionFx.Arrive(notice, y: -8);
+        });
+    }
+
+    private void OpenGuide_Click(object sender, RoutedEventArgs e)
+    {
+        Reveal(Guide);
     }
 }

@@ -5,9 +5,76 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../app/AirPodsDesktop/App.xaml" LogicalName="Theme.xaml"/>
+    <Compile Include="../../app/AirPodsDesktop/Services/BarLayout.cs" Link="BarLayout.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/ThemeTrial.cs" Link="ThemeTrial.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/PlayerLayout.cs" Link="PlayerLayout.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/MediaTime.cs" Link="MediaTime.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/MediaSources.cs" Link="MediaSources.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/MediaTimeline.cs" Link="MediaTimeline.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/MediaCommandGate.cs" Link="MediaCommandGate.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/MediaVisibility.cs" Link="MediaVisibility.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/CoverPlan.cs" Link="CoverPlan.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/SleeveTint.cs" Link="SleeveTint.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/BookmarkBook.cs" Link="BookmarkBook.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/ChapterLayout.cs" Link="ChapterLayout.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/MediaPreview.cs" Link="MediaPreview.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/MiniLayout.cs" Link="MiniLayout.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/WindowLayout.cs" Link="WindowLayout.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/SleepPlan.cs" Link="SleepPlan.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/FocusPlan.cs" Link="FocusPlan.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/PlatformView.cs" Link="PlatformView.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/FocusReview.cs" Link="FocusReview.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/AirPodsControlService.cs" Link="AirPodsControlService.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/ControlIntent.cs" Link="ControlIntent.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/LogFileSet.cs" Link="LogFileSet.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/SampleBuffer.cs" Link="SampleBuffer.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/SearchText.cs" Link="SearchText.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/JsonContracts.cs" Link="JsonContracts.cs" />
+  </ItemGroup>
   <ItemGroup>
     <Compile Include="../../app/AirPodsDesktop/Services/Native.cs" Link="Native.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/NativeControl.cs" Link="NativeControl.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/SessionHistory.cs" Link="SessionHistory.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/EarPlayback.cs" Link="EarPlayback.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/BatteryAlerts.cs" Link="BatteryAlerts.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/DesktopPreferences.cs" Link="DesktopPreferences.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/LogExplorer.cs" Link="LogExplorer.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/Readings.cs" Link="Readings.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/Tool.cs" Link="Tool.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/SignalTools.cs" Link="SignalTools.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/PowerTools.cs" Link="PowerTools.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/WearTools.cs" Link="WearTools.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/ChargeTools.cs" Link="ChargeTools.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/ListeningTimer.cs" Link="ListeningTimer.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/AppearanceProfile.cs" Link="AppearanceProfile.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/TrendSeries.cs" Link="TrendSeries.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/QuickCommand.cs" Link="QuickCommand.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/AnalysisWindow.cs" Link="AnalysisWindow.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/ScanStatus.cs" Link="ScanStatus.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/ToolIndex.cs" Link="ToolIndex.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/ToolComparison.cs" Link="ToolComparison.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/OutputVolume.cs" Link="OutputVolume.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/NativeAudio.cs" Link="NativeAudio.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/SessionMixer.cs" Link="SessionMixer.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/ModulePolicy.cs" Link="ModulePolicy.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Studio/ModuleHistory.cs" Link="ModuleHistory.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/PreferenceStore.cs" Link="PreferenceStore.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/StyleOption.cs" Link="StyleOption.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/LayoutTransfer.cs" Link="LayoutTransfer.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/QuietHours.cs" Link="QuietHours.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/NoticeQueue.cs" Link="NoticeQueue.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/MotionPlan.cs" Link="MotionPlan.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/ScanPrompt.cs" Link="ScanPrompt.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/BatteryReading.cs" Link="BatteryReading.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/ScanSample.cs" Link="ScanSample.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/CoreSettings.cs" Link="CoreSettings.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/SettingsRepair.cs" Link="SettingsRepair.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/Nearby.cs" Link="Nearby.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/ScanCycle.cs" Link="ScanCycle.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/ScanRetry.cs" Link="ScanRetry.cs" />
   </ItemGroup>
 </Project>

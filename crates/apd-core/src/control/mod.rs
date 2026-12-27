@@ -13,13 +13,20 @@ use parking_lot::Mutex;
 use protocol::{Command, Decoder, Field, Values};
 use serde::Serialize;
 use std::sync::{
-    atomic::{AtomicBool, Ordering},
+    atomic::{AtomicBool, AtomicU64, Ordering},
     mpsc, Arc,
 };
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+// Opaque, process-local identities. Reopening the same path is a new session.
+static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+fn next_id() -> u64 {
+    NEXT_ID.fetch_add(1, Ordering::Relaxed)
+}
+
 const ACK_TIMEOUT: Duration = Duration::from_secs(3);
+const QUEUE_BUDGET: Duration = Duration::from_millis(1500);
 const READ_INTERVAL: Duration = Duration::from_millis(200);
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -40,6 +47,8 @@ impl Endpoint {
 
 #[derive(Clone, Debug, Serialize)]
 pub struct Snapshot {
+    pub connection_id: u64,
+    pub revision: u64,
     pub phase: &'static str,
     pub device: Option<Endpoint>,
     #[serde(flatten)]
@@ -54,6 +63,8 @@ impl Default for Snapshot {
     fn default() -> Self {
         Self {
             phase: "disconnected",
+            connection_id: 0,
+            revision: 0,
             device: None,
             values: Values::default(),
             adaptive_supported: false,
@@ -61,6 +72,17 @@ impl Default for Snapshot {
             volume_message: None,
             message: "请选择已配对的耳机并连接控制通道".into(),
         }
+    }
+}
+
+impl Snapshot {
+    fn fail(&mut self, error: &str) {
+        *self = Self {
+            phase: "error",
+            device: self.device.take(),
+            message: error.to_owned(),
+            ..Self::default()
+        };
     }
 }
 
@@ -74,6 +96,8 @@ trait Transport {
 }
 
 struct Request {
+    expected: Option<u64>,
+    expires: Instant,
     command: Command,
     reply: mpsc::Sender<Result<(), String>>,
 }
@@ -119,6 +143,8 @@ impl ControlHub {
         Self::stop(session.take());
         *self.state.lock() = Snapshot {
             phase: "connecting",
+            connection_id: next_id(),
+            revision: next_id(),
             adaptive_supported: endpoint.supports_adaptive(),
             device: Some(endpoint.clone()),
             message: "正在连接耳机控制通道…".into(),
@@ -145,18 +171,13 @@ impl ControlHub {
                 }))
                 .unwrap_or_else(|_| Err("控制线程发生内部错误，请重新连接".into()));
                 if let Err(error) = result {
-                    let mut snapshot = state.lock();
-                    snapshot.phase = "error";
-                    snapshot.values = Values::default();
-                    snapshot.message = error.clone();
+                    state.lock().fail(&error);
                     let _ = ready_tx.send(Err(error));
                 }
             })
             .map_err(|e| {
                 let error = format!("无法启动控制线程: {e}");
-                let mut state = self.state.lock();
-                state.phase = "error";
-                state.message = error.clone();
+                self.state.lock().fail(&error);
                 error
             })?;
         let result = ready_rx
@@ -165,9 +186,7 @@ impl ControlHub {
         if let Err(error) = &result {
             stop.store(true, Ordering::Release);
             let _ = thread.join();
-            let mut state = self.state.lock();
-            state.phase = "error";
-            state.message = error.clone();
+            self.state.lock().fail(error);
         } else {
             *session = Some(Session {
                 commands: tx,
@@ -197,17 +216,48 @@ impl ControlHub {
     }
 
     pub fn set(&self, setting: u32, value: u32) -> Result<(), String> {
+        self.submit(setting, value, None)
+    }
+
+    fn submit(&self, setting: u32, value: u32, expected: Option<u64>) -> Result<(), String> {
         let command = Command::from_ui(setting, value)?;
-        let session = self.session.lock();
-        let session = session.as_ref().ok_or("请先连接耳机控制通道")?;
         let (reply, receive) = mpsc::channel();
-        session
-            .commands
-            .try_send(Request { command, reply })
-            .map_err(|_| "控制通道忙或已断开")?;
+        {
+            // Only lock long enough to select the current queue. Disconnect must
+            // be able to signal the worker while a caller waits for confirmation.
+            let guard = self.session.lock();
+            let session = guard.as_ref().ok_or("请先连接耳机控制通道")?;
+            session
+                .commands
+                .try_send(Request {
+                    expected,
+                    expires: Instant::now() + QUEUE_BUDGET,
+                    command,
+                    reply,
+                })
+                .map_err(|e| match e {
+                    mpsc::TrySendError::Full(_) => "控制通道忙，请稍后重试",
+                    mpsc::TrySendError::Disconnected(_) => "耳机控制连接已断开，请重新连接",
+                })?;
+        }
         receive
             .recv_timeout(Duration::from_secs(6))
-            .map_err(|_| "等待耳机确认超时")?
+            .map_err(|e| match e {
+                mpsc::RecvTimeoutError::Timeout => "等待耳机确认超时",
+                mpsc::RecvTimeoutError::Disconnected => "耳机控制操作已中断",
+            })?
+    }
+
+    fn enable_duck(&self, revision: u64) -> Result<(), String> {
+        let mut s = self.state.lock();
+        if s.phase != "connected"
+            || s.revision != revision
+            || s.values.conversation_awareness != Some(true)
+        {
+            return Err("请确认当前耳机已开启对话感知后重试".into());
+        }
+        s.duck_enabled = true;
+        Ok(())
     }
 
     pub fn set_duck_enabled(&self, enabled: bool) {
@@ -221,8 +271,14 @@ fn product_id(path: &str) -> Option<u16> {
     u16::from_str_radix(path.get(start..start + 4)?, 16).ok()
 }
 
-// Also compiled for non-Windows unit tests, with no OS or live-device dependency.
-#[cfg_attr(not(windows), allow(dead_code))]
+fn ensure_running(stop: &AtomicBool) -> Result<(), String> {
+    if stop.load(Ordering::Acquire) {
+        Err("控制操作已取消".into())
+    } else {
+        Ok(())
+    }
+}
+
 fn run(
     device: &mut impl Transport,
     state: &Mutex<Snapshot>,
@@ -231,6 +287,7 @@ fn run(
     ready: &mpsc::Sender<Result<(), String>>,
 ) -> Result<(), String> {
     let mut decoder = Decoder::default();
+    ensure_running(stop)?;
     device.write(&protocol::HANDSHAKE)?;
     let deadline = Instant::now() + ACK_TIMEOUT;
     let mut handshake = Vec::new();
@@ -255,8 +312,11 @@ fn run(
             handshake.drain(..handshake.len() - keep);
         }
     }
+    ensure_running(stop)?;
     device.write(&protocol::NOTIFICATIONS)?;
+    ensure_running(stop)?;
     device.write(&protocol::FEATURES)?;
+    ensure_running(stop)?;
     {
         let mut state = state.lock();
         state.phase = "connected";
@@ -265,10 +325,23 @@ fn run(
     let _ = ready.send(Ok(()));
     while !stop.load(Ordering::Acquire) {
         if let Ok(request) = commands.try_recv() {
-            let result = apply_command(device, state, stop, &mut decoder, request.command);
+            let result = if request
+                .expected
+                .is_some_and(|expected| expected != state.lock().revision)
+            {
+                // This worker is the only writer of confirmed hardware settings.
+                Err("耳机连接或设置已变化，请核对当前状态后重试".into())
+            } else if Instant::now() >= request.expires {
+                Err("控制操作排队超时，请重新选择".into())
+            } else {
+                apply_command(device, state, stop, &mut decoder, request.command)
+            };
             let _ = request.reply.send(result);
         }
-        read_updates(device, state, &mut decoder)?;
+        if stop.load(Ordering::Acquire) {
+            break;
+        }
+        read_updates(device, state, &mut decoder, stop)?;
     }
     // Windows transport also restores a captured ducked volume on Drop.
     device.duck(false)?;
@@ -278,6 +351,11 @@ fn run(
 fn apply_data(state: &Mutex<Snapshot>, decoder: &mut Decoder, data: &[u8]) {
     let mut snapshot = state.lock();
     for notification in decoder.feed(data) {
+        if let protocol::Notification::Control(command) = notification {
+            if !snapshot.values.matches(command) {
+                snapshot.revision = next_id();
+            }
+        }
         snapshot.values.apply(notification);
     }
     if snapshot.values.listening_mode == Some(4) {
@@ -296,12 +374,16 @@ fn read_updates(
     device: &mut impl Transport,
     state: &Mutex<Snapshot>,
     decoder: &mut Decoder,
+    stop: &AtomicBool,
 ) -> Result<(), String> {
     if let Some(data) = device.read(READ_INTERVAL)? {
         if data.is_empty() {
             return Err("耳机控制连接已断开，请重新连接".into());
         }
         apply_data(state, decoder, &data);
+    }
+    if stop.load(Ordering::Acquire) {
+        return Ok(());
     }
     let duck = {
         let s = state.lock();
@@ -341,13 +423,15 @@ fn apply_command(
             return Ok(());
         }
     }
+    ensure_running(stop)?;
     device.write(&command.packet())?;
     let deadline = Instant::now() + ACK_TIMEOUT;
     while Instant::now() < deadline {
         if stop.load(Ordering::Acquire) {
             return Err("控制操作已取消".into());
         }
-        read_updates(device, state, decoder)?;
+        read_updates(device, state, decoder, stop)?;
+        ensure_running(stop)?;
         if state.lock().values.matches(command) {
             return Ok(());
         }
@@ -366,6 +450,7 @@ mod tests {
         reads: VecDeque<Vec<u8>>,
         fail_write: bool,
         stop_on_empty: Option<Arc<AtomicBool>>,
+        stop_after_write: Option<(usize, Arc<AtomicBool>)>,
         duck_calls: Vec<bool>,
     }
     impl Transport for Fake {
@@ -374,6 +459,11 @@ mod tests {
                 return Err("write failed".into());
             }
             self.writes.push(p.to_vec());
+            if let Some((count, stop)) = &self.stop_after_write {
+                if self.writes.len() == *count {
+                    stop.store(true, Ordering::Release);
+                }
+            }
             Ok(())
         }
         fn read(&mut self, _: Duration) -> Result<Option<Vec<u8>>, String> {
@@ -451,6 +541,7 @@ mod tests {
         assert!(apply_command(&mut fake, &s, &AtomicBool::new(false), &mut d, command).is_err());
         fake.fail_write = false;
         assert!(apply_command(&mut fake, &s, &AtomicBool::new(true), &mut d, command).is_err());
+        assert!(fake.writes.is_empty());
         assert_eq!(s.lock().values.listening_mode, Some(2));
     }
 
@@ -545,5 +636,164 @@ mod tests {
         .unwrap_err();
         assert!(error.contains("未回传确认"));
         assert_eq!(s.lock().values.listening_mode, Some(2));
+    }
+    #[test]
+    fn already_cancelled_handshake_never_opens_a_protocol_session() {
+        let mut fake = Fake::default();
+        let (_, rx) = mpsc::sync_channel(1);
+        let (ready, _) = mpsc::channel();
+        assert!(run(&mut fake, &connected(), &AtomicBool::new(true), rx, &ready).is_err());
+        assert!(fake.writes.is_empty());
+    }
+    #[test]
+    fn cancelled_subscription_does_not_continue_or_signal_ready() {
+        for count in [2, 3] {
+            let stop = Arc::new(AtomicBool::new(false));
+            let mut fake = Fake {
+                reads: VecDeque::from([protocol::HANDSHAKE_ACK.to_vec()]),
+                stop_after_write: Some((count, stop.clone())),
+                ..Fake::default()
+            };
+            let (_, rx) = mpsc::sync_channel(1);
+            let (ready, received) = mpsc::channel();
+            let state = Mutex::new(Snapshot::default());
+            assert!(run(&mut fake, &state, &stop, rx, &ready).is_err());
+            assert_eq!(fake.writes.len(), count);
+            assert!(received.try_recv().is_err());
+            assert_ne!(state.lock().phase, "connected");
+        }
+    }
+    #[test]
+    fn failure_clears_device_capabilities_and_local_ducking() {
+        let mut s = connected().into_inner();
+        s.adaptive_supported = true;
+        s.duck_enabled = true;
+        s.volume_message = Some("old".into());
+        s.fail("lost");
+        assert_eq!(s.phase, "error");
+        assert_eq!(s.message, "lost");
+        assert_eq!(s.values, Values::default());
+        assert!(!s.duck_enabled);
+        assert!(!s.adaptive_supported);
+        assert_eq!(s.volume_message, None);
+    }
+    #[test]
+    fn disconnect_can_signal_an_unacknowledged_operation() {
+        let (commands, receive) = mpsc::sync_channel::<Request>(1);
+        let (started, pending) = mpsc::channel();
+        let stop = Arc::new(AtomicBool::new(false));
+        let worker_stop = stop.clone();
+        let thread = std::thread::spawn(move || {
+            let _request = receive.recv().unwrap();
+            started.send(()).unwrap();
+            while !worker_stop.load(Ordering::Acquire) {
+                std::thread::park_timeout(Duration::from_millis(1));
+            }
+        });
+        let hub = Arc::new(ControlHub {
+            session: Mutex::new(Some(Session {
+                commands,
+                stop,
+                thread,
+            })),
+            state: Arc::new(connected()),
+        });
+        let caller = hub.clone();
+        let task = std::thread::spawn(move || caller.set(0, 3));
+        pending.recv_timeout(Duration::from_secs(2)).unwrap();
+        let free = hub
+            .session
+            .try_lock_for(Duration::from_millis(500))
+            .is_some();
+        hub.disconnect();
+        assert!(free);
+        assert!(task.join().unwrap().unwrap_err().contains("中断"));
+    }
+    #[test]
+    fn stale_queued_operation_is_discarded_without_writing() {
+        let stop = Arc::new(AtomicBool::new(false));
+        let mut fake = Fake {
+            reads: VecDeque::from([protocol::HANDSHAKE_ACK.to_vec()]),
+            stop_on_empty: Some(stop.clone()),
+            ..Fake::default()
+        };
+        let (tx, rx) = mpsc::sync_channel(1);
+        let (ready, _) = mpsc::channel();
+        let (reply, result) = mpsc::channel();
+        tx.send(Request {
+            expected: None,
+            expires: Instant::now(),
+            command: Command::from_ui(0, 3).unwrap(),
+            reply,
+        })
+        .unwrap();
+        run(&mut fake, &connected(), &stop, rx, &ready).unwrap();
+        assert_eq!(fake.writes.len(), 3);
+        assert!(result.recv().unwrap().unwrap_err().contains("排队超时"));
+    }
+    #[test]
+    fn cancellation_during_device_read_does_not_lower_the_volume() {
+        let stop = Arc::new(AtomicBool::new(false));
+        let mut fake = Fake {
+            stop_on_empty: Some(stop.clone()),
+            ..Fake::default()
+        };
+        let s = connected();
+        s.lock().duck_enabled = true;
+        s.lock().values.speaking = Some(true);
+        s.lock().values.conversation_awareness = Some(true);
+        read_updates(&mut fake, &s, &mut Decoder::default(), &stop).unwrap();
+        assert!(fake.duck_calls.is_empty());
+    }
+    #[test]
+    fn real_setting_changes_advance_revision_even_if_reverted_in_one_read() {
+        let s = connected();
+        let mut d = Decoder::default();
+        let prev = s.lock().revision;
+        let anc = Command::from_ui(0, 2).unwrap().packet();
+        apply_data(&s, &mut d, &anc);
+        apply_data(&s, &mut d, &[4, 0, 4, 0, 0x4b, 0, 2, 0, 1, 1]);
+        assert_eq!(s.lock().revision, prev);
+        let mut both = Command::from_ui(0, 3).unwrap().packet().to_vec();
+        both.extend_from_slice(&anc);
+        apply_data(&s, &mut d, &both);
+        assert_ne!(s.lock().revision, prev);
+        assert_eq!(s.lock().values.listening_mode, Some(2));
+    }
+    #[test]
+    fn stale_setting_revision_never_writes_to_a_new_session() {
+        let stop = Arc::new(AtomicBool::new(false));
+        let mut fake = Fake {
+            reads: VecDeque::from([protocol::HANDSHAKE_ACK.to_vec()]),
+            stop_on_empty: Some(stop.clone()),
+            ..Fake::default()
+        };
+        let (tx, rx) = mpsc::sync_channel(1);
+        let (ready, _) = mpsc::channel();
+        let (reply, result) = mpsc::channel();
+        tx.send(Request {
+            expected: Some(42),
+            expires: Instant::now() + QUEUE_BUDGET,
+            command: Command::from_ui(0, 3).unwrap(),
+            reply,
+        })
+        .unwrap();
+        run(&mut fake, &connected(), &stop, rx, &ready).unwrap();
+        assert_eq!(fake.writes.len(), 3);
+        assert!(result.recv().unwrap().unwrap_err().contains("已变化"));
+    }
+    #[test]
+    fn system_ducking_needs_fresh_confirmed_awareness() {
+        let hub = ControlHub {
+            session: Mutex::new(None),
+            state: Arc::new(connected()),
+        };
+        hub.state.lock().revision = 100;
+        assert!(hub.enable_duck(100).is_err());
+        hub.state.lock().values.conversation_awareness = Some(true);
+        assert!(hub.enable_duck(99).is_err());
+        assert!(!hub.snapshot().duck_enabled);
+        hub.enable_duck(100).unwrap();
+        assert!(hub.snapshot().duck_enabled);
     }
 }
