@@ -41,7 +41,7 @@
                             <MenuFlyoutItem Text="复制已遮盖的结果" Click="CopyMasked_Click" />
                             <ToggleMenuFlyoutItem x:Name="LargeType" Text="大字查看" Click="Options_Click" />
                             <ToggleMenuFlyoutItem x:Name="NoWrap" Text="原始长行横向查看" Click="Options_Click" />
-                            <MenuFlyoutItem Text="跳到最后一条" Click="Jump_Click" />
+                            <MenuFlyoutItem Text="跳到最新记录" Click="Jump_Click" />
                             <ToggleMenuFlyoutItem x:Name="Pinned" Text="自动滚动到最新" Click="Options_Click" />
                             <MenuFlyoutItem Text="清除筛选" Click="Reset_Click" />
                             <MenuFlyoutItem Text="对比上次刷新" Click="Compare_Click" />

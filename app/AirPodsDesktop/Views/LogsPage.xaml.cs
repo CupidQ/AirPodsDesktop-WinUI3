@@ -142,8 +142,12 @@ public sealed partial class LogsPage : Page
         Reader.HorizontalScrollMode = NoWrap.IsChecked ? ScrollMode.Enabled : ScrollMode.Disabled;
         Reader.HorizontalScrollBarVisibility = NoWrap.IsChecked ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
         LogText.Text = rows.Length == 0 ? "没有匹配的记录" : string.Join(Environment.NewLine, rows);
+        int version = _refreshVersion;
         if (Pinned.IsChecked) DispatcherQueue.TryEnqueue(() =>
-            Reader.ChangeView(null, Newest.IsChecked ? 0 : Reader.ScrollableHeight, null, true));
+            {
+                if (_isLoaded && version == _refreshVersion && Pinned.IsChecked)
+                    Reader.ChangeView(null, Newest.IsChecked ? 0 : Reader.ScrollableHeight, null, true);
+            });
     }
 
     private void Severity_Changed(object sender, SelectionChangedEventArgs e) => Render();
@@ -161,7 +165,7 @@ public sealed partial class LogsPage : Page
 
     private void Follow_Click(object sender, RoutedEventArgs e)
     {
-        if (Follow.IsChecked) _follow.Start();
+        if (Follow.IsChecked) { _follow.Start(); _ = RefreshAsync(); }
         else _follow.Stop();
     }
 
@@ -176,7 +180,7 @@ public sealed partial class LogsPage : Page
     }
 
     private void Jump_Click(object sender, RoutedEventArgs e)
-        => Reader.ChangeView(null, Reader.ScrollableHeight, null);
+        => Reader.ChangeView(null, Newest.IsChecked ? 0 : Reader.ScrollableHeight, null);
 
     private void Reset_Click(object sender, RoutedEventArgs e)
     {
@@ -186,10 +190,17 @@ public sealed partial class LogsPage : Page
         Render();
     }
 
-    private void Compare_Click(object sender, RoutedEventArgs e)
+    private void PauseForDetails()
     {
+        ++_refreshVersion;
+        CancelRefresh();
         _follow.Stop();
         Follow.IsChecked = false;
+    }
+
+    private void Compare_Click(object sender, RoutedEventArgs e)
+    {
+        PauseForDetails();
         var delta = _previous == null ? null : LogExplorer.Added(_previous, _entries);
         Counts.Text = delta == null ? "两次记录没有连续片段" : $"本次尾读新增 {delta.Length} 条可识别记录";
         LogText.Text = delta == null ? "日志可能已滚动或更换。刷新后再试。" :
@@ -198,8 +209,7 @@ public sealed partial class LogsPage : Page
 
     private void Environment_Click(object sender, RoutedEventArgs e)
     {
-        _follow.Stop();
-        Follow.IsChecked = false;
+        PauseForDetails();
         Counts.Text = "运行环境 · 刷新返回日志";
         LogText.Text = $"应用 {typeof(App).Assembly.GetName().Version}  ·  核心 {App.Core.CoreVersion}\n" +
             $"Windows {Environment.OSVersion.Version}  ·  .NET {Environment.Version}\n" +
@@ -209,8 +219,7 @@ public sealed partial class LogsPage : Page
 
     private void Advice_Click(object sender, RoutedEventArgs e)
     {
-        _follow.Stop();
-        Follow.IsChecked = false;
+        PauseForDetails();
         var hints = new List<string>();
         if (!App.Core.IsScannerRunning) hints.Add("扫描已暂停。请先打开系统蓝牙，再开始扫描。");
         if (App.Core.GetSettings().BoundDeviceAddress != 0) hints.Add("已锁定广播地址。若设备已换址，请解除锁定。");
