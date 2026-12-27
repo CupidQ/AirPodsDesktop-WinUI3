@@ -166,5 +166,31 @@ internal static class HistoryPerformanceTests
             Equal(false, action.UsesSamples);
             Equal("手动", action.Run(window).Result);
         });
+        check("Jump history counts every adjacent change while retaining the last five in time order", () =>
+        {
+            var device = new DeviceInfo(9, "A", default, default, default, -45);
+            var start = DateTimeOffset.UnixEpoch;
+            var rows = Enumerable.Range(0, 28).Select(i => new Reading(start.AddSeconds(i),
+                device with { Rssi = (short)(i % 2 == 0 ? -89 : -50) }, i / 7)).ToArray();
+            var (count, tail) = Readings.RecentChanges(rows, 5, (a, b) => Math.Abs(a.Signal - b.Signal) >= 10);
+            Equal(24, count);
+            Equal(true, rows.TakeLast(5).SequenceEqual(tail.Select(p => p.B)));
+            Equal(true, Readings.RecentChanges(rows, 1, (_, _) => false).Latest.Count() == 0);
+            var report = MetricChecks.RunMetric("异常跳变", rows);
+            Equal(true, report.Contains("突变 24 次") && report.Contains("00:00:23") && !report.Contains("00:00:22"));
+            Equal(true, MetricChecks.RunMetric("信号突降定位", rows).Contains("00:00:02"));
+        });
+        check("Signal statistics keep negative floor bins and restart drift after a gap", () =>
+        {
+            var device = new DeviceInfo(9, "A", default, default, default, -45);
+            var start = DateTimeOffset.UnixEpoch;
+            var data = new short[] { -66, -60, -61, -54, -80, -59, -70 };
+            var rows = data.Select((level, i) => new Reading(start.AddSeconds(i + (i > 1 ? 6 : 0)),
+                device with { Rssi = level }, 1)).ToArray();
+            var report = MetricChecks.RunMetric("强弱分布", rows);
+            Equal(true, report.Contains("-70…-61") && report.Contains("-60…-51") && report.Contains("-80…-71"));
+            Equal(5, Readings.Latest(rows).Length);
+            Equal(true, MetricChecks.RunMetric("移动趋势", rows).Contains("不足 6 点"));
+        });
     }
 }

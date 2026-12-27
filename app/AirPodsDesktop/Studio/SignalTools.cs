@@ -28,14 +28,30 @@ internal static class SignalTools
 
     private static string Spread(Reading[] rows)
     {
-        var mean = rows.Average(r => r.Signal);
-        var sigma = Math.Sqrt(rows.Average(r => Math.Pow(r.Signal - mean, 2)));
+        long sum = 0;
+        foreach (var row in rows) sum += row.Signal;
+        double mean = (double)sum / rows.Length;
+        double squares = 0;
+        foreach (var row in rows)
+        {
+            double delta = row.Signal - mean;
+            squares += delta * delta;
+        }
+        var sigma = Math.Sqrt(squares / rows.Length);
         return $"平均 {mean:0.0} dBm  ·  标准差 {sigma:0.0} dB";
+    }
+
+    private static int[] SortedSignal(ReadOnlySpan<Reading> rows)
+    {
+        var values = new int[rows.Length];
+        for (int i = 0; i < values.Length; i++) values[i] = rows[i].Signal;
+        Array.Sort(values);
+        return values;
     }
 
     private static string Baseline(Reading[] rows)
     {
-        var sorted = rows.Select(r => r.Signal).Order().ToArray();
+        var sorted = SortedSignal(rows);
         return $"中位 {Quantile(sorted, .5):0.#} dBm · 中间一半位于 " +
             $"{Quantile(sorted, .25):0.#} 至 {Quantile(sorted, .75):0.#} dBm";
     }
@@ -44,24 +60,43 @@ internal static class SignalTools
 
     private static string SharpestDrop(Reading[] rows)
     {
-        var pair = Readings.Pairs(rows).Where(p => p.A.Signal > p.B.Signal).OrderByDescending(p => p.A.Signal - p.B.Signal).FirstOrDefault();
-        return pair.B.Device == null ? "没有突降" : $"{pair.B.At:HH:mm:ss}  下降 {pair.A.Signal - pair.B.Signal} dB，至 {pair.B.Signal} dBm";
+        int drop = 0, index = 0;
+        for (int i = 1; i < rows.Length; i++)
+        {
+            int delta = rows[i - 1].Signal - rows[i].Signal;
+            if (delta <= drop || !Readings.Adjacent(rows[i - 1], rows[i])) continue;
+            drop = delta;
+            index = i;
+        }
+        return drop == 0 ? "没有突降" : $"{rows[index].At:HH:mm:ss}  下降 {drop} dB，至 {rows[index].Signal} dBm";
     }
 
-    private static string Histogram(Reading[] rows) => string.Join("\n", rows.GroupBy(r => (int)Math.Floor(r.Signal / 10d) * 10).OrderByDescending(g => g.Key).Select(g => $"{g.Key}…{g.Key + 9}  {new string ('▰', Math.Max(1, 16 * g.Count() / rows.Length))}  {g.Count()} 点"));
+    private static string Histogram(Reading[] rows) => string.Join("\n",
+        Readings.Histogram(rows, r => (int)Math.Floor(r.Signal / 10d) * 10)
+            .Select(g => $"{g.Key}…{g.Key + 9}  {new string('▰', Math.Max(1, 16 * g.Value / rows.Length))}  {g.Value} 点"));
 
     private static string FilterMargin(Reading[] rows, int limit)
     {
-        var margin = rows.Min(r => r.Signal) - limit;
-        return $"当前阈值 {limit} dBm · 最小余量 {margin} dB\n{rows.Count(r => r.Signal <= limit + 5)} 点贴近或低于阈值。已过滤的广播不在记录内。";
+        int weakest = int.MaxValue, nearby = 0;
+        foreach (var row in rows)
+        {
+            weakest = Math.Min(weakest, row.Signal);
+            if (row.Signal <= limit + 5) nearby++;
+        }
+        return $"当前阈值 {limit} dBm · 最小余量 {weakest - limit} dB\n{nearby} 点贴近或低于阈值。已过滤的广播不在记录内。";
     }
 
-    private static string ProximityFilter(Reading[] rows) => $"回放现有样本，将保留 {rows.Count(r => r.Signal >= -55)} 点，排除 {rows.Count(r => r.Signal < -55)} 点。当前设置不变。";
+    private static string ProximityFilter(Reading[] rows)
+    {
+        int kept = rows.Count(r => r.Signal >= -55);
+        return $"回放现有样本，将保留 {kept} 点，排除 {rows.Length - kept} 点。当前设置不变。";
+    }
 
     private static string RecommendedLimit(Reading[] rows)
     {
-        var data = Readings.LatestRun(rows).Select(r => r.Signal).Order().ToArray();
-        if (data.Length < 30) return "最新连续区间需要至少 30 个采样点。";
+        var recent = Readings.Latest(rows);
+        if (recent.Length < 30) return "最新连续区间需要至少 30 个采样点。";
+        var data = SortedSignal(recent);
         int threshold = Math.Clamp((int)Math.Floor(Quantile(data, .10)) - 5, -100, 0);
         int kept = data.Count(v => v >= threshold);
         return $"建议试用 {threshold} dBm · 将保留 {kept}/{data.Length} 个已接收样本。" +
@@ -70,10 +105,16 @@ internal static class SignalTools
 
     private static string Drift(Reading[] rows)
     {
-        var recent = Readings.LatestRun(rows).ToArray();
+        var recent = Readings.Latest(rows);
         if (recent.Length < 6) return "最新连续区间不足 6 点，暂不判断移动趋势。";
         var half = recent.Length / 2;
-        var change = recent.TakeLast(half).Average(r => r.Signal) - recent.Take(half).Average(r => r.Signal);
+        long before = 0, after = 0;
+        for (int i = 0; i < half; i++)
+        {
+            before += recent[i].Signal;
+            after += recent[recent.Length - half + i].Signal;
+        }
+        var change = after / (double)half - before / (double)half;
         return $"最近连续 {recent.Length} 点，后半段相对前半段 {change:+0.0;-0.0;0} dB · 信号变化不代表实际距离";
     }
 
@@ -96,23 +137,31 @@ internal static class SignalTools
 
     private static string Jumps(Reading[] rows)
     {
-        var jumps = Readings.Pairs(rows).Where(p => Math.Abs(p.B.Signal - p.A.Signal) >= 10).ToArray();
-        return $"突变 {jumps.Length} 次\n" + string.Join("\n", jumps.TakeLast(5).Select(p => $"{p.B.At:HH:mm:ss}   {p.A.Signal} → {p.B.Signal} dBm"));
+        var (count, jumps) = Readings.RecentChanges(rows, 5, (a, b) => Math.Abs(b.Signal - a.Signal) >= 10);
+        return $"突变 {count} 次\n" + string.Join("\n", jumps.Select(p => $"{p.B.At:HH:mm:ss}   {p.A.Signal} → {p.B.Signal} dBm"));
     }
 
     private static string Gaps(Reading[] rows)
     {
-        var gaps = rows.Zip(rows.Skip(1), (a, b) => (b.At - a.At).TotalSeconds).Where(t => t > 3).ToArray();
-        return $"间隔超过 3 秒 {gaps.Length} 次 · 最大 {gaps.DefaultIfEmpty().Max():0.0} 秒。不是蓝牙丢包率。";
+        int gaps = 0;
+        double longest = 0;
+        for (int i = 1; i < rows.Length; i++)
+        {
+            var delta = (rows[i].At - rows[i - 1].At).TotalSeconds;
+            if (delta <= 3) continue;
+            gaps++;
+            longest = Math.Max(longest, delta);
+        }
+        return $"间隔超过 3 秒 {gaps} 次 · 最大 {longest:0.0} 秒。不是蓝牙丢包率。";
     }
 
-    private static string ByWear(Reading[] rows) => string.Join("\n", rows.GroupBy(r => r.Device.IsAnyInEar).Select(g => $"{(g.Key ? "佩戴" : "未佩戴")}   {g.Average(r => r.Signal):0.0} dBm · {g.Count()} 点"));
+    private static string ByWear(Reading[] rows) => string.Join("\n", rows.GroupBy(r => r.Device.IsAnyInEar, r => r.Signal).Select(g => $"{(g.Key ? "佩戴" : "未佩戴")}   {g.Average():0.0} dBm · {g.Count()} 点"));
 
     private static string ByLid(Reading[] rows)
     {
-        return string.Join("\n", rows.GroupBy(r => r.Device.Case.IsLidOpened).Select(group =>
+        return string.Join("\n", rows.GroupBy(r => r.Device.Case.IsLidOpened, r => r.Signal).Select(group =>
         {
-            var data = group.Select(r => r.Signal).Order().ToArray();
+            var data = group.Order().ToArray();
             return $"{(group.Key ? "开盖" : "合盖")} · {data.Length} 点 · " +
                 $"{data[0]} 至 {data[^1]} dBm · 中位 {Quantile(data, .5):0.#} dBm";
         }));
@@ -121,7 +170,8 @@ internal static class SignalTools
     private static string Recovery(Reading[] rows)
     {
         DateTimeOffset? since = null;
-        var times = new List<double>();
+        int count = 0;
+        double seconds = 0;
         Reading? previous = null;
         foreach (var row in rows)
         {
@@ -132,33 +182,41 @@ internal static class SignalTools
                 since ??= row.At;
             if (row.Signal >= -65 && since is { } low)
             {
-                times.Add((row.At - low).TotalSeconds);
+                seconds += (row.At - low).TotalSeconds;
+                count++;
                 since = null;
             }
         }
 
-        return $"完整恢复 {times.Count} 次 · " + (times.Count == 0 ? "暂无用时" : $"平均 {times.Average():0.0} 秒");
+        return $"完整恢复 {count} 次 · " + (count == 0 ? "暂无用时" : $"平均 {seconds / count:0.0} 秒");
     }
 
     private static string Minutes(Reading[] rows) => string.Join("\n", rows.GroupBy(r => r.At.ToUnixTimeSeconds() / 60).TakeLast(5).Select(g => $"{g.First().At:HH:mm}   {g.Average(r => r.Signal):0.0} dBm · {g.Count()} 点"));
 
     private static string Smoothed(Reading[] rows)
     {
-        var ema = Readings.LatestRun(rows).Select(r => (double)r.Signal).Aggregate((value, signal) => value * 0.8 + signal * 0.2);
+        var recent = Readings.Latest(rows);
+        double ema = recent[0].Signal;
+        foreach (var row in recent[1..]) ema = ema * 0.8 + row.Signal * 0.2;
         return $"平滑值 {ema:0.0} dBm · 最新 {rows[^1].Signal} dBm";
     }
 
     private static string Guidance(Reading[] rows)
     {
-        var valid = Readings.Pairs(rows).ToArray();
-        if (valid.Length < 19) return "连续样本对不足，暂不判断信号稳定性。";
-        var weak = rows.Count(r => r.Signal < -75);
+        int valid = 0, jumps = 0, weak = 0;
+        for (int i = 0; i < rows.Length; i++)
+        {
+            if (rows[i].Signal < -75) weak++;
+            if (i == 0 || !Readings.Adjacent(rows[i - 1], rows[i])) continue;
+            valid++;
+            if (Math.Abs(rows[i].Signal - rows[i - 1].Signal) >= 10) jumps++;
+        }
+        if (valid < 19) return "连续样本对不足，暂不判断信号稳定性。";
         if (weak > rows.Length / 3)
             return $"弱信号 {weak}/{rows.Length} 点，请靠近电脑再复测。";
-        int jumps = valid.Count(p => Math.Abs(p.B.Signal - p.A.Signal) >= 10);
-        if (jumps >= 4 && jumps >= valid.Length * .05)
-            return $"突变 {jumps}/{valid.Length} 对，请移开其他耳机并比较锁定地址前后的读数。";
-        return $"突变 {jumps}/{valid.Length} 对，未见频繁跳变。可继续检查配对和播放器设置。";
+        if (jumps >= 4 && jumps >= valid * .05)
+            return $"突变 {jumps}/{valid} 对，请移开其他耳机并比较锁定地址前后的读数。";
+        return $"突变 {jumps}/{valid} 对，未见频繁跳变。可继续检查配对和播放器设置。";
     }
 
 

@@ -34,6 +34,32 @@ internal static class Readings
             if (Adjacent(rows[i - 1], rows[i])) yield return (rows[i - 1], rows[i]);
     }
 
+    // Some reports display only the most recent changes. Count every
+    // transition but retain only the few indices needed to render the tail.
+    public static (int Count, IEnumerable<(Reading A, Reading B)> Latest) RecentChanges(
+        Reading[] rows, int limit, Func<Reading, Reading, bool> match)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limit);
+        var latest = new Queue<int>(limit);
+        int count = 0;
+        for (int i = 1; i < rows.Length; i++)
+        {
+            if (!Adjacent(rows[i - 1], rows[i]) || !match(rows[i - 1], rows[i])) continue;
+            if (latest.Count == limit) latest.Dequeue();
+            latest.Enqueue(i);
+            count++;
+        }
+        return (count, latest.Select(i => (rows[i - 1], rows[i])));
+    }
+
+    public static IEnumerable<KeyValuePair<int, int>> Histogram(Reading[] rows, Func<Reading, int?> bin)
+    {
+        var counts = new Dictionary<int, int>();
+        foreach (var row in rows)
+            if (bin(row) is { } key) counts[key] = counts.GetValueOrDefault(key) + 1;
+        return counts.OrderByDescending(entry => entry.Key);
+    }
+
     public static int Longest(Reading[] rows, Func<Reading, bool> include)
     {
         int longest = 0, count = 0;
@@ -89,16 +115,22 @@ internal static class Readings
 
     public static string ChargeEvents(Reading[] data, Func<Reading, Reading,bool> condition)
     {
-        var list = Pairs(data).Where(p=>condition(p.A,p.B)).Select(p=>p.B).ToArray();
-        return list.Length == 0 ? "没有匹配的变化" : $"共 {list.Length} 次，最近记录\n" + string.Join("\n",
-            list.TakeLast(6).Select(r=>$"{r.At:HH:mm:ss}  {r.ChargeLabel}  ·  盒 {r.Device.Case.Display}"));
+        var (count, latest) = RecentChanges(data, 6, condition);
+        return count == 0 ? "没有匹配的变化" : $"共 {count} 次，最近记录\n" + string.Join("\n",
+            latest.Select(p => $"{p.B.At:HH:mm:ss}  {p.B.ChargeLabel}  ·  盒 {p.B.Device.Case.Display}"));
+    }
+
+    public static ReadOnlySpan<Reading> Latest(ReadOnlySpan<Reading> rows)
+    {
+        if (rows.IsEmpty) return [];
+        int start = rows.Length - 1;
+        while (start > 0 && Adjacent(rows[start - 1], rows[start])) start--;
+        return rows[start..];
     }
 
     public static IEnumerable<Reading> LatestRun(Reading[] rows)
     {
-        if (rows.Length == 0) yield break;
-        int start = rows.Length - 1;
-        while (start > 0 && Adjacent(rows[start - 1], rows[start])) start--;
+        int start = rows.Length - Latest(rows).Length;
         for (int i = start; i < rows.Length; i++) yield return rows[i];
     }
 
