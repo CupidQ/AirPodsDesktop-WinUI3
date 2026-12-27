@@ -163,17 +163,26 @@ public sealed partial class ControlPage : Page
             var selected = (DeviceSelector.SelectedItem as ControlEndpoint)?.Path;
             var devices = await App.Controls.ListDevicesAsync(token);
             if (!_loaded || version != _version) return;
-            _endpoints = devices.Devices;
-            DeviceSelector.ItemsSource = _endpoints;
-            DriverPanel.IsExpanded = devices.Devices.Length == 0;
-            DeviceSelector.Header = devices.Devices.Length == 0 ? "没有可用的控制接口" : $"选择要控制的耳机（{devices.Devices.Length}）";
-            DeviceSelector.SelectedItem = ControlChoice.Select(devices.Devices, selected,
-                _snapshot?.Phase == "connected" ? _snapshot.Device?.Path : null);
-            DriverText.Text = devices.Error ?? (devices.Devices.Length == 0
-                ? "未发现 MagicAAP 控制设备。请检查驱动是否安装，以及 AirPods 是否已配对并连接。"
-                : "已发现控制接口。请选择正确的耳机；通道被其他软件占用时，请先退出该软件。");
-            return;
+            PresentDevices(devices, selected);
         });
+    }
+
+    private void PresentDevices(ControlDevices devices, string? selected)
+    {
+        _endpoints = devices.Devices;
+        DeviceSelector.ItemsSource = _endpoints;
+        DeviceSelector.SelectedItem = ControlChoice.Select(_endpoints, selected,
+            _snapshot?.Phase == "connected" ? _snapshot.Device?.Path : null);
+        DriverPanel.IsExpanded = _endpoints.Length == 0;
+        DriverText.Text = devices.Error ?? (_endpoints.Length == 0
+            ? "确认耳机已在 Windows 蓝牙设置中配对并连接，再检查 MagicAAP 驱动。如已安装，请退出占用控制通道的其他应用并刷新。"
+            : "控制接口已就绪。如果无法连接，请退出正在使用该通道的其他应用后重试。");
+        DeviceSelector.Header = $"选择要控制的耳机（{_endpoints.Length}）";
+        DeviceSelector.Visibility = _endpoints.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        SetupTitle.Text = devices.Error != null ? "无法读取控制设备" :
+            _endpoints.Length == 0 ? "未找到控制接口" : "选择耳机";
+        SetupTitle.Visibility = _endpoints.Length > 0 ? Visibility.Collapsed : Visibility.Visible;
+        UpdateEnabled();
     }
 
     private async Task PerformAsync(Func<CancellationToken, Task> operation, Func<ControlSnapshot, bool>? confirmed = null)
