@@ -92,5 +92,35 @@ internal static class OutputGuardTests
             Equal(false, service.ExecuteAsync(new(0)).GetAwaiter().GetResult().Error!.Contains("private"));
             Equal(45, service.ExecuteAsync(new(0)).GetAwaiter().GetResult().Device!.Stamp.Level);
         });
+        check("Cancellation while native code runs releases the caller but never overlaps native calls", () =>
+        {
+            using var started = new ManualResetEventSlim();
+            using var finish = new ManualResetEventSlim();
+            using var cancel = new CancellationTokenSource();
+            int active = 0;
+            int peak = 0;
+            var output = new OutputVolume(request =>
+            {
+                peak = Math.Max(peak, Interlocked.Increment(ref active));
+                started.Set();
+                finish.Wait(TimeSpan.FromSeconds(4));
+                Interlocked.Decrement(ref active);
+                return new(new(new("device", .54f, false), "Test"), null);
+            });
+            var first = output.ExecuteAsync(new(0), cancel.Token);
+            if (!started.Wait(TimeSpan.FromSeconds(3))) throw new TimeoutException();
+            cancel.Cancel();
+            try
+            {
+                try { first.GetAwaiter().GetResult(); throw new InvalidOperationException("Uncancelled"); }
+                catch (OperationCanceledException) { }
+                var next = output.ExecuteAsync(new(0));
+                Equal(false, next.IsCompleted);
+                finish.Set();
+                Equal(54, next.GetAwaiter().GetResult().Device!.Stamp.Level);
+                Equal(1, peak);
+            }
+            finally { finish.Set(); }
+        });
     }
 }
