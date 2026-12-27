@@ -81,3 +81,9 @@ pub extern "C" fn apd_control_set_duck(enabled: u8) -> *mut c_char {
         Ok(())
     })
 }
+
+/// Enabling system-wide volume changes requires current, confirmed conversation awareness.
+#[no_mangle]
+pub extern "C" fn apd_control_enable_duck(revision: u64) -> *mut c_char {
+    action(|| CONTROL.enable_duck(revision))
+}

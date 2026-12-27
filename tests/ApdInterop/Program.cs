@@ -1310,6 +1310,7 @@ try
     Check("Control disconnect clears local conversation ducking", () =>
     {
         Equal(true, Native.ControlSetDuck(true).Ok);
+        Equal(false, Native.ControlEnableDuck(0).Ok);
         Equal(true, Native.ControlState().DuckEnabled);
         Equal(true, Native.ControlDisconnect().Ok);
         Equal(false, Native.ControlState().DuckEnabled);

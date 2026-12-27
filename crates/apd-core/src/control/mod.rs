@@ -248,6 +248,18 @@ impl ControlHub {
             })?
     }
 
+    fn enable_duck(&self, revision: u64) -> Result<(), String> {
+        let mut s = self.state.lock();
+        if s.phase != "connected"
+            || s.revision != revision
+            || s.values.conversation_awareness != Some(true)
+        {
+            return Err("请确认当前耳机已开启对话感知后重试".into());
+        }
+        s.duck_enabled = true;
+        Ok(())
+    }
+
     pub fn set_duck_enabled(&self, enabled: bool) {
         self.state.lock().duck_enabled = enabled;
     }
@@ -769,5 +781,19 @@ mod tests {
         run(&mut fake, &connected(), &stop, rx, &ready).unwrap();
         assert_eq!(fake.writes.len(), 3);
         assert!(result.recv().unwrap().unwrap_err().contains("已变化"));
+    }
+    #[test]
+    fn system_ducking_needs_fresh_confirmed_awareness() {
+        let hub = ControlHub {
+            session: Mutex::new(None),
+            state: Arc::new(connected()),
+        };
+        hub.state.lock().revision = 100;
+        assert!(hub.enable_duck(100).is_err());
+        hub.state.lock().values.conversation_awareness = Some(true);
+        assert!(hub.enable_duck(99).is_err());
+        assert!(!hub.snapshot().duck_enabled);
+        hub.enable_duck(100).unwrap();
+        assert!(hub.snapshot().duck_enabled);
     }
 }
