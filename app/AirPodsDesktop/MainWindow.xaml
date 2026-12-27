@@ -6,6 +6,18 @@
     Title="AirPodsDesktop">
 
     <Grid x:Name="RootGrid" Background="{ThemeResource ShellTintBrush}">
+        <Grid.Resources>
+            <!-- WinUI resolves these state brushes once in its default templates.
+                 Use dynamic palette colors here so checked states follow theme changes. -->
+            <ResourceDictionary>
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{ThemeResource ActionFillColor}"/>
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="{ThemeResource ActionHoverColor}"/>
+                    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="{ThemeResource ActionPressColor}"/>
+                    <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="{ThemeResource ActionInkColor}"/>
+                    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="{ThemeResource ActionInkColor}"/>
+                    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="{ThemeResource ActionInkColor}"/>
+            </ResourceDictionary>
+        </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -203,16 +215,6 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" Spacing="3" x:Name="MiniTabs" AutomationProperties.Name="切换迷你视图">
-                    <StackPanel.Resources>
-                        <ResourceDictionary>
-                            <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{ThemeResource ActionFillColor}"/>
-                            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="{ThemeResource ActionHoverColor}"/>
-                            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="{ThemeResource ActionPressColor}"/>
-                            <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="{ThemeResource ActionInkColor}"/>
-                            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="{ThemeResource ActionInkColor}"/>
-                            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="{ThemeResource ActionInkColor}"/>
-                        </ResourceDictionary>
-                    </StackPanel.Resources>
                     <ToggleButton x:Name="MiniPowerTab" KeyDown="MiniTab_KeyDown" Style="{StaticResource MiniTabStyle}" Tag="0" Click="MiniView_Click"
                                   AutomationProperties.Name="电量速览" ToolTipService.ToolTip="电量速览">
                         <FontIcon Glyph="&#xE7F6;" FontSize="15"/>
