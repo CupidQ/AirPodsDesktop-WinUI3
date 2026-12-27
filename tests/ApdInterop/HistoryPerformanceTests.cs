@@ -66,5 +66,39 @@ internal static class HistoryPerformanceTests
             Equal(2, Readings.Pairs(rows).Count());
             Equal(true, AnalysisWindow.Describe(rows, true, _ => "").Contains("有效观察 4 秒 · 中断 2 次"));
         });
+        check("Trend capacity is a display budget, never a cap on reported transitions", () =>
+        {
+            var d = new DeviceInfo(1, "test", new(80, false, false), default, default, -50);
+            var rows = Enumerable.Range(0, 7200).Select(i => new Reading(DateTimeOffset.MinValue.AddSeconds(i),
+                d with { Left = d.Left with { IsInEar = (i & 1) != 0 } }, i / 20)).ToArray();
+            var points = TrendSeries.Build(rows, MetricKind.WearSide, 7200, 1);
+            Equal(7200, points.Length);
+            for (int i = 0; i < rows.Length; i++)
+            {
+                Equal(1, points[i].Count);
+                Equal(i & 1, points[i].High);
+                Equal(i / 20 + 1, points[i].Segment);
+                Equal(rows[i].At, points[i].FirstAt);
+            }
+            Equal(0, TrendSeries.Build(rows, (MetricKind)(-1), 7200, 120).Length);
+            Equal(0, TrendSeries.Build([], MetricKind.Signal, 60, 0).Length);
+        });
+        check("Signal columns preserve means and the first occurrence of tied extremes", () =>
+        {
+            var d = new DeviceInfo(1, "X", default, default, default, -60);
+            var start = DateTimeOffset.UnixEpoch;
+            var rows = new short[] { -55, -80, -20, -80, -20, -50, -40 }.Select((level, i) =>
+                new Reading(start.AddMilliseconds(250 * i), d with { Rssi = level }, 1)).ToArray();
+            var points = TrendSeries.Build(rows, MetricKind.Signal, 60, 2);
+            Equal(2, points.Length);
+            Equal(6, points[0].Count);
+            Equal(-80, points[0].Low);
+            Equal(-20, points[0].High);
+            Equal(rows[1].At, points[0].LowAt);
+            Equal(rows[2].At, points[0].HighAt);
+            Equal(true, Math.Abs(-305d / 6 - points[0].Mean) < 1e-10);
+            Equal(rows[5].At, points[0].At);
+            Equal(rows[6].At, points[1].FirstAt);
+        });
     }
 }

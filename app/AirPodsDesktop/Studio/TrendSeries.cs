@@ -5,22 +5,22 @@ internal enum MetricKind
     Left, Right, Case, Gap, LowerBattery, Signal, WearCount, ChargeCount, WearSide, ChargeSide
 }
 
-internal readonly record struct TrendBucket(DateTimeOffset At, int Segment, int Low, int High, double Mean, int Count,
+internal record struct TrendBucket(DateTimeOffset At, int Segment, int Low, int High, double Mean, int Count,
     DateTimeOffset FirstAt, DateTimeOffset LowAt, DateTimeOffset HighAt)
 {
     public static TrendBucket Single(Reading row, int segment, int value) =>
         new(row.At, segment, value, value, value, 1, row.At, row.At, row.At);
 
-    public TrendBucket Add(Reading row, int sample) => this with
+    // Mutate the array slot while building so a full bucket is copied only
+    // when it is created, not for each reading in the same column.
+    public void Add(DateTimeOffset at, int sample)
     {
-        At = row.At,
-        LowAt = sample < Low ? row.At : LowAt,
-        HighAt = sample > High ? row.At : HighAt,
-        Low = Math.Min(Low, sample),
-        High = Math.Max(High, sample),
-        Mean = Mean + (sample - Mean) / (Count + 1),
-        Count = Count + 1
-    };
+        At = at;
+        if (sample < Low) { Low = sample; LowAt = at; }
+        if (sample > High) { High = sample; HighAt = at; }
+        Count++;
+        Mean += (sample - Mean) / Count;
+    }
 }
 
 internal readonly record struct PlotRange(DateTimeOffset Start, DateTimeOffset End)
@@ -105,36 +105,40 @@ internal static class TrendSeries
         _ => null
     };
 
-    public static TrendBucket[] Build(IReadOnlyList<Reading> source, MetricKind metric, int seconds, int width)
+    public static TrendBucket[] Build(ReadOnlySpan<Reading> source, MetricKind metric, int seconds, int width)
     {
-        if (source.Count == 0) return [];
-        var end = source[^1].At;
-        var start = end.AddSeconds(-Math.Clamp(seconds, 1, 7200));
+        if (source.IsEmpty) return [];
+        long duration = Math.Clamp(seconds, 1, 7200) * TimeSpan.TicksPerSecond;
+        long start = source[^1].At.UtcTicks - duration;
         // A wall-clock reset can create overlapping but unrelated ranges.
-        int first = source.Count - 1;
-        while (first > 0 && source[first - 1].At < source[first].At && source[first - 1].At >= start) first--;
-        var capacity = Math.Clamp(width, 2, 360);
-        var result = new List<TrendBucket>();
-        var previous = default(Reading?);
-        var segment = 0;
-        var lastColumn = -1;
-        for (var i = first; i < source.Count; i++)
+        int first = source.Length - 1;
+        while (first > 0 && source[first - 1].At < source[first].At && source[first - 1].At.UtcTicks >= start) first--;
+        int columns = Math.Clamp(width, 2, 360);
+        bool discrete = Discrete(metric);
+        int count = 0, segment = 0, lastColumn = -1;
+        bool connected = false;
+        var result = new TrendBucket[Math.Min(columns, source.Length - first)];
+        for (int i = first; i < source.Length; i++)
         {
-            var row = source[i];
-            var value = Value(row, metric);
-            if (!value.HasValue) { previous = null; continue; }
-            if (previous == null || !Readings.Adjacent(previous.Value, row)) segment++;
-            var column = (int)((row.At - start) / (end - start) * (capacity - 1));
-            previous = row;
-            int sample = value.Value;
-            if (result.Count != 0 && lastColumn == column && result[^1].Segment == segment &&
-                (!Discrete(metric) || result[^1].High == sample))
+            ref readonly var row = ref source[i];
+            if (Value(row, metric) is not int sample) { connected = false; continue; }
+            if (!connected || !Readings.Adjacent(source[i - 1], row)) segment++;
+            connected = true;
+            int column = (int)((row.At.UtcTicks - start) / (double)duration * (columns - 1));
+            if (count > 0 && lastColumn == column && result[count - 1].Segment == segment &&
+                (!discrete || result[count - 1].High == sample))
             {
-                result[^1] = result[^1].Add(row, sample);
+                result[count - 1].Add(row.At, sample);
+                continue;
             }
-            else result.Add(TrendBucket.Single(row, segment, sample));
+            // Preserve gaps and one-sample state transitions, even when
+            // multiple runs share a single pixel.
+            if (count == result.Length) Array.Resize(ref result, Math.Min(count * 2, source.Length - first));
+            result[count++] = TrendBucket.Single(row, segment, sample);
             lastColumn = column;
         }
-        return result.ToArray();
+        if (count == 0) return [];
+        if (count != result.Length) Array.Resize(ref result, count);
+        return result;
     }
 }
