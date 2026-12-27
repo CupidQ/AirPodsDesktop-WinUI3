@@ -174,6 +174,10 @@ public sealed partial class LogsPage : Page
 
     private void Options_Click(object sender, RoutedEventArgs e) => Render();
 
+    private void Report_Click(object sender, RoutedEventArgs e)
+        => PreviewCopy(EnvironmentText() + "\n" + LogExplorer.Totals(_entries),
+            "诊断摘要", "仅含环境和本次尾读统计，不含日志正文。");
+
     private void CopyMasked_Click(object sender, RoutedEventArgs e)
     {
         PreviewCopy(LogExplorer.Redact(LogText.Text), "遮盖预览", "可能仍含个人信息。请检查下方全文。");
@@ -240,7 +244,12 @@ public sealed partial class LogsPage : Page
     {
         PauseForDetails();
         Counts.Text = "运行环境";
-        LogText.Text = $"应用 {typeof(App).Assembly.GetName().Version}  ·  核心 {App.Core.CoreVersion}\n" +
+        LogText.Text = EnvironmentText();
+    }
+
+    private static string EnvironmentText()
+    {
+        return $"应用 {typeof(App).Assembly.GetName().Version}  ·  核心 {App.Core.CoreVersion}\n" +
             $"Windows {Environment.OSVersion.Version}  ·  .NET {Environment.Version}\n" +
             $"进程 {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}\n" +
             $"扫描 {(App.Core.IsScannerRunning ? "运行中" : "已暂停")}  ·  信号下限 {App.Core.GetSettings().RssiMin} dBm";

@@ -94,4 +94,19 @@ internal static partial class LogExplorer
         if (terms.Length != 0) rows = rows.Where(x => terms.Any(t => x.Contains(t, StringComparison.OrdinalIgnoreCase)));
         return rows.ToArray();
     }
+
+    public static string Totals(string[] entries)
+    {
+        int warnings = 0, errors = 0;
+        foreach (var line in entries)
+        {
+            switch (Level(line))
+            {
+                case 1: warnings++; break;
+                case 2: errors++; break;
+            }
+        }
+        // Share only counts, never free text, timestamps, file or device names.
+        return $"日志尾部共 {entries.Length} 条记录\n警告 {warnings} 条\n错误及严重错误 {errors} 条";
+    }
 }

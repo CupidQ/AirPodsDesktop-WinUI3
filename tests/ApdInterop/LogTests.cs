@@ -78,5 +78,10 @@ internal static class LogTests
             Equal(entries[0], LogExplorer.SelectRows(entries, "UNAVAILABLE", 1, "", 5).Single());
             Equal(0, LogExplorer.SelectRows(entries, "Audio", 2, "", 5).Length);
         });
+        check("statistics export never copies arbitrary message text", () =>
+        {
+            var summary = LogExplorer.Totals(["[WRN] Zhang", "[ERR] user information", "[FTL] user", "[INF] private"]);
+            Equal("日志尾部共 4 条记录\n警告 1 条\n错误及严重错误 2 条", summary);
+        });
     }
 }
