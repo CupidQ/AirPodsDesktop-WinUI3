@@ -414,7 +414,7 @@ public sealed partial class MainWindow
 
     private void MiniTab_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { Tag: string id } || !int.TryParse(id, out int from)) return;
+        if (e.KeyStatus.IsMenuKeyDown || sender is not FrameworkElement { Tag: string id } || !int.TryParse(id, out int from)) return;
         int mode = MiniLayout.Neighbor(from, e.Key switch
         {
             Windows.System.VirtualKey.Left => -1,

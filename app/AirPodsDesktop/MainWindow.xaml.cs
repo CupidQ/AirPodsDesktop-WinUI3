@@ -449,14 +449,6 @@ public sealed partial class MainWindow : Window
         if (NavView.DisplayMode != NavigationViewDisplayMode.Expanded) NavView.IsPaneOpen = false;
     }
 
-    private void Shortcut(Windows.System.VirtualKey key, Action run,
-        Windows.System.VirtualKeyModifiers modifiers = Windows.System.VirtualKeyModifiers.Control)
-    {
-        var shortcut = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = key, Modifiers = modifiers };
-        shortcut.Invoked += (_, args) => { args.Handled = true; run(); };
-        RootGrid.KeyboardAccelerators.Add(shortcut);
-    }
-
     private readonly Dictionary<string, string> _destinations = new()
     {
         ["个性化 · 外观与布局"] = "Style",
@@ -563,8 +555,7 @@ public sealed partial class MainWindow : Window
 
     private async void ShowHelp()
     {
-        if (Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(RootGrid.XamlRoot)
-            .Any(p => p.Child is ContentDialog)) return;
+        if (DialogOpen()) return;
         try
         {
             await new ContentDialog

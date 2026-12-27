@@ -94,8 +94,7 @@ public sealed partial class MainWindow
     private void OpenSleepEditor()
     {
         if (_exiting || !RootGrid.IsLoaded || _sleepEditor?.IsOpen == true) return;
-        if (Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(RootGrid.XamlRoot)
-            .Any(p => p.Child is ContentDialog)) return;
+        if (DialogOpen()) return;
         if (_restoreBounds.HasValue && RootGrid.ActualHeight < 200)
         {
             ToggleMini();
