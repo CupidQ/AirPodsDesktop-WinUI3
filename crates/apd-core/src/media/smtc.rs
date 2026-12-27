@@ -2,8 +2,7 @@
 
 use parking_lot::Mutex;
 use windows::Media::Control::{
-    GlobalSystemMediaTransportControlsSession,
-    GlobalSystemMediaTransportControlsSessionManager,
+    GlobalSystemMediaTransportControlsSession, GlobalSystemMediaTransportControlsSessionManager,
     GlobalSystemMediaTransportControlsSessionPlaybackStatus,
 };
 
@@ -61,9 +60,9 @@ impl MediaController {
         f: impl FnOnce(&GlobalSystemMediaTransportControlsSession) -> windows::core::Result<R>,
     ) -> windows::core::Result<R> {
         let guard = self.manager.lock();
-        let manager = guard
-            .as_ref()
-            .ok_or_else(|| windows::core::Error::from(windows::core::HRESULT(0x80004005u32 as i32)))?;
+        let manager = guard.as_ref().ok_or_else(|| {
+            windows::core::Error::from(windows::core::HRESULT(0x80004005u32 as i32))
+        })?;
         let session = manager.GetCurrentSession()?;
         f(&session)
     }

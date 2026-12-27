@@ -1,9 +1,9 @@
 //! Device state management.
 
 pub mod battery;
+pub mod manager;
 pub(crate) mod nearby;
 pub mod sample;
-pub mod manager;
 
 pub use battery::BatteryState;
 pub use manager::{

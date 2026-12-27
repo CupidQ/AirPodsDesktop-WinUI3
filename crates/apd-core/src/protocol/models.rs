@@ -186,10 +186,19 @@ mod tests {
 
     #[test]
     fn model_id_mapping() {
-        assert_eq!(AirPodsModel::from_model_id(0x200E), AirPodsModel::AirPodsPro);
-        assert_eq!(AirPodsModel::from_model_id(0x2014), AirPodsModel::AirPodsPro2);
+        assert_eq!(
+            AirPodsModel::from_model_id(0x200E),
+            AirPodsModel::AirPodsPro
+        );
+        assert_eq!(
+            AirPodsModel::from_model_id(0x2014),
+            AirPodsModel::AirPodsPro2
+        );
         assert_eq!(AirPodsModel::from_model_id(0x2019), AirPodsModel::AirPods4);
-        assert_eq!(AirPodsModel::from_model_id(0x2027), AirPodsModel::AirPodsPro3);
+        assert_eq!(
+            AirPodsModel::from_model_id(0x2027),
+            AirPodsModel::AirPodsPro3
+        );
         assert_eq!(AirPodsModel::from_model_id(0xFFFF), AirPodsModel::Unknown);
     }
 
