@@ -12,6 +12,7 @@ public sealed partial class ControlPage : Page
     private int _version;
     private CancellationTokenSource? _lifetime;
     private ControlEndpoint? _lastDevice;
+    private ControlEndpoint[] _endpoints = [];
     private int? _previousMode;
     private ControlSnapshot? _snapshot;
 
@@ -39,12 +40,20 @@ public sealed partial class ControlPage : Page
         };
     }
 
+    private void DeviceSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loaded) UpdateEnabled();
+    }
+
     private void UpdateEnabled()
     {
         var connected = _snapshot?.Phase == "connected";
         DeviceSelector.IsEnabled = !_busy;
         RefreshButton.IsEnabled = !_busy;
-        ConnectButton.IsEnabled = !_busy && DeviceSelector.Items.Count > 0;
+        var selected = DeviceSelector.SelectedItem as ControlEndpoint;
+        var current = connected && selected != null && selected.Path == _snapshot?.Device?.Path;
+        ConnectButton.IsEnabled = !_busy && selected != null && !current;
+        ConnectButton.Content = current ? "已连接" : connected ? "切换耳机" : "连接控制通道";
         DisconnectButton.IsEnabled = !_busy && (_snapshot?.Phase is "connected" or "error" or "connecting");
         OffOption.IsEnabled = AncOption.IsEnabled = AwareOption.IsEnabled = !_busy && connected && _snapshot?.ListeningMode != null;
         AdaptiveOption.IsEnabled = AncOption.IsEnabled && _snapshot?.AdaptiveSupported == true;
@@ -86,6 +95,8 @@ public sealed partial class ControlPage : Page
         UpdateModeCard(_snapshot, state);
         if (_snapshot?.Device?.Path != state.Device?.Path || state.Phase != _snapshot?.Phase)
             MotionFx.Arrive(ModeCard, y: -6);
+        if (state is { Phase: "connected", Device: not null } && !ControlIntent.SameConnection(_snapshot, state))
+            DeviceSelector.SelectedItem = ControlChoice.Select(_endpoints, null, state.Device.Path);
         _snapshot = state;
         if (state.Phase == "connected" && state.Device != null) _lastDevice = state.Device;
         _rendering = true;
@@ -145,8 +156,8 @@ public sealed partial class ControlPage : Page
             var selected = (DeviceSelector.SelectedItem as ControlEndpoint)?.Path;
             var devices = await App.Controls.ListDevicesAsync(token);
             if (!_loaded || version != _version) return;
-            DeviceSelector.Items.Clear();
-            foreach (var device in devices.Devices) DeviceSelector.Items.Add(device);
+            _endpoints = devices.Devices;
+            DeviceSelector.ItemsSource = _endpoints;
             DriverPanel.IsExpanded = devices.Devices.Length == 0;
             DeviceSelector.Header = devices.Devices.Length == 0 ? "没有可用的控制接口" : $"选择要控制的耳机（{devices.Devices.Length}）";
             DeviceSelector.SelectedItem = ControlChoice.Select(devices.Devices, selected,
@@ -232,7 +243,7 @@ public sealed partial class ControlPage : Page
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshDevicesAsync();
     private async void Connect_Click(object sender, RoutedEventArgs e)
     {
-        if (DeviceSelector.SelectedItem is not ControlEndpoint device) return;
+        if (!ConnectButton.IsEnabled || DeviceSelector.SelectedItem is not ControlEndpoint device) return;
         await PerformAsync(async token => Require(await App.Controls.ConnectAsync(device.Path, token)));
     }
     private async void Disconnect_Click(object sender, RoutedEventArgs e)
