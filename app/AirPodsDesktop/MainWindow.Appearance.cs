@@ -63,7 +63,7 @@ public sealed partial class MainWindow
             if (!Studio.Catalog.Enabled("focus")) CancelNotice(Services.NoticeKind.Focus);
         }
         if (!Studio.Catalog.Enabled("commands")) _recentCommands.Clear();
-        if (MiniPanel != null) MiniVolume.Visibility = Show(Studio.Catalog.Enabled("volume"));
+        MiniVolume.Visibility = Show(Studio.Catalog.Enabled("volume"));
         if (_restoreBounds.HasValue)
         {
             if (_miniMode == 2 && !Studio.Catalog.Enabled("focus")) OpenMini();

@@ -310,7 +310,6 @@ namespace AirPodsDesktop
                     throw new InvalidOperationException($"Undo {priorLayout} produced {CurrentBounds}");
                 Note("APD_UI window_restore");
                 LayoutMenu_Opening(this, new object());
-                if (MiniPanel != null) throw new InvalidOperationException("Mini panel was constructed before use");
                 firstUse.Restart();
                 ToggleMini();
                 Note($"APD_UI mini_sync_ms={firstUse.Elapsed.TotalMilliseconds:F2}");
@@ -322,8 +321,8 @@ namespace AirPodsDesktop
                 Note("APD_UI transport_overflow");
                 if (MiniPanel == null || MiniPanel.ActualHeight < 80) throw new InvalidOperationException("Mini panel not visible");
                 if (MiniVolume.Visibility != Show(Studio.Catalog.Enabled("volume")))
-                    throw new InvalidOperationException("Deferred mini preferences not applied");
-                Note("APD_UI mini_loaded_on_demand");
+                    throw new InvalidOperationException("Mini preferences not applied");
+                Note("APD_UI mini_first_open");
                 await ProbeMiniCells(fake);
                 Dock_Click(new MenuFlyoutItem { Tag = "RB" }, new RoutedEventArgs());
                 await Task.Delay(160);

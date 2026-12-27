@@ -224,7 +224,7 @@
             </Frame>
             </Border>
         </NavigationView>
-        <Grid x:Name="MiniPanel" x:Load="False" AutomationProperties.LandmarkType="Main" AutomationProperties.Name="迷你视图" Grid.Row="1" Visibility="Collapsed" Padding="14,6" RowSpacing="8" SizeChanged="MiniPanel_SizeChanged">
+        <Grid x:Name="MiniPanel" AutomationProperties.LandmarkType="Main" AutomationProperties.Name="迷你视图" Grid.Row="1" Visibility="Collapsed" Padding="14,6" RowSpacing="8" SizeChanged="MiniPanel_SizeChanged">
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
             <Grid x:Name="MiniHeader" ColumnSpacing="8">
                 <Grid.ColumnDefinitions>

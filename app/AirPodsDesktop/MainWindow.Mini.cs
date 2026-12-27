@@ -11,17 +11,6 @@ public sealed partial class MainWindow
 {
     private int _miniMode;
     private int? _nextMiniMode;
-    // Resolving the deferred panel once also connects its named children
-    // and event handlers. Keep them for future toggles in this window.
-    private void EnsureMiniPanel()
-    {
-        if (MiniPanel != null) return;
-        _ = RootGrid.FindName(nameof(MiniPanel));
-        MiniHeading.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) =>
-            ToolTipService.SetToolTip(MiniHeading, MiniHeading.Text));
-        MiniVolume.Visibility = Show(Studio.Catalog.Enabled("volume"));
-    }
-
     private void OpenMini()
     {
         if (ContentFrame.Content is PlayerPage player) player.SetPlayerVisible(false);
@@ -214,7 +203,6 @@ public sealed partial class MainWindow
     private readonly MediaPreview _miniMedia = new();
     private void ClearMiniMedia()
     {
-        if (MiniPanel == null) return;
         _miniMedia.Clear();
         _miniVersion++;
         _miniNeedsFrame = false;

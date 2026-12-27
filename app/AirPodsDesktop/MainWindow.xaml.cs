@@ -39,6 +39,8 @@ public sealed partial class MainWindow : Window
             WindowLabel.Opacity = args.WindowActivationState == WindowActivationState.Deactivated ? .65 : 1;
         };
         ApplyAppearance();
+        MiniHeading.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) =>
+            ToolTipService.SetToolTip(MiniHeading, MiniHeading.Text));
         App.OptionsChanged += ApplyAppearance;
         AppWindow.Changed += (_, args) =>
         {
@@ -492,7 +494,7 @@ public sealed partial class MainWindow : Window
     {
         if (AppWindow.Presenter is OverlappedPresenter presenter)
             presenter.IsAlwaysOnTop = PinWindow.IsChecked;
-        if (MiniPanel != null) MiniPin.IsChecked = PinWindow.IsChecked;
+        MiniPin.IsChecked = PinWindow.IsChecked;
     }
 
     private double _restoreScale;
@@ -526,7 +528,6 @@ public sealed partial class MainWindow : Window
             if (!App.Options.StaticMini) MotionFx.Arrive(NavView, y: 10);
             return;
         }
-        EnsureMiniPanel();
         _wasMaximized = presenter.State == OverlappedPresenterState.Maximized;
         if (_wasMaximized) presenter.Restore();
         _miniMode = _nextMiniMode ?? Math.Clamp(App.Options.MiniView, 0, 3);
