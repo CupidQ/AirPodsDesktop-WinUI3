@@ -38,11 +38,15 @@ public sealed partial class VolumePanel : UserControl
         {
             _busy = false;
             _lifetime = new CancellationTokenSource();
+            FitVolumePanel();
+            if (_root != null) _root.Changed += Root_Changed;
             MotionFx.Arrive(Body, y: 5);
             await UpdateAsync();
         };
         Unloaded += (_, _) =>
         {
+            if (_root != null) _root.Changed -= Root_Changed;
+            _root = null;
             _lifetime?.Cancel();
             _lifetime?.Dispose();
             _lifetime = null;
@@ -60,6 +64,17 @@ public sealed partial class VolumePanel : UserControl
             _undo = null;
             _device = null;
         };
+    }
+
+    private XamlRoot? _root;
+    private void Root_Changed(XamlRoot sender, XamlRootChangedEventArgs args) => FitVolumePanel();
+
+    private void FitVolumePanel()
+    {
+        _root = XamlRoot;
+        if (_root == null) return;
+        Viewport.MaxHeight = Math.Clamp(_root.Size.Height - 58, 94, 420);
+        Body.Width = Math.Clamp(_root.Size.Width - 72, 164, 280);
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await UpdateAsync();
@@ -267,6 +282,7 @@ public sealed partial class VolumePanel : UserControl
         Status.Text = unmute ? $"即将以 {target}% 取消静音，请核对音量。" : $"即将调高至 {target}%，请核对音量。";
         DescribeRisk(target, unmute);
         ConfirmLouder.Focus(FocusState.Keyboard);
+        ConfirmLouder.StartBringIntoView();
         return false;
     }
 
