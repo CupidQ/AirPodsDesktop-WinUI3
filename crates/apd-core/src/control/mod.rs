@@ -202,16 +202,26 @@ impl ControlHub {
 
     pub fn set(&self, setting: u32, value: u32) -> Result<(), String> {
         let command = Command::from_ui(setting, value)?;
-        let session = self.session.lock();
-        let session = session.as_ref().ok_or("请先连接耳机控制通道")?;
         let (reply, receive) = mpsc::channel();
-        session
-            .commands
-            .try_send(Request { command, reply })
-            .map_err(|_| "控制通道忙或已断开")?;
+        {
+            // Only lock long enough to select the current queue. Disconnect must
+            // be able to signal the worker while a caller waits for confirmation.
+            let guard = self.session.lock();
+            let session = guard.as_ref().ok_or("请先连接耳机控制通道")?;
+            session
+                .commands
+                .try_send(Request { command, reply })
+                .map_err(|e| match e {
+                    mpsc::TrySendError::Full(_) => "控制通道忙，请稍后重试",
+                    mpsc::TrySendError::Disconnected(_) => "耳机控制连接已断开，请重新连接",
+                })?;
+        }
         receive
             .recv_timeout(Duration::from_secs(6))
-            .map_err(|_| "等待耳机确认超时")?
+            .map_err(|e| match e {
+                mpsc::RecvTimeoutError::Timeout => "等待耳机确认超时",
+                mpsc::RecvTimeoutError::Disconnected => "耳机控制操作已中断",
+            })?
     }
 
     pub fn set_duck_enabled(&self, enabled: bool) {
@@ -607,5 +617,37 @@ mod tests {
         assert!(!s.duck_enabled);
         assert!(!s.adaptive_supported);
         assert_eq!(s.volume_message, None);
+    }
+    #[test]
+    fn disconnect_can_signal_an_unacknowledged_operation() {
+        let (commands, receive) = mpsc::sync_channel::<Request>(1);
+        let (started, pending) = mpsc::channel();
+        let stop = Arc::new(AtomicBool::new(false));
+        let worker_stop = stop.clone();
+        let thread = std::thread::spawn(move || {
+            let _request = receive.recv().unwrap();
+            started.send(()).unwrap();
+            while !worker_stop.load(Ordering::Acquire) {
+                std::thread::park_timeout(Duration::from_millis(1));
+            }
+        });
+        let hub = Arc::new(ControlHub {
+            session: Mutex::new(Some(Session {
+                commands,
+                stop,
+                thread,
+            })),
+            state: Arc::new(connected()),
+        });
+        let caller = hub.clone();
+        let task = std::thread::spawn(move || caller.set(0, 3));
+        pending.recv_timeout(Duration::from_secs(2)).unwrap();
+        let free = hub
+            .session
+            .try_lock_for(Duration::from_millis(500))
+            .is_some();
+        hub.disconnect();
+        assert!(free);
+        assert!(task.join().unwrap().unwrap_err().contains("中断"));
     }
 }
