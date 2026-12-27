@@ -17,7 +17,7 @@ public sealed partial class FocusPage : Page
         Minutes.Value = App.Options.FocusWork;
         Cycles.Value = App.Options.FocusCycles;
         Rest.Value = App.Options.FocusRest;
-        if (Timer.Active)
+        if (Timer.Duration > 0)
         {
             Minutes.Value = Timer.WorkMinutes;
             Rest.Value = Timer.RestMinutes;
@@ -42,6 +42,7 @@ public sealed partial class FocusPage : Page
         Hold.Focus(FocusState.Keyboard);
     }
 
+    private bool _wasCounting;
     private string? _lastShownClock;
 
     private void Update()
@@ -53,6 +54,7 @@ public sealed partial class FocusPage : Page
         Time.Text = Timer.Duration > 0 ? Timer.Clock : Work == 0 ? "—" : $"{Work:00}:00";
         Time.FontSize = Time.Text.Length > 5 ? 30 : 36;
         Launch.IsEnabled = !Timer.Active && ReadPlan(out _);
+        if (Timer.Duration == 0) Launch.Content = "开始专注";
         Presets.IsEnabled = !Timer.Active;
         Minutes.IsEnabled = Rest.IsEnabled = Cycles.IsEnabled = !Timer.Active;
         Launch.Visibility = Timer.Active ? Visibility.Collapsed : Visibility.Visible;
@@ -61,11 +63,12 @@ public sealed partial class FocusPage : Page
         GoalName.IsEnabled = SavePlan.IsEnabled = Reload.IsEnabled = !Timer.Active;
         Quiet.IsEnabled = PauseMedia.IsEnabled = !Timer.Active;
         if (Timer.Active) WearOnly.IsChecked = Timer.WearOnly;
-        if (_lastShownClock != Time.Text)
+        if (_lastShownClock != Time.Text || _wasCounting != Timer.Active)
         {
             _lastShownClock = Time.Text;
+            _wasCounting = Timer.Active;
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Time,
-                Timer.Active ? $"本轮剩余 {Time.Text}" : $"每轮 {Work} 分钟");
+                Timer.Active ? $"本轮剩余 {Time.Text}" : Timer.Duration > 0 ? "计划已完成" : $"每轮 {Work} 分钟");
         }
         Total.Text = $"本次运行已完成 {Timer.CompletedRounds} 轮，累计专注 {TimeSpan.FromMilliseconds(Timer.CompletedMs).TotalMinutes:0.#} 分钟。";
         if (ReadPlan(out var plan))
@@ -103,7 +106,12 @@ public sealed partial class FocusPage : Page
         if (Phase.Text != phase) Phase.Text = phase;
         DialCaption.Text = Timer.Active ? $"第 {Timer.Round} / {Timer.Rounds} 轮" :
             Timer.Duration > 0 ? "已完成" : "分钟";
-        if (!Timer.Active && ReadPlan(out var preview))
+        if (Timer.Duration > 0 && !Timer.Active)
+        {
+            Launch.Content = "再来一次";
+            Due.Text = $"已完成全部 {Timer.Rounds} 轮  ·  修改计划可重新开始";
+        }
+        else if (!Timer.Active && ReadPlan(out var preview))
             Due.Text = $"共 {preview.Rounds} 轮  ·  {preview.Minutes} 分钟  ·  预计 {FocusPlan.LocalEnd(now, preview.Minutes * 60_000L)} 完成";
         Overall.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
         Overall.Text = Timer.Active
