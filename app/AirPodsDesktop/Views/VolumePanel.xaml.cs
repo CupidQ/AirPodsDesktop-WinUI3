@@ -124,7 +124,9 @@ public sealed partial class VolumePanel : UserControl
         StepDown.IsEnabled = !busy && Preview.Value > 0;
         StepUp.IsEnabled = !busy && Preview.Value < 100;
         ConfirmLouder.IsEnabled = UndoLevel.IsEnabled = !busy;
-        Apply.IsEnabled = !busy && _device != null && (int)Preview.Value != _device.Stamp.Level;
+        Apply.IsEnabled = !busy && _device != null && (int)Preview.Value != _device.Stamp.Level &&
+            (!VolumeSafety.NeedsMaster(_device.Stamp, (int)Preview.Value, false) ||
+                VolumeSafety.MatchesMaster(_master?.Stamp, _device.Stamp));
         Reading.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
     }
 

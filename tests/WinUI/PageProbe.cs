@@ -711,6 +711,16 @@ namespace AirPodsDesktop.Views
             Applications.SelectedIndex = 1;
             if (_device?.Stamp.Session != "s2" || Preview.Value != 25)
                 throw new InvalidOperationException("Wrong audio session selected");
+            var master = _master;
+            _master = null;
+            Preview.Value = 50;
+            if (Apply.IsEnabled || !Status.Text.Contains("系统音量"))
+                throw new InvalidOperationException("Unsafe mixer preview while master unavailable");
+            Preview.Value = 10;
+            if (!Apply.IsEnabled || ConfirmLouder.IsChecked == true)
+                throw new InvalidOperationException("Safe mixer lowering suppressed");
+            _master = master;
+            Reset_Click(this, new RoutedEventArgs());
             ActiveOnly.IsChecked = true;
             FilterSessions_Click(this, new RoutedEventArgs());
             if (_device != null || Applications.Items.Count != 1)
@@ -726,11 +736,17 @@ namespace AirPodsDesktop.Views
             for (int i = 0; i < 40 && (!IsLoaded || _device == null || _busy); i++) await Task.Delay(50);
             if (_device?.Stamp.Level != 35) throw new InvalidOperationException("Volume panel failed to load");
             Preview.Value = 90;
+            if (!ResetPreview.IsEnabled) throw new InvalidOperationException("Cannot discard the preview");
             if (!Apply.IsEnabled || ConfirmLouder.Visibility != Visibility.Visible)
                 throw new InvalidOperationException("Missing large increase warning");
             Reset_Click(this, new RoutedEventArgs());
             if (Apply.IsEnabled || Preview.Value != 35)
                 throw new InvalidOperationException("Reset did not restore the preview");
+            Preview.Value = 0;
+            if (StepDown.IsEnabled || !StepUp.IsEnabled) throw new InvalidOperationException("Low bound");
+            Preview.Value = 100;
+            if (StepUp.IsEnabled || !StepDown.IsEnabled) throw new InvalidOperationException("High bound");
+            Reset_Click(this, new RoutedEventArgs());
         }
     }
 }
