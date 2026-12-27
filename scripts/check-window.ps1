@@ -11,8 +11,17 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 $appFile = Join-Path $PublishDir 'AirPodsDesktop.exe'
-$total = (Get-ChildItem -LiteralPath $PublishDir -Recurse -File | Measure-Object Length -Sum).Sum
+$files = @(Get-ChildItem -LiteralPath $PublishDir -Recurse -File)
+$total = ($files | Measure-Object Length -Sum).Sum
 Write-Host "APD_METRIC payload_bytes=$total"
+Write-Host "APD_PACKAGE file_count=$($files.Count)"
+foreach ($file in ($files | Sort-Object Length -Descending | Select-Object -First 25)) {
+    Write-Host "APD_SIZE bytes=$($file.Length) file=$($file.Name)"
+}
+foreach ($group in ($files | Group-Object Extension | Sort-Object Name)) {
+    $bytes = ($group.Group | Measure-Object Length -Sum).Sum
+    Write-Host "APD_GROUP extension=$($group.Name) count=$($group.Count) bytes=$bytes"
+}
 for ($i = 0; $i -lt $Repeat; $i++) {
     $clock = [System.Diagnostics.Stopwatch]::StartNew()
     $app = Start-Process -FilePath $appFile -WorkingDirectory $PublishDir -PassThru
