@@ -159,6 +159,11 @@ namespace AirPodsDesktop
                     if (ContentFrame.Content is not Page page || page.GetType().Name != tag + "Page" ||
                         !page.IsLoaded || page.ActualWidth < 100 || page.ActualHeight < 100)
                         throw new InvalidOperationException("Failed to load " + tag);
+                    if (page is Views.LogsPage logs)
+                    {
+                        await logs.ProbeLogs(() => RenderPreview("logs"));
+                        Note("APD_UI diagnostic_privacy");
+                    }
                     if (page is Views.ControlPage controls)
                     {
                         await controls.ProbeControl(name => RenderPreview(name));
@@ -1361,6 +1366,47 @@ namespace AirPodsDesktop.Views
             PresentDevices(new([b], null), "a");
             if (Reconnect.IsEnabled || ConnectButton.IsEnabled || _modeEvents.Count != 0)
                 throw new InvalidOperationException("Removed endpoint stayed actionable");
+        }
+    }
+}
+
+namespace AirPodsDesktop.Views
+{
+    public sealed partial class LogsPage
+    {
+        internal async Task ProbeLogs(Func<Task> capture)
+        {
+            var ignoredVersion = _refreshVersion;
+            PauseForDetails();
+            _source = "apd-20261021.log";
+            _readError = null;
+            _entries = LogExplorer.Parse("2026-10-21 08:31:05 [INF] Scanner started\n" +
+                "2026-10-21 08:31:15 [WRN] Low battery\nDeviceName=Example\n" +
+                "2026-10-21 08:36:02 [ERR] Media unavailable\nC:\\Users\\Example\\path");
+            _previous = _entries[..2];
+            Render();
+            if (LogText.Text.Contains("Example") || !Compare.IsEnabled || !CopyMasked.IsEnabled)
+                throw new InvalidOperationException("Default privacy settings");
+            Compare_Click(this, new RoutedEventArgs());
+            if (LogText.Text.Contains("Example") || !LogText.Text.Contains("Media") || LogText.Text.Contains("Scanner"))
+                throw new InvalidOperationException("Comparison leaked the previous window");
+            Mask.IsChecked = false;
+            Render();
+            if (!LogText.Text.Contains("Example") || Protect.Visibility != Visibility.Visible)
+                throw new InvalidOperationException("Log masking toggle");
+            CopyMasked_Click(this, new RoutedEventArgs());
+            Publish(new("test", ["late"], null), ignoredVersion);
+            await Task.Delay(120);
+            if (LogText.Text.Contains("Example") || !LogText.Text.Contains("Scanner") || Follow.IsChecked ||
+                ConfirmCopy.Visibility != Visibility.Visible)
+                throw new InvalidOperationException("Copy preview was unsafe or overwritten");
+            Protect_Click(this, new RoutedEventArgs());
+            Report_Click(this, new RoutedEventArgs());
+            if (LogText.Text.Contains("Example") || LogText.Text.Contains("Scanner") || !LogText.Text.Contains("共 3 条"))
+                throw new InvalidOperationException("Aggregate report included free text");
+            Back_Click(this, new RoutedEventArgs());
+            await Task.Delay(320);
+            await capture();
         }
     }
 }
