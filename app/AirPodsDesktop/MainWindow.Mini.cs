@@ -205,6 +205,7 @@ public sealed partial class MainWindow
     {
         _miniMedia.Clear();
         _miniVersion++;
+        _miniNeedsFrame = false;
         MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = "";
         ToolTipService.SetToolTip(MiniTitle, null);
         ToolTipService.SetToolTip(MiniByline, null);
@@ -220,6 +221,7 @@ public sealed partial class MainWindow
     private bool MiniExposed => _restoreBounds.HasValue && _miniMode == 3 && AppWindow.IsVisible &&
         AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized };
     private bool _miniBusy;
+    private bool _miniNeedsFrame;
     private int _miniVersion;
     private async Task RefreshMiniAsync()
     {
@@ -237,7 +239,8 @@ public sealed partial class MainWindow
             MiniByline.Text = "仍可在下方控制播放";
             return;
         }
-        if (_miniBusy) return;
+        if (_miniBusy) { _miniNeedsFrame = true; return; }
+        _miniNeedsFrame = false;
         _miniBusy = true;
         var revision = _miniVersion;
         int privacy = App.Media.Version;
@@ -256,7 +259,12 @@ public sealed partial class MainWindow
             ChangeReading(MiniTitle, frame.Caption.Title);
             ChangeReading(MiniByline, frame.Caption.Artist);
         }
-        finally { _miniBusy = false; }
+        finally
+        {
+            _miniBusy = false;
+            if (_miniNeedsFrame && !_exiting && MiniExposed && App.Media.ShowByDefault)
+                DispatcherQueue.TryEnqueue(() => { if (!_exiting && _miniNeedsFrame) _ = RefreshMiniAsync(); });
+        }
     }
 
     private void MiniTransport_Click(object sender, RoutedEventArgs e)
