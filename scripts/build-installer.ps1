@@ -125,7 +125,29 @@ Write-Host "Installer: $setupFile"
 if ($env:GITHUB_ACTIONS -eq 'true' -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted') {
     Write-Host "APD_METRIC installer_bytes=$((Get-Item -LiteralPath $setupFile).Length)"
     try {
-        & (Join-Path $PSScriptRoot 'check-window.ps1') -PublishDir $publishDir -Repeat 5 -IdleSeconds 5
+        # One-time comparison against the immutable round-80 source on this Windows worker.
+        $before = 'b61d6e742d09c1a9475314119f306e58102bdc27'
+        $beforeDir = Join-Path $testDir 'reference'
+        $archiveFile = Join-Path $testDir 'reference.tar'
+        New-Item -ItemType Directory -Path $beforeDir | Out-Null
+        & git fetch --no-tags --depth=1 origin $before
+        if ($LASTEXITCODE -ne 0) { throw 'Could not read pinned reference commit.' }
+        & git archive --format=tar -o $archiveFile $before
+        if ($LASTEXITCODE -ne 0) { throw 'Could not create reference checkout.' }
+        & tar.exe -xf $archiveFile -C $beforeDir
+        if ($LASTEXITCODE -ne 0) { throw 'Could not extract reference checkout.' }
+        $reference = Join-Path $beforeDir 'dist\publish'
+        Push-Location $beforeDir
+        try {
+            & cargo build -p apd-core --release --locked
+            if ($LASTEXITCODE -ne 0) { throw 'Reference core build failed.' }
+            & $dotnet publish '.\app\AirPodsDesktop\AirPodsDesktop.csproj' -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:WindowsAppSDKSelfContained=true -p:PublishTrimmed=false -o $reference /nr:false
+            if ($LASTEXITCODE -ne 0) { throw 'Reference build failed.' }
+            Copy-Item -Path (Join-Path $VcRedistDir '*.dll') -Destination $reference -Force
+        } finally {
+            Pop-Location
+        }
+        & (Join-Path $PSScriptRoot 'check-window.ps1') -PublishDir $publishDir -ReferenceDir $reference -Repeat 9 -IdleSeconds 5
     } catch {
         Write-Warning "WinUI startup probe: $($_.Exception.Message)"
         # Preserve the startup exception, including missing XAML resource keys.
