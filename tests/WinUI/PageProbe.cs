@@ -209,6 +209,7 @@ namespace AirPodsDesktop
                         await Task.Delay(480);
                         await RenderPreview("focus");
                         session.ProbeFocusTiming();
+                        await session.ProbeRunningFocus(() => RenderPreview("focus-live"));
                         Note("APD_UI focus_timing");
                     }
                     if (page is Views.BatteryPage) await RenderPreview("preferences");
@@ -1092,6 +1093,34 @@ namespace AirPodsDesktop.Views
             ApplyPlan(new(25, 4, 5));
             if (Grid.GetColumn(Session) != 1 || Dial.ActualHeight < 120 || !Launch.IsEnabled)
                 throw new InvalidOperationException("Focus stage is clipped");
+        }
+
+        internal async Task ProbeRunningFocus(Func<Task> render)
+        {
+            var t = App.Timer;
+            var old = (t.Subject, t.Quiet, t.PauseMedia, t.WearOnly);
+            try
+            {
+                t.Subject = "阅读与笔记";
+                t.Quiet = true;
+                t.PauseMedia = t.WearOnly = false;
+                long now = Environment.TickCount64;
+                t.Start(25, now - 480000, 4, 5);
+                for (int i = 47; i >= 0; i--) t.Tick(now - 10000 * i, true);
+                await Task.Delay(540);
+                if (Hold.Visibility != Visibility.Visible || !Hold.IsEnabled || !Phase.Text.Contains("专注") ||
+                    Launch.Visibility == Visibility.Visible || Ring.Value < 31 || !Shorten.IsEnabled)
+                    throw new InvalidOperationException("Focus stage failed to enter its running state");
+                await render();
+                Hold_Click(this, new RoutedEventArgs());
+                FillSchedule();
+                if (!t.Paused || !Schedule.Text.Contains("恢复")) throw new InvalidOperationException("Paused ETA retained");
+            }
+            finally
+            {
+                (t.Subject, t.Quiet, t.PauseMedia, t.WearOnly) = old;
+                t.Stop();
+            }
         }
 
         internal void ProbeFocusTiming()
