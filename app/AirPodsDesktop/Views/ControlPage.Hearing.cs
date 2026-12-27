@@ -2,6 +2,9 @@ using AirPodsDesktop.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Windows.System;
+
 namespace AirPodsDesktop.Views;
 
 public sealed partial class ControlPage
@@ -53,6 +56,30 @@ public sealed partial class ControlPage
         {
             1 => "\uE711", 2 => "\uE7F6", 3 => "\uE767", 4 => "\uE945", _ => "\uE9CE"
         };
+    }
+
+    private void Mode_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
+    {
+        if (sender is not ToggleButton origin || e.KeyStatus.IsMenuKeyDown || _busy) return;
+        e.Handled = MoveModeFocus(origin, e.Key);
+    }
+
+    private bool MoveModeFocus(ToggleButton origin, VirtualKey key)
+    {
+        var modes = Modes;
+        int index = Array.IndexOf(modes, origin);
+        int columns = Grid.GetColumnSpan(origin) == 2 ? 2 : 4;
+        int next = key switch
+        {
+            VirtualKey.Left when index % columns != 0 => index - 1,
+            VirtualKey.Right when index % columns != columns - 1 => index + 1,
+            VirtualKey.Up => index - columns,
+            VirtualKey.Down => index + columns,
+            VirtualKey.Home => Array.FindIndex(modes, m => m.IsEnabled),
+            VirtualKey.End => Array.FindLastIndex(modes, m => m.IsEnabled),
+            _ => -1
+        };
+        return next >= 0 && next < modes.Length && modes[next].IsEnabled && modes[next].Focus(FocusState.Keyboard);
     }
 
     private void ModeFeedback_SizeChanged(object sender, SizeChangedEventArgs e)

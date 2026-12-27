@@ -74,24 +74,24 @@
                             </StackPanel>
                         </Grid>
                     </Border>
-                    <Grid x:Name="ModeSelector" ColumnSpacing="8" RowSpacing="8" SizeChanged="Modes_SizeChanged">
+                    <Grid x:Name="ModeSelector" AutomationProperties.Name="听音模式" ColumnSpacing="8" RowSpacing="8" SizeChanged="Modes_SizeChanged">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                        <ToggleButton x:Name="OffOption" ToolTipService.ToolTip="关闭噪声控制" Grid.Column="0" Tag="1" Click="Mode_Click"
+                        <ToggleButton x:Name="OffOption" ToolTipService.ToolTip="关闭噪声控制" Grid.Column="0" Tag="1" Click="Mode_Click" KeyDown="Mode_KeyDown"
                                       HorizontalAlignment="Stretch" AutomationProperties.Name="关闭" Padding="4,12" CornerRadius="12">
                             <StackPanel Spacing="6"><FontIcon Glyph="&#xE711;"/><TextBlock Text="关闭" HorizontalAlignment="Center"/></StackPanel>
                         </ToggleButton>
-                        <ToggleButton x:Name="AncOption" ToolTipService.ToolTip="减少环境噪声" Grid.Column="1" Tag="2" Click="Mode_Click"
+                        <ToggleButton x:Name="AncOption" ToolTipService.ToolTip="减少环境噪声" Grid.Column="1" Tag="2" Click="Mode_Click" KeyDown="Mode_KeyDown"
                                       HorizontalAlignment="Stretch" AutomationProperties.Name="降噪" Padding="4,12" CornerRadius="12">
                             <StackPanel Spacing="6"><FontIcon Glyph="&#xE7F6;"/><TextBlock Text="降噪" HorizontalAlignment="Center"/></StackPanel>
                         </ToggleButton>
-                        <ToggleButton x:Name="AwareOption" ToolTipService.ToolTip="听见周围环境" Grid.Column="2" Tag="3" Click="Mode_Click"
+                        <ToggleButton x:Name="AwareOption" ToolTipService.ToolTip="听见周围环境" Grid.Column="2" Tag="3" Click="Mode_Click" KeyDown="Mode_KeyDown"
                                       HorizontalAlignment="Stretch" AutomationProperties.Name="通透" Padding="4,12" CornerRadius="12">
                             <StackPanel Spacing="6"><FontIcon Glyph="&#xE767;"/><TextBlock Text="通透" HorizontalAlignment="Center"/></StackPanel>
                         </ToggleButton>
-                        <ToggleButton x:Name="AdaptiveOption" ToolTipService.ToolTip="根据周围环境自动调节" Grid.Column="3" Tag="4" Click="Mode_Click"
+                        <ToggleButton x:Name="AdaptiveOption" ToolTipService.ToolTip="根据周围环境自动调节" Grid.Column="3" Tag="4" Click="Mode_Click" KeyDown="Mode_KeyDown"
                                       HorizontalAlignment="Stretch" AutomationProperties.Name="自适应" Padding="4,12" CornerRadius="12">
                             <StackPanel Spacing="6"><FontIcon Glyph="&#xE945;"/><TextBlock Text="自适应" HorizontalAlignment="Center"/></StackPanel>
                         </ToggleButton>
