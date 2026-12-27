@@ -52,6 +52,8 @@ public sealed partial class MainWindow
 
     private void DismissScanner_Click(object sender, RoutedEventArgs e)
     {
+        if (CloseScanProblem.FocusState == FocusState.Keyboard || ScanRepair.FocusState == FocusState.Keyboard)
+            ReturnToScanControl();
         CancelRetry();
         ScanProblem.Visibility = Visibility.Collapsed;
     }

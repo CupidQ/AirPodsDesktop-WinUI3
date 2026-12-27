@@ -193,6 +193,16 @@ public sealed partial class MainWindow
             Search.Focus(FocusState.Keyboard)) _focusSearch = false;
     }
 
+    private void ReturnToScanControl()
+    {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (_exiting || _restoreBounds.HasValue || DialogOpen()) return;
+            if (ScanToggle.Visibility != Visibility.Visible || !ScanToggle.Focus(FocusState.Keyboard))
+                MoreButton.Focus(FocusState.Keyboard);
+        });
+    }
+
     private void FocusSearch()
     {
         if (_restoreBounds.HasValue) ToggleMini();
