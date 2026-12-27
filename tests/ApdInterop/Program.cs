@@ -4,6 +4,12 @@ using static Verify;
 using AirPodsDesktop.Services;
 using AirPodsDesktop.Studio;
 
+if (args is ["--measure"])
+{
+    Performance.Run();
+    return;
+}
+
 if (args.Length != 1) throw new ArgumentException("Pass the path to the built apd_core library.");
 var libraryPath = Path.GetFullPath(args[0]);
 NativeLibrary.SetDllImportResolver(typeof(Native).Assembly,
