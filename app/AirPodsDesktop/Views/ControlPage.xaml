@@ -19,7 +19,10 @@
                         <Button x:Name="DisconnectButton" Grid.Column="2" Content="断开控制通道" IsEnabled="False" Click="Disconnect_Click" Style="{StaticResource QuietButtonStyle}" HorizontalAlignment="Stretch" />
                     </Grid>
                     <ProgressRing x:Name="BusyRing" Width="24" Height="24" IsActive="False" HorizontalAlignment="Left" />
-                    <Button x:Name="Reconnect" Visibility="Collapsed" Content="重新连接上次使用的耳机" Click="Reconnect_Click" />
+                    <Button x:Name="Reconnect" Visibility="Collapsed" Click="Reconnect_Click"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                        <TextBlock x:Name="ReconnectText" TextWrapping="Wrap" />
+                    </Button>
                     <TextBlock x:Name="ConnectionText" Text="正在检测控制设备…" TextWrapping="Wrap" />
                     <Expander x:Name="DriverPanel" Header="连接帮助与驱动" HorizontalAlignment="Stretch">
                         <StackPanel Spacing="8">

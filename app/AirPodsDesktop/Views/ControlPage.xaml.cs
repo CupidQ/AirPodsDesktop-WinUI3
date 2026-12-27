@@ -69,7 +69,10 @@ public sealed partial class ControlPage : Page
             (_previousMode != 4 || _snapshot?.AdaptiveSupported == true);
         FocusScene.IsEnabled = TalkScene.IsEnabled = AncOption.IsEnabled && ConversationCheck.IsEnabled;
         Reconnect.Visibility = _lastDevice != null && !connected ? Visibility.Visible : Visibility.Collapsed;
-        Reconnect.IsEnabled = !_busy;
+        var canReconnect = _endpoints.Any(item => item.Path == _lastDevice?.Path);
+        Reconnect.IsEnabled = !_busy && canReconnect;
+        if (_lastDevice != null)
+            ReconnectText.Text = canReconnect ? $"重新连接 {_lastDevice.Name}" : $"上次使用的 {_lastDevice.Name} 暂不可用";
         BusyRing.IsActive = _busy && MotionFx.Enabled;
         BusyRing.Visibility = BusyRing.IsActive ? Visibility.Visible : Visibility.Collapsed;
         RefreshButton.Content = _busy ? "处理中…" : "刷新设备";
@@ -344,7 +347,7 @@ public sealed partial class ControlPage : Page
 
     private async void Reconnect_Click(object sender, RoutedEventArgs e)
     {
-        if (_lastDevice is not { } last) return;
+        if (!Reconnect.IsEnabled || _lastDevice is not { } last) return;
         await PerformAsync(async token =>
         {
             var available = await App.Controls.ListDevicesAsync(token);
