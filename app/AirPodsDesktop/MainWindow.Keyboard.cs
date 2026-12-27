@@ -106,6 +106,7 @@ public sealed partial class MainWindow
         };
         panel.Width = Math.Clamp(RootGrid.ActualWidth - 112, 210, 412);
         var query = new TextBox { PlaceholderText = "搜索操作或按键", MaxLength = 64 };
+        query.Loaded += (_, _) => query.Focus(FocusState.Keyboard);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(query, "搜索键盘快捷键");
         var matches = new TextBlock { Style = (Style)Application.Current.Resources["SecondaryTextStyle"] };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetLiveSetting(matches,
@@ -175,15 +176,20 @@ public sealed partial class MainWindow
         return panel;
     }
 
+    private bool _focusSearch;
+    private void CompleteSearchFocus()
+    {
+        if (!_focusSearch || _exiting || _restoreBounds.HasValue || DialogOpen()) return;
+        if ((NavView.IsPaneOpen || NavView.PaneDisplayMode == NavigationViewPaneDisplayMode.Top) &&
+            Search.Focus(FocusState.Keyboard)) _focusSearch = false;
+    }
+
     private void FocusSearch()
     {
         if (_restoreBounds.HasValue) ToggleMini();
-        NavView.IsPaneOpen = true;
-        DispatcherQueue.TryEnqueue(() =>
-        {
-            if (!_exiting && !_restoreBounds.HasValue && !DialogOpen() && NavView.IsPaneOpen)
-                Search.Focus(FocusState.Keyboard);
-        });
+        _focusSearch = true;
+        if (NavView.PaneDisplayMode != NavigationViewPaneDisplayMode.Top) NavView.IsPaneOpen = true;
+        DispatcherQueue.TryEnqueue(CompleteSearchFocus);
     }
 
     private static bool Inside(DependencyObject? element, DependencyObject container)

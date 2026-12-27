@@ -83,6 +83,8 @@ public sealed partial class MainWindow : Window
             UpdateCaptionInsets();
         };
         RegisterShortcuts();
+        NavView.PaneOpened += (_, _) => CompleteSearchFocus();
+        NavView.PaneClosed += (_, _) => _focusSearch = false;
         NavView.DisplayModeChanged += (_, _) => UpdatePageInsets();
 
         App.Core.StateUpdated += OnStateUpdated;
@@ -407,6 +409,7 @@ public sealed partial class MainWindow : Window
 
     internal void SelectPage(string tag)
     {
+        _focusSearch = false;
         if (tag == "Focus" && !Studio.Catalog.Enabled("focus")) tag = "Components";
         if (tag == "Player" && !Studio.Catalog.Enabled("player")) tag = "Components";
         if (_restoreBounds != null) ToggleMini();
@@ -535,7 +538,6 @@ public sealed partial class MainWindow : Window
                 if (_exiting || !RootGrid.IsLoaded || DialogOpen()) return;
             }
             var body = KeyboardHelp();
-            body.Loaded += (_, _) => ((TextBox)body.Children[0]).Focus(FocusState.Keyboard);
             await new ContentDialog
             {
                 XamlRoot = RootGrid.XamlRoot,
