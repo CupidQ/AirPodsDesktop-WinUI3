@@ -144,6 +144,9 @@ namespace AirPodsDesktop
                 await Task.Delay(150);
                 CheckBarBounds(true);
                 await RenderPreview("bar");
+                home.ProbePowerLayout();
+                Note("APD_UI power_heading");
+                await Task.Delay(450);
                 await RenderPreview("device");
                 var originalTheme = RootGrid.RequestedTheme;
                 RootGrid.RequestedTheme = ElementTheme.Light;
@@ -573,6 +576,18 @@ namespace AirPodsDesktop.Views
     public sealed partial class DevicePage
     {
         internal void RenderSample(DeviceInfo item) => Render(item);
+
+        internal void ProbePowerLayout()
+        {
+            if (_renderedState is not { } sample) throw new InvalidOperationException("Sample missing");
+            Render(sample with { Left = sample.Left with { IsCharging = true } });
+            if (ChargeSummary.Visibility != Visibility.Visible || !ChargeSummary.Text.Contains("充电中") ||
+                Grid.GetColumn(ChargeSummary) != 1 || Grid.GetRow(ChargeSummary) != 0)
+                throw new InvalidOperationException("Charging state overlaps heading");
+            Render(sample);
+            if (ChargeSummary.Visibility != Visibility.Collapsed)
+                throw new InvalidOperationException("Stale charging status");
+        }
 
         internal void CheckMeterChoice() => LeftTile.CheckLargeGauge();
 
