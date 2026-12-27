@@ -2,7 +2,7 @@ using Entry = AirPodsDesktop.Services.ListeningTimer.Entry;
 
 namespace AirPodsDesktop.Services;
 
-internal readonly record struct FocusQuery(string Search, int Period, int Sort, bool Continuous)
+internal sealed record FocusQuery(string Search, int Period, int Sort, bool Continuous)
 {
     public Entry[] Apply(IReadOnlyList<Entry> log, DateTimeOffset now)
     {
