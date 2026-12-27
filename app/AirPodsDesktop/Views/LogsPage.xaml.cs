@@ -124,6 +124,7 @@ public sealed partial class LogsPage : Page
     private void Render()
     {
         if (!_isLoaded) return;
+        DetailsBar.Visibility = Visibility.Collapsed;
         if (_entries.Length == 0)
         {
             Counts.Text = _readError ?? "暂无可读日志";
@@ -190,8 +191,18 @@ public sealed partial class LogsPage : Page
         Render();
     }
 
+    private void Back_Click(object sender, RoutedEventArgs e)
+    {
+        Render();
+        Query.Focus(FocusState.Programmatic);
+    }
+
     private void PauseForDetails()
     {
+        DetailsBar.Visibility = Visibility.Visible;
+        DetailsHint.Text = "已暂停自动刷新。";
+        Reader.ChangeView(null, 0, null, true);
+        MotionFx.Arrive(DetailsBar, y: -4);
         ++_refreshVersion;
         CancelRefresh();
         _follow.Stop();
@@ -210,7 +221,7 @@ public sealed partial class LogsPage : Page
     private void Environment_Click(object sender, RoutedEventArgs e)
     {
         PauseForDetails();
-        Counts.Text = "运行环境 · 刷新返回日志";
+        Counts.Text = "运行环境";
         LogText.Text = $"应用 {typeof(App).Assembly.GetName().Version}  ·  核心 {App.Core.CoreVersion}\n" +
             $"Windows {Environment.OSVersion.Version}  ·  .NET {Environment.Version}\n" +
             $"进程 {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}\n" +
@@ -226,7 +237,7 @@ public sealed partial class LogsPage : Page
         if (_entries.Any(x => LogExplorer.Level(x) > 0 && x.Contains("playback", StringComparison.OrdinalIgnoreCase)))
             hints.Add("播放器报告异常。请确认系统媒体面板能控制该应用。");
         if (_entries.Any(x => x.Contains("Low battery", StringComparison.OrdinalIgnoreCase))) hints.Add("日志含低电量提醒。请在设备页核对最新电量。");
-        Counts.Text = "排查建议 · 刷新返回日志";
+        Counts.Text = "排查建议";
         LogText.Text = hints.Count == 0 ? "当前日志未匹配到已知情况，可切到警告以上检查异常。" : string.Join(Environment.NewLine, hints);
     }
 }

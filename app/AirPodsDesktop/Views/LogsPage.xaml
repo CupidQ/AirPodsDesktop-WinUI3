@@ -53,10 +53,18 @@
             </StackPanel>
         </StackPanel>
         </ScrollViewer>
-        <Border Grid.Row="2" Style="{StaticResource SurfaceStyle}" Padding="20">
+        <Grid Grid.Row="2" RowSpacing="8">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid x:Name="DetailsBar" ColumnSpacing="12" Visibility="Collapsed">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="DetailsHint" Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center"/>
+                <Button x:Name="BackToLogs" Grid.Column="1" Content="返回日志" Click="Back_Click" />
+            </Grid>
+        <Border Grid.Row="1" Style="{StaticResource SurfaceStyle}" Padding="16">
             <ScrollViewer x:Name="Reader" HorizontalContentAlignment="Stretch">
                 <TextBlock x:Name="LogText" FontFamily="Cascadia Mono, Consolas" FontSize="12" LineHeight="20" TextWrapping="Wrap" IsTextSelectionEnabled="True" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </ScrollViewer>
         </Border>
+        </Grid>
     </Grid>
 </Page>
