@@ -77,6 +77,9 @@ public sealed partial class ControlPage : Page
     private void Render(ControlSnapshot state)
     {
         if (!_loaded) return;
+        if (!_busy && _snapshot != null && (_snapshot.ConnectionId != state.ConnectionId ||
+            _snapshot.Revision != state.Revision))
+            ActionText.Text = state.Phase == "connected" ? "已同步耳机的最新设置。" : "";
         if (!ControlIntent.SameConnection(_snapshot, state)) _previousMode = null;
         else if (state.ListeningMode != null && _snapshot?.ListeningMode is int previous && previous != state.ListeningMode)
             _previousMode = previous;
@@ -141,17 +144,17 @@ public sealed partial class ControlPage : Page
                 ? "未发现 MagicAAP 控制设备。请检查驱动是否安装，以及 AirPods 是否已配对并连接。"
                 : "已发现控制接口。请选择正确的耳机；通道被其他软件占用时，请先退出该软件。");
             return;
-        }, showSuccess: false);
+        });
     }
 
-    private async Task PerformAsync(Func<CancellationToken, Task> operation, bool showSuccess, Func<ControlSnapshot, bool>? confirmed = null)
+    private async Task PerformAsync(Func<CancellationToken, Task> operation, Func<ControlSnapshot, bool>? confirmed = null)
     {
         if (_busy || !_loaded || _lifetime == null) return;
         var cancellation = _lifetime.Token;
         _busy = true;
         var version = ++_version;
         UpdateEnabled();
-        if (showSuccess) ActionText.Text = "正在等待耳机确认…";
+        ActionText.Text = confirmed != null ? "正在等待耳机确认…" : "";
         try
         {
             await operation(cancellation);
@@ -160,8 +163,8 @@ public sealed partial class ControlPage : Page
             if (_loaded && version == _version)
             {
                 Render(state);
-                if (showSuccess)
-                    ActionText.Text = confirmed == null || confirmed(state)
+                if (confirmed != null)
+                    ActionText.Text = confirmed(state)
                         ? "耳机已确认设置" : "回读时耳机或设置已变化，请核对当前值。";
             }
         }
@@ -203,17 +206,17 @@ public sealed partial class ControlPage : Page
         {
             if (setting == 0) ActionText.Text = $"正在等待耳机确认「{ModeName((int)value)}」…";
             Require(await App.Controls.SetAsync(intent, token));
-        }, showSuccess: true, confirmed: intent.Confirmed);
+        }, confirmed: intent.Confirmed);
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshDevicesAsync();
     private async void Connect_Click(object sender, RoutedEventArgs e)
     {
         if (DeviceSelector.SelectedItem is not ControlEndpoint device) return;
-        await PerformAsync(async token => Require(await App.Controls.ConnectAsync(device.Path, token)), showSuccess: false);
+        await PerformAsync(async token => Require(await App.Controls.ConnectAsync(device.Path, token)));
     }
     private async void Disconnect_Click(object sender, RoutedEventArgs e)
-        => await PerformAsync(async token => Require(await App.Controls.DisconnectAsync(token)), showSuccess: false);
+        => await PerformAsync(async token => Require(await App.Controls.DisconnectAsync(token)));
 
     private ToggleButton[] Modes => [OffOption, AncOption, AwareOption, AdaptiveOption];
 
@@ -265,7 +268,7 @@ public sealed partial class ControlPage : Page
         if (_snapshot == null || _busy || _rendering || enable == _snapshot.DuckEnabled) return;
         var revision = _snapshot.Revision;
         await PerformAsync(async token =>
-            Require(await App.Controls.SetDuckAsync(enable, revision, token)), showSuccess: false);
+            Require(await App.Controls.SetDuckAsync(enable, revision, token)));
     }
 
     private async void DriverHelp_Click(object sender, RoutedEventArgs e)
@@ -301,7 +304,7 @@ public sealed partial class ControlPage : Page
             var next = new ControlIntent(current, 1, mode == 3 ? 1u : 0u);
             var result = await App.Controls.SetAsync(next, token);
             if (!result.Ok) throw new InvalidOperationException($"听音模式已确认，对话感知未确认。{result.Error}");
-        }, showSuccess: true, confirmed: state => first.Confirmed(state) && state.ConversationAwareness == (mode == 3));
+        }, confirmed: state => first.Confirmed(state) && state.ConversationAwareness == (mode == 3));
     }
 
     private async void Reconnect_Click(object sender, RoutedEventArgs e)
@@ -313,9 +316,9 @@ public sealed partial class ControlPage : Page
             if (!available.Devices.Any(device => device.Path == last.Path))
                 throw new InvalidOperationException("上次使用的耳机不可用，请先连接蓝牙。");
             Require(await App.Controls.ConnectAsync(last.Path, token));
-        }, showSuccess: false);
+        });
     }
 
     private async void StopDuck_Click(object sender, RoutedEventArgs e)
-        => await PerformAsync(async token => Require(await App.Controls.SetDuckAsync(false, 0, token)), showSuccess: false);
+        => await PerformAsync(async token => Require(await App.Controls.SetDuckAsync(false, 0, token)));
 }
