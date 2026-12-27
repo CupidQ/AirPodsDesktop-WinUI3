@@ -10,7 +10,7 @@
         </StackPanel>
         <ScrollViewer Grid.Row="1" MaxHeight="220" HorizontalContentAlignment="Stretch">
         <StackPanel Spacing="8">
-            <TextBlock x:Name="Counts" Foreground="{ThemeResource BrandBrush}" TextWrapping="Wrap" />
+            <TextBlock x:Name="Counts" AutomationProperties.LiveSetting="Polite" Foreground="{ThemeResource BrandBrush}" TextWrapping="Wrap" />
             <ComboBox x:Name="LogFiles" AutomationProperties.Name="日志日期" HorizontalAlignment="Stretch" SelectionChanged="LogFiles_Changed">
                 <ComboBoxItem Content="自动跟随最新日志" />
             </ComboBox>
@@ -36,7 +36,7 @@
                             <ToggleMenuFlyoutItem x:Name="Newest" Text="最新事件在前" Click="Options_Click" />
                             <ToggleMenuFlyoutItem x:Name="GroupRepeats" Text="合并重复消息" Click="Options_Click" />
                             <ToggleMenuFlyoutItem x:Name="HideDetails" Text="只显示摘要" Click="Options_Click" />
-                            <ToggleMenuFlyoutItem x:Name="Mask" Text="隐藏常见标识符" Click="Options_Click" />
+                            <ToggleMenuFlyoutItem x:Name="Mask" IsChecked="True" Text="隐藏常见标识符" Click="Options_Click" />
                             <MenuFlyoutItem Text="复制已遮盖的结果" Click="CopyMasked_Click" />
                             <ToggleMenuFlyoutItem x:Name="LargeType" Text="大字查看" Click="Options_Click" />
                             <ToggleMenuFlyoutItem x:Name="NoWrap" Text="原始长行横向查看" Click="Options_Click" />

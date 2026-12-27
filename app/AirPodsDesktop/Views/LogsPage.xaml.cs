@@ -168,14 +168,10 @@ public sealed partial class LogsPage : Page
 
     private void CopyMasked_Click(object sender, RoutedEventArgs e)
     {
-        try
-        {
-            var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
-            package.SetText(LogExplorer.Redact(LogText.Text));
-            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
-            Counts.Text = "已复制，分享前请复查其他敏感信息。";
-        }
-        catch { Counts.Text = "无法访问剪贴板"; }
+        var masked = LogExplorer.Redact(LogText.Text);
+        Counts.Text = PrivateClipboard.Copy(masked)
+            ? "已复制遮盖后的内容，已请求禁用历史与漫游。分享前请复查。"
+            : "没有可复制的结果，或剪贴板暂时不可用。";
     }
 
     private void Jump_Click(object sender, RoutedEventArgs e)
