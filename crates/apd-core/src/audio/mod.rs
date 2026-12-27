@@ -60,6 +60,13 @@ impl Request {
         if self.application != session.is_some() || session.is_some_and(str::is_empty) {
             return Err("应用音频会话无效，请刷新后再选择。".into());
         }
+        if self.expected.as_ref().is_some_and(|s| {
+            s.id.trim().is_empty()
+                || !(0.0..=1.0).contains(&s.scalar)
+                || s.session.as_deref().is_some_and(|id| id.trim().is_empty())
+        }) {
+            return Err("上次读取的输出状态无效，请重新读取。".into());
+        }
         if let Some(master) = self.master.as_ref() {
             if !self.application
                 || master.session.is_some()
@@ -116,8 +123,7 @@ impl Request {
                 return Err("音频会话已更换，请刷新后再选择。".into());
             }
             if expected.muted != current.muted
-                || !expected.scalar.is_finite()
-                || !current.scalar.is_finite()
+                || !(0.0..=1.0).contains(&current.scalar)
                 || (expected.scalar - current.scalar).abs() > 0.0001
             {
                 return Err("音量或静音状态已在别处改变，请刷新后再试。".into());
@@ -295,6 +301,27 @@ mod tests {
             device("earphones", f32::NAN, false),
         ] {
             assert!(request.check_master(Some(&changed)).is_err());
+        }
+    }
+
+    #[test]
+    fn invalid_observations_never_pass_as_legal_commands() {
+        for bad in [
+            device("", 0.4, false),
+            device(" ", 0.4, false),
+            device("id", -0.00001, true),
+            device("id", 1.00001, false),
+            device("id", f32::NAN, false),
+        ] {
+            let request = Request {
+                role: 0,
+                application: false,
+                master: None,
+                expected: Some(bad),
+                level: Some(0),
+                mute: None,
+            };
+            assert!(request.validate().is_err());
         }
     }
 }
