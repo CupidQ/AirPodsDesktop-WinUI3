@@ -38,7 +38,8 @@ public sealed partial class FocusPage
         Stage.RowSpacing = stack ? 16 : 0;
         Stage.ColumnSpacing = stack ? 0 : 24;
         Stage.Padding = stack ? new Thickness(14, 16, 14, 16) : new Thickness(24, 20, 24, 20);
-        Session.HorizontalAlignment = stack ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;
+        Session.HorizontalAlignment = HorizontalAlignment.Stretch;
+        Session.MaxWidth = stack ? 420 : double.PositiveInfinity;
     }
 
     private (int Total, int Completed, int Active) _rounds;
@@ -67,8 +68,15 @@ public sealed partial class FocusPage
             {
                 Background = Ring.Foreground,
                 CornerRadius = new CornerRadius(3),
-                Opacity = i < done ? 1 : i == current ? .65 : .2
+                BorderBrush = Ring.Foreground,
+                BorderThickness = new Thickness(1),
+                Opacity = MotionFx.HighContrast || i < done ? 1 : i == current ? .65 : .2
             };
+            if (MotionFx.HighContrast && i >= done)
+            {
+                segment.Background = null;
+                if (i == current) segment.BorderThickness = new Thickness(2);
+            }
             Grid.SetColumn(segment, i);
             RoundsTrack.Children.Add(segment);
             if (i == current) MotionFx.Fade(segment, .2f);
