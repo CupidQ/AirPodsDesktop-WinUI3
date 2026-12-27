@@ -322,8 +322,12 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="MiniMediaTime" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"
-                                   Typography.NumeralAlignment="Tabular" MaxLines="1" TextTrimming="CharacterEllipsis"/>
+                        <Button x:Name="MiniTimeSwitch" Click="MiniTimeSwitch_Click" Visibility="Collapsed"
+                                Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Left" Padding="2,4"
+                                AutomationProperties.Name="切换播放时间和剩余时间">
+                            <TextBlock x:Name="MiniMediaTime" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"
+                                       Typography.NumeralAlignment="Tabular" MaxLines="1" TextTrimming="CharacterEllipsis"/>
+                        </Button>
                         <StackPanel x:Name="MiniSeekControls" Grid.Column="1" Orientation="Horizontal" Spacing="6">
                             <Button Content="−15 s" Click="Transport_Click" Tag="Rewind" AutomationProperties.Name="后退 15 秒" Padding="10,4"/>
                             <Button Content="+15 s" Click="Transport_Click" Tag="Forward" AutomationProperties.Name="前进 15 秒" Padding="10,4"/>

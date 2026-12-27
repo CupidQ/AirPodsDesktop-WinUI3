@@ -205,7 +205,10 @@ public sealed partial class MainWindow
         _miniMedia.Clear();
         _miniVersion++;
         MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = "";
-        ToolTipService.SetToolTip(MiniMediaTime, null);
+        _miniTimeline = default;
+        MiniTimeSwitch.Visibility = Visibility.Collapsed;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(MiniTimeSwitch, "");
+        ToolTipService.SetToolTip(MiniTimeSwitch, null);
         MiniPosition.Visibility = MiniSeekControls.Visibility = Visibility.Collapsed;
         MiniPosition.Value = 0;
     }
@@ -225,7 +228,6 @@ public sealed partial class MainWindow
             MiniPosition.Visibility = Visibility.Collapsed;
             MiniHeading.Text = "播放器";
             MiniMediaTime.Text = "";
-            ToolTipService.SetToolTip(MiniMediaTime, null);
             MiniByline.Visibility = Visibility.Visible;
             MiniSeekControls.Visibility = Visibility.Collapsed;
             MiniTitle.Text = "媒体信息已隐藏";
@@ -243,8 +245,8 @@ public sealed partial class MainWindow
             if (!Valid() || frame == null) return;
             MiniPosition.Visibility = Show(frame.Time.Available);
             MiniPosition.Value = frame.Progress;
-            MiniMediaTime.Text = frame.Clock;
-            ToolTipService.SetToolTip(MiniMediaTime, frame.Clock.Length == 0 ? null : frame.Clock);
+            _miniTimeline = frame.Time;
+            ShowMiniTime();
             MiniSeekControls.Visibility = Show(frame.Time.Seekable);
             MiniByline.Visibility = Show(frame.Caption.Artist.Length != 0);
             MiniHeading.Text = frame.State + frame.Rate;
@@ -423,5 +425,32 @@ public sealed partial class MainWindow
         if (!App.Timer.Waiting || !App.Timer.Active) return;
         App.Timer.SetWearRequirement(false, Environment.TickCount64, false);
         MiniHold.Focus(FocusState.Keyboard);
+    }
+
+    private MediaTimeline _miniTimeline;
+    private bool _remainingTime;
+
+    private void MiniTimeSwitch_Click(object sender, RoutedEventArgs e)
+    {
+        if (!MiniExposed || !App.Media.ShowByDefault || _miniTimeline.UntilEnd() == null) return;
+        _remainingTime = !_remainingTime;
+        ShowMiniTime();
+        if (!App.Options.StaticMini) MotionFx.Arrive(MiniMediaTime, y: 4);
+    }
+
+    private void ShowMiniTime()
+    {
+        var time = _miniTimeline;
+        var remaining = time.UntilEnd();
+        bool showRemaining = _remainingTime && remaining.HasValue;
+        string clock = !time.Available ? "" : showRemaining ? $"还需 {MediaTime.Format(remaining!.Value)}" :
+            $"{MediaTime.Format(time.Position)} / {MediaTime.Format(time.Duration)}";
+        MiniTimeSwitch.Visibility = Show(time.Available);
+        MiniTimeSwitch.IsEnabled = remaining.HasValue;
+        if (MiniMediaTime.Text == clock) return;
+        MiniMediaTime.Text = clock;
+        string help = clock + (!remaining.HasValue ? "" : showRemaining ? "，切换到已播放时间" : "，按当前速度查看剩余时间");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(MiniTimeSwitch, help);
+        ToolTipService.SetToolTip(MiniTimeSwitch, clock.Length == 0 ? null : help);
     }
 }
