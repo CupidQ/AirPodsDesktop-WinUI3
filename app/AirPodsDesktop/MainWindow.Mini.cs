@@ -150,6 +150,7 @@ public sealed partial class MainWindow
     {
         if (text.Text == next) return;
         text.Text = next;
+        ToolTipService.SetToolTip(text, next.Length == 0 ? null : next);
         if (!App.Options.StaticMini) MotionFx.Arrive(text, y: 4);
     }
 
@@ -205,6 +206,8 @@ public sealed partial class MainWindow
         _miniMedia.Clear();
         _miniVersion++;
         MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = "";
+        ToolTipService.SetToolTip(MiniTitle, null);
+        ToolTipService.SetToolTip(MiniByline, null);
         _miniTimeline = default;
         MiniTimeSwitch.Visibility = Visibility.Collapsed;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(MiniTimeSwitch, "");

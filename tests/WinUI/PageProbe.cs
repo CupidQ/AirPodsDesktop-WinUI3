@@ -302,10 +302,15 @@ namespace AirPodsDesktop
                 MiniSeekControls.Visibility != Visibility.Visible || MiniPosition.Value != 50 ||
                 MiniTitle.Text != "日落之后" || MiniMediaTime.Text != "2:00 / 4:00")
                 throw new InvalidOperationException("Mini player or clock incorrect");
+            MiniTimeSwitch_Click(this, new RoutedEventArgs());
+            if (MiniMediaTime.Text != "还需 2:00") throw new InvalidOperationException("Wrong mini time projection");
+            MiniTimeSwitch_Click(this, new RoutedEventArgs());
             await RenderPreview("mini-player");
             HideMedia();
             if (MiniTitle.Text != "媒体信息已隐藏" || MiniMediaTime.Text.Length != 0 ||
                 MiniPosition.Visibility == Visibility.Visible || MiniPosition.Value != 0 ||
+                MiniTimeSwitch.Visibility == Visibility.Visible || ToolTipService.GetToolTip(MiniTitle) != null ||
+                ToolTipService.GetToolTip(MiniByline) != null || ToolTipService.GetToolTip(MiniTimeSwitch) != null ||
                 MiniSeekControls.Visibility == Visibility.Visible) throw new InvalidOperationException("Mini privacy not applied");
             ApplyMediaVisibility(false);
             App.Playback.PreviewFixture = null;
