@@ -314,10 +314,15 @@ namespace AirPodsDesktop
                 Transport.ActualWidth < 34 || _miniMode != 1)
                 throw new InvalidOperationException("Strip cannot be restored");
             CheckBarBounds(false);
+            double top = TransportGrid.TransformToVisual(BottomBar).TransformPoint(default).Y;
+            if (Math.Abs(2 * top + TransportGrid.ActualHeight - BottomBar.ActualHeight) > 4 ||
+                Grid.GetRow(BottomBar) != 1 || Grid.GetRowSpan(BottomBar) != 2)
+                throw new InvalidOperationException($"Transport not centered in strip {top}, {TransportGrid.ActualHeight}, {BottomBar.ActualHeight}");
             await RenderPreview("mini-strip");
             CycleMini();
             await Task.Delay(300);
-            if (MiniPowerTab.IsChecked != true || _miniMode != 0 || MiniMediaTime.Text.Length != 0 ||
+            if (Grid.GetRow(BottomBar) != 2 || Grid.GetRowSpan(BottomBar) != 1 ||
+                MiniPowerTab.IsChecked != true || _miniMode != 0 || MiniMediaTime.Text.Length != 0 ||
                 ExitStrip.Visibility == Visibility.Visible) throw new InvalidOperationException("Did not return to battery mode");
         }
 
