@@ -44,6 +44,7 @@ for ($i = 0; $i -lt $Repeat; $i++) {
         }
         if (!$app.Responding) { throw 'Window became unresponsive at startup.' }
         Write-Host "APD_METRIC run=$i window_ms=$visibleMs working_set=$($app.WorkingSet64) private_bytes=$($app.PrivateMemorySize64) cpu_ms=$($app.TotalProcessorTime.TotalMilliseconds)"
+        Write-Host "APD_PEAK run=$i working_set=$($app.PeakWorkingSet64) paged_bytes=$($app.PeakPagedMemorySize64)"
         if ($IdleSeconds -gt 0) {
             # Sample before UI Automation creates peers. CPU is process time.
             $settledCpu = $app.TotalProcessorTime
@@ -73,10 +74,21 @@ for ($i = 0; $i -lt $Repeat; $i++) {
         Write-Host "APD_UI buttons=$($buttons.Count)"
         if ($buttons.Count -lt 1) { throw 'No accessible buttons in the main window.' }
     } finally {
-        if (!$app.HasExited) {
-            $null = $app.CloseMainWindow()
-            if (!$app.WaitForExit(5000)) { $app.Kill() }
+        try {
+            if (!$app.HasExited) {
+                $startClose = $clock.ElapsedMilliseconds
+                $null = $app.CloseMainWindow()
+                if (!$app.WaitForExit(5000)) {
+                    $app.Kill()
+                    $app.WaitForExit()
+                    throw 'App did not exit on close in the clean test profile.'
+                }
+                $closeMs = $clock.ElapsedMilliseconds - $startClose
+                Write-Host "APD_EXIT run=$i close_ms=$closeMs exit_code=$($app.ExitCode)"
+                if ($app.ExitCode -ne 0) { throw "Unexpected exit code $($app.ExitCode)" }
+            }
+        } finally {
+            $app.Dispose()
         }
-        $app.Dispose()
     }
 }
