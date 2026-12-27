@@ -34,10 +34,7 @@ public sealed partial class FocusPage
         var selected = RoundList.SelectedItem as Entry;
         RoundList.ItemsSource = _filtered = query.Apply(Timer.Log, DateTimeOffset.Now);
         if (selected != null) RoundList.SelectedItem = _filtered.FirstOrDefault(r => r.Id == selected.Id);
-        var total = _filtered.Sum(r => r.Milliseconds) / 60_000d;
-        var goal = Target.Value > 0 ? Target.Value : 120;
-        TargetProgress.Value = Math.Min(100, total * 100 / goal);
-        TargetStatus.Text = total >= goal ? "已达成目标" : $"还差 {goal - total:0.#} 分钟";
+        RenderTarget();
         Distribution.Children.Clear();
         if (TaskBreakdown.IsExpanded) RenderDistribution();
         Coverage.Text = Timer.Log.Count == 0 ? "完成一轮后，回顾会出现在这里。" :
@@ -64,7 +61,27 @@ public sealed partial class FocusPage
     private void Query_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded && !_changingFilters) RenderJournal(true); }
     private void Review_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded && !_changingFilters) RenderJournal(true); }
     private void Continuous_Click(object sender, RoutedEventArgs e) => RenderJournal(true);
-    private void Target_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args) { if (IsLoaded && !_changingFilters) RenderJournal(true); }
+    private void Target_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args)
+    {
+        if (IsLoaded) RenderTarget();
+    }
+
+    private void RenderTarget()
+    {
+        long elapsed = _filtered.Sum(row => row.Milliseconds);
+        if (!double.IsFinite(Target.Value) || Target.Value < 1 || Target.Value != Math.Truncate(Target.Value))
+        {
+            TargetStatus.Text = "请填写整数分钟。";
+            TargetProgress.Value = 0;
+            return;
+        }
+        long goal = (long)Target.Value * 60000;
+        TargetProgress.Value = Math.Min(100, elapsed * 100d / goal);
+        TargetStatus.Text = elapsed == goal ? "刚好达成目标" : elapsed > goal
+            ? $"已超过目标 {FocusReview.Elapsed(elapsed - goal)}"
+            : $"还差 {FocusReview.Elapsed(goal - elapsed)}";
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(TargetProgress, TargetStatus.Text);
+    }
 
     private void Reapply_Click(object sender, RoutedEventArgs e)
     {
