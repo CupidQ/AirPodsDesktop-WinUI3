@@ -20,5 +20,12 @@ internal static class LogTests
                 Equal("error [已隐藏]\nnext", LogExplorer.Redact("error " + path + "\nnext"));
             Equal("[已隐藏] [已隐藏]", LogExplorer.Redact("0x001122334455 AA-BB-CC-DD-EE-FF"));
         });
+        check("Windows audio endpoint and account identities stay local", () =>
+        {
+            var guid = "de305d54-75b4-431b-adb2-eb6b9e546014";
+            var sid = "S-1-5-21-100-971-17-42";
+            Equal("{[已隐藏]} [已隐藏]", LogExplorer.Redact($"{{{guid}}} {sid}"));
+            Equal("2026-10-11 12:30:01.120 +08:00 [WRN]", LogExplorer.Redact("2026-10-11 12:30:01.120 +08:00 [WRN]"));
+        });
     }
 }

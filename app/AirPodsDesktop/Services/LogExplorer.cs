@@ -48,5 +48,9 @@ internal static partial class LogExplorer
         RegexOptions.NonBacktracking | RegexOptions.CultureInvariant)]
     private static partial Regex Paths();
 
-    public static string Redact(string text) => Identifiers().Replace(Paths().Replace(text, Hidden), Hidden);
+    [GeneratedRegex(@"(?i)\b[A-F0-9]{8}-(?:[A-F0-9]{4}-){3}[A-F0-9]{12}\b|\bS-1-\d+(?:-\d+){2,}\b",
+        RegexOptions.NonBacktracking | RegexOptions.CultureInvariant)]
+    private static partial Regex InstanceIds();
+
+    public static string Redact(string text) => Identifiers().Replace(InstanceIds().Replace(Paths().Replace(text, Hidden), Hidden), Hidden);
 }
