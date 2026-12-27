@@ -75,8 +75,9 @@ internal static partial class MotionFx
             _access.HighContrastChanged += ContrastChanged;
             _watchContrast = true;
             _system ??= new UISettings();
-            if (Windows.Foundation.Metadata.ApiInformation.IsEventPresent(
-                "Windows.UI.ViewManagement.UISettings", "AnimationsEnabledChanged"))
+            if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041) &&
+                Windows.Foundation.Metadata.ApiInformation.IsEventPresent(
+                    "Windows.UI.ViewManagement.UISettings", "AnimationsEnabledChanged"))
             {
                 _system.AnimationsEnabledChanged += MotionChanged;
                 _watchMotion = true;
@@ -91,7 +92,8 @@ internal static partial class MotionFx
     internal static void Disconnect()
     {
         _dispatcher = null;
-        if (_watchMotion) _system!.AnimationsEnabledChanged -= MotionChanged;
+        if (_watchMotion && OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
+            _system!.AnimationsEnabledChanged -= MotionChanged;
         if (_watchContrast) _access!.HighContrastChanged -= ContrastChanged;
         _watchMotion = _watchContrast = false;
         Active.Clear();

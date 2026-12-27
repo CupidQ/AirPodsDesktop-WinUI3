@@ -181,7 +181,8 @@ public sealed partial class PlayerPage
         try
         {
             id = session.SourceAppUserModelId;
-            if (id.Contains('!'))
+            // 1809/1909 use Readable's package-name fallback, just like unpackaged players.
+            if (id.Contains('!') && OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041))
                 title = Windows.ApplicationModel.AppInfo.GetFromAppUserModelId(id)?.DisplayInfo?.DisplayName;
         }
         catch { /* Unpackaged players and sessions that just ended may have no app info. */ }
