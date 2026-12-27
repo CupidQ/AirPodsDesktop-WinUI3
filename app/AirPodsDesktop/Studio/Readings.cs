@@ -105,12 +105,23 @@ internal static class Readings
         return longest;
     }
 
-    public static string Channels(Reading[] rows, Func<int[], string> render)
+    internal readonly record struct Channel(int First, int Last, int Min, int Max, int Count);
+
+    public static string Channels(Reading[] rows, Func<Channel, string> render)
     {
-        string Summarize(Func<Reading,int> get)
+        string Summarize(Func<Reading, int> get)
         {
-            var values = rows.Select(get).Where(v => v >= 0).ToArray();
-            return values.Length == 0 ? "未报告" : render(values);
+            int count = 0, first = 0, last = 0, min = int.MaxValue, max = int.MinValue;
+            foreach (var row in rows)
+            {
+                int value = get(row);
+                if (value < 0) continue;
+                if (count++ == 0) first = value;
+                last = value;
+                min = Math.Min(min, value);
+                max = Math.Max(max, value);
+            }
+            return count == 0 ? "未报告" : render(new(first, last, min, max, count));
         }
         return $"左耳 {Summarize(r => r.L)}\n右耳 {Summarize(r => r.R)}\n充电盒 {Summarize(r => r.C)}";
     }
@@ -194,9 +205,11 @@ internal static class Readings
     {
         string Describe(Func<Reading, int> channel)
         {
-            var span = Runs(rows, channel).Last();
-            var value = channel(span.Last);
-            return value < 0 ? "最后采样未报告" : $"{value}% · 连续 {span.Count} 点未变";
+            int i = rows.Length - 1;
+            int value = channel(rows[i]);
+            if (value < 0) return "最后采样未报告";
+            while (i > 0 && channel(rows[i - 1]) == value && Adjacent(rows[i - 1], rows[i])) i--;
+            return $"{value}% · 连续 {rows.Length - i} 点未变";
         }
 
         return $"左耳 {Describe(r => r.L)}\n右耳 {Describe(r => r.R)}\n充电盒 {Describe(r => r.C)}";

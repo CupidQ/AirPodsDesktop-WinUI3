@@ -206,5 +206,15 @@ internal static class HistoryPerformanceTests
             Equal(-45, groups[0].Max);
             Equal(2, groups[0].Count);
         });
+        check("Power channels exclude missing readings without skipping usable zeros or connecting gaps", () =>
+        {
+            var start = DateTimeOffset.UnixEpoch;
+            var device = new DeviceInfo(9, "X", new(-1, false, true), new(50, false, true), new(-1, false, false, false), -60);
+            var rows = new[] { -1, 0, 10, -1, 40, 40 }.Select((v, i) => new Reading(start.AddSeconds(i),
+                device with { Left = device.Left with { Percent = v } }, i == 5 ? 2 : 1)).ToArray();
+            var summary = Readings.Channels(rows, v => $"{v.First}/{v.Last}/{v.Min}/{v.Max}/{v.Count}");
+            Equal(true, summary.Contains("左耳 0/40/0/40/4") && summary.Contains("充电盒 未报告"));
+            Equal(true, Readings.Plateaus(rows).Contains("左耳 40% · 连续 1 点未变"));
+        });
     }
 }

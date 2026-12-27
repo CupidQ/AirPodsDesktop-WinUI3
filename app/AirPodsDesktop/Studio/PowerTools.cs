@@ -28,40 +28,58 @@ internal static class PowerTools
         yield return new("行前检查", "按三路读数生成是否需要补电和核对的清单", Departure);
     }
 
-    private static string Change(Reading[] rows) => Readings.Channels(rows, v => $"{v[0]}% → {v[^1]}%  ({v[^1] - v[0]:+0;-0;0} 个百分点)");
+    private static string Change(Reading[] rows) => Readings.Channels(rows,
+        v => $"{v.First}% → {v.Last}%  ({v.Last - v.First:+0;-0;0} 个百分点)");
 
-    private static string Range(Reading[] rows) => Readings.Channels(rows, v => $"最低 {v.Min()}%   最高 {v.Max()}%   振幅 {v.Max() - v.Min()} 个百分点");
+    private static string Range(Reading[] rows) => Readings.Channels(rows,
+        v => $"最低 {v.Min}%   最高 {v.Max}%   振幅 {v.Max - v.Min} 个百分点");
 
-    private static string Coverage(Reading[] rows) => Readings.Channels(rows, v => $"有效 {v.Length / (double)rows.Length:P1} · 缺失 {rows.Length - v.Length} 点");
+    private static string Coverage(Reading[] rows) => Readings.Channels(rows,
+        v => $"有效 {v.Count / (double)rows.Length:P1} · 缺失 {rows.Length - v.Count} 点");
 
     private static string Drain(Reading[] rows)
     {
         static string Side(Reading[] source, Func<DeviceInfo, BatteryInfo> get)
         {
-            var changes = Readings.Pairs(source)
-                .Select(p => (Before: get(p.A.Device), After: get(p.B.Device)))
-                .Where(p => Readings.CanCompare(p.Before, p.After)).ToArray();
-            if (changes.Length == 0) return "暂无连续读数";
-            var drop = changes.Sum(p => Math.Max(0, p.Before.Percent - p.After.Percent));
-            return $"累计下降 {drop} 个百分点 · {changes.Length} 对";
+            int count = 0, drop = 0;
+            foreach (var (a, b) in Readings.Pairs(source))
+            {
+                var before = get(a.Device);
+                var after = get(b.Device);
+                if (!Readings.CanCompare(before, after)) continue;
+                count++;
+                drop += Math.Max(0, before.Percent - after.Percent);
+            }
+            return count == 0 ? "暂无连续读数" : $"累计下降 {drop} 个百分点 · {count} 对";
         }
         return $"左耳 {Side(rows, d => d.Left)}\n右耳 {Side(rows, d => d.Right)}";
     }
 
     private static string Imbalance(Reading[] rows)
     {
-        var known = rows.Where(r => r.Known).ToArray();
-        if (known.Length == 0)
-            return "暂无双耳读数";
-        return $"不平衡占比 {known.Count(r => r.Gap >= 20) / (double)known.Length:P1} · 最长连续 {Readings.Longest(rows, r => r.Known && r.Gap >= 20)} 点";
+        int known = 0, wide = 0;
+        foreach (var row in rows)
+        {
+            if (!row.Known) continue;
+            known++;
+            if (row.Gap >= 20) wide++;
+        }
+        if (known == 0) return "暂无双耳读数";
+        return $"不平衡占比 {wide / (double)known:P1} · 最长连续 {Readings.Longest(rows, r => r.Known && r.Gap >= 20)} 点";
     }
 
     private static string WeakSide(Reading[] rows)
     {
-        var dual = rows.Where(r => r.Known && !r.Charging && r.Device.IsBothInEar).ToArray();
-        if (dual.Length == 0)
-            return "没有双耳使用样本";
-        return $"左耳更低 {dual.Count(r => r.L < r.R)} 点 · 右耳更低 {dual.Count(r => r.R < r.L)} 点 · 一致 {dual.Count(r => r.R == r.L)} 点";
+        int left = 0, right = 0, equal = 0;
+        foreach (var row in rows)
+        {
+            if (!row.Known || row.Charging || !row.Device.IsBothInEar) continue;
+            if (row.L < row.R) left++;
+            else if (row.R < row.L) right++;
+            else equal++;
+        }
+        return left + right + equal == 0 ? "没有双耳使用样本" :
+            $"左耳更低 {left} 点 · 右耳更低 {right} 点 · 一致 {equal} 点";
     }
 
     private static string WidestGap(Reading[] rows)
@@ -73,9 +91,9 @@ internal static class PowerTools
     private static string Jumps(Reading[] rows)
     {
         static bool Large(int a, int b) => a >= 0 && b >= 0 && Math.Abs(a - b) >= 30;
-        var changes = Readings.Pairs(rows).Where(p =>
-            Large(p.A.L, p.B.L) || Large(p.A.R, p.B.R) || Large(p.A.C, p.B.C)).ToArray();
-        var latest = changes.TakeLast(4).Select(p =>
+        var (count, changes) = Readings.RecentChanges(rows, 4, (a, b) =>
+            Large(a.L, b.L) || Large(a.R, b.R) || Large(a.C, b.C));
+        var latest = changes.Select(p =>
         {
             var parts = new List<string>();
             if (Large(p.A.L, p.B.L)) parts.Add($"左耳 {p.A.L}→{p.B.L}%");
@@ -83,15 +101,18 @@ internal static class PowerTools
             if (Large(p.A.C, p.B.C)) parts.Add($"盒 {p.A.C}→{p.B.C}%");
             return $"{p.B.At:HH:mm:ss}  {string.Join("  ", parts)}";
         });
-        return $"跳变 {changes.Length} 次。若附近有多个设备，可核对地址。\n" + string.Join("\n", latest);
+        return $"跳变 {count} 次。若附近有多个设备，可核对地址。\n" + string.Join("\n", latest);
     }
 
     private static string Rebounds(Reading[] rows)
     {
         static bool Rose(BatteryInfo a, BatteryInfo b) => Readings.CanCompare(a, b) && b.Percent > a.Percent;
-        var pairs = Readings.Pairs(rows).ToArray();
-        int left = pairs.Count(p => Rose(p.A.Device.Left, p.B.Device.Left));
-        int right = pairs.Count(p => Rose(p.A.Device.Right, p.B.Device.Right));
+        int left = 0, right = 0;
+        foreach (var (a, b) in Readings.Pairs(rows))
+        {
+            if (Rose(a.Device.Left, b.Device.Left)) left++;
+            if (Rose(a.Device.Right, b.Device.Right)) right++;
+        }
         return left + right == 0 ? "没有检测到回弹" :
             $"左耳回弹 {left} 次 · 右耳回弹 {right} 次，读数波动也可能造成短时回弹。";
     }
@@ -99,11 +120,16 @@ internal static class PowerTools
     private static string LowExposure(Reading[] rows)
     {
         static int Active(BatteryInfo side) => side.IsInEar && !side.IsCharging ? side.Percent : -1;
-        var levels = rows.Select(r => Readings.LowerValid(Active(r.Device.Left), Active(r.Device.Right)))
-            .Where(v => v.HasValue).ToArray();
-        if (levels.Length == 0) return "暂无有效佩戴样本";
-        return $"佩戴侧低电量 {levels.Count(x => x <= 20)}/{levels.Length} 点 · " +
-            $"其中 ≤10% 有 {levels.Count(x => x <= 10)} 点";
+        int count = 0, low = 0, critical = 0;
+        foreach (var row in rows)
+        {
+            if (Readings.LowerValid(Active(row.Device.Left), Active(row.Device.Right)) is not int level) continue;
+            count++;
+            if (level <= 20) low++;
+            if (level <= 10) critical++;
+        }
+        return count == 0 ? "暂无有效佩戴样本" :
+            $"佩戴侧低电量 {low}/{count} 点 · 其中 ≤10% 有 {critical} 点";
     }
 
     private static string AlertReplay(Reading[] rows) => string.Join("\n", new[] { 10, 20, 30 }.Select(t =>
@@ -135,7 +161,12 @@ internal static class PowerTools
 
     private static string Plateau(Reading[] rows) => Readings.Plateaus(rows);
 
-    private static string Distribution(Reading[] rows) => !rows.Any(r => r.Known) ? "暂无读数" : string.Join("\n", rows.Where(r => r.Known).GroupBy(r => r.Weak).OrderByDescending(g => g.Key).Select(g => $"{g.Key}%   {g.Count()} 点"));
+    private static string Distribution(Reading[] rows)
+    {
+        var levels = Readings.Histogram(rows, r => r.Known ? r.Weak : null);
+        var result = string.Join("\n", levels.Select(g => $"{g.Key}%   {g.Value} 点"));
+        return result.Length == 0 ? "暂无读数" : result;
+    }
 
     private static string MissingCase(Reading[] rows)
     {
@@ -145,22 +176,27 @@ internal static class PowerTools
 
     private static string GapChange(Reading[] rows)
     {
-        var v = rows.Where(r => r.Known).ToArray();
-        if (v.Length < 2)
-            return "需要两个完整读数";
-        int delta = v[^1].Gap - v[0].Gap;
-        return $"差距 {v[0].Gap} → {v[^1].Gap} 个百分点 · {(delta == 0 ? "持平" : delta > 0 ? "扩大" : "缩小")}";
+        int first = Array.FindIndex(rows, r => r.Known);
+        int last = Array.FindLastIndex(rows, r => r.Known);
+        if (last <= first) return "需要两个完整读数";
+        int delta = rows[last].Gap - rows[first].Gap;
+        return $"差距 {rows[first].Gap} → {rows[last].Gap} 个百分点 · {(delta == 0 ? "持平" : delta > 0 ? "扩大" : "缩小")}";
     }
 
     private static string DischargeRate(Reading[] rows)
     {
-        var n = Readings.LatestRun(rows).Reverse().TakeWhile(r => r.Known && r.Device.IsBothInEar && !r.Charging).Reverse().ToArray();
-        if (n.Length < 2)
-            return "需要连续双耳使用样本";
-        var hours = (n[^1].At - n[0].At).TotalHours;
-        var drop = n[0].Weak - n[^1].Weak;
-        if (hours < 1d / 3 || drop < 20 || Readings.Pairs(n).Any(p => p.A.Weak < p.B.Weak || p.A.Weak - p.B.Weak > 10))
-            return "选择更长区间，需至少 20 分钟、下降两档且没有回弹或突降。";
+        var run = Readings.Latest(rows);
+        int start = run.Length;
+        while (start > 0 && run[start - 1] is { Known: true, Device.IsBothInEar: true, Charging: false })
+            start--;
+        var n = run[start..];
+        if (n.Length < 2) return "需要连续双耳使用样本";
+        double hours = (n[^1].At - n[0].At).TotalHours;
+        int drop = n[0].Weak - n[^1].Weak;
+        const string longer = "选择更长区间，需至少 20 分钟、下降两档且没有回弹或突降。";
+        if (hours < 1d / 3 || drop < 20) return longer;
+        for (int i = 1; i < n.Length; i++)
+            if (n[i - 1].Weak - n[i].Weak is < 0 or > 10) return longer;
         return $"较低一侧电量每小时下降约 {drop / hours:0} 个百分点。粗粒度估算，不代表电池健康度。";
     }
 
