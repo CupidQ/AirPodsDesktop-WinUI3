@@ -133,22 +133,28 @@ public sealed partial class ControlPage : Page
         if (!_busy && _snapshot != null && (_snapshot.ConnectionId != state.ConnectionId ||
             _snapshot.Revision != state.Revision))
             ActionText.Text = state.Phase == "connected" ? "已同步耳机的最新设置。" : "";
-        if (!ControlIntent.SameConnection(_snapshot, state)) _previousMode = null;
+        bool sameSession = ControlIntent.SameConnection(_snapshot, state);
+        if (!sameSession) _previousMode = null;
         else if (state.ListeningMode != null && _snapshot?.ListeningMode is int previous && previous != state.ListeningMode)
             _previousMode = previous;
         UpdateModeCard(_snapshot, state);
-        if (_snapshot?.Device?.Path != state.Device?.Path || state.Phase != _snapshot?.Phase)
-            MotionFx.Arrive(ModeCard, y: -6);
-        if (state is { Phase: "connected", Device: not null } && !ControlIntent.SameConnection(_snapshot, state))
+        if (state is { Phase: "connected", Device: not null } && !sameSession)
             DeviceSelector.SelectedItem = ControlChoice.Select(_endpoints, null, state.Device.Path);
-        bool keepExpanded = ManageConnection.IsChecked == true && ControlIntent.SameConnection(_snapshot, state);
-        if (!ControlIntent.SameConnection(_snapshot, state))
+        bool keepExpanded = ManageConnection.IsChecked == true && sameSession;
+        if (!sameSession)
         {
             ModeHistory.IsExpanded = false;
             ConversationOptions.IsExpanded = false;
         }
         _snapshot = state;
         ShowConnection(keepExpanded);
+        if (!sameSession && state.Phase == "connected")
+        {
+            ControlScroll.ChangeView(null, 0, null, true);
+            MotionFx.Arrive(ModeCard, y: -6);
+            MotionFx.Arrive(ModeSelector, delay: 48, y: 8);
+            MotionFx.Arrive(Scenes, delay: 86, y: 6);
+        }
         if (state.Phase == "connected" && state.Device != null) _lastDevice = state.Device;
         _rendering = true;
         try
