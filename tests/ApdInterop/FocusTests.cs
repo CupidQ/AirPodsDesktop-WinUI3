@@ -188,5 +188,18 @@ internal static class FocusTests
             Equal(12 * 60_000L, t.CompletedMs);
             Equal(12, t.Log.Count);
         });
+        check("Current work, extended work and future rounds have one shared projected finish", () =>
+        {
+            var now = new DateTimeOffset(2026, 3, 7, 23, 55, 0, TimeSpan.Zero);
+            var t = new ListeningTimer();
+            t.Start(25, 0, 3, 5);
+            t.Adjust(5);
+            t.Tick(3400, true);
+            var slots = t.Plan.Upcoming(now, t).ToArray();
+            Equal(3, slots.Length);
+            Equal(now.AddMilliseconds(t.Left), slots[0].Until);
+            Equal(now.AddMilliseconds(t.Remaining), slots[^1].Until);
+            Equal(slots[0].Until.AddMinutes(5), slots[1].From);
+        });
     }
 }

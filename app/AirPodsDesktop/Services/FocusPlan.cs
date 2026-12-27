@@ -23,4 +23,21 @@ internal readonly record struct FocusPlan(int Work, int Rounds, int Rest)
         var end = start.AddMilliseconds(milliseconds).ToLocalTime();
         return end.Date == start.ToLocalTime().Date ? end.ToString("HH:mm") : end.ToString("MM-dd HH:mm");
     }
+
+    internal readonly record struct Slot(int Round, DateTimeOffset From, DateTimeOffset Until);
+
+    public IEnumerable<Slot> Upcoming(DateTimeOffset now, ListeningTimer? timer = null)
+    {
+        if (timer is { Active: true, Paused: true } or { Active: true, Waiting: true }) yield break;
+        bool live = timer?.Active == true;
+        int first = live ? timer!.Round + (timer.Resting ? 1 : 0) : 1;
+        var from = live && timer!.Resting ? now.AddMilliseconds(timer.Left) : now;
+        for (int number = first; number <= Rounds; number++)
+        {
+            var until = live && number == timer!.Round && !timer.Resting
+                ? from.AddMilliseconds(timer.Left) : from.AddMinutes(Work);
+            yield return new(number, from, until);
+            from = until.AddMinutes(Rest);
+        }
+    }
 }
