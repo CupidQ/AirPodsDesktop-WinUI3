@@ -42,10 +42,12 @@ cargo test -p apd-core --locked
 
 脚本完成构建与测试、自包含发布、运行组件打包，输出到 `dist/`：
 
-- `AirPodsDesktop-WinUI3-0.81.0-Setup-x64.exe`
+- `AirPodsDesktop-WinUI3-1.0.0-Setup-x64.exe`
 - `SHA256SUMS.txt`
 
 安装包包含 .NET、Windows App SDK 和 Visual C++ 运行组件。卸载保留个人设置和日志，并清理指向此安装目录的自启动项。
+
+打包时检查项目、Windows 清单与发布程序集版本。GitHub 托管的临时 Windows 环境还会运行两轮页面检查，核对原生核心版本，再用正式程序集测试窗口启动和退出。安装测试仅在这些临时环境运行。它会在含中文和空格的路径执行全新安装及卸载，下载并校验固定 SHA-256 的 v0.1.1 安装包，模拟旧版用户升级。两种路径都会比对已安装文件和发布目录中的对应文件，再直接启动安装后的程序。升级测试同时检查模拟设置及自建文件是否保留。
 
 默认脚本读取自包含发布目录中的程序集引用，跳过未被引用且列在可选清单内的 .NET 8 库。WinUI、WinRT、原生库和所有保留的托管程序集保持原始内容。开发新组件时，如果使用反射动态加载库，请从 `scripts/RuntimePack/Program.cs` 的可选清单排除该系列。改用 `-FullRuntime` 可保留整个运行库。两种模式均可离线运行，不要求预装 .NET。
 
@@ -58,7 +60,7 @@ cargo test -p apd-core --locked
 | `scripts` | 构建脚本及安装包模板 |
 | `docs` | 开发说明 |
 
-生成的 `target/`、`bin/`、`obj/` 和 `dist/` 不提交到仓库。协议字段直接参考 [airpods.rs](../crates/apd-core/src/protocol/airpods.rs)，避免维护重复说明。
+生成的 `target/`、`bin/`、`obj/` 和 `dist/` 不提交到仓库。协议字段直接参考 [airpods.rs](https://github.com/CupidQ/AirPodsDesktop-WinUI3/blob/b61d6e742d09c1a9475314119f306e58102bdc27/crates/apd-core/src/protocol/airpods.rs)，避免维护重复说明。
 
 应用图标位于 `app/AirPodsDesktop/Assets/AppIcon.ico`，同时用于 EXE、窗口和安装程序。修改图标绘制后，运行 `scripts/generate-icons.ps1` 重新生成多尺寸 ICO 和清单 Logo，再构建应用。
 
@@ -83,7 +85,7 @@ cargo test -p apd-core --locked
 
 ## 第 80 轮基线
 
-开发检查点从 0.2.0 到 0.81.0。[迭代记录](https://github.com/CupidQ/AirPodsDesktop-WinUI3/blob/codex/winui-experience/docs/iterations.md) 按功能列出每组提交，版本号用于标识构建内容。正式安装包以 GitHub Releases 为准。
+开发检查点从 0.2.0 到 0.81.0。[迭代记录](https://github.com/CupidQ/AirPodsDesktop-WinUI3/blob/b61d6e742d09c1a9475314119f306e58102bdc27/docs/iterations.md) 按功能列出每组提交，版本号用于标识构建内容。正式安装包以 GitHub Releases 为准。
 
 在相同硬件、操作系统、电源模式、工具链和用户设置下分别编译前后版本。记录首次样本并单独汇总后续样本。不同云主机上的单次结果不能作为加速倍数。
 

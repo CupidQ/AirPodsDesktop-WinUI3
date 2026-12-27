@@ -16,14 +16,10 @@ namespace AirPodsDesktop
                 _shortcuts.Count != RootGrid.KeyboardAccelerators.Count ||
                 !_shortcuts.Any(b => b.Gesture == "Ctrl+Alt+V"))
                 throw new InvalidOperationException("Keyboard accelerator list diverged");
-            var help = KeyboardHelp();
+            var dialog = HelpDialog(about: false);
+            var help = (StackPanel)dialog.Content;
             var query = (TextBox)help.Children[0];
             var count = (TextBlock)help.Children[1];
-            var dialog = new ContentDialog
-            {
-                XamlRoot = RootGrid.XamlRoot, RequestedTheme = RootGrid.ActualTheme,
-                Title = "键盘快捷键", Content = help, CloseButtonText = "关闭"
-            };
             var pending = dialog.ShowAsync();
             await Task.Delay(380);
             try
@@ -52,6 +48,29 @@ namespace AirPodsDesktop
             MoveRegion(true);
             if (!ReferenceEquals(target, Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(RootGrid.XamlRoot)))
                 throw new InvalidOperationException("F6 lost preceding control");
+        }
+
+        private async Task ProbeAbout()
+        {
+            var dialog = HelpDialog(about: true);
+            var panel = (StackPanel)dialog.Content;
+            var pending = dialog.ShowAsync();
+            try
+            {
+                await Task.Delay(400);
+                var text = ((Grid)((Border)panel.Children[0]).Child).Children.OfType<StackPanel>().Single();
+                var version = text.Children.OfType<TextBlock>().First();
+                var links = panel.Children.OfType<StackPanel>().Single().Children.OfType<HyperlinkButton>().ToArray();
+                if (!version.IsLoaded || version.ActualWidth < 100 || version.Text != App.VersionLabel ||
+                    links.Length != 2 || links.Any(link => !link.IsLoaded || link.NavigateUri?.Host != "github.com"))
+                    throw new InvalidOperationException("Support links or version unavailable");
+            }
+            finally
+            {
+                dialog.Hide();
+                await pending;
+                await Task.Delay(300);
+            }
         }
 
         private void ProbeRetry()
@@ -89,6 +108,10 @@ namespace AirPodsDesktop
             void Note(string message) => File.AppendAllText(report, message + Environment.NewLine);
             try
             {
+                string? uiVersion = typeof(App).Assembly.GetName().Version?.ToString(3);
+                if (uiVersion != App.Core.CoreVersion)
+                    throw new InvalidOperationException($"Version mismatch between app {uiVersion} and core {App.Core.CoreVersion}");
+                Note($"APD_UI version={uiVersion}");
                 await Task.Delay(160);
                 ProbeRetry();
                 Note("APD_UI retry_cancel");
@@ -199,6 +222,8 @@ namespace AirPodsDesktop
                 Note("APD_UI volume_preview");
                 await ProbeKeyboard();
                 Note("APD_UI keyboard_regions");
+                await ProbeAbout();
+                Note("APD_UI about");
                 await ProbeNoticeQueue();
                 App.Core.SimulateScan(false);
                 home.CheckSearch(false, false);

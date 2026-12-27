@@ -540,8 +540,29 @@ public sealed partial class MainWindow : Window
 
     private void Help_Click(object sender, RoutedEventArgs e) => ShowHelp();
 
+    private void About_Click(object sender, RoutedEventArgs e) => ShowHelp(about: true);
+
+    private ContentDialog HelpDialog(bool about)
+    {
+        var dialog = new ContentDialog
+        {
+            XamlRoot = RootGrid.XamlRoot,
+            RequestedTheme = RootGrid.ActualTheme,
+            Title = about ? "关于 AirPods Desktop" : "键盘快捷键",
+            CloseButtonText = "关闭"
+        };
+        if (about)
+        {
+            var panel = (StackPanel)((DataTemplate)RootGrid.Resources["AboutTemplate"]).LoadContent();
+            panel.DataContext = App.VersionLabel;
+            dialog.Content = panel;
+        }
+        else dialog.Content = KeyboardHelp();
+        return dialog;
+    }
+
     private bool _helpOpen;
-    private async void ShowHelp()
+    private async void ShowHelp(bool about = false)
     {
         if (_helpOpen || _commandsOpen || _exiting || DialogOpen()) return;
         _helpOpen = true;
@@ -554,17 +575,9 @@ public sealed partial class MainWindow : Window
                 await Task.Yield();
                 if (_exiting || !RootGrid.IsLoaded || DialogOpen()) return;
             }
-            var body = KeyboardHelp();
-            await new ContentDialog
-            {
-                XamlRoot = RootGrid.XamlRoot,
-                RequestedTheme = RootGrid.ActualTheme,
-                Title = "键盘快捷键",
-                Content = body,
-                CloseButtonText = "关闭"
-            }.ShowAsync();
+            await HelpDialog(about).ShowAsync();
         }
-        catch (Exception ex) { Log.Warning(ex, "Shortcut dialog unavailable"); }
+        catch (Exception ex) { Log.Warning(ex, "Help dialog unavailable"); }
         finally
         {
             _helpOpen = false;

@@ -322,7 +322,7 @@ public sealed partial class LogsPage : Page
 
     private static string EnvironmentText()
     {
-        return $"应用 {typeof(App).Assembly.GetName().Version}  ·  核心 {App.Core.CoreVersion}\n" +
+        return $"{App.VersionLabel}\n" +
             $"Windows {Environment.OSVersion.Version}  ·  .NET {Environment.Version}\n" +
             $"进程 {System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}\n" +
             $"扫描 {(App.Core.IsScannerRunning ? "运行中" : "已暂停")}  ·  信号下限 {App.Core.GetRadioSettings().RssiMin} dBm";

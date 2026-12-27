@@ -1,4 +1,13 @@
-# AirPods Desktop 使用指南
+# AirPods Desktop 1.0 使用指南
+
+## 安装与升级
+
+1. 在 [GitHub Releases](https://github.com/CupidQ/AirPodsDesktop-WinUI3/releases) 同一版本下下载安装程序和 SHA256SUMS.txt。若使用 Actions 构建，请先解压 ZIP。按文末步骤核对校验值。
+2. 从 v0.1.1 升级时，右键任务栏托盘图标，选择“退出”。如需备份，请先复制 `%APPDATA%\AirPodsDesktop` 中的设置文件，并妥善保管其中的设备信息。
+3. 运行安装程序，选择原来的安装目录。安装仅对当前用户生效，已包含运行组件。默认位置为 `%LOCALAPPDATA%\Programs\AirPodsDesktop-WinUI3`。
+4. 启动后，在主窗口底部选择“更多操作”→“关于与支持”。应用和核心均应显示 1.0.0。若版本不同，请先确认快捷方式指向新安装目录。
+
+若旧设置无法读取，程序会先暂停自动扫描。在“电量与偏好”选择“检查设备设置”，预览后再决定是否修复。
 
 ## 首次连接
 
@@ -41,11 +50,14 @@
 
 ## 核对安装包
 
-从 GitHub 下载的 ZIP 解压后包含安装程序和 SHA256SUMS.txt。在解压目录打开 PowerShell，运行以下命令，确认两个 SHA-256 值一致。
+把安装程序和同一版本的 SHA256SUMS.txt 放在同一目录。在该目录打开 PowerShell，运行以下命令。若文件名或校验值不匹配，请停止安装并从原发布页重新下载。
 
 ~~~powershell
-Get-FileHash -Path .\*-Setup-x64.exe -Algorithm SHA256
-Get-Content -LiteralPath .\SHA256SUMS.txt
+$name = 'AirPodsDesktop-WinUI3-1.0.0-Setup-x64.exe'
+$actual = (Get-FileHash -LiteralPath $name -Algorithm SHA256 -ErrorAction Stop).Hash
+$expected = (Get-Content -LiteralPath .\SHA256SUMS.txt -Raw -ErrorAction Stop).Trim()
+if ("$actual  $name" -ne $expected) { throw 'SHA-256 不匹配' }
+'文件名和 SHA-256 一致'
 ~~~
 
-安装程序未签名。请确认下载来自 [CupidQ/AirPodsDesktop-WinUI3](https://github.com/CupidQ/AirPodsDesktop-WinUI3)，并核对来源可信的校验值。开发构建使用模拟环境测试，仍需实机确认蓝牙兼容性。
+安装程序未签名。请确认下载来自 [CupidQ/AirPodsDesktop-WinUI3](https://github.com/CupidQ/AirPodsDesktop-WinUI3)，并核对来源可信的校验值。自动化测试使用模拟耳机和媒体数据。不同蓝牙适配器、耳机和驱动的兼容性仍需实机确认。

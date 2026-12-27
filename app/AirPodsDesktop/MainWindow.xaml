@@ -34,6 +34,32 @@
                 <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="{ThemeResource ActionInkColor}"/>
                 <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="{ThemeResource ActionInkColor}"/>
                 <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="{ThemeResource ActionInkColor}"/>
+                <DataTemplate x:Key="AboutTemplate">
+                    <StackPanel Spacing="12" MaxWidth="420">
+                        <Border Style="{StaticResource SurfaceStyle}" Padding="16">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Image Source="ms-appx:///Assets/Square44x44Logo.png" Width="44" Height="44"
+                                       AutomationProperties.AccessibilityView="Raw"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                                    <TextBlock Text="{Binding}" FontWeight="SemiBold" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
+                                    <TextBlock Text="WinUI 3  ·  Rust  ·  GPL-3.0-or-later" Style="{StaticResource SecondaryTextStyle}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <TextBlock TextWrapping="Wrap" Text="收不到电量时，先在“我的设备”展开连接检查。播放或切歌无效时，请确认播放器已接入 Windows 媒体控件。"/>
+                        <StackPanel>
+                            <HyperlinkButton Content="在 GitHub 查看发布记录" Padding="0,4"
+                                             NavigateUri="https://github.com/CupidQ/AirPodsDesktop-WinUI3/releases"/>
+                            <HyperlinkButton Content="在 GitHub 反馈问题" Padding="0,4"
+                                             NavigateUri="https://github.com/CupidQ/AirPodsDesktop-WinUI3/issues"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource SecondaryTextStyle}" Text="反馈时可附上方版本号和复现步骤。分享日志前请检查是否含有姓名、设备地址或文件路径。"/>
+                    </StackPanel>
+                </DataTemplate>
             </ResourceDictionary>
         </Grid.Resources>
         <Grid.RowDefinitions>
@@ -524,6 +550,7 @@
                                 <MenuFlyoutSeparator/>
                                 <MenuFlyoutItem x:Name="MoreCommands" Text="快速命令    Ctrl+Shift+P" Click="Commands_Click"/>
                                 <MenuFlyoutItem Text="键盘快捷键    F1" Click="Help_Click" />
+                                <MenuFlyoutItem Text="关于与支持" Click="About_Click" />
                                 <MenuFlyoutItem Text="隐藏到托盘    Ctrl+H" Click="Hide_Click" />
                             </MenuFlyout>
                         </Button.Flyout>

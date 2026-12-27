@@ -30,6 +30,31 @@ impl Drop for Temp {
 }
 
 #[test]
+fn upgrade_keeps_the_previous_release_device_and_preferences() {
+    let t = Temp::new("v011");
+    let original = include_bytes!("../../tests/fixtures/settings-v0.1.1.json");
+    fs::write(t.file(), original).unwrap();
+    let mut store = t.open();
+    assert_eq!(store.issue, None);
+    let mut expected = Settings {
+        rssi_min: -70,
+        bound_device_address: 0x0200_0000_0001,
+        bound_device_name: "测试耳机".into(),
+        automatic_ear_detection: false,
+        low_audio_latency: true,
+        auto_start: false,
+        theme: "dark".into(),
+        language: "zh-CN".into(),
+        show_popup_on_connect: false,
+    };
+    assert_eq!(store.value, expected);
+    assert_eq!(fs::read(t.file()).unwrap(), original);
+    expected.theme = "light".into();
+    store.save(expected.clone()).unwrap();
+    assert_eq!(t.open().value, expected);
+}
+
+#[test]
 fn legacy_utf8_unknowns_and_noop_save() {
     let t = Temp::new("legacy");
     let original = "\u{FEFF}{\"theme\":\"dark\",\"plugin\":{\"label\":\"自定义\"}}";

@@ -62,7 +62,7 @@ public sealed partial class MainWindow
         Add(new("导航", "上一区域", VirtualKey.F6, VirtualKeyModifiers.Shift), () => MoveRegion(true));
         Add(new("导航", "返回", VirtualKey.Left, alt), () => Travel(true));
         Add(new("导航", "前进", VirtualKey.Right, alt), () => Travel(false));
-        Add(new("导航", "键盘快捷键", VirtualKey.F1, plain), ShowHelp);
+        Add(new("导航", "键盘快捷键", VirtualKey.F1, plain), () => ShowHelp());
 
         Add(new("播放与设备", "开始或暂停扫描", VirtualKey.B), ToggleScanning);
         Add(new("播放与设备", "播放或暂停", VirtualKey.P), () => _ = App.Playback.SendAsync(Services.PlayerCommand.Toggle));

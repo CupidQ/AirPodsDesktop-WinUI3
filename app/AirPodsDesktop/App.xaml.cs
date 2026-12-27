@@ -9,6 +9,7 @@ public partial class App : Application
 {
     public static Window? MainWindow { get; private set; }
     public static CoreBridge Core => CoreBridge.Instance;
+    internal static string VersionLabel => $"应用 {typeof(App).Assembly.GetName().Version?.ToString(3)}  ·  核心 {Core.CoreVersion}";
     internal static SessionHistory History { get; } = new();
     internal static PreferenceStore Preferences { get; private set; } = PreferenceStore.ForDesktop();
     internal static DesktopPreferences Options { get; private set; } = Preferences.Load();
