@@ -210,6 +210,8 @@ namespace AirPodsDesktop
                         await RenderPreview("focus");
                         session.ProbeFocusTiming();
                         await session.ProbeRunningFocus(() => RenderPreview("focus-live"));
+                        session.ProbeReview();
+                        Note("APD_UI focus_review");
                         Note("APD_UI focus_timing");
                     }
                     if (page is Views.BatteryPage) await RenderPreview("preferences");
@@ -1081,6 +1083,45 @@ namespace AirPodsDesktop.Views
 {
     public sealed partial class FocusPage
     {
+        internal void ProbeReview()
+        {
+            var t = App.Timer;
+            var original = (t.Subject, t.Quiet, t.PauseMedia, t.WearOnly, t.Journal);
+            try
+            {
+                t.Record(true);
+                t.Quiet = true;
+                t.PauseMedia = t.WearOnly = false;
+                for (int i = 0; i < 3; i++)
+                {
+                    t.Subject = i == 0 ? "复习" : "阅读";
+                    t.Start(1, 0);
+                    t.Adjust(-5);
+                    t.Tick(1000, true);
+                }
+                Query.Text = "阅读";
+                RenderJournal(true);
+                if (_filtered.Length != 2 || !CopyReview.IsEnabled || !Summary.Text.Contains("2 秒"))
+                    throw new InvalidOperationException("Incorrect filtered totals");
+                RoundList.SelectedItem = _filtered[0];
+                RemoveRound_Click(this, new RoutedEventArgs());
+                if (!t.CanUndoRemove || _filtered.Length != 1) throw new InvalidOperationException("Review deletion failed");
+                UndoRemove_Click(this, new RoutedEventArgs());
+                if (t.CanUndoRemove || _filtered.Length != 2 || RoundList.SelectedItem == null)
+                    throw new InvalidOperationException("Review was not restored");
+                t.Record(false);
+                if (GoalName.Text != "" || _filtered.Length != 0 || Query.Text != "" || t.Subject != "")
+                    throw new InvalidOperationException("Review retained after opt-out");
+            }
+            finally
+            {
+                t.Stop();
+                t.ResetTotals();
+                t.Record(original.Journal);
+                (t.Subject, t.Quiet, t.PauseMedia, t.WearOnly) = (original.Subject, original.Quiet, original.PauseMedia, original.WearOnly);
+            }
+        }
+
         internal void ProbePresets()
         {
             ApplyPlan(new(37, 3, 7));
