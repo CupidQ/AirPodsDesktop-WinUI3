@@ -6,7 +6,7 @@
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
         <StackPanel Spacing="6">
             <TextBlock Text="诊断日志" Style="{StaticResource PageHeadingStyle}" />
-            <TextBlock Text="查看最近的运行记录，帮助排查连接问题。" Style="{StaticResource SecondaryTextStyle}" />
+            <TextBlock Text="本地保留最近 31 个日志文件，按天或约 2 MiB 分卷。每次只读末尾 200 行。" Style="{StaticResource SecondaryTextStyle}" />
         </StackPanel>
         <ScrollViewer Grid.Row="1" MaxHeight="220" HorizontalContentAlignment="Stretch">
         <StackPanel Spacing="8">

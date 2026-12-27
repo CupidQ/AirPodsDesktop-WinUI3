@@ -49,7 +49,8 @@ public partial class App : Application
                 System.IO.Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "AirPodsDesktop", "logs", "apd-.log"),
-                rollingInterval: RollingInterval.Day)
+                rollingInterval: RollingInterval.Day, fileSizeLimitBytes: 2 * 1024 * 1024,
+                rollOnFileSizeLimit: true, retainedFileCountLimit: 31)
             .CreateLogger();
     }
 
