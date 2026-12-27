@@ -19,6 +19,7 @@ internal sealed class ListeningTimer
         Journal = on;
         if (!on) Subject = "";
         if (!on) _log.Clear();
+        if (!on) _removed = null;
     }
 
     public long CompletedMs { get; private set; }
@@ -119,6 +120,7 @@ internal sealed class ListeningTimer
         {
             if (_log.Count == 60) _log.RemoveAt(0);
             _log.Add(new Entry(++_sequence, DateTimeOffset.Now, Duration, Subject, Interruptions));
+            if (_log.Count == 60) _removed = null;
             JournalVersion++;
         }
         if (!Active)
@@ -170,10 +172,24 @@ internal sealed class ListeningTimer
         Changed?.Invoke();
     }
 
+    private Entry? _removed;
+    public bool CanUndoRemove => Journal && _removed != null && _log.Count < 60;
+
+    public Entry? UndoRemove()
+    {
+        if (!CanUndoRemove || _removed is not { } row) return null;
+        int after = _log.FindIndex(entry => entry.Id > row.Id);
+        _log.Insert(after < 0 ? _log.Count : after, row);
+        _removed = null;
+        JournalVersion++;
+        return row;
+    }
+
     public bool Remove(Entry entry)
     {
         int index = _log.FindIndex(e => ReferenceEquals(e, entry));
         if (index < 0) return false;
+        _removed = _log[index];
         _log.RemoveAt(index);
         JournalVersion++;
         return true;

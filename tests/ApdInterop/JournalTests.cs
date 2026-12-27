@@ -22,5 +22,22 @@ internal static class JournalTests
             Equal(true, ReferenceEquals(first, t.Log.Single()));
             Equal(false, t.Remove(second));
         });
+        check("Undo restores the old chronological position without changing totals", () =>
+        {
+            var t = new ListeningTimer();
+            for (int i = 0; i < 3; i++)
+            {
+                t.Start(1, 0);
+                t.Adjust(-5);
+                t.Tick(1000, true);
+            }
+            var row = t.Log[1];
+            t.Remove(row);
+            Equal(row, t.UndoRemove()!);
+            Equal(row, t.Log[1]);
+            Equal(false, t.CanUndoRemove);
+            Equal(3, t.CompletedRounds);
+            Equal(3000L, t.CompletedMs);
+        });
     }
 }
