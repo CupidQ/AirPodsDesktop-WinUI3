@@ -35,6 +35,8 @@
                         <TextBlock x:Name="ReconnectText" TextWrapping="Wrap" />
                     </Button>
                     <TextBlock x:Name="ConnectionText" Text="正在检测控制设备…" TextWrapping="Wrap" />
+                    <TextBlock x:Name="SetupFeedback" Foreground="{ThemeResource PowerLowBrush}"
+                               AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" Visibility="Collapsed"/>
                     <Expander x:Name="DriverPanel" Header="连接帮助与驱动" HorizontalAlignment="Stretch">
                         <StackPanel Spacing="8">
                     <TextBlock x:Name="DriverText" Text="控制耳机需要另行安装 MagicAAP 驱动。"
@@ -45,7 +47,7 @@
                     </Expander>
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource SurfaceStyle}">
+            <Border x:Name="ListeningCard" Visibility="Collapsed" Style="{StaticResource SurfaceStyle}">
                 <StackPanel Spacing="12">
                     <InfoBar x:Name="Capabilities" IsClosable="False" IsOpen="True" Title="等待控制通道" />
                     <TextBlock x:Name="ModeText" Text="听音模式" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />

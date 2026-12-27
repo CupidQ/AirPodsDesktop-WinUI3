@@ -53,6 +53,7 @@ public sealed partial class ControlPage : Page
         ManageConnection.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
         ManageConnection.IsChecked = active && expanded;
         SetupIntro.Visibility = active ? Visibility.Collapsed : Visibility.Visible;
+        ListeningCard.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
         ConnectionCard.Visibility = !active || expanded ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -176,7 +177,8 @@ public sealed partial class ControlPage : Page
             if (_loaded && version == _version && !_busy)
             {
                 if (_snapshot?.Phase != "error") Render(Unavailable());
-                ActionText.Text = ex.Message;
+                SetupFeedback.Text = ex.Message;
+                SetupFeedback.Visibility = Visibility.Visible;
             }
         }
         finally { _polling = false; }
@@ -219,6 +221,7 @@ public sealed partial class ControlPage : Page
         _busy = true;
         var version = ++_version;
         UpdateEnabled();
+        SetupFeedback.Visibility = Visibility.Collapsed;
         ActionText.Text = confirmed != null ? "正在等待耳机确认…" : "";
         try
         {
@@ -239,7 +242,9 @@ public sealed partial class ControlPage : Page
             if (_loaded && version == _version)
             {
                 ActionText.Text = ex.Message;
-                MotionFx.Arrive(ActionText, x: -7, y: 0);
+                SetupFeedback.Text = ex.Message;
+                SetupFeedback.Visibility = Visibility.Visible;
+                MotionFx.Arrive(ConnectionCard.Visibility == Visibility.Visible ? SetupFeedback : ActionText, x: -7, y: 0);
                 if (_snapshot is { } previous) Render(previous);
             }
             if (cancellation.IsCancellationRequested) return;
