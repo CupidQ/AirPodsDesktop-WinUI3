@@ -25,5 +25,15 @@ internal static class OutputGuardTests
             Equal(true, Native.Output(new(0, app, Level: 20, Master: app)).Error?.Contains("不匹配") == true);
             Equal(true, Native.Output(new(0, master, Mute: true, Master: master)).Error?.Contains("不匹配") == true);
         });
+        check("Without a matching master a session can be silenced but cannot become louder", () =>
+        {
+            var a = new OutputStamp("id", .43f, true, "s");
+            Equal(false, VolumeSafety.NeedsMaster(a, 42, false));
+            Equal(true, VolumeSafety.NeedsMaster(a, 44, false));
+            Equal(true, VolumeSafety.NeedsMaster(a, 43, true));
+            Equal(true, VolumeSafety.MatchesMaster(a with { Session = null }, a));
+            Equal(false, VolumeSafety.MatchesMaster(a, a));
+            Equal(false, VolumeSafety.MatchesMaster(null, a));
+        });
     }
 }

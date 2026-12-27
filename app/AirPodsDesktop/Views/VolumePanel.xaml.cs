@@ -176,6 +176,15 @@ public sealed partial class VolumePanel : UserControl
         _confirmedUnmute = false;
         ConfirmLouder.IsChecked = false;
         ConfirmLouder.Visibility = VolumeSafety.NeedsConfirmation(stamp, next) ? Visibility.Visible : Visibility.Collapsed;
+        if (VolumeSafety.NeedsMaster(stamp, next, false) && !VolumeSafety.MatchesMaster(_master?.Stamp, stamp))
+        {
+            Apply.IsEnabled = false;
+            ConfirmLouder.Visibility = Visibility.Collapsed;
+            Mute.IsEnabled = !stamp.Muted;
+            Level.Text = $"{stamp.Level}% → {next}%";
+            Status.Text = "系统音量暂时不可用，可先调低应用音量或刷新。";
+            return;
+        }
         Apply.IsEnabled = next != stamp.Level;
         Mute.IsEnabled = !stamp.Muted || next == stamp.Level;
         Level.Text = next != stamp.Level ? $"{stamp.Level}% → {next}%" : $"{next}%";
@@ -204,6 +213,12 @@ public sealed partial class VolumePanel : UserControl
 
     private bool Approve(OutputStamp current, int target, bool unmute = false)
     {
+        if (VolumeSafety.NeedsMaster(current, target, unmute) && !VolumeSafety.MatchesMaster(_master?.Stamp, current))
+        {
+            Status.Text = "无法核对系统总音量，请先刷新应用列表。";
+            Refresh.Focus(FocusState.Keyboard);
+            return false;
+        }
         if (!VolumeSafety.NeedsConfirmation(current, target, unmute)) return true;
         if (!_busy && _device == null) return false;
         if (ConfirmLouder.IsChecked == true && _confirmedUnmute == unmute) return true;
