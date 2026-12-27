@@ -1307,10 +1307,14 @@ namespace AirPodsDesktop.Views
                 long now = Environment.TickCount64;
                 t.Start(25, now - 480000, 4, 5);
                 for (int i = 47; i >= 0; i--) t.Tick(now - 10000 * i, true);
+                Hold.Focus(FocusState.Keyboard);
+                Scroller.ChangeView(null, 0, null, true);
                 await Task.Delay(540);
                 if (Hold.Visibility != Visibility.Visible || !Hold.IsEnabled || !Phase.Text.Contains("专注") ||
                     Launch.Visibility == Visibility.Visible || Ring.Value < 31 || !Shorten.IsEnabled)
                     throw new InvalidOperationException("Focus stage failed to enter its running state");
+                if (Math.Abs(RoundsTrack.ActualWidth - Session.ActualWidth) > 2)
+                    throw new InvalidOperationException("Rounds track does not align with timer content");
                 await render();
                 Hold_Click(this, new RoutedEventArgs());
                 FillSchedule();

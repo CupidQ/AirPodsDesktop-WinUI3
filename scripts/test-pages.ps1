@@ -18,7 +18,7 @@ try {
         throw "WinUI page validation failed, exit code $($app.ExitCode)"
     }
     if ($env:RUNNER_ENVIRONMENT -eq 'github-hosted') {
-        foreach ($name in @("logs", "control", "control-setup", "control-talk")) {
+        foreach ($name in @("logs", "focus-live", "focus", "control")) {
             $imagePath = Join-Path $folder ($name + ".png")
             $preview = [Convert]::ToBase64String([IO.File]::ReadAllBytes($imagePath))
             $label = if ($name -eq "logs") { "APD_SAMPLE " } else { "APD_SAMPLE_$name " }
