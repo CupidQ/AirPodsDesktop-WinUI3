@@ -301,15 +301,14 @@ pub extern "C" fn apd_start_scanner() -> i32 {
             match crate::ble::BleWatcher::new() {
                 Ok(watcher) => {
                     let id = ctx.sessions.begin();
-                    let manager = ctx.manager.clone();
-                    watcher.set_on_received(Arc::new(move |adv| {
-                        if let Some(packet) = adv.airpods_packet() {
-                            ctx.sessions.receive(id, || {
-                                manager.on_advertisement(packet, adv.address, adv.rssi);
-                            });
-                        } else {
-                            ctx.sessions.receive(id, || manager.note_other_service());
-                        }
+                    watcher.set_on_report(Arc::new(move |report, address, rssi| {
+                        use crate::ble::report::AppleReport;
+                        ctx.sessions.receive(id, || match report {
+                            AppleReport::AirPods(packet) => {
+                                ctx.manager.on_advertisement(packet, address, rssi);
+                            }
+                            AppleReport::Other => ctx.manager.note_other_service(),
+                        });
                     }));
                     watcher.set_on_status(Arc::new(move |state, aux| match state {
                         crate::ble::WatcherState::Started => ctx

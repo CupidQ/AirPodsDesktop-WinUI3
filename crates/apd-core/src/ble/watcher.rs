@@ -11,6 +11,9 @@ use windows::Devices::Bluetooth::Advertisement::{
     BluetoothLEAdvertisementWatcherStatus, BluetoothLEAdvertisementWatcherStoppedEventArgs,
 };
 use windows::Foundation::{EventRegistrationToken, TypedEventHandler};
+use windows::Storage::Streams::{DataReader, IBuffer};
+
+use crate::ble::report::{self, AppleReport};
 
 use crate::ble::{ManufacturerData, ReceivedAdvertisement};
 
@@ -46,8 +49,16 @@ pub struct AdvertisementData {
     pub manufacturer_data: Vec<ManufacturerData>,
 }
 
+pub(crate) type OnReport = Arc<dyn Fn(AppleReport, u64, i16) + Send + Sync>;
+
+#[derive(Clone)]
+enum Receiver {
+    Full(OnReceived),
+    Report(OnReport),
+}
+
 struct Callbacks {
-    on_received: Option<OnReceived>,
+    on_received: Option<Receiver>,
     on_state: Option<OnStatus>,
 }
 
@@ -76,7 +87,11 @@ impl BleWatcher {
     }
 
     pub fn set_on_received(&self, cb: OnReceived) {
-        self.callbacks.lock().on_received = Some(cb);
+        self.callbacks.lock().on_received = Some(Receiver::Full(cb));
+    }
+
+    pub(crate) fn set_on_report(&self, cb: OnReport) {
+        self.callbacks.lock().on_received = Some(Receiver::Report(cb));
     }
 
     pub fn set_on_state(&self, cb: OnState) {
@@ -107,14 +122,8 @@ impl BleWatcher {
                 return Ok(());
             }
             if let Some(args) = args.as_ref() {
-                if let Some(data) = extract_advertisement(args) {
-                    if !data.manufacturer_data.is_empty() {
-                        let callback = callbacks.lock().on_received.clone();
-                        if let Some(cb) = callback {
-                            cb(data);
-                        }
-                    }
-                }
+                // Expired WinRT objects are ignored just like missing records.
+                let _ = dispatch_advertisement(args, &callbacks);
             }
             Ok(())
         });
@@ -206,51 +215,65 @@ impl Drop for BleWatcher {
     }
 }
 
-fn extract_advertisement(
+fn read_bytes(buffer: IBuffer, out: &mut [u8]) -> bool {
+    out.is_empty()
+        || DataReader::FromBuffer(&buffer)
+            .and_then(|reader| reader.ReadBytes(out))
+            .is_ok()
+}
+
+fn dispatch_advertisement(
     args: &BluetoothLEAdvertisementReceivedEventArgs,
-) -> Option<ReceivedAdvertisement> {
-    let address = args.BluetoothAddress().ok()?;
-    let rssi = args.RawSignalStrengthInDBm().ok()?;
-    // DateTime::UniversalTime is in 100-ns ticks since 1601-01-01.
-    let timestamp = args.Timestamp().ok()?.UniversalTime;
-
-    let advertisement = args.Advertisement().ok()?;
-    let mfrs = advertisement.ManufacturerData().ok()?;
-
-    let mut manufacturer_data = Vec::new();
-    for i in 0..mfrs.Size().unwrap_or(0) {
-        if let Ok(mfr) = mfrs.GetAt(i) {
-            let company_id = match mfr.CompanyId() {
-                Ok(id) if id == crate::protocol::VENDOR_ID => id,
-                _ => continue,
-            };
-            let data_buf = match mfr.Data().ok() {
-                Some(d) => d,
-                None => continue,
-            };
-            let len = data_buf.Length().unwrap_or(0) as usize;
-            let mut bytes = vec![0u8; len];
-            if len > 0 {
-                use windows::Storage::Streams::DataReader;
-                let reader = match DataReader::FromBuffer(&data_buf) {
-                    Ok(reader) => reader,
-                    Err(_) => continue,
-                };
-                if reader.ReadBytes(&mut bytes).is_err() {
-                    continue;
-                }
+    callbacks: &Mutex<Callbacks>,
+) -> windows::core::Result<()> {
+    let manufacturers = args.Advertisement()?.ManufacturerData()?;
+    let mut records = (0..manufacturers.Size()?)
+        .filter_map(|i| {
+            let record = manufacturers.GetAt(i).ok()?;
+            if record.CompanyId().ok()? != crate::protocol::VENDOR_ID {
+                return None;
             }
-            manufacturer_data.push(ManufacturerData {
-                company_id,
-                data: bytes,
-            });
-        }
+            let buffer = record.Data().ok()?;
+            Some((buffer.Length().unwrap_or(0) as usize, buffer))
+        })
+        .peekable();
+    if records.peek().is_none() {
+        return Ok(());
     }
 
-    Some(ReceivedAdvertisement {
-        address,
-        rssi,
-        timestamp,
-        manufacturer_data,
-    })
+    // Never hold this lock while calling the consumer.
+    let receiver = callbacks.lock().on_received.clone();
+    match receiver {
+        Some(Receiver::Report(callback)) => {
+            if let Some(report) = report::decode(records, read_bytes) {
+                callback(
+                    report,
+                    args.BluetoothAddress()?,
+                    args.RawSignalStrengthInDBm()?,
+                );
+            }
+        }
+        Some(Receiver::Full(callback)) => {
+            // The public Rust API still supplies every owned Apple payload.
+            let manufacturer_data: Vec<_> = records
+                .filter_map(|(len, buffer)| {
+                    let mut data = vec![0; len];
+                    read_bytes(buffer, &mut data).then_some(ManufacturerData {
+                        company_id: crate::protocol::VENDOR_ID,
+                        data,
+                    })
+                })
+                .collect();
+            if !manufacturer_data.is_empty() {
+                callback(ReceivedAdvertisement {
+                    address: args.BluetoothAddress()?,
+                    rssi: args.RawSignalStrengthInDBm()?,
+                    timestamp: args.Timestamp()?.UniversalTime,
+                    manufacturer_data,
+                });
+            }
+        }
+        None => {}
+    }
+    Ok(())
 }

@@ -1,6 +1,9 @@
 //! Bluetooth Low Energy advertisement scanning.
 
 #[cfg(any(windows, test))]
+pub(crate) mod report;
+
+#[cfg(any(windows, test))]
 pub(crate) mod session;
 
 #[cfg(windows)]
