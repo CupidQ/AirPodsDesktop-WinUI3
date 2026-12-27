@@ -41,7 +41,7 @@
                     <Button Grid.Column="2" x:Name="StepUp" Content="＋ 5" Tag="5" Click="Step_Click" HorizontalAlignment="Stretch" AutomationProperties.Name="预览提高五个百分点"/>
                 </Grid>
                 <CheckBox x:Name="ConfirmLouder" Visibility="Collapsed">
-                    <TextBlock TextWrapping="Wrap" Text="我已核对输出设备和目标音量"/>
+                    <TextBlock x:Name="RiskDetails" TextWrapping="Wrap" Text="我已核对输出设备和目标音量"/>
                 </CheckBox>
                 <Button x:Name="Apply" Content="应用音量" Style="{StaticResource PrimaryButtonStyle}"
                         HorizontalAlignment="Stretch" Click="Apply_Click" IsEnabled="False"/>

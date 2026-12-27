@@ -48,6 +48,7 @@ public sealed partial class VolumePanel : UserControl
             _busy = false;
             _confirmedUnmute = false;
             ConfirmLouder.IsChecked = false;
+            RiskDetails.Text = "";
             ConfirmLouder.Visibility = UndoLevel.Visibility = Controls.Visibility = Visibility.Collapsed;
             Capabilities.Text = "";
             Capabilities.Visibility = Visibility.Collapsed;
@@ -209,6 +210,7 @@ public sealed partial class VolumePanel : UserControl
         _confirmedUnmute = false;
         ConfirmLouder.IsChecked = false;
         ConfirmLouder.Visibility = VolumeSafety.NeedsConfirmation(stamp, next) ? Visibility.Visible : Visibility.Collapsed;
+        if (ConfirmLouder.Visibility == Visibility.Visible) DescribeRisk(next, false);
         if (VolumeSafety.NeedsMaster(stamp, next, false) && !VolumeSafety.MatchesMaster(_master?.Stamp, stamp))
         {
             Apply.IsEnabled = false;
@@ -259,8 +261,18 @@ public sealed partial class VolumePanel : UserControl
         ConfirmLouder.IsChecked = false;
         ConfirmLouder.Visibility = Visibility.Visible;
         Status.Text = unmute ? $"即将以 {target}% 取消静音，请核对音量。" : $"即将调高至 {target}%，请核对音量。";
+        DescribeRisk(target, unmute);
         ConfirmLouder.Focus(FocusState.Keyboard);
         return false;
+    }
+
+    private void DescribeRisk(int target, bool unmute)
+    {
+        string action = unmute ? $"以 {target}% 取消静音" : $"将音量调到 {target}%";
+        string scope = _perApplication ? (Applications.SelectedItem as MixerChoice)?.Name ?? "应用" :
+            _role == 1 ? "通话输出" : "媒体输出";
+        string master = _perApplication && _master is { Stamp: var stamp } ? $"，系统总音量 {stamp.Level}%" : "";
+        RiskDetails.Text = $"已核对{scope}，确认{action}{master}";
     }
 
     private bool _confirmedUnmute;

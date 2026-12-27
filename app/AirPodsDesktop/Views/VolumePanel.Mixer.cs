@@ -18,6 +18,7 @@ public sealed partial class VolumePanel
         _master = null;
         EditingTarget.Visibility = Visibility.Collapsed;
         EditingTarget.Text = "";
+        RiskDetails.Text = "";
         ToolTipService.SetToolTip(EditingTarget, null);
         ActiveOnly.Visibility = Visibility.Collapsed;
         ActiveOnly.IsChecked = false;
