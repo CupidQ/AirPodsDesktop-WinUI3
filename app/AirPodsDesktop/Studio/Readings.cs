@@ -60,6 +60,39 @@ internal static class Readings
         return counts.OrderByDescending(entry => entry.Key);
     }
 
+    internal sealed class SignalStats(DateTimeOffset first)
+    {
+        private long _sum;
+        public DateTimeOffset First { get; } = first;
+        public int Min { get; private set; } = int.MaxValue;
+        public int Max { get; private set; } = int.MinValue;
+        public int Count { get; private set; }
+        public double Average => _sum / (double)Count;
+
+        public void Add(int signal)
+        {
+            Count++;
+            _sum += signal;
+            Min = Math.Min(Min, signal);
+            Max = Math.Max(Max, signal);
+        }
+    }
+
+    // Summaries keep first-seen order and the time zone of each group's
+    // first sample. No group needs to hold the original sequence of devices.
+    public static Dictionary<TKey, SignalStats> SignalBy<TKey>(Reading[] rows, Func<Reading, TKey> key)
+        where TKey : notnull
+    {
+        var groups = new Dictionary<TKey, SignalStats>();
+        foreach (var row in rows)
+        {
+            var k = key(row);
+            if (!groups.TryGetValue(k, out var stats)) groups.Add(k, stats = new(row.At));
+            stats.Add(row.Signal);
+        }
+        return groups;
+    }
+
     public static int Longest(Reading[] rows, Func<Reading, bool> include)
     {
         int longest = 0, count = 0;

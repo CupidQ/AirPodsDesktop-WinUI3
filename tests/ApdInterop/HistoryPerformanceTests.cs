@@ -192,5 +192,19 @@ internal static class HistoryPerformanceTests
             Equal(5, Readings.Latest(rows).Length);
             Equal(true, MetricChecks.RunMetric("移动趋势", rows).Contains("不足 6 点"));
         });
+        check("Signal groups keep first-seen order, time offset, extrema and a fractional mean", () =>
+        {
+            var d = new DeviceInfo(9, "A", default, default, default, -45);
+            var start = DateTimeOffset.UnixEpoch.ToOffset(TimeSpan.FromHours(8));
+            Reading[] rows = [new(start, d, 1), new(start.AddMinutes(1), d with { Rssi = -70 }, 1),
+                new(start.AddSeconds(1).ToUniversalTime(), d with { Rssi = -62 }, 1)];
+            var groups = Readings.SignalBy(rows, r => r.At.ToUnixTimeSeconds() / 60);
+            Equal(true, groups.Keys.SequenceEqual([0L, 1L]));
+            Equal(start.Offset, groups[0].First.Offset);
+            Equal(-53.5, groups[0].Average);
+            Equal(-62, groups[0].Min);
+            Equal(-45, groups[0].Max);
+            Equal(2, groups[0].Count);
+        });
     }
 }

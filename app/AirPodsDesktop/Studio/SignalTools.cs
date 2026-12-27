@@ -155,7 +155,9 @@ internal static class SignalTools
         return $"间隔超过 3 秒 {gaps} 次 · 最大 {longest:0.0} 秒。不是蓝牙丢包率。";
     }
 
-    private static string ByWear(Reading[] rows) => string.Join("\n", rows.GroupBy(r => r.Device.IsAnyInEar, r => r.Signal).Select(g => $"{(g.Key ? "佩戴" : "未佩戴")}   {g.Average():0.0} dBm · {g.Count()} 点"));
+    private static string ByWear(Reading[] rows) => string.Join("\n",
+        Readings.SignalBy(rows, r => r.Device.IsAnyInEar)
+            .Select(g => $"{(g.Key ? "佩戴" : "未佩戴")}   {g.Value.Average:0.0} dBm · {g.Value.Count} 点"));
 
     private static string ByLid(Reading[] rows)
     {
@@ -191,7 +193,9 @@ internal static class SignalTools
         return $"完整恢复 {count} 次 · " + (count == 0 ? "暂无用时" : $"平均 {seconds / count:0.0} 秒");
     }
 
-    private static string Minutes(Reading[] rows) => string.Join("\n", rows.GroupBy(r => r.At.ToUnixTimeSeconds() / 60).TakeLast(5).Select(g => $"{g.First().At:HH:mm}   {g.Average(r => r.Signal):0.0} dBm · {g.Count()} 点"));
+    private static string Minutes(Reading[] rows) => string.Join("\n",
+        Readings.SignalBy(rows, r => r.At.ToUnixTimeSeconds() / 60).Values.TakeLast(5)
+            .Select(g => $"{g.First:HH:mm}   {g.Average:0.0} dBm · {g.Count} 点"));
 
     private static string Smoothed(Reading[] rows)
     {

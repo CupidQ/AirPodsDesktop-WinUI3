@@ -123,7 +123,8 @@ internal static class WearTools
         return box.Device == null ? "未收到双耳在盒标志" : $"摘下约 {(box.At - p.B.At).TotalSeconds:0} 秒后确认归盒";
     }
 
-    private static string SignalBySide(Reading[] rows) => string.Join("\n", rows.GroupBy(r => r.Side).Select(g => $"{g.Key} · {g.Min(r => r.Signal)} 到 {g.Max(r => r.Signal)} dBm"));
+    private static string SignalBySide(Reading[] rows) => string.Join("\n",
+        Readings.SignalBy(rows, r => r.Side).Select(g => $"{g.Key} · {g.Value.Min} 到 {g.Value.Max} dBm"));
 
     private static string MissingDuringWear(Reading[] rows) => $"左耳缺失 {rows.Count(r => r.Device.Left.IsInEar && r.L < 0)} 点 · 右耳缺失 {rows.Count(r => r.Device.Right.IsInEar && r.R < 0)} 点";
 
