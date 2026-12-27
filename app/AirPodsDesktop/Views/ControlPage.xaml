@@ -10,6 +10,7 @@
             <Border Style="{StaticResource SurfaceStyle}">
                 <StackPanel Spacing="12">
                     <ComboBox x:Name="DeviceSelector" SelectionChanged="DeviceSelector_SelectionChanged" DisplayMemberPath="Name" Header="选择要控制的耳机" PlaceholderText="请选择耳机" HorizontalAlignment="Stretch" />
+                    <TextBlock x:Name="TargetHint" AutomationProperties.LiveSetting="Polite" Style="{StaticResource SecondaryTextStyle}"/>
                     <Grid ColumnSpacing="8" RowSpacing="8" SizeChanged="ControlActions_SizeChanged">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>

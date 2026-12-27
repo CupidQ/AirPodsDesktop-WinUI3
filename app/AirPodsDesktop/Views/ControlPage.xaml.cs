@@ -54,6 +54,10 @@ public sealed partial class ControlPage : Page
         var current = connected && selected != null && selected.Path == _snapshot?.Device?.Path;
         ConnectButton.IsEnabled = !_busy && selected != null && !current;
         ConnectButton.Content = current ? "已连接" : connected ? "切换耳机" : "连接控制通道";
+        TargetHint.Text = selected == null
+            ? (_endpoints.Length > 0 ? "从列表中选择一副耳机，不会自动连接。" : "")
+            : connected && !current ? $"切换至 {selected.Name} 会断开 {_snapshot?.Device?.Name} 的控制通道。" : "";
+        TargetHint.Visibility = TargetHint.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         DisconnectButton.IsEnabled = !_busy && (_snapshot?.Phase is "connected" or "error" or "connecting");
         OffOption.IsEnabled = AncOption.IsEnabled = AwareOption.IsEnabled = !_busy && connected && _snapshot?.ListeningMode != null;
         AdaptiveOption.IsEnabled = AncOption.IsEnabled && _snapshot?.AdaptiveSupported == true;
