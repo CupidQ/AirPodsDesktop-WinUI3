@@ -1492,7 +1492,12 @@ namespace AirPodsDesktop.Views
             Follow_Click(this, new RoutedEventArgs());
             Environment_Click(this, new RoutedEventArgs());
             await Task.Delay(180);
-            if (_follow.IsEnabled || !LogText.Text.Contains(".NET")) throw new InvalidOperationException("Follow overwrote environment");
+            if (_follow.IsEnabled || !LogText.Text.Contains(".NET") || DetailsBar.Visibility != Visibility.Visible)
+                throw new InvalidOperationException($"Follow overwrote environment: timer={_follow.IsEnabled}, details={DetailsBar.Visibility}, version={_refreshVersion}");
+            Query.Text = "scanner";
+            await Task.Delay(200);
+            if (DetailsBar.Visibility != Visibility.Collapsed || !LogText.Text.Contains("Scanner"))
+                throw new InvalidOperationException("New filters did not return from details");
         }
     }
 }

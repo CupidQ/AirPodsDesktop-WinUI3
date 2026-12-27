@@ -20,7 +20,11 @@ public sealed partial class LogsPage : Page
     public LogsPage()
     {
         InitializeComponent();
-        _follow.Tick += async (_, _) => { if (_readGate.CurrentCount != 0) await RefreshAsync(); };
+        _follow.Tick += async (_, _) =>
+        {
+            if (_isLoaded && Follow.IsChecked && DetailsBar.Visibility != Visibility.Visible &&
+                _readGate.CurrentCount != 0) await RefreshAsync();
+        };
         Loaded += async (_, _) =>
         {
             _isLoaded = true;
@@ -43,6 +47,7 @@ public sealed partial class LogsPage : Page
         Unloaded += (_, _) =>
         {
             _isLoaded = false;
+            _detailFilters = null;
             _follow.Stop();
             _previous = null;
             _entries = [];
@@ -121,7 +126,21 @@ public sealed partial class LogsPage : Page
     private string? _source, _readError;
     private string[]? _previous;
     private string[] _entries = [];
-    private void Query_Changed(object sender, TextChangedEventArgs e) => Render();
+
+    // WinUI may deliver TextChanged after Reset has rendered and a detail view
+    // has opened. Only user input that differs from the captured filters can
+    // leave the preview. Never let delayed events resurface raw log entries.
+    private (string Query, string Exclude, int Level, int Topic)? _detailFilters;
+    private (string, string, int, int) FiltersNow() =>
+        (Query.Text, Exclude.Text, Severity.SelectedIndex, SourceFilter.SelectedIndex);
+
+    private void FiltersChanged()
+    {
+        if (!_isLoaded || _detailFilters == FiltersNow()) return;
+        Render();
+    }
+
+    private void Query_Changed(object sender, TextChangedEventArgs e) => FiltersChanged();
 
     private void ShowState()
     {
@@ -141,6 +160,7 @@ public sealed partial class LogsPage : Page
     private void Render()
     {
         if (!_isLoaded) return;
+        _detailFilters = null;
         ShowState();
         Compare.IsEnabled = _previous != null;
         CopyMasked.IsEnabled = false;
@@ -183,11 +203,12 @@ public sealed partial class LogsPage : Page
         Grid.SetColumnSpan(Severity, narrow ? 2 : 1);
     }
 
-    private void Severity_Changed(object sender, SelectionChangedEventArgs e) => Render();
+    private void Severity_Changed(object sender, SelectionChangedEventArgs e) => FiltersChanged();
 
     private async void LogFiles_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!_isLoaded) return;
+        _detailFilters = null;
         _previous = null;
         _entries = [];
         _source = null;
@@ -255,6 +276,7 @@ public sealed partial class LogsPage : Page
 
     private void PauseForDetails()
     {
+        _detailFilters = FiltersNow();
         DetailsBar.Visibility = Visibility.Visible;
         ConfirmCopy.Visibility = Visibility.Collapsed;
         DetailsHint.Text = "已暂停自动刷新。";
