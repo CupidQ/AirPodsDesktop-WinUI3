@@ -289,6 +289,7 @@ public sealed partial class MainWindow : Window
             var label = item.Content?.ToString() ?? "";
             WindowLabel.Text = "AirPods Desktop   /   " + label;
             Title = label + " · AirPods Desktop";
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ContentFrame, label);
             MotionFx.Fade(WindowLabel, .65f);
             var page = tag switch
             {

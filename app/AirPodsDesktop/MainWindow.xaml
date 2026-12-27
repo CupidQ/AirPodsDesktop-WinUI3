@@ -26,7 +26,7 @@
                 </StackPanel>
                 <Grid x:Name="DragRegion" Grid.Column="1" Background="Transparent" Padding="10,0" ColumnSpacing="8">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <Image Width="18" Height="18" Source="ms-appx:///Assets/Square44x44Logo.png"/>
+                    <Image AutomationProperties.AccessibilityView="Raw" Width="18" Height="18" Source="ms-appx:///Assets/Square44x44Logo.png"/>
                     <TextBlock x:Name="WindowLabel" Grid.Column="1" Text="AirPods Desktop" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </Grid>
                 <StackPanel x:Name="TitleActions" Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal" Spacing="2">
@@ -110,7 +110,7 @@
             </ScrollViewer>
         </StackPanel>
         <NavigationView Grid.Row="1"
-            x:Name="NavView"
+            x:Name="NavView" AutomationProperties.Name="应用导航"
             IsBackButtonVisible="Visible" BackRequested="NavView_BackRequested"
             IsSettingsVisible="False"
             PaneDisplayMode="Auto"
@@ -147,7 +147,7 @@
                 </StackPanel>
             </NavigationView.PaneHeader>
             <NavigationView.AutoSuggestBox>
-                <AutoSuggestBox x:Name="Search" PlaceholderText="搜索功能" QueryIcon="Find"
+                <AutoSuggestBox x:Name="Search" AutomationProperties.LandmarkType="Search" PlaceholderText="搜索功能" QueryIcon="Find"
                     AutomationProperties.Name="搜索功能" TextChanged="Search_Changed" QuerySubmitted="Search_Submitted" />
             </NavigationView.AutoSuggestBox>
             <NavigationView.MenuItems>
@@ -190,11 +190,11 @@
             </NavigationView.FooterMenuItems>
             <Border Background="{ThemeResource PageBackgroundBrush}" CornerRadius="12,0,0,0"
                     BorderBrush="{ThemeResource SoftStrokeBrush}" BorderThickness="1,1,0,0">
-            <Frame x:Name="ContentFrame">
+            <Frame x:Name="ContentFrame" AutomationProperties.LandmarkType="Main" AutomationProperties.Name="当前页面">
             </Frame>
             </Border>
         </NavigationView>
-        <Grid x:Name="MiniPanel" Grid.Row="1" Visibility="Collapsed" Padding="14,6" RowSpacing="8" SizeChanged="MiniPanel_SizeChanged">
+        <Grid x:Name="MiniPanel" AutomationProperties.LandmarkType="Main" AutomationProperties.Name="迷你视图" Grid.Row="1" Visibility="Collapsed" Padding="14,6" RowSpacing="8" SizeChanged="MiniPanel_SizeChanged">
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
             <Grid x:Name="MiniHeader" ColumnSpacing="8">
                 <Grid.ColumnDefinitions>
@@ -336,7 +336,7 @@
                 </StackPanel>
             </Border>
         </Grid>
-        <Border x:Name="BottomBar" Grid.Row="2" Background="{ThemeResource BarSurfaceBrush}"
+        <Border x:Name="BottomBar" AutomationProperties.LandmarkType="Custom" AutomationProperties.LocalizedLandmarkType="播放栏" Grid.Row="2" Background="{ThemeResource BarSurfaceBrush}"
                 BorderThickness="0,1,0,0" BorderBrush="{ThemeResource SoftStrokeBrush}" Padding="12,8">
             <Grid x:Name="TransportGrid" ColumnSpacing="8" VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
