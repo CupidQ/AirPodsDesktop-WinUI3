@@ -1,37 +1,48 @@
-# AirPodsDesktop-WinUI3
+# AirPods Desktop · WinUI 3
 
-Windows 上的 AirPods 电量监视器，使用 WinUI 3 和 Rust 构建。
+在 Windows 上查看左右耳和充电盒电量、控制正在播放的内容，或把常用操作放进一个迷你窗口。使用 WinUI 3 和 Rust 构建，支持 Windows 10 1809 及以上版本和 Windows 11 的 x64 电脑。
 
-**[下载安装包](https://github.com/CupidQ/AirPodsDesktop-WinUI3/releases/download/v0.1.1/AirPodsDesktop-WinUI3-0.1.1-Setup-x64.exe)** · [Release 与校验文件](https://github.com/CupidQ/AirPodsDesktop-WinUI3/releases/tag/v0.1.1)
+**[使用指南](docs/start.md)** · [开发版与验证记录](https://github.com/CupidQ/AirPodsDesktop-WinUI3/pull/3) · [已发布的安装包](https://github.com/CupidQ/AirPodsDesktop-WinUI3/releases)
 
-支持 Windows 10 1809+ / Windows 11 x64，安装包已包含所需运行环境。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screens/night.png">
+  <img src="docs/screens/device.png" width="860" alt="我的设备页，左耳、右耳、充电盒电量与底部播放栏">
+</picture>
 
-## 功能
+当前分支的版本号为 **0.81.0**。截图来自 Windows 上运行的 WinUI 窗口，耳机、媒体和控制状态均为示例数据。已发布的 0.1.1 不包含这里展示的全部功能。
 
-- 显示左耳、右耳和充电盒电量，支持托盘与电量弹窗。
-- 入耳检测，摘下暂停、佩戴播放。
-- 浅色、深色和跟随系统主题。
-- 信号过滤、广播地址锁定，以及可选的登录自启动。
-- 耳机原生控制预览：降噪 / 通透 / 自适应、对话感知与单耳降噪开关，需要另行安装兼容的 MagicAAP 驱动。[使用条件与实测范围](docs/airpods-control.md)。
+## 日常使用
 
-## 使用
+| 想做什么 | 从哪里开始 |
+| --- | --- |
+| 查看电量和佩戴状态 | “我的设备”显示三路电量。点击任一电量卡查看详情、提醒条件和趋势。 |
+| 找不到耳机 | 展开连接向导，检查配对、广播与声音输出。附近有多副耳机时可按开合盒盖变化确认来源。 |
+| 一边工作一边听 | 按 Ctrl+M 进入迷你窗口，按 Ctrl+Shift+M 切换电量、专注、媒体和播放栏视图。 |
+| 控制播放器 | 选择 Windows 媒体会话，预览进度、添加临时书签，或设定睡眠定时。播放器需支持 Windows 系统媒体传输控件。 |
+| 调整聆听模式 | 兼容的耳机和 MagicAAP 驱动可提供降噪、通透等操作。请先看[支持范围](docs/airpods-control.md)。 |
+| 查看历史 | “本次使用”按时间浏览电量、佩戴、信号和充电记录。“工具库”可对同一时间段做多项检查。 |
+| 只留常用功能 | 在“组件”里关闭不需要的功能，在“个性化”里调整主题、布局、动画与播放栏。 |
 
-1. 下载并安装，打开 AirPodsDesktop-WinUI3。
-2. 在 Windows 蓝牙设置中配对 AirPods，再打开充电盒或佩戴耳机。
-3. 在应用或托盘查看电量；自启动可在应用设置中开启。
+| 播放器 | 耳机控制 |
+| --- | --- |
+| ![播放器、进度和章节笔记](docs/screens/player.png) | ![听音模式与场景](docs/screens/control.png) |
+| **专注聆听** | **迷你窗口** |
+| ![专注中的倒计时和多轮计划](docs/screens/focus.png) | <img src="docs/screens/mini.png" width="390" alt="迷你窗口电量视图"> |
 
-这是预览版，真实 AirPods 兼容性尚未实测。安装包未签名，Windows 可能提示未知发布者。
+## 安装与验证
 
-媒体控制需要播放器支持 Windows SMTC。地址变化后可解除锁定；附近多台设备可能干扰识别。低延迟音频切换尚未支持。
+开发包可从 [PR 的构建检查](https://github.com/CupidQ/AirPodsDesktop-WinUI3/pull/3/checks) 进入成功的 Windows 运行，在 Artifacts 下下载 AirPodsDesktop-WinUI3-Setup-x64。GitHub 可能需要登录，构建产物有保存期限。解压后按[使用指南](docs/start.md)核对 SHA-256。安装包未签名，Windows 可能提示未知发布者。
 
-## 开发
+安装包自带 .NET、Windows App SDK 和 Visual C++ 运行组件。查看电量不需要 MagicAAP。不同型号、固件、蓝牙适配器和驱动组合的兼容性仍需真机验证。Windows 蓝牙配对与默认音频输出由系统管理。
 
-```powershell
-.\scripts\build.ps1            # 构建与测试
-.\scripts\build-installer.ps1  # 制作安装包
-```
+## 本地构建
 
-[开发说明](docs/development.md)包含环境要求、运行方式和打包说明。
+~~~powershell
+.\scripts\build.ps1
+.\scripts\build-installer.ps1
+~~~
+
+[开发说明](docs/development.md) · [性能测量](docs/performance.md) · [80 轮迭代记录](docs/iterations.md)
 
 ## 许可
 

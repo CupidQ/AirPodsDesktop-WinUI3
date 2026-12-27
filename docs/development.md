@@ -83,7 +83,7 @@ cargo test -p apd-core --locked
 
 ## 第 80 轮基线
 
-开发检查点从 0.2.0 到 0.81.0。[迭代记录](iterations.md) 按功能列出每组提交，版本号用于标识构建内容。正式安装包以 GitHub Releases 为准。
+开发检查点从 0.2.0 到 0.81.0。[迭代记录](https://github.com/CupidQ/AirPodsDesktop-WinUI3/blob/codex/winui-experience/docs/iterations.md) 按功能列出每组提交，版本号用于标识构建内容。正式安装包以 GitHub Releases 为准。
 
 在相同硬件、操作系统、电源模式、工具链和用户设置下分别编译前后版本。记录首次样本并单独汇总后续样本。不同云主机上的单次结果不能作为加速倍数。
 

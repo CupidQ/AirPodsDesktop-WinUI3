@@ -127,7 +127,7 @@ internal static class Readings
     }
 
     // A run is a range within the immutable analysis snapshot. Keep indices
-    // rather than allocating a new object for every side or charger change.
+    // to avoid an allocation on each side or charger change.
     internal readonly struct Run(Reading[] rows, int start, int count, DateTimeOffset until)
     {
         public int Count { get; } = count;
