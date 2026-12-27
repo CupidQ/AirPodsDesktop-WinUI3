@@ -198,12 +198,18 @@ internal static class Readings
         }
     }
 
-    public static IEnumerable<Reading> Following(Reading[] rows, Reading start)
+    // Search backward to the last transition. Remember the nearest gap
+    // so no later, disconnected reading can be attributed to that event.
+    public static ReadOnlySpan<Reading> LatestEvent(ReadOnlySpan<Reading> rows,
+        Func<Reading, Reading, bool> match)
     {
-        var index = Array.LastIndexOf(rows, start);
-        if (index < 0) yield break;
-        yield return rows[index];
-        while (++index < rows.Length && Adjacent(rows[index - 1], rows[index])) yield return rows[index];
+        int end = rows.Length;
+        for (int i = rows.Length - 1; i > 0; i--)
+        {
+            if (!Adjacent(rows[i - 1], rows[i])) end = i;
+            else if (match(rows[i - 1], rows[i])) return rows[i..end];
+        }
+        return [];
     }
 
     public static string Plateaus(Reading[] rows)

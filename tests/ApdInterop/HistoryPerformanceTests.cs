@@ -245,5 +245,19 @@ internal static class HistoryPerformanceTests
             Equal(true, MetricChecks.RunMetric("自动恢复窗口", rows).Contains("中途摘下 2 次"));
             Equal(true, MetricChecks.RunMetric("自动暂停模拟", rows).Contains("摘下任一只 3 次"));
         });
+        check("Event lookups return only the newest continuous suffix and never include a later reconnection", () =>
+        {
+            var at = DateTimeOffset.UnixEpoch;
+            var d = new DeviceInfo(9, "X", default, default, default, -65);
+            var on = d with { Left = new(50, false, true) };
+            var docked = d with { Case = new(80, false, true, true) };
+            Reading[] rows = [new(at, on, 1), new(at.AddSeconds(1), d, 1), new(at.AddSeconds(2), docked, 1),
+                new(at.AddSeconds(4), on, 1), new(at.AddSeconds(5), d, 1), new(at.AddSeconds(9), docked, 1)];
+            Equal(1, Readings.LatestEvent(rows, (a, b) => a.Wear != 0 && b.Wear == 0).Length);
+            Equal(0, Readings.LatestEvent(rows, (a, b) => a.Charging && !b.Charging).Length);
+            Equal(true, MetricChecks.RunMetric("摘下后归盒", rows).Contains("未收到双耳在盒标志"));
+            Equal(true, MetricChecks.RunMetric("摘下后归盒", rows[..4]).Contains("摘下约 1 秒"));
+            Equal(true, MetricChecks.RunMetric("开盒后佩戴", rows).Contains("开盒后约 2 秒"));
+        });
     }
 }

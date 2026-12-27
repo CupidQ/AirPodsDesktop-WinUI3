@@ -152,20 +152,24 @@ internal static class WearTools
 
     private static string LidToWear(Reading[] rows)
     {
-        var open = Readings.Pairs(rows).LastOrDefault(p => !p.A.Device.Case.IsLidOpened && p.B.Device.Case.IsLidOpened && p.B.Wear == 0);
-        if (open.B.Device == null)
-            return "没有匹配的开盒事件";
-        var wear = Readings.Following(rows, open.B).FirstOrDefault(r => r.Wear != 0);
-        return wear.Device == null ? "开盒后的连续样本中未观察到佩戴" : $"最近一次开盒后约 {(wear.At - open.B.At).TotalSeconds:0} 秒开始佩戴";
+        var opened = Readings.LatestEvent(rows, (a, b) =>
+            !a.Device.Case.IsLidOpened && b.Device.Case.IsLidOpened && b.Wear == 0);
+        if (opened.IsEmpty) return "没有匹配的开盒事件";
+        foreach (var row in opened)
+            if (row.Wear != 0) return $"最近一次开盒后约 {(row.At - opened[0].At).TotalSeconds:0} 秒开始佩戴";
+        return "开盒后的连续样本中未观察到佩戴";
     }
 
     private static string RemovalToDock(Reading[] rows)
     {
-        var p = Readings.Pairs(rows).LastOrDefault(x => x.A.Wear != 0 && x.B.Wear == 0);
-        if (p.B.Device == null)
-            return "无完整摘下事件";
-        var box = Readings.Following(rows, p.B).TakeWhile(r => r.Wear == 0).FirstOrDefault(r => r.Device.Case.IsBothPodsInCase);
-        return box.Device == null ? "未收到双耳在盒标志" : $"摘下约 {(box.At - p.B.At).TotalSeconds:0} 秒后确认归盒";
+        var removed = Readings.LatestEvent(rows, (a, b) => a.Wear != 0 && b.Wear == 0);
+        if (removed.IsEmpty) return "无完整摘下事件";
+        foreach (var row in removed)
+        {
+            if (row.Wear != 0) break;
+            if (row.Docked) return $"摘下约 {(row.At - removed[0].At).TotalSeconds:0} 秒后确认归盒";
+        }
+        return "未收到双耳在盒标志";
     }
 
     private static string SignalBySide(Reading[] rows) => string.Join("\n",

@@ -78,11 +78,14 @@ internal static class ChargeTools
 
     private static string DockDelay(Reading[] rows)
     {
-        var p = Readings.Pairs(rows).LastOrDefault(p => !p.A.Docked && p.B.Docked);
-        if (p.B.Device == null)
-            return "未观察到双耳归盒";
-        var r = Readings.Following(rows, p.B).TakeWhile(r => r.Docked).FirstOrDefault(r => r.Charging);
-        return r.Device == null ? "归盒后未报告充电，满电时可能正常" : $"归盒后约 {(r.At - p.B.At).TotalSeconds:0} 秒开始补电";
+        var docked = Readings.LatestEvent(rows, (a, b) => !a.Docked && b.Docked);
+        if (docked.IsEmpty) return "未观察到双耳归盒";
+        foreach (var row in docked)
+        {
+            if (!row.Docked) break;
+            if (row.Charging) return $"归盒后约 {(row.At - docked[0].At).TotalSeconds:0} 秒开始补电";
+        }
+        return "归盒后未报告充电，满电时可能正常";
     }
 
     private static string ExternalPower(Reading[] rows) => Readings.Durations(rows, r => r.Power ? "盒正在充电" : "盒未报告充电");
