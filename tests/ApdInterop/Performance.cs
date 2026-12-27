@@ -45,6 +45,14 @@ internal static class Performance
         Measure("tool-search", 2400, () => ToolIndex.Filter(tools, ToolIndex.All, "信号", pins, [], true, false).Length);
         Measure("commands", 4000, () => QuickCommand.Match(commands, "信号").Count());
         Measure("signal-analysis", 160, () => AnalysisWindow.Describe(rows, true, r => r.Length.ToString()).Length);
+        var text = string.Join("\n", Enumerable.Range(0, 100).Select(i =>
+            $"2026-10-01 10:{i / 60:00}:{i % 60:00}.000 +00:00 [WRN] Bluetooth scanner stopped with code {i % 3}\n" +
+            "System.IO.IOException in C:\\Users\\sample\\AppData\\local.txt"));
+        var entries = LogExplorer.Parse(text);
+        Verify.Equal(100, entries.Length);
+        Measure("diagnostics-parse", 220, () => LogExplorer.Parse(text).Length);
+        Measure("diagnostics-mask", 120, () => LogExplorer.Redact(text).Length);
+        Measure("diagnostics-group", 500, () => LogExplorer.Group(entries).Count());
         Measure("history-window-60s", 800, () => AnalysisWindow.Recent(history.Samples, 60).Length);
         Measure("trend-signal-2h", 160, () => TrendSeries.Build(rows, MetricKind.Signal, 7200, 740).Length);
         Measure("trend-nearest", 20000, () => PlotRange.Nearest(rows, origin.AddMilliseconds(5321300)));
