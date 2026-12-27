@@ -147,6 +147,7 @@ public sealed partial class ControlPage : Page
             ToolTipService.SetToolTip(ModeText, ModeText.Text);
             ShowMode(state.ListeningMode);
             RestoreMode.Content = _previousMode.HasValue ? "切回" + ModeName(_previousMode) : "暂无上一模式";
+            RestoreMode.Visibility = _previousMode.HasValue ? Visibility.Visible : Visibility.Collapsed;
             ConversationCheck.IsChecked = state.ConversationAwareness;
             OneEarCheck.IsChecked = state.OneEarAnc;
             DuckCheck.IsChecked = state.DuckEnabled;

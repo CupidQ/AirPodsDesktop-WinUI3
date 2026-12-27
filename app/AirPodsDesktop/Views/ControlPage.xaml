@@ -3,7 +3,7 @@
     x:Class="AirPodsDesktop.Views.ControlPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ScrollViewer Padding="28,24,28,32" HorizontalContentAlignment="Stretch">
+    <ScrollViewer x:Name="ControlScroll" Padding="24,18,24,28" HorizontalContentAlignment="Stretch">
         <StackPanel Spacing="16" MaxWidth="780">
             <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -47,7 +47,7 @@
                     </Expander>
                 </StackPanel>
             </Border>
-            <Border x:Name="ListeningCard" Visibility="Collapsed" Style="{StaticResource SurfaceStyle}">
+            <Border x:Name="ListeningCard" Visibility="Collapsed" Style="{StaticResource SurfaceStyle}" Padding="18">
                 <StackPanel Spacing="12">
                     <Grid ColumnSpacing="12">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -96,7 +96,14 @@
                             <StackPanel Spacing="6"><FontIcon Glyph="&#xE945;"/><TextBlock Text="自适应" HorizontalAlignment="Center"/></StackPanel>
                         </ToggleButton>
                     </Grid>
-                    <TextBlock x:Name="ActionText" Text="各项设置在收到耳机回传后开放；不支持的选项保持不可用。" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" Opacity="0.7" />
+                    <Grid ColumnSpacing="10" RowSpacing="6" SizeChanged="ModeFeedback_SizeChanged">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock x:Name="ActionText" Text="等待耳机确认可用的设置" AutomationProperties.LiveSetting="Polite"
+                                   Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center" />
+                        <Button x:Name="RestoreMode" Grid.Column="1" Visibility="Collapsed" Style="{StaticResource SubtleButtonStyle}"
+                                Click="RestoreMode_Click" Foreground="{ThemeResource BrandBrush}" />
+                    </Grid>
                     <Expander Header="设备能力" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <TextBlock x:Name="Capabilities" TextWrapping="Wrap"/>
                     </Expander>
@@ -106,7 +113,6 @@
                             <Button Content="清空记录" Click="ClearModes_Click"/>
                         </StackPanel>
                     </Expander>
-                    <Button x:Name="RestoreMode" IsEnabled="False" Content="切回上一模式" Click="RestoreMode_Click" />
                     <Expander Header="快速场景" HorizontalAlignment="Stretch">
                         <StackPanel Spacing="10">
                             <TextBlock Text="专注开启降噪并关闭对话感知。交流切换到通透并开启对话感知。各项单独等待确认。" Style="{StaticResource SecondaryTextStyle}" />

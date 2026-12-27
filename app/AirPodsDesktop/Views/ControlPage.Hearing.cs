@@ -55,6 +55,15 @@ public sealed partial class ControlPage
         };
     }
 
+    private void ModeFeedback_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        bool stack = e.NewSize.Width < 384;
+        Grid.SetRow(RestoreMode, stack ? 1 : 0);
+        Grid.SetColumn(RestoreMode, stack ? 0 : 1);
+        Grid.SetColumnSpan(ActionText, stack ? 2 : 1);
+        Grid.SetColumnSpan(RestoreMode, stack ? 2 : 1);
+    }
+
     private void ModeCard_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         bool narrow = e.NewSize.Width < 400;
