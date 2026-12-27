@@ -26,6 +26,8 @@ public sealed partial class ControlPage
             if (_modeEvents.Count == 12) _modeEvents.Dequeue();
             _modeEvents.Enqueue($"{DateTime.Now:HH:mm:ss}   {ModeName(mode)}");
             RecentModes.Text = string.Join(Environment.NewLine, _modeEvents.Reverse());
+            ClearHistory.IsEnabled = true;
+            ModeHistory.Header = $"本页模式变化  ·  最近 {_modeEvents.Count} 条";
         }
         if (mode == null) ConfirmedAt.Text = "";
         else if (old?.ListeningMode != mode || !ControlIntent.SameConnection(old, state))
@@ -152,6 +154,8 @@ public sealed partial class ControlPage
     private void ClearModes()
     {
         _modeEvents.Clear();
+        ClearHistory.IsEnabled = false;
+        ModeHistory.Header = "本页模式变化";
         RecentModes.Text = "暂无模式变化";
     }
 }

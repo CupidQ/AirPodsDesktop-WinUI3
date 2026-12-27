@@ -140,6 +140,11 @@ public sealed partial class ControlPage : Page
         if (state is { Phase: "connected", Device: not null } && !ControlIntent.SameConnection(_snapshot, state))
             DeviceSelector.SelectedItem = ControlChoice.Select(_endpoints, null, state.Device.Path);
         bool keepExpanded = ManageConnection.IsChecked == true && ControlIntent.SameConnection(_snapshot, state);
+        if (!ControlIntent.SameConnection(_snapshot, state))
+        {
+            ModeHistory.IsExpanded = false;
+            ConversationOptions.IsExpanded = false;
+        }
         _snapshot = state;
         ShowConnection(keepExpanded);
         if (state.Phase == "connected" && state.Device != null) _lastDevice = state.Device;
