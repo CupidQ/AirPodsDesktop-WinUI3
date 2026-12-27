@@ -20,6 +20,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 const ACK_TIMEOUT: Duration = Duration::from_secs(3);
+const QUEUE_BUDGET: Duration = Duration::from_millis(1500);
 const READ_INTERVAL: Duration = Duration::from_millis(200);
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -85,6 +86,7 @@ trait Transport {
 }
 
 struct Request {
+    expires: Instant,
     command: Command,
     reply: mpsc::Sender<Result<(), String>>,
 }
@@ -210,7 +212,11 @@ impl ControlHub {
             let session = guard.as_ref().ok_or("请先连接耳机控制通道")?;
             session
                 .commands
-                .try_send(Request { command, reply })
+                .try_send(Request {
+                    expires: Instant::now() + QUEUE_BUDGET,
+                    command,
+                    reply,
+                })
                 .map_err(|e| match e {
                     mpsc::TrySendError::Full(_) => "控制通道忙，请稍后重试",
                     mpsc::TrySendError::Disconnected(_) => "耳机控制连接已断开，请重新连接",
@@ -289,7 +295,11 @@ fn run(
     let _ = ready.send(Ok(()));
     while !stop.load(Ordering::Acquire) {
         if let Ok(request) = commands.try_recv() {
-            let result = apply_command(device, state, stop, &mut decoder, request.command);
+            let result = if Instant::now() >= request.expires {
+                Err("控制操作排队超时，请重新选择".into())
+            } else {
+                apply_command(device, state, stop, &mut decoder, request.command)
+            };
             let _ = request.reply.send(result);
         }
         read_updates(device, state, &mut decoder)?;
@@ -649,5 +659,26 @@ mod tests {
         hub.disconnect();
         assert!(free);
         assert!(task.join().unwrap().unwrap_err().contains("中断"));
+    }
+    #[test]
+    fn stale_queued_operation_is_discarded_without_writing() {
+        let stop = Arc::new(AtomicBool::new(false));
+        let mut fake = Fake {
+            reads: VecDeque::from([protocol::HANDSHAKE_ACK.to_vec()]),
+            stop_on_empty: Some(stop.clone()),
+            ..Fake::default()
+        };
+        let (tx, rx) = mpsc::sync_channel(1);
+        let (ready, _) = mpsc::channel();
+        let (reply, result) = mpsc::channel();
+        tx.send(Request {
+            expires: Instant::now(),
+            command: Command::from_ui(0, 3).unwrap(),
+            reply,
+        })
+        .unwrap();
+        run(&mut fake, &connected(), &stop, rx, &ready).unwrap();
+        assert_eq!(fake.writes.len(), 3);
+        assert!(result.recv().unwrap().unwrap_err().contains("排队超时"));
     }
 }
