@@ -77,7 +77,8 @@ if (!$FullRuntime) {
 
 Copy-Item -Path (Join-Path $VcRedistDir '*.dll') -Destination $publishDir -Force
 Copy-Item -LiteralPath (Join-Path $packageRoot 'LICENSE') -Destination $publishDir
-Copy-Item -LiteralPath (Join-Path $packageRoot 'README.md') -Destination $publishDir
+# Ship the offline guide. Repository screenshots and benchmark records stay online.
+Copy-Item -LiteralPath (Join-Path $packageRoot 'docs\start.md') -Destination (Join-Path $publishDir 'README.md')
 $guideDir = Join-Path $publishDir 'docs'
 New-Item -ItemType Directory -Path $guideDir -Force | Out-Null
 foreach ($guide in @('airpods-control.md', 'development.md')) {
@@ -108,7 +109,7 @@ if ($runPageProbe -and !$FullRuntime) {
     $runtimeTest = Join-Path $testDir 'app'
     Copy-Item -LiteralPath $publishDir -Destination $runtimeTest -Recurse
     Copy-Item -LiteralPath $probeAssembly -Destination (Join-Path $runtimeTest 'AirPodsDesktop.dll') -Force
-    & (Join-Path $PSScriptRoot 'test-pages.ps1') -AppPath (Join-Path $runtimeTest 'AirPodsDesktop.exe') -NoImages
+    & (Join-Path $PSScriptRoot 'test-pages.ps1') -AppPath (Join-Path $runtimeTest 'AirPodsDesktop.exe')
     Write-Host 'APD_UI runtime_package_passed'
 }
 [xml]$appProject = Get-Content -LiteralPath (Join-Path $packageRoot 'app\AirPodsDesktop\AirPodsDesktop.csproj')
@@ -148,7 +149,7 @@ if ($env:GITHUB_ACTIONS -eq 'true' -and $env:RUNNER_ENVIRONMENT -eq 'github-host
         } finally {
             Pop-Location
         }
-        & (Join-Path $PSScriptRoot 'check-window.ps1') -PublishDir $publishDir -ReferenceDir $reference -Repeat 9 -IdleSeconds 5
+        & (Join-Path $PSScriptRoot 'check-window.ps1') -PublishDir $publishDir -ReferenceDir $reference -Repeat 17 -IdleSeconds 5
     } catch {
         Write-Warning "WinUI startup probe: $($_.Exception.Message)"
         # Preserve the startup exception, including missing XAML resource keys.
