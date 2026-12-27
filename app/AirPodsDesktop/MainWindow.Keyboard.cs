@@ -17,16 +17,75 @@ public sealed partial class MainWindow
         return false;
     }
 
-    private void Shortcut(VirtualKey key, Action run, VirtualKeyModifiers modifiers = VirtualKeyModifiers.Control)
+    private readonly record struct Binding(string Group, string Label, VirtualKey Key,
+        VirtualKeyModifiers Modifiers = VirtualKeyModifiers.Control)
     {
-        var shortcut = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
-        shortcut.Invoked += (_, args) =>
+        public string Gesture =>
+            (Modifiers.HasFlag(VirtualKeyModifiers.Control) ? "Ctrl+" : "") +
+            (Modifiers.HasFlag(VirtualKeyModifiers.Menu) ? "Alt+" : "") +
+            (Modifiers.HasFlag(VirtualKeyModifiers.Shift) ? "Shift+" : "") +
+            (Key switch
+            {
+                VirtualKey.Left => "←",
+                VirtualKey.Right => "→",
+                VirtualKey.Escape => "Esc",
+                >= VirtualKey.Number0 and <= VirtualKey.Number9 => ((int)Key - (int)VirtualKey.Number0).ToString(),
+                _ => Key.ToString()
+            });
+    }
+
+    private readonly List<Binding> _shortcuts = [];
+
+    private void RegisterShortcuts()
+    {
+        const VirtualKeyModifiers plain = VirtualKeyModifiers.None;
+        const VirtualKeyModifiers alt = VirtualKeyModifiers.Menu;
+        const VirtualKeyModifiers ctrlShift = VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift;
+        void Add(Binding binding, Action action)
         {
-            if (_exiting || !RootGrid.IsLoaded || DialogOpen()) return;
-            args.Handled = true;
-            run();
-        };
-        RootGrid.KeyboardAccelerators.Add(shortcut);
+            _shortcuts.Add(binding);
+            var shortcut = new KeyboardAccelerator { Key = binding.Key, Modifiers = binding.Modifiers };
+            shortcut.Invoked += (_, args) =>
+            {
+                if (_exiting || !RootGrid.IsLoaded || DialogOpen()) return;
+                if (binding.Key == VirtualKey.Escape && (!_restoreBounds.HasValue ||
+                    VisualTreeHelper.GetOpenPopupsForXamlRoot(RootGrid.XamlRoot).Count != 0)) return;
+                args.Handled = true;
+                action();
+            };
+            RootGrid.KeyboardAccelerators.Add(shortcut);
+        }
+
+        Add(new("导航", "搜索功能", VirtualKey.K), FocusSearch);
+        Add(new("导航", "快速命令", VirtualKey.P, ctrlShift), OpenCommands);
+        Add(new("导航", "下一区域", VirtualKey.F6, plain), () => MoveRegion(false));
+        Add(new("导航", "上一区域", VirtualKey.F6, VirtualKeyModifiers.Shift), () => MoveRegion(true));
+        Add(new("导航", "返回", VirtualKey.Left, alt), GoBack);
+        Add(new("导航", "前进", VirtualKey.Right, alt), GoForward);
+        Add(new("导航", "键盘快捷键", VirtualKey.F1, plain), ShowHelp);
+
+        Add(new("播放与设备", "开始或暂停扫描", VirtualKey.B), ToggleScanning);
+        Add(new("播放与设备", "播放或暂停", VirtualKey.P), () => _ = App.Playback.SendAsync(Services.PlayerCommand.Toggle));
+        Add(new("播放与设备", "正在播放", VirtualKey.I), () => NowPlaying_Click(this, new RoutedEventArgs()));
+        Add(new("播放与设备", "本次隐藏所有曲目", VirtualKey.H, ctrlShift), HideMedia);
+        Add(new("播放与设备", "系统音量", VirtualKey.V, alt | VirtualKeyModifiers.Control), OpenVolume);
+        Add(new("播放与设备", "睡眠定时", VirtualKey.T, ctrlShift), OpenSleepEditor);
+
+        Add(new("窗口", "隐藏到托盘", VirtualKey.H), HideToTray);
+        Add(new("窗口", "切换迷你窗口", VirtualKey.M), ToggleMini);
+        Add(new("窗口", "切换迷你视图", VirtualKey.M, ctrlShift), CycleMini);
+        Add(new("窗口", "退出迷你窗口", VirtualKey.Escape, plain), ToggleMini);
+
+        Add(new("页面", "我的设备", VirtualKey.Number1), () => SelectPage("Device"));
+        Add(new("页面", "电量与偏好", VirtualKey.Number2), () => SelectPage("Battery"));
+        Add(new("页面", "耳机控制", VirtualKey.Number3), () => SelectPage("Control"));
+        Add(new("页面", "诊断日志", VirtualKey.Number4), () => SelectPage("Logs"));
+        Add(new("页面", "本次使用", VirtualKey.Number5), () => SelectPage("History"));
+        Add(new("页面", "工具库", VirtualKey.Number6), () => SelectPage("Studio"));
+        Add(new("页面", "个性化", VirtualKey.Number7), () => SelectPage("Style"));
+        Add(new("页面", "播放器", VirtualKey.Number8), () => SelectPage("Player"));
+        Add(new("页面", "组件", VirtualKey.Number9), () => SelectPage("Components"));
+        Add(new("页面", "专注聆听", VirtualKey.J), () => SelectPage("Focus"));
     }
 
     private void FocusSearch()
