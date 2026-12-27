@@ -52,4 +52,13 @@ internal static class FocusReview
         return Summary(rows) + Environment.NewLine +
             string.Join(Environment.NewLine, rows.Select(row => Line(row, anonymous)));
     }
+
+    public readonly record struct TaskTotal(string Subject, long Milliseconds, int Count);
+
+    public static TaskTotal[] Tasks(IEnumerable<Entry> rows) => rows
+        .GroupBy(r => r.Subject.Trim(), StringComparer.OrdinalIgnoreCase)
+        .Select(g => new TaskTotal(g.Key, g.Sum(r => r.Milliseconds), g.Count()))
+        .OrderByDescending(t => t.Milliseconds)
+        .ThenBy(t => t.Subject, StringComparer.CurrentCultureIgnoreCase)
+        .ToArray();
 }

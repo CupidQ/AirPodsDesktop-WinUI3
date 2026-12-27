@@ -91,5 +91,18 @@ internal static class JournalTests
             Equal(true, FocusReview.Export([row], false).Contains("secret"));
             Equal("", FocusReview.Export([], true));
         });
+        check("Task groups combine casing and whitespace but keep explicitly unnamed work separate", () =>
+        {
+            var rows = new ListeningTimer.Entry[]
+            {
+                new(1, default, 5000, "read", 1), new(2, default, 12000, " READ ", 0),
+                new(3, default, 7000, "", 0), new(4, default, 8000, "未命名", 0)
+            };
+            var totals = FocusReview.Tasks(rows);
+            Equal(3, totals.Length);
+            Equal(2, totals[0].Count);
+            Equal(17000L, totals[0].Milliseconds);
+            Equal(32000L, totals.Sum(x => x.Milliseconds));
+        });
     }
 }

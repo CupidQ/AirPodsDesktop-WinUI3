@@ -146,7 +146,9 @@
                     <CheckBox x:Name="ContinuousOnly" Content="只看未手动暂停的轮次" Click="Continuous_Click"/>
             <!-- filters -->
                     <ListView x:Name="RoundList" MaxHeight="220" AutomationProperties.Name="已完成的专注"/>
-                            <Expander Header="各任务投入" HorizontalAlignment="Stretch"><StackPanel x:Name="Distribution" Spacing="10"/></Expander>
+                    <Expander Header="各任务投入" x:Name="TaskBreakdown" HorizontalAlignment="Stretch" Expanding="Breakdown_Expanding">
+                        <StackPanel x:Name="Distribution" Spacing="10"/>
+                    </Expander>
                     <NumberBox x:Name="Target" Header="当前筛选的目标时长（分钟）" Minimum="1" Maximum="1440" Value="120" SpinButtonPlacementMode="Inline" ValueChanged="Target_Changed"/>
                     <ProgressBar x:Name="TargetProgress" AutomationProperties.Name="目标进度"/>
                     <TextBlock x:Name="TargetStatus" Style="{StaticResource SecondaryTextStyle}"/>

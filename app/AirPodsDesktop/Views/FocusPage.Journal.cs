@@ -39,15 +39,7 @@ public sealed partial class FocusPage
         TargetProgress.Value = Math.Min(100, total * 100 / goal);
         TargetStatus.Text = total >= goal ? "已达成目标" : $"还差 {goal - total:0.#} 分钟";
         Distribution.Children.Clear();
-        foreach (var group in _filtered.GroupBy(r => r.Subject).OrderByDescending(g => g.Sum(r => r.Milliseconds)))
-        {
-            var minutes = group.Sum(r => r.Milliseconds) / 60_000d;
-            var label = $"{(group.Key.Length == 0 ? "未命名" : group.Key)} · {minutes:0.#} 分钟";
-            Distribution.Children.Add(new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap });
-            var bar = new ProgressBar { Maximum = total, Value = minutes };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(bar, label);
-            Distribution.Children.Add(bar);
-        }
+        if (TaskBreakdown.IsExpanded) RenderDistribution();
         Coverage.Text = Timer.Log.Count == 0 ? "完成一轮后，回顾会出现在这里。" :
             $"已选范围 {_filtered.Length} / {Timer.Log.Count} 轮  ·  未手动暂停 {_filtered.Count(r => r.Interruptions == 0)} 轮";
         if (_filtered.Length == 0 && Timer.Log.Count > 0) Coverage.Text = "请尝试清除筛选或更改任务关键词。";
@@ -149,5 +141,23 @@ public sealed partial class FocusPage
         ApplyPlan(new(App.Options.FocusWork, App.Options.FocusCycles, App.Options.FocusRest));
         PlanStatus.Visibility = Visibility.Visible;
         PlanStatus.Text = "已恢复默认计划";
+    }
+
+    private void Breakdown_Expanding(Expander sender, ExpanderExpandingEventArgs args) => RenderDistribution();
+
+    private void RenderDistribution()
+    {
+        Distribution.Children.Clear();
+        long total = _filtered.Sum(row => row.Milliseconds);
+        if (total == 0) return;
+        foreach (var group in FocusReview.Tasks(_filtered))
+        {
+            var title = group.Subject.Length == 0 ? "（无任务名）" : group.Subject;
+            var label = $"{title}  ·  {group.Count} 轮  ·  {FocusReview.Elapsed(group.Milliseconds)}  ·  {(double)group.Milliseconds / total:P0}";
+            Distribution.Children.Add(new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap });
+            var bar = new ProgressBar { Maximum = total, Value = group.Milliseconds };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(bar, label);
+            Distribution.Children.Add(bar);
+        }
     }
 }
