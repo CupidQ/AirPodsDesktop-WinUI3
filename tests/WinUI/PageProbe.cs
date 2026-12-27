@@ -1407,6 +1407,19 @@ namespace AirPodsDesktop.Views
             Back_Click(this, new RoutedEventArgs());
             await Task.Delay(320);
             await capture();
+            Query.Text = "unavailable";
+            Render();
+            if (LogText.Text.Contains("Scanner") || !LogText.Text.Contains("Media")) throw new InvalidOperationException("Log query");
+            Exclude.Text = "Media";
+            Render();
+            if (CopyMasked.IsEnabled) throw new InvalidOperationException("Empty log result is copyable");
+            Reset_Click(this, new RoutedEventArgs());
+            if (!CopyMasked.IsEnabled || !LogText.Text.Contains("Scanner")) throw new InvalidOperationException("Reset filters");
+            Follow.IsChecked = true;
+            Follow_Click(this, new RoutedEventArgs());
+            Environment_Click(this, new RoutedEventArgs());
+            await Task.Delay(180);
+            if (_follow.IsEnabled || !LogText.Text.Contains(".NET")) throw new InvalidOperationException("Follow overwrote environment");
         }
     }
 }
