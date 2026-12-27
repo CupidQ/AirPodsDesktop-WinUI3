@@ -3,7 +3,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [string] $PublishDir,
-    [int] $Repeat = 1
+    [ValidateRange(1, 50)] [int] $Repeat = 1
 )
 
 $ErrorActionPreference = 'Stop'
@@ -17,12 +17,14 @@ for ($i = 0; $i -lt $Repeat; $i++) {
     $app = Start-Process -FilePath $appFile -WorkingDirectory $PublishDir -PassThru
     try {
         do {
-            Start-Sleep -Milliseconds 40
+            Start-Sleep -Milliseconds 20
             $app.Refresh()
             if ($app.HasExited) { throw "Window closed at startup. Exit code $($app.ExitCode)" }
             if ($clock.Elapsed.TotalSeconds -gt 25) { throw 'No visible window within 25 seconds.' }
         } until ($app.MainWindowHandle -ne 0 -and $app.Responding)
         $visibleMs = $clock.ElapsedMilliseconds
+        $visibleCpu = $app.TotalProcessorTime.TotalMilliseconds
+        Write-Host "APD_VISIBLE run=$i window_ms=$visibleMs cpu_ms=$visibleCpu"
         Start-Sleep -Seconds 3
         $app.Refresh()
         if ($app.HasExited) {

@@ -95,7 +95,7 @@ Write-Host "Installer: $setupFile"
 if ($env:GITHUB_ACTIONS -eq 'true' -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted') {
     Write-Host "APD_METRIC installer_bytes=$((Get-Item -LiteralPath $setupFile).Length)"
     try {
-        & (Join-Path $PSScriptRoot 'check-window.ps1') -PublishDir $publishDir -Repeat 3
+        & (Join-Path $PSScriptRoot 'check-window.ps1') -PublishDir $publishDir -Repeat 5
     } catch {
         Write-Warning "WinUI startup probe: $($_.Exception.Message)"
         # Preserve the startup exception, including missing XAML resource keys.
