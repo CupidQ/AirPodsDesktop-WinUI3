@@ -64,6 +64,17 @@ impl Default for Snapshot {
     }
 }
 
+impl Snapshot {
+    fn fail(&mut self, error: &str) {
+        *self = Self {
+            phase: "error",
+            device: self.device.take(),
+            message: error.to_owned(),
+            ..Self::default()
+        };
+    }
+}
+
 trait Transport {
     fn write(&mut self, packet: &[u8]) -> Result<(), String>;
     /// None is a timeout; an empty packet is a disconnected device.
@@ -145,18 +156,13 @@ impl ControlHub {
                 }))
                 .unwrap_or_else(|_| Err("控制线程发生内部错误，请重新连接".into()));
                 if let Err(error) = result {
-                    let mut snapshot = state.lock();
-                    snapshot.phase = "error";
-                    snapshot.values = Values::default();
-                    snapshot.message = error.clone();
+                    state.lock().fail(&error);
                     let _ = ready_tx.send(Err(error));
                 }
             })
             .map_err(|e| {
                 let error = format!("无法启动控制线程: {e}");
-                let mut state = self.state.lock();
-                state.phase = "error";
-                state.message = error.clone();
+                self.state.lock().fail(&error);
                 error
             })?;
         let result = ready_rx
@@ -165,9 +171,7 @@ impl ControlHub {
         if let Err(error) = &result {
             stop.store(true, Ordering::Release);
             let _ = thread.join();
-            let mut state = self.state.lock();
-            state.phase = "error";
-            state.message = error.clone();
+            self.state.lock().fail(error);
         } else {
             *session = Some(Session {
                 commands: tx,
@@ -589,5 +593,19 @@ mod tests {
             assert!(received.try_recv().is_err());
             assert_ne!(state.lock().phase, "connected");
         }
+    }
+    #[test]
+    fn failure_clears_device_capabilities_and_local_ducking() {
+        let mut s = connected().into_inner();
+        s.adaptive_supported = true;
+        s.duck_enabled = true;
+        s.volume_message = Some("old".into());
+        s.fail("lost");
+        assert_eq!(s.phase, "error");
+        assert_eq!(s.message, "lost");
+        assert_eq!(s.values, Values::default());
+        assert!(!s.duck_enabled);
+        assert!(!s.adaptive_supported);
+        assert_eq!(s.volume_message, None);
     }
 }
