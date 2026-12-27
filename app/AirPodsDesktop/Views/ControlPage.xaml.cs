@@ -90,7 +90,13 @@ public sealed partial class ControlPage : Page
         RestoreMode.IsEnabled = !_busy && connected && _previousMode is >= 1 and <= 4 &&
             (_previousMode != 4 || _snapshot?.AdaptiveSupported == true);
         bool scenes = AncOption.IsEnabled && ConversationCheck.IsEnabled;
-        FocusScene.IsEnabled = TalkScene.IsEnabled = scenes;
+        int? active = ControlChoice.ActiveScene(_snapshot);
+        FocusScene.IsEnabled = scenes && active != 2;
+        TalkScene.IsEnabled = scenes && active != 3;
+        FocusLabel.Text = active == 2 ? "专注  ·  使用中" : "专注";
+        TalkLabel.Text = active == 3 ? "交流  ·  使用中" : "交流";
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(FocusScene, active == 2 ? "使用中" : "");
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(TalkScene, active == 3 ? "使用中" : "");
         SceneHint.Text = "场景需要耳机同时回传听音模式和对话感知。";
         SceneHint.Visibility = !_busy && !scenes ? Visibility.Visible : Visibility.Collapsed;
         Reconnect.Visibility = _lastDevice != null && !connected ? Visibility.Visible : Visibility.Collapsed;

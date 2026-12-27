@@ -40,4 +40,11 @@ internal static class ControlChoice
             return available.FirstOrDefault(endpoint => endpoint.Path == (previous ?? connected));
         return available.Count == 1 ? available[0] : null;
     }
+
+    public static int? ActiveScene(ControlSnapshot? state) => state switch
+    {
+        { Phase: "connected", ListeningMode: 2, ConversationAwareness: false } => 2,
+        { Phase: "connected", ListeningMode: 3, ConversationAwareness: true } => 3,
+        _ => null
+    };
 }

@@ -96,5 +96,15 @@ internal static class ControlIntentTests
             Equal<ControlEndpoint?>(null, ControlChoice.Select([b], "a", null));
             Equal<ControlEndpoint?>(null, ControlChoice.Select([b], null, "a"));
         });
+        check("scene highlights require a complete confirmed pair", () =>
+        {
+            var state = new ControlSnapshot("connected", new("a", "A", null), 2, false, false,
+                false, false, false, null, "", 1, 2);
+            Equal<int?>(2, ControlChoice.ActiveScene(state));
+            Equal<int?>(null, ControlChoice.ActiveScene(state with { Phase = "error" }));
+            Equal<int?>(null, ControlChoice.ActiveScene(state with { ConversationAwareness = null }));
+            Equal<int?>(null, ControlChoice.ActiveScene(state with { ListeningMode = 3 }));
+            Equal<int?>(3, ControlChoice.ActiveScene(state with { ListeningMode = 3, ConversationAwareness = true }));
+        });
     }
 }
