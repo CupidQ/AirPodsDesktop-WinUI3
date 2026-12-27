@@ -45,7 +45,7 @@ cargo test -p apd-core --locked
 - `AirPodsDesktop-WinUI3-1.0.0-Setup-x64.exe`
 - `SHA256SUMS.txt`
 
-安装包包含 .NET、Windows App SDK 和 Visual C++ 运行组件。卸载保留个人设置和日志，并清理指向此安装目录的自启动项。
+安装包包含 .NET、Windows App SDK 和 Visual C++ 运行组件。`ThirdPartyNotices` 收录 .NET 与 Windows App SDK 的许可和声明。其下的 `dependencies.zip` 包含构建所用 Rust 标准库、Windows 目标依赖与 Serilog 的许可说明。卸载保留个人设置和日志，并清理指向此安装目录的自启动项。
 
 打包时检查项目、Windows 清单与发布程序集版本。GitHub 托管的临时 Windows 环境还会运行两轮页面检查，核对原生核心版本，再用正式程序集测试窗口启动和退出。安装测试仅在这些临时环境运行。它会在含中文和空格的路径执行全新安装及卸载，下载并校验固定 SHA-256 的 v0.1.1 安装包，模拟旧版用户升级。两种路径都会比对已安装文件和发布目录中的对应文件，再直接启动安装后的程序。升级测试同时检查模拟设置及自建文件是否保留。
 

@@ -101,6 +101,10 @@ foreach ($noticePackage in @(
     }
 }
 
+[xml]$appProject = Get-Content -LiteralPath (Join-Path $packageRoot 'app\AirPodsDesktop\AirPodsDesktop.csproj') -Raw
+& (Join-Path $PSScriptRoot 'package-notices.ps1') -Project $appProject -PackageCache $packageCache `
+    -Destination (Join-Path $noticeDir 'dependencies.zip')
+
 foreach ($requiredFile in @('AirPodsDesktop.exe', 'apd_core.dll', 'Microsoft.UI.Xaml.dll', 'coreclr.dll', 'hostfxr.dll', 'vcruntime140.dll', 'msvcp140.dll')) {
     if (-not (Test-Path -LiteralPath (Join-Path $publishDir $requiredFile))) { throw "Missing payload: $requiredFile" }
 }
@@ -112,7 +116,6 @@ if ($runPageProbe -and !$FullRuntime) {
     & (Join-Path $PSScriptRoot 'test-pages.ps1') -AppPath (Join-Path $runtimeTest 'AirPodsDesktop.exe')
     Write-Host 'APD_UI runtime_package_passed'
 }
-[xml]$appProject = Get-Content -LiteralPath (Join-Path $packageRoot 'app\AirPodsDesktop\AirPodsDesktop.csproj')
 $appVersion = $appProject.SelectSingleNode('/Project/PropertyGroup/Version').InnerText
 if ($appVersion -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid installer version.' }
 [xml]$win32Manifest = Get-Content -LiteralPath (Join-Path $packageRoot 'app\AirPodsDesktop\app.manifest') -Raw
