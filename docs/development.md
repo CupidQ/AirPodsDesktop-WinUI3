@@ -78,3 +78,21 @@ cargo test -p apd-core --locked
 ## 设置恢复
 
 设备规则使用 settings.json，桌面偏好使用 desktop.json。两者均在用户的应用数据目录 AirPodsDesktop 下。前者不可读时暂缓启动扫描，避免绕过已有地址锁定。在“电量与偏好”中打开“检查设备设置”预览后确认。修复保留 settings.*.invalid 原件，可能包含设备标识，请勿公开上传。若文件超过大小限制或来自更高版本，程序只报告问题。文件锁 settings.lock 占用由系统在关闭句柄时释放，空锁文件可以保留。
+
+## 第 80 轮基线
+
+开发检查点从 0.2.0 到 0.81.0。[迭代记录](iterations.md) 按功能列出每组提交，版本号用于标识构建内容。正式安装包以 GitHub Releases 为准。
+
+在相同硬件、操作系统、电源模式、工具链和用户设置下分别编译前后版本。记录首次样本并单独汇总后续样本。不同云主机上的单次结果不能作为加速倍数。
+
+~~~powershell
+cargo run --locked --release -p apd-core --example advertisement_replay
+dotnet run --project tests/ApdInterop -c Release -- --measure
+.\scripts\build-installer.ps1
+# 在没有真实蓝牙设备、没有登录媒体会话的干净 Windows 测试账户中测量默认行为
+.\scripts\check-window.ps1 -PublishDir .\dist\publish -Repeat 5 -IdleSeconds 5
+~~~
+
+托管基准使用模拟读数、实际筛选函数和内存内示例日志。以线程分配字节和每次操作时间比较热路径，输出检查值用于排查工作负载变化。它不统计原生堆、显卡、整个进程或硬件延迟。
+
+窗口时间从创建进程的请求开始，直到找到能响应的主窗口，轮询间隔 20 毫秒。三秒后读取工作集、私有提交与进程累计 CPU 时间。再等待指定空闲时长，记录 CPU 时间差、内存、线程与句柄。空闲采样结束后才查询 UI 自动化树。体积比较分别记录下载字节和发布目录文件总字节，不计运行后缓存。关闭测试窗口时会请求退出，干净测试配置下五秒内未退出将结束该测试进程并报错。
