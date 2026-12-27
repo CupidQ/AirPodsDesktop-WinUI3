@@ -124,7 +124,7 @@ try
         Equal(1, LogExplorer.Filter(lines, "test", 2).Count());
         Equal(1, LogExplorer.Filter(lines, "trace", 1).Count());
         Equal(1, LogExplorer.Group([lines[0], lines[0]]).Count());
-        Equal(@"[已隐藏] [已隐藏] [已隐藏]\file", LogExplorer.Redact(@"AA:BB:CC:DD:EE:FF abc@example.com C:\Users\test\file"));
+        Equal(@"[已隐藏] [已隐藏] [已隐藏]", LogExplorer.Redact(@"AA:BB:CC:DD:EE:FF abc@example.com C:\Users\test\file"));
     });
     Check("Signal analysis excludes gaps and reconnects", () =>
     {

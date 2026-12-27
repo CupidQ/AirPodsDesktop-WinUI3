@@ -39,8 +39,14 @@ internal static partial class LogExplorer
             yield return group.Count() > 1 ? $"×{group.Count()}  {group.First()}" : group.First();
     }
 
-    [GeneratedRegex(@"(?i)(?:[A-F0-9]{2}[:-]){5}[A-F0-9]{2}|\b[A-F0-9]{12}\b|[A-Z]:\\Users\\[^\\\r\n]+|[\w.+-]+@[\w.-]+\.[A-Z]{2,}", RegexOptions.NonBacktracking)]
+    [GeneratedRegex(@"(?i)(?:[A-F0-9]{2}[:-]){5}[A-F0-9]{2}|(?:0x|(?:(?:dev|addr)[_-]))?[A-F0-9]{12}\b|[\w.+-]+@[\w.-]+\.[A-Z]{2,}", RegexOptions.NonBacktracking)]
     private static partial Regex Identifiers();
 
-    public static string Redact(string text) => Identifiers().Replace(text, "[已隐藏]");
+    private const string Hidden = "[已隐藏]";
+
+    [GeneratedRegex(@"(?i)(?:[a-z]:[\\/]|\\\\|/Users/|/home/|file:/+|bthenum[\\#]|bluetoothle(?:device)?[\\#])[^\r\n]*",
+        RegexOptions.NonBacktracking | RegexOptions.CultureInvariant)]
+    private static partial Regex Paths();
+
+    public static string Redact(string text) => Identifiers().Replace(Paths().Replace(text, Hidden), Hidden);
 }
