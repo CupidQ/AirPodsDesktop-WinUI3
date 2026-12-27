@@ -317,7 +317,7 @@
         </Grid>
         <Border x:Name="BottomBar" Grid.Row="2" Background="{ThemeResource BarSurfaceBrush}"
                 BorderThickness="0,1,0,0" BorderBrush="{ThemeResource SoftStrokeBrush}" Padding="12,8">
-            <Grid x:Name="TransportGrid" ColumnSpacing="8">
+            <Grid x:Name="TransportGrid" ColumnSpacing="8" VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>

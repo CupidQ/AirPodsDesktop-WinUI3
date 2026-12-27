@@ -345,6 +345,10 @@ public sealed partial class MainWindow
         MiniMediaTab.IsChecked = _miniMode == 3;
         MiniHideMedia.Visibility = Show(_miniMode == 3);
         bool strip = _restoreBounds.HasValue && _miniMode == 1;
+        // The OS enforces a minimum frame height. Share any surplus between both sides
+        // of the transport rather than leaving the hidden navigation row above it.
+        Grid.SetRow(BottomBar, strip ? 1 : 2);
+        Grid.SetRowSpan(BottomBar, strip ? 2 : 1);
         MoreToggleMini.Visibility = Show(!strip);
         ExitStrip.Visibility = NextStripMode.Visibility = Show(strip);
         MoreToggleMini.Text = _restoreBounds.HasValue ? "恢复主窗口    Ctrl+M" : "切换迷你窗口    Ctrl+M";
