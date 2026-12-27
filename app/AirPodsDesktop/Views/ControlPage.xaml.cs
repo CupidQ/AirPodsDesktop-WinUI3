@@ -93,8 +93,10 @@ public sealed partial class ControlPage : Page
         int? active = ControlChoice.ActiveScene(_snapshot);
         FocusScene.IsEnabled = scenes && active != 2;
         TalkScene.IsEnabled = scenes && active != 3;
-        FocusLabel.Text = active == 2 ? "专注  ·  使用中" : "专注";
-        TalkLabel.Text = active == 3 ? "交流  ·  使用中" : "交流";
+        FocusLabel.Text = active == 2 ? "✓  专注  ·  使用中" : "专注";
+        TalkLabel.Text = active == 3 ? "✓  交流  ·  使用中" : "交流";
+        FocusLabel.Style = active == 2 ? (Style)Application.Current.Resources["CurrentSceneLabel"] : null;
+        TalkLabel.Style = active == 3 ? (Style)Application.Current.Resources["CurrentSceneLabel"] : null;
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(FocusScene, active == 2 ? "使用中" : "");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(TalkScene, active == 3 ? "使用中" : "");
         SceneHint.Text = "场景需要耳机同时回传听音模式和对话感知。";

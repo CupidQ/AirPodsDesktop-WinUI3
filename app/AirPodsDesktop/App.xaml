@@ -152,6 +152,9 @@
             <Style x:Key="ThemeMarkStyle" TargetType="Border">
                 <Setter Property="Background" Value="{ThemeResource BrandBrush}"/>
             </Style>
+            <Style x:Key="CurrentSceneLabel" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource BrandBrush}"/>
+            </Style>
             <Style x:Key="PageHeadingStyle" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="30" />
                 <Setter Property="FontWeight" Value="SemiBold" />

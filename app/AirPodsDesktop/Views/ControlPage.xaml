@@ -118,14 +118,14 @@
                         <Button x:Name="FocusScene" Click="Scene_Click" Tag="2" Style="{StaticResource QuietButtonStyle}"
                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" AutomationProperties.Name="专注，降噪并关闭对话感知">
                             <StackPanel Spacing="3">
-                                <TextBlock x:Name="FocusLabel" Text="专注" FontWeight="SemiBold" />
+                                <TextBlock x:Name="FocusLabel" Text="专注" TextWrapping="Wrap" FontWeight="SemiBold" />
                                 <TextBlock Text="降噪 · 关闭对话感知" Style="{StaticResource SecondaryTextStyle}" />
                             </StackPanel>
                         </Button>
                         <Button x:Name="TalkScene" Click="Scene_Click" Tag="3" Grid.Column="1" Style="{StaticResource QuietButtonStyle}"
                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" AutomationProperties.Name="交流，通透并开启对话感知">
                             <StackPanel Spacing="3">
-                                <TextBlock x:Name="TalkLabel" Text="交流" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TalkLabel" Text="交流" TextWrapping="Wrap" FontWeight="SemiBold"/>
                                 <TextBlock Text="通透 · 开启对话感知" Style="{StaticResource SecondaryTextStyle}" />
                             </StackPanel>
                         </Button>
