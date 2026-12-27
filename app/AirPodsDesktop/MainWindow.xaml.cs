@@ -70,15 +70,8 @@ public sealed partial class MainWindow : Window
                 _restoreBounds.HasValue && _miniMode == 3 && _miniExposed != MiniExposed)
             {
                 _miniExposed = MiniExposed;
-                _miniMedia.Clear();
-                _miniVersion++;
+                ClearMiniMedia();
                 if (_miniExposed) _ = RefreshMiniAsync();
-                else
-                {
-                    MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = "";
-                    ToolTipService.SetToolTip(MiniMediaTime, null);
-                    MiniPosition.Visibility = MiniSeekControls.Visibility = Visibility.Collapsed;
-                }
             }
         };
         _mediaClock.Tick += async (_, _) => await RefreshMediaAsync();
@@ -544,10 +537,7 @@ public sealed partial class MainWindow : Window
                     if (!_restoreBounds.HasValue && !_exiting) Transport.Focus(FocusState.Keyboard);
                 });
             HeaderMessages.MaxHeight = double.PositiveInfinity;
-            _miniMedia.Clear();
-            _miniVersion++;
-            MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = "";
-            ToolTipService.SetToolTip(MiniMediaTime, null);
+            ClearMiniMedia();
             ClearMiniCells();
             MiniPanel.Visibility = Visibility.Collapsed;
             NavView.Visibility = Visibility.Visible;

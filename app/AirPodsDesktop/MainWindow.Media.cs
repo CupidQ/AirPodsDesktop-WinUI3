@@ -18,12 +18,8 @@ public sealed partial class MainWindow
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(QuickPlaying, status);
         ShieldMedia.Visibility = Show(media.Enabled || media.Shield);
         if (!changed) return;
-        _miniMedia.Clear();
+        ClearMiniMedia();
         _panelMedia.Clear();
-        _miniVersion++;
-        MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = "";
-        ToolTipService.SetToolTip(MiniMediaTime, null);
-        MiniPosition.Visibility = Visibility.Collapsed;
         if (ContentFrame.Content is Views.PlayerPage player) player.EnforcePrivacy();
         if (!media.ShowByDefault)
         {
@@ -45,7 +41,6 @@ public sealed partial class MainWindow
 
     private void OnTrackInvalidated()
     {
-        _miniMedia.Clear();
         _panelMedia.Clear();
         if (_mediaClock.IsEnabled)
         {
@@ -60,13 +55,9 @@ public sealed partial class MainWindow
         }
         if (MiniExposed && App.Media.ShowByDefault)
         {
+            ClearMiniMedia();
             MiniTitle.Text = "正在切换…";
-            MiniMediaTime.Text = "";
-            ToolTipService.SetToolTip(MiniMediaTime, null);
-            MiniSeekControls.Visibility = Visibility.Collapsed;
             MiniHeading.Text = "播放器";
-            MiniByline.Text = "";
-            MiniPosition.Visibility = Visibility.Collapsed;
             _ = RefreshMiniAsync();
         }
     }

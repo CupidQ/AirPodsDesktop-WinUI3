@@ -26,12 +26,7 @@ public sealed partial class MainWindow
         MiniFocus.Visibility = _miniMode == 2 ? Visibility.Visible : Visibility.Collapsed;
         MiniMediaFrame.Visibility = Show(_miniMode == 3);
         MiniOpenPlayer.Visibility = Show(Studio.Catalog.Enabled("player"));
-        MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = "";
-        ToolTipService.SetToolTip(MiniMediaTime, null);
-        MiniPosition.Visibility = Visibility.Collapsed;
-        MiniSeekControls.Visibility = Visibility.Collapsed;
-        _miniMedia.Clear();
-        _miniVersion++;
+        ClearMiniMedia();
         _miniExposed = MiniExposed;
         if (_miniMode == 3) { MiniHeading.Text = "播放器"; _ = RefreshMiniAsync(); }
         MiniPanel.Visibility = _miniMode == 1 ? Visibility.Collapsed : Visibility.Visible;
@@ -205,6 +200,16 @@ public sealed partial class MainWindow
     }
 
     private readonly MediaPreview _miniMedia = new();
+    private void ClearMiniMedia()
+    {
+        _miniMedia.Clear();
+        _miniVersion++;
+        MiniTitle.Text = MiniByline.Text = MiniMediaTime.Text = "";
+        ToolTipService.SetToolTip(MiniMediaTime, null);
+        MiniPosition.Visibility = MiniSeekControls.Visibility = Visibility.Collapsed;
+        MiniPosition.Value = 0;
+    }
+
     private bool _miniExposed;
     private bool MiniExposed => _restoreBounds.HasValue && _miniMode == 3 && AppWindow.IsVisible &&
         AppWindow.Presenter is not OverlappedPresenter { State: OverlappedPresenterState.Minimized };
