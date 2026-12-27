@@ -71,7 +71,8 @@ public sealed partial class MainWindow
     private void GoForward()
     {
         if (!ContentFrame.CanGoForward) return;
-        ContentFrame.GoForward(new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
+        // Forward reuses the transition on its original PageStackEntry.
+        ContentFrame.GoForward();
         SelectPage(ContentFrame.CurrentSourcePageType.Name.Replace("Page", ""));
     }
 

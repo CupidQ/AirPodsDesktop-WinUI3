@@ -17,7 +17,7 @@ public sealed partial class MainWindow
         return false;
     }
 
-    private readonly record struct Binding(string Group, string Label, VirtualKey Key,
+    private readonly record struct ShortcutEntry(string Group, string Label, VirtualKey Key,
         VirtualKeyModifiers Modifiers = VirtualKeyModifiers.Control)
     {
         public string Gesture =>
@@ -34,14 +34,14 @@ public sealed partial class MainWindow
             });
     }
 
-    private readonly List<Binding> _shortcuts = [];
+    private readonly List<ShortcutEntry> _shortcuts = [];
 
     private void RegisterShortcuts()
     {
         const VirtualKeyModifiers plain = VirtualKeyModifiers.None;
         const VirtualKeyModifiers alt = VirtualKeyModifiers.Menu;
         const VirtualKeyModifiers ctrlShift = VirtualKeyModifiers.Control | VirtualKeyModifiers.Shift;
-        void Add(Binding binding, Action action)
+        void Add(ShortcutEntry binding, Action action)
         {
             _shortcuts.Add(binding);
             var shortcut = new KeyboardAccelerator { Key = binding.Key, Modifiers = binding.Modifiers };
@@ -88,7 +88,7 @@ public sealed partial class MainWindow
         Add(new("页面", "专注聆听", VirtualKey.J), () => SelectPage("Focus"));
     }
 
-    private IEnumerable<Binding> HelpEntries()
+    private IEnumerable<ShortcutEntry> HelpEntries()
     {
         foreach (var binding in _shortcuts) yield return binding;
         if (Studio.Catalog.Enabled("player"))
@@ -112,7 +112,7 @@ public sealed partial class MainWindow
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetLiveSetting(matches,
             Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
         var headers = new Dictionary<string, TextBlock>();
-        var rows = new List<(Binding Item, Grid View)>();
+        var rows = new List<(ShortcutEntry Item, Grid View)>();
         panel.Children.Add(query);
         panel.Children.Add(matches);
         panel.Children.Add(scroller);
