@@ -4,10 +4,16 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer Padding="28,24,28,32" HorizontalContentAlignment="Stretch">
-        <StackPanel Spacing="20" MaxWidth="780">
-            <TextBlock Text="耳机控制" Style="{StaticResource PageHeadingStyle}" />
-            <TextBlock Text="在 Windows 上修改耳机的听音模式与设置。请先配对并连接 AirPods。" Style="{StaticResource SecondaryTextStyle}" />
-            <Border Style="{StaticResource SurfaceStyle}">
+        <StackPanel Spacing="16" MaxWidth="780">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock Text="耳机控制" Style="{StaticResource PageHeadingStyle}" VerticalAlignment="Center" />
+                <ToggleButton x:Name="ManageConnection" Grid.Column="1" Content="管理连接" Visibility="Collapsed"
+                              Click="ManageConnection_Click" VerticalAlignment="Center" CornerRadius="10" Padding="14,9"/>
+            </Grid>
+            <TextBlock x:Name="SetupIntro" Text="听音模式与对话感知需要另装 MagicAAP 驱动。仅查看电量和入耳状态无需安装。"
+                       Style="{StaticResource SecondaryTextStyle}" />
+            <Border x:Name="ConnectionCard" Style="{StaticResource SurfaceStyle}">
                 <StackPanel Spacing="12">
                     <TextBlock x:Name="SetupTitle" Text="正在查找控制设备…" FontWeight="SemiBold" FontSize="19"
                                TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>

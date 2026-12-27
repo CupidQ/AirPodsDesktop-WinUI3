@@ -40,6 +40,22 @@ public sealed partial class ControlPage : Page
         };
     }
 
+    private void ManageConnection_Click(object sender, RoutedEventArgs e)
+    {
+        ShowConnection(ManageConnection.IsChecked == true);
+        if (ConnectionCard.Visibility == Visibility.Visible)
+            MotionFx.Arrive(ConnectionCard, y: -7);
+    }
+
+    private void ShowConnection(bool expanded)
+    {
+        bool active = _snapshot?.Phase == "connected";
+        ManageConnection.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+        ManageConnection.IsChecked = active && expanded;
+        SetupIntro.Visibility = active ? Visibility.Collapsed : Visibility.Visible;
+        ConnectionCard.Visibility = !active || expanded ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void DeviceSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_loaded) UpdateEnabled();
@@ -49,6 +65,7 @@ public sealed partial class ControlPage : Page
     {
         var connected = _snapshot?.Phase == "connected";
         DeviceSelector.IsEnabled = !_busy;
+        ManageConnection.IsEnabled = !_busy;
         RefreshButton.IsEnabled = !_busy;
         var selected = DeviceSelector.SelectedItem as ControlEndpoint;
         var current = connected && selected != null && selected.Path == _snapshot?.Device?.Path;
@@ -112,7 +129,9 @@ public sealed partial class ControlPage : Page
             MotionFx.Arrive(ModeCard, y: -6);
         if (state is { Phase: "connected", Device: not null } && !ControlIntent.SameConnection(_snapshot, state))
             DeviceSelector.SelectedItem = ControlChoice.Select(_endpoints, null, state.Device.Path);
+        bool keepExpanded = ManageConnection.IsChecked == true && ControlIntent.SameConnection(_snapshot, state);
         _snapshot = state;
+        ShowConnection(keepExpanded);
         if (state.Phase == "connected" && state.Device != null) _lastDevice = state.Device;
         _rendering = true;
         try
