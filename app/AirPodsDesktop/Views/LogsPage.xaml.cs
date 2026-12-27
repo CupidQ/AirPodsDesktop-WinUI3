@@ -24,20 +24,31 @@ public sealed partial class LogsPage : Page
         Loaded += async (_, _) =>
         {
             _isLoaded = true;
+            int version = ++_refreshVersion;
             try
             {
                 var files = await Task.Run(() => LogFileSet.Recent(LogDir, CancellationToken.None));
-                if (!_isLoaded) return;
+                if (!_isLoaded || version != _refreshVersion) return;
+                while (LogFiles.Items.Count > 1) LogFiles.Items.RemoveAt(1);
                 foreach (var file in files) LogFiles.Items.Add(file);
             }
-            catch (Exception ex) { Counts.Text = ex.Message; }
-            LogFiles.SelectedIndex = 0;
-            await RefreshAsync();
+            catch
+            {
+                if (_isLoaded && version == _refreshVersion) Counts.Text = "无法列出日志文件。";
+            }
+            if (!_isLoaded || version != _refreshVersion) return;
+            if (LogFiles.SelectedIndex != 0) LogFiles.SelectedIndex = 0;
+            else await RefreshAsync();
         };
         Unloaded += (_, _) =>
         {
             _isLoaded = false;
             _follow.Stop();
+            _previous = null;
+            _entries = [];
+            _readError = _source = null;
+            LogText.Text = "";
+            Follow.IsChecked = false;
             ++_refreshVersion;
             CancelRefresh();
         };
@@ -95,9 +106,14 @@ public sealed partial class LogsPage : Page
 
     private async void OpenFolder_Click(object sender, RoutedEventArgs e)
     {
-        Directory.CreateDirectory(LogDir);
-        await Windows.System.Launcher.LaunchFolderAsync(
-            await Windows.Storage.StorageFolder.GetFolderFromPathAsync(LogDir));
+        try
+        {
+            Directory.CreateDirectory(LogDir);
+            var folder = await Windows.Storage.StorageFolder.GetFolderFromPathAsync(LogDir);
+            if (_isLoaded && !await Windows.System.Launcher.LaunchFolderAsync(folder))
+                Counts.Text = "系统未能打开日志目录。";
+        }
+        catch { if (_isLoaded) Counts.Text = "无法打开日志目录，请检查本地文件权限。"; }
     }
 
     private string? _source, _readError;
@@ -142,7 +158,13 @@ public sealed partial class LogsPage : Page
 
     private async void LogFiles_Changed(object sender, SelectionChangedEventArgs e)
     {
-        if (_isLoaded) await RefreshAsync();
+        if (!_isLoaded) return;
+        _previous = null;
+        _entries = [];
+        _source = null;
+        LogText.Text = "";
+        Counts.Text = "正在读取日志…";
+        await RefreshAsync();
     }
 
     private void Follow_Click(object sender, RoutedEventArgs e)
