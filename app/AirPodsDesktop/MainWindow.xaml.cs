@@ -82,6 +82,8 @@ public sealed partial class MainWindow : Window
             BrandPanel.Visibility = e.NewSize.Height < 650 ? Visibility.Collapsed : Visibility.Visible;
             UpdateCaptionInsets();
         };
+        Shortcut(Windows.System.VirtualKey.F6, () => MoveRegion(false), Windows.System.VirtualKeyModifiers.None);
+        Shortcut(Windows.System.VirtualKey.F6, () => MoveRegion(true), Windows.System.VirtualKeyModifiers.Shift);
         Shortcut(Windows.System.VirtualKey.K, FocusSearch);
         Shortcut(Windows.System.VirtualKey.Number1, () => SelectPage("Device"));
         Shortcut(Windows.System.VirtualKey.Number2, () => SelectPage("Battery"));
@@ -561,7 +563,7 @@ public sealed partial class MainWindow : Window
                 XamlRoot = RootGrid.XamlRoot,
                 RequestedTheme = RootGrid.ActualTheme,
                 Title = "键盘快捷键",
-                Content = "Ctrl+Shift+P    快速命令\nCtrl+K    搜索功能\nCtrl+Shift+T    睡眠定时\nCtrl+J    专注聆听\nCtrl+1    我的设备\nCtrl+2    电量与偏好\nCtrl+3    耳机控制\nCtrl+4    诊断日志\nCtrl+5    本次使用\nCtrl+6    工具库\nCtrl+7    个性化\nCtrl+8    播放器\nCtrl+9    组件\nAlt+←    返回上一页\nAlt+→    前进\nCtrl+B    切换扫描\nCtrl+H    隐藏到托盘\nCtrl+Shift+H    本次隐藏所有曲目\nCtrl+M    迷你窗口\nCtrl+Shift+M    切换迷你视图\nEsc    还原主界面\nCtrl+P    播放或暂停\nCtrl+I    正在播放\nF1           显示此帮助",
+                Content = "Ctrl+Shift+P    快速命令\nCtrl+K    搜索功能\nCtrl+Shift+T    睡眠定时\nCtrl+J    专注聆听\nCtrl+1    我的设备\nCtrl+2    电量与偏好\nCtrl+3    耳机控制\nCtrl+4    诊断日志\nCtrl+5    本次使用\nCtrl+6    工具库\nCtrl+7    个性化\nCtrl+8    播放器\nCtrl+9    组件\nAlt+←    返回上一页\nAlt+→    前进\nCtrl+B    切换扫描\nCtrl+H    隐藏到托盘\nCtrl+Shift+H    本次隐藏所有曲目\nCtrl+M    迷你窗口\nCtrl+Shift+M    切换迷你视图\nEsc    还原主界面\nCtrl+P    播放或暂停\nCtrl+I    正在播放\nF6 / Shift+F6    在导航、内容和播放栏间移动\nF1           显示此帮助",
                 CloseButtonText = "关闭"
             }.ShowAsync();
         }

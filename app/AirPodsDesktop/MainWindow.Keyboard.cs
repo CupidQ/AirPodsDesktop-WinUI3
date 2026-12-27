@@ -39,4 +39,24 @@ public sealed partial class MainWindow
                 Search.Focus(FocusState.Keyboard);
         });
     }
+
+    private static bool Inside(DependencyObject? element, DependencyObject container)
+    {
+        for (var current = element; current != null; current = VisualTreeHelper.GetParent(current))
+            if (ReferenceEquals(current, container)) return true;
+        return false;
+    }
+
+    private void MoveRegion(bool reverse)
+    {
+        if (RootGrid.XamlRoot == null || VisualTreeHelper.GetOpenPopupsForXamlRoot(RootGrid.XamlRoot).Count != 0) return;
+        var active = FocusManager.GetFocusedElement(RootGrid.XamlRoot) as DependencyObject;
+        int current = Inside(active, BottomBar) ? 2 : Inside(active, ContentFrame) ? 1 : 0;
+        int target = (current + (reverse ? 2 : 1)) % 3;
+        if (target == 0) { FocusSearch(); return; }
+        if (NavView.DisplayMode != NavigationViewDisplayMode.Expanded) NavView.IsPaneOpen = false;
+        if (target == 1 && FocusManager.FindFirstFocusableElement(ContentFrame) is UIElement first &&
+            first.Focus(FocusState.Keyboard)) return;
+        if (!Transport.Focus(FocusState.Keyboard)) MoreButton.Focus(FocusState.Keyboard);
+    }
 }
