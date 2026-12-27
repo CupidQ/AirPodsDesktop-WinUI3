@@ -35,5 +35,13 @@ internal static class LogTests
             var text = LogExplorer.Redact("C:\\Users\\me\\x\nmail@test.com\nDevice=示例");
             Equal(text, LogExplorer.Redact(text));
         });
+        check("rolling comparisons preserve repeats and reject disjoint windows", () =>
+        {
+            Equal("b|b", string.Join("|", LogExplorer.Added(["a","b"], ["b","b","b"])!));
+            Equal("a", string.Join("|", LogExplorer.Added(["a","a","b"], ["a","b","a"])!));
+            Equal(0, LogExplorer.Added(["a","b"], ["a","b"])!.Length);
+            Equal(1, LogExplorer.Added([], ["new"])!.Length);
+            Equal<string[]?>(null, LogExplorer.Added(["a"], ["b"]));
+        });
     }
 }

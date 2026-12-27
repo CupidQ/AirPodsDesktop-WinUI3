@@ -63,4 +63,17 @@ internal static partial class LogExplorer
         text = InstanceIds().Replace(text, Hidden);
         return Identifiers().Replace(text, Hidden);
     }
+
+    // A bounded tail shifts when new entries arrive. Compare the ordered overlap
+    // rather than dropping identical events with a set difference.
+    public static string[]? Added(string[] previous, string[] current)
+    {
+        if (previous.Length == 0) return current;
+        for (int overlap = Math.Min(previous.Length, current.Length); overlap > 0; --overlap)
+        {
+            if (previous.AsSpan(^overlap).SequenceEqual(current.AsSpan(0, overlap)))
+                return current[overlap..];
+        }
+        return null;
+    }
 }

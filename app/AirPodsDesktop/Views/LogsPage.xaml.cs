@@ -189,9 +189,10 @@ public sealed partial class LogsPage : Page
     {
         _follow.Stop();
         Follow.IsChecked = false;
-        var delta = _entries.Except(_previous).ToArray();
-        Counts.Text = $"上次读取后出现 {delta.Length} 条不同记录";
-        LogText.Text = LogExplorer.Redact(string.Join(Environment.NewLine, delta));
+        var delta = LogExplorer.Added(_previous, _entries);
+        Counts.Text = delta == null ? "两次记录没有连续片段" : $"本次尾读新增 {delta.Length} 条可识别记录";
+        LogText.Text = delta == null ? "日志可能已滚动或更换。刷新后再试。" :
+            delta.Length == 0 ? "没有新记录" : LogExplorer.Redact(string.Join(Environment.NewLine, delta));
     }
 
     private void Environment_Click(object sender, RoutedEventArgs e)
