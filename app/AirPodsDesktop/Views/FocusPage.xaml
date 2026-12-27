@@ -106,8 +106,8 @@
                 <Expander x:Name="Options" Header="佩戴、播放与提醒" HorizontalAlignment="Stretch">
                     <StackPanel Spacing="6">
                         <CheckBox x:Name="WearOnly" Click="WearOnly_Click" Content="仅在佩戴耳机时累计专注时间"/>
-                        <CheckBox x:Name="PauseMedia" Content="每轮结束时暂停系统当前播放器"/>
-                        <CheckBox x:Name="Quiet" Content="仅显示计时，不发送专注通知"/>
+                        <CheckBox x:Name="PauseMedia" Click="SessionOption_Click" Content="每轮结束时暂停系统当前播放器"/>
+                        <CheckBox x:Name="Quiet" Click="SessionOption_Click" Content="仅显示计时，不发送专注通知"/>
                         <TextBlock Text="系统挂起或超过 10 秒无响应后自动暂停。退出应用会结束本次计划。" Style="{StaticResource SecondaryTextStyle}"/>
                     </StackPanel>
                 </Expander>

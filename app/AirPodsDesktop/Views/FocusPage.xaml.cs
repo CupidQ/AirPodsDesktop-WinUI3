@@ -26,6 +26,7 @@ public sealed partial class FocusPage : Page
         Quiet.IsChecked = Timer.Quiet;
         PauseMedia.IsChecked = Timer.PauseMedia;
         WearOnly.IsChecked = Timer.WearOnly;
+        DescribeOptions();
         Loaded += (_, _) => { Timer.Changed += Update; Update(); };
         Unloaded += (_, _) => Timer.Changed -= Update;
     }
@@ -69,8 +70,11 @@ public sealed partial class FocusPage : Page
         Finish.Visibility = Hold.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
         Reapply.IsEnabled = !Timer.Active;
         GoalName.IsEnabled = SavePlan.IsEnabled = Reload.IsEnabled = !Timer.Active;
-        Quiet.IsEnabled = PauseMedia.IsEnabled = !Timer.Active;
-        if (Timer.Active) WearOnly.IsChecked = Timer.WearOnly;
+        if (Timer.Active && WearOnly.IsChecked != Timer.WearOnly)
+        {
+            WearOnly.IsChecked = Timer.WearOnly;
+            DescribeOptions();
+        }
         if (_lastShownClock != Time.Text || _wasCounting != Timer.Active)
         {
             _lastShownClock = Time.Text;
@@ -188,9 +192,12 @@ public sealed partial class FocusPage : Page
         box.SelectedIndex = -1;
     }
 
-    private void WearOnly_Click(object sender, RoutedEventArgs e) =>
+    private void WearOnly_Click(object sender, RoutedEventArgs e)
+    {
         Timer.SetWearRequirement(WearOnly.IsChecked == true, Environment.TickCount64,
             App.Core.IsScannerRunning && App.Core.GetState()?.IsAnyInEar == true);
+        DescribeOptions();
+    }
 
     private void IgnoreWear_Click(object sender, RoutedEventArgs e)
     {

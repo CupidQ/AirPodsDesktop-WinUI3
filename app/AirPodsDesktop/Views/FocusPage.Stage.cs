@@ -109,4 +109,23 @@ public sealed partial class FocusPage
                 $"{s.Round}    {s.From.ToLocalTime():MM-dd HH:mm} 至 {s.Until.ToLocalTime():MM-dd HH:mm}"));
         if (Schedule.Text != text) Schedule.Text = text;
     }
+
+    private void SessionOption_Click(object sender, RoutedEventArgs e)
+    {
+        if (Timer.Active)
+        {
+            Timer.Quiet = Quiet.IsChecked == true;
+            Timer.PauseMedia = PauseMedia.IsChecked == true;
+        }
+        DescribeOptions();
+    }
+
+    private void DescribeOptions()
+    {
+        var labels = new List<string>(3);
+        if (WearOnly.IsChecked == true) labels.Add("佩戴计时");
+        if (PauseMedia.IsChecked == true) labels.Add("轮末暂停播放");
+        if (Quiet.IsChecked == true) labels.Add("静默");
+        Options.Header = labels.Count == 0 ? "佩戴、播放与提醒" : string.Join("  ·  ", labels);
+    }
 }
