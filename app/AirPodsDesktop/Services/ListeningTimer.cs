@@ -7,7 +7,7 @@ internal sealed class ListeningTimer
     public string Subject { get; set; } = "";
     public sealed record Entry(long Id, DateTimeOffset End, long Milliseconds, string Subject, int Interruptions)
     {
-        public override string ToString() => $"{End:HH:mm}   ·   {Milliseconds / 60_000d:0.#} 分钟  ·  手动暂停 {Interruptions} 次  {Subject}";
+        public override string ToString() => FocusReview.Line(this, anonymous: false);
     }
     private readonly List<Entry> _log = [];
     private long _sequence;

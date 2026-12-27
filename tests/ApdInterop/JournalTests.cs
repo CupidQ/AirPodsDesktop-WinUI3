@@ -65,5 +65,24 @@ internal static class JournalTests
             Equal(1L, q.Apply(rows, now).Single().Id);
             Equal(2L, (q with { Continuous = false }).Apply(rows, now)[0].Id);
         });
+        check("Rolling hour includes its lower boundary, excludes future rows and sorts ties by newest sequence", () =>
+        {
+            var now = new DateTimeOffset(2026, 4, 6, 11, 0, 0, TimeSpan.Zero);
+            ListeningTimer.Entry[] rows =
+            [
+                new(1, now.AddMinutes(-60), 5000, "A", 0), new(2, now.AddMinutes(-61), 5000, "A", 0),
+                new(3, now, 5000, "A", 0), new(4, now.AddSeconds(1), 5000, "A", 0)
+            ];
+            var q = new FocusQuery("", 2, 1, false);
+            Equal("3,1", string.Join(",", q.Apply(rows, now).Select(row => row.Id)));
+        });
+        check("Seconds and date are retained for short sessions and local midnight", () =>
+        {
+            var now = DateTimeOffset.Now;
+            Equal("1 秒", FocusReview.Elapsed(1000));
+            Equal("1 分 2 秒", FocusReview.Elapsed(62000));
+            var row = new ListeningTimer.Entry(1, now, 60000, "task", 0);
+            Equal(true, row.ToString().StartsWith(now.ToString("MM-dd HH:mm")));
+        });
     }
 }

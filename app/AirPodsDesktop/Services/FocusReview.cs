@@ -26,3 +26,15 @@ internal readonly record struct FocusQuery(string Search, int Period, int Sort, 
         }).ToArray();
     }
 }
+
+internal static class FocusReview
+{
+    public static string Elapsed(long ms) => ms < 60_000 ? $"{Math.Ceiling(ms / 1000d)} 秒" :
+        ms % 60_000 == 0 ? $"{ms / 60_000} 分钟" : $"{ms / 60_000} 分 {ms / 1000 % 60} 秒";
+
+    public static string Line(Entry row, bool anonymous)
+    {
+        string subject = anonymous || row.Subject.Length == 0 ? "" : $"  ·  {row.Subject}";
+        return $"{row.End.ToLocalTime():MM-dd HH:mm}  ·  {Elapsed(row.Milliseconds)}  ·  手动暂停 {row.Interruptions} 次{subject}";
+    }
+}
