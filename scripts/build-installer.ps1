@@ -125,7 +125,22 @@ if ($manifest.Package.Identity.Version -ne "$appVersion.0" -or $assemblyVersion 
     $win32Manifest.assembly.assemblyIdentity.version -ne "$appVersion.0") {
     throw "Version mismatch. Expected $appVersion.0 in both manifests and the published assembly."
 }
-& $IsccPath '/Qp' "/DAppVersion=$appVersion" "/DPublishDir=$publishDir" (Join-Path $PSScriptRoot 'installer\AirPodsDesktop.iss')
+# Pin names and content to the last official installer. Omit every file
+# present in this build, including optional DLLs restored by -FullRuntime.
+$inventory = Join-Path $PSScriptRoot 'installer\obsolete-v0.1.1.sha256'
+$obsolete = Join-Path $packageRoot 'dist\obsolete-v0.1.1.iss'
+$calls = @(foreach ($row in Get-Content -LiteralPath $inventory) {
+    if ($row -cnotmatch '^([a-f0-9]{64})  ([A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:dll|pdb))$') {
+        throw 'Invalid v0.1.1 inventory entry.'
+    }
+    $hash, $name = $Matches[1], $Matches[2]
+    if (!(Test-Path -LiteralPath (Join-Path $publishDir $name))) {
+        "    RetireOldFile('$name', '$hash');"
+    }
+})
+[IO.File]::WriteAllLines($obsolete, [string[]]$calls)
+& $IsccPath '/Qp' "/DAppVersion=$appVersion" "/DPublishDir=$publishDir" "/DObsoleteList=$obsolete" `
+    (Join-Path $PSScriptRoot 'installer\AirPodsDesktop.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
 $setupFile = Join-Path $packageRoot "dist\AirPodsDesktop-WinUI3-$appVersion-Setup-x64.exe"
 $setupHash = (Get-FileHash -LiteralPath $setupFile -Algorithm SHA256).Hash.ToLowerInvariant()

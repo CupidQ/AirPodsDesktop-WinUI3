@@ -51,6 +51,46 @@ Name: "{autodesktop}\AirPodsDesktop-WinUI3"; Filename: "{app}\AirPodsDesktop.exe
 Filename: "{app}\AirPodsDesktop.exe"; Description: "{cm:LaunchProgram,AirPodsDesktop-WinUI3}"; Flags: nowait postinstall skipifsilent
 
 [Code]
+#ifdef ObsoleteList
+var
+  UpgradingPreviousVersion: Boolean;
+
+function IsPreviousInstall: Boolean;
+const
+  Key = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{D7E9D1F6-E584-4A25-A52B-7D7B5ECA3F88}_is1';
+var
+  Version, Directory: String;
+begin
+  Result := RegQueryStringValue(HKCU, Key, 'DisplayVersion', Version) and
+    (Version = '0.1.1') and RegQueryStringValue(HKCU, Key, 'InstallLocation', Directory) and
+    (CompareText(AddBackslash(Directory), AddBackslash(ExpandConstant('{app}'))) = 0);
+end;
+
+procedure RetireOldFile(const Name, ExpectedHash: String);
+var
+  Path: String;
+begin
+  Path := AddBackslash(ExpandConstant('{app}')) + Name;
+  try
+    if FileExists(Path) and (CompareText(GetSHA256OfFile(Path), ExpectedHash) = 0) then
+      if not DeleteFile(Path) then Log('Old file in use: ' + Name);
+  except
+    Log('Could not check old file: ' + Name);
+  end;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  { Read the previous registration before Setup replaces it. Only retire
+    unchanged files once the new installation has fully succeeded. }
+  if CurStep = ssInstall then UpgradingPreviousVersion := IsPreviousInstall;
+  if (CurStep = ssDone) and UpgradingPreviousVersion then
+  begin
+#include ObsoleteList
+  end;
+end;
+#endif
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   StartupCommand: String;

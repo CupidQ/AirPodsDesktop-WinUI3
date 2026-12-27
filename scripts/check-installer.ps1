@@ -45,8 +45,9 @@ function Test-Deployment([string]$Scenario) {
     $extras = @(Get-ChildItem -LiteralPath $target -File | Where-Object {
         $_.Name -notlike 'unins*' -and !(Test-Path -LiteralPath (Join-Path $PublishDir $_.Name))
     })
-    foreach ($file in $extras) {
-        Write-Host "APD_RETAINED file=$($file.Name) bytes=$($file.Length) sha256=$((Get-FileHash -LiteralPath $file.FullName).Hash)"
+    if (($Scenario -eq 'clean' -and $extras.Count) -or
+        ($Scenario -eq 'upgrade' -and ($extras.Count -ne 1 -or $extras[0].Name -ne 'personal-note.txt'))) {
+        throw "Unexpected files after $Scenario installation: $($extras.Name -join ', ')"
     }
     & (Join-Path $PSScriptRoot 'check-window.ps1') -PublishDir $target -Repeat 1 -IdleSeconds 1
     $extraBytes = ($extras | Measure-Object Length -Sum).Sum
@@ -80,6 +81,14 @@ try {
         throw 'Unexpected checksum for the previous public installer.'
     }
     Invoke-Setup $legacy '0.1.1'
+    $inventory = Join-Path $PSScriptRoot 'installer\obsolete-v0.1.1.sha256'
+    $oldFiles = @(foreach ($row in Get-Content -LiteralPath $inventory) {
+        $digest, $name = $row -split '  ', 2
+        $file = Join-Path $target $name
+        if ((Get-FileHash -LiteralPath $file).Hash -ne $digest) { throw "Invalid upgrade fixture: $name" }
+        if (!(Test-Path -LiteralPath (Join-Path $PublishDir $name))) { Get-Item -LiteralPath $file }
+    })
+    $oldBytes = ($oldFiles | Measure-Object Length -Sum).Sum
     $fixture = Join-Path $PSScriptRoot '..\crates\apd-core\tests\fixtures\settings-v0.1.1.json'
     Copy-Item -LiteralPath $fixture -Destination $settings -Force
     $saved = (Get-FileHash -LiteralPath $settings).Hash
@@ -87,11 +96,23 @@ try {
     [IO.File]::WriteAllText($marker, 'preserve')
     Invoke-Setup $Setup $Version
     Test-Deployment 'upgrade'
+    Write-Host "APD_INSTALL retired_files=$($oldFiles.Count) retired_bytes=$oldBytes"
     Invoke-TestUninstall
     if ((Get-FileHash -LiteralPath $settings).Hash -ne $saved -or [IO.File]::ReadAllText($marker) -ne 'preserve') {
         throw 'Upgrade or uninstall changed a user-owned file.'
     }
     Write-Host 'APD_INSTALL settings_and_user_files_preserved'
+
+    # The original name alone must never authorize an upgrade cleanup.
+    Invoke-Setup $legacy '0.1.1'
+    $custom = Join-Path $target 'AirPodsDesktop.pdb'
+    [IO.File]::WriteAllText($custom, 'modified after install')
+    Invoke-Setup $Setup $Version
+    if ([IO.File]::ReadAllText($custom) -ne 'modified after install') {
+        throw 'Upgrade removed a modified file.'
+    }
+    Write-Host 'APD_INSTALL modified_file_preserved'
+    Invoke-TestUninstall
 } finally {
     $env:APPDATA = $previousAppData
 }
