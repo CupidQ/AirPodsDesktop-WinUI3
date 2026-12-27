@@ -3,7 +3,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [string] $PublishDir,
-    [ValidateRange(1, 50)] [int] $Repeat = 1
+    [ValidateRange(1, 50)] [int] $Repeat = 1,
+    [ValidateRange(0, 60)] [int] $IdleSeconds = 0
 )
 
 $ErrorActionPreference = 'Stop'
@@ -43,6 +44,17 @@ for ($i = 0; $i -lt $Repeat; $i++) {
         }
         if (!$app.Responding) { throw 'Window became unresponsive at startup.' }
         Write-Host "APD_METRIC run=$i window_ms=$visibleMs working_set=$($app.WorkingSet64) private_bytes=$($app.PrivateMemorySize64) cpu_ms=$($app.TotalProcessorTime.TotalMilliseconds)"
+        if ($IdleSeconds -gt 0) {
+            # Sample before UI Automation creates peers. CPU is process time.
+            $settledCpu = $app.TotalProcessorTime
+            $startIdle = $clock.ElapsedMilliseconds
+            Start-Sleep -Seconds $IdleSeconds
+            $app.Refresh()
+            if ($app.HasExited -or !$app.Responding) { throw 'App did not remain responsive at idle.' }
+            $elapsed = $clock.ElapsedMilliseconds - $startIdle
+            $idleCpu = ($app.TotalProcessorTime - $settledCpu).TotalMilliseconds
+            Write-Host "APD_IDLE run=$i elapsed_ms=$elapsed cpu_ms=$idleCpu working_set=$($app.WorkingSet64) private_bytes=$($app.PrivateMemorySize64) threads=$($app.Threads.Count) handles=$($app.HandleCount)"
+        }
         if ($i -gt 0) { continue }
         $root = [System.Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
         $ids = @('StartScanButton','BatteryTiles','Transport','ScanToggle','Search')
