@@ -61,7 +61,7 @@ internal sealed class PreferenceStore(string path)
     private static DesktopPreferences Decode(ReadOnlySpan<byte> bytes)
     {
         if (bytes.StartsWith(System.Text.Encoding.UTF8.Preamble)) bytes = bytes[3..];
-        var result = JsonSerializer.Deserialize<DesktopPreferences>(bytes) ?? throw new JsonException();
+        var result = JsonSerializer.Deserialize(bytes, PreferenceJson.Default.DesktopPreferences) ?? throw new JsonException();
         if (result.Schema > 1) throw new NotSupportedException();
         if (result.Schema < 1) throw new JsonException();
         return result.Validated();
@@ -71,7 +71,7 @@ internal sealed class PreferenceStore(string path)
     {
         if (Status != State.Ready) throw new IOException(Message + " 请在个性化中检查。");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(options);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(options, PreferenceJson.Default.DesktopPreferences);
         using var guard = LockCurrent();
         if (_loaded != null && bytes.AsSpan().SequenceEqual(_loaded)) return;
         WriteBytes(path, bytes);
@@ -85,7 +85,7 @@ internal sealed class PreferenceStore(string path)
         using var guard = LockCurrent();
         var original = path + "." + Guid.NewGuid().ToString("N") + ".invalid";
         var defaults = recovery ?? new DesktopPreferences();
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(defaults);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(defaults, PreferenceJson.Default.DesktopPreferences);
         File.Copy(path, original, overwrite: false);
         WriteBytes(path, bytes);
         _loaded = bytes;
@@ -101,7 +101,7 @@ internal sealed class PreferenceStore(string path)
         if (Status != State.Ready) throw new IOException(Message);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         using var guard = LockCurrent();
-        WriteBytes(RecoveryPath, JsonSerializer.SerializeToUtf8Bytes(value));
+        WriteBytes(RecoveryPath, JsonSerializer.SerializeToUtf8Bytes(value, PreferenceJson.Default.DesktopPreferences));
     }
 
     public DesktopPreferences ReadRecovery()

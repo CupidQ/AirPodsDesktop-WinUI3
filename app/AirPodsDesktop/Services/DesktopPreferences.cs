@@ -1,75 +1,78 @@
 namespace AirPodsDesktop.Services;
 
+// .NET 8 source-generated JSON needs setters to preserve property defaults
+// for absent keys in older files. Treat loaded settings as a snapshot and
+// use 'with' for changes so save conflicts and option events remain intact.
 internal sealed record DesktopPreferences
 {
-    public int Schema { get; init; } = 1;
-    public bool CloseToTray { get; init; }
-    public bool StartHidden { get; init; }
-    public int LowThreshold { get; init; } = 20;
-    public bool CaseAlert { get; init; } = true;
-    public bool FullAlert { get; init; }
-    public bool QuietNight { get; init; }
-    public bool BreakReminder { get; init; }
-    public bool LostAlert { get; init; }
-    public string[] DisabledModules { get; init; } = [];
-    public string[] PinnedTools { get; init; } = [];
-    public int Material { get; init; } = 0;
-    public int Navigation { get; init; } = 0;
-    public int PaneSize { get; init; } = 0;
-    public int Motion { get; init; } = 0;
-    public int StartPage { get; init; } = 0;
-    public int WindowSize { get; init; } = 0;
-    public int Width { get; init; }
-    public int Height { get; init; }
-    public bool DefaultPin { get; init; }
-    public int BarDensity { get; init; } = 0;
-    public bool HideTracks { get; init; }
-    public bool HideScan { get; init; }
-    public int StripDetail { get; init; } = 0;
-    public int MiniSize { get; init; } = 0;
-    public int DeviceDensity { get; init; } = 0;
-    public bool NoArt { get; init; }
-    public bool NoSignal { get; init; }
-    public bool LargeNumbers { get; init; }
-    public bool InvertEars { get; init; }
-    public bool VerticalTiles { get; init; }
-    public bool NoImbalance { get; init; }
-    public int FocusWork { get; init; } = 25;
-    public int FocusCycles { get; init; } = 1;
-    public int FocusRest { get; init; } = 5;
-    public AppearanceProfile[] Profiles { get; init; } = [];
-    public int MotionSpeed { get; init; } = 0;
-    public bool ConcealTracks { get; init; }
-    public bool NoCovers { get; init; }
-    public int MiniView { get; init; } = 0;
-    public int Travel { get; init; } = 0;
-    public bool NoPulse { get; init; }
-    public bool NoDelay { get; init; }
-    public int FadeLevel { get; init; } = 0;
-    public int Easing { get; init; } = 0;
-    public bool Elastic { get; init; }
-    public bool StaticBattery { get; init; }
-    public bool StaticCover { get; init; }
-    public bool StaticSignal { get; init; }
-    public bool StaticMini { get; init; }
-    public bool SystemTitle { get; init; }
-    public bool PlainTitle { get; init; }
-    public bool NativeMeter { get; init; }
-    public int LeftThreshold { get; init; } = -1;
-    public int RightThreshold { get; init; } = -1;
-    public int BoxThreshold { get; init; } = -1;
-    public bool CriticalReminder { get; init; }
-    public bool WornAlertsOnly { get; init; }
-    public int ChargeGoal { get; init; } = 100;
-    public int QuietFrom { get; init; } = 22 * 60;
-    public int QuietUntil { get; init; } = 8 * 60;
-    public int QuietDays { get; init; } = 127;
-    public bool QuietFocus { get; init; }
-    public int NoticeSeconds { get; init; } = 8;
-    public bool RetryScanning { get; init; }
-    public bool SingleEar { get; init; }
-    public bool PauseOnly { get; init; }
-    public int DelayMs { get; init; } = 650;
+    public int Schema { get; set; } = 1;
+    public bool CloseToTray { get; set; }
+    public bool StartHidden { get; set; }
+    public int LowThreshold { get; set; } = 20;
+    public bool CaseAlert { get; set; } = true;
+    public bool FullAlert { get; set; }
+    public bool QuietNight { get; set; }
+    public bool BreakReminder { get; set; }
+    public bool LostAlert { get; set; }
+    public string[] DisabledModules { get; set; } = [];
+    public string[] PinnedTools { get; set; } = [];
+    public int Material { get; set; } = 0;
+    public int Navigation { get; set; } = 0;
+    public int PaneSize { get; set; } = 0;
+    public int Motion { get; set; } = 0;
+    public int StartPage { get; set; } = 0;
+    public int WindowSize { get; set; } = 0;
+    public int Width { get; set; }
+    public int Height { get; set; }
+    public bool DefaultPin { get; set; }
+    public int BarDensity { get; set; } = 0;
+    public bool HideTracks { get; set; }
+    public bool HideScan { get; set; }
+    public int StripDetail { get; set; } = 0;
+    public int MiniSize { get; set; } = 0;
+    public int DeviceDensity { get; set; } = 0;
+    public bool NoArt { get; set; }
+    public bool NoSignal { get; set; }
+    public bool LargeNumbers { get; set; }
+    public bool InvertEars { get; set; }
+    public bool VerticalTiles { get; set; }
+    public bool NoImbalance { get; set; }
+    public int FocusWork { get; set; } = 25;
+    public int FocusCycles { get; set; } = 1;
+    public int FocusRest { get; set; } = 5;
+    public AppearanceProfile[] Profiles { get; set; } = [];
+    public int MotionSpeed { get; set; } = 0;
+    public bool ConcealTracks { get; set; }
+    public bool NoCovers { get; set; }
+    public int MiniView { get; set; } = 0;
+    public int Travel { get; set; } = 0;
+    public bool NoPulse { get; set; }
+    public bool NoDelay { get; set; }
+    public int FadeLevel { get; set; } = 0;
+    public int Easing { get; set; } = 0;
+    public bool Elastic { get; set; }
+    public bool StaticBattery { get; set; }
+    public bool StaticCover { get; set; }
+    public bool StaticSignal { get; set; }
+    public bool StaticMini { get; set; }
+    public bool SystemTitle { get; set; }
+    public bool PlainTitle { get; set; }
+    public bool NativeMeter { get; set; }
+    public int LeftThreshold { get; set; } = -1;
+    public int RightThreshold { get; set; } = -1;
+    public int BoxThreshold { get; set; } = -1;
+    public bool CriticalReminder { get; set; }
+    public bool WornAlertsOnly { get; set; }
+    public int ChargeGoal { get; set; } = 100;
+    public int QuietFrom { get; set; } = 22 * 60;
+    public int QuietUntil { get; set; } = 8 * 60;
+    public int QuietDays { get; set; } = 127;
+    public bool QuietFocus { get; set; }
+    public int NoticeSeconds { get; set; } = 8;
+    public bool RetryScanning { get; set; }
+    public bool SingleEar { get; set; }
+    public bool PauseOnly { get; set; }
+    public int DelayMs { get; set; } = 650;
 
     private static int Index(int value, int max) => value >= 0 && value <= max ? value : 0;
 

@@ -1,22 +1,17 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace AirPodsDesktop.Services;
 
 internal static class LayoutTransfer
 {
     private const string Kind = "AirPodsDesktop.Layout";
-    private sealed record Document(string Kind, int Version, AppearanceProfile Profile);
-    private static readonly JsonSerializerOptions Format = new()
-    {
-        MaxDepth = 6, WriteIndented = true, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow
-    };
+    internal sealed record Document(string Kind, int Version, AppearanceProfile Profile);
 
     public static byte[] Export(AppearanceProfile layout, bool includeName = false)
     {
         var safe = layout.Validated();
         if (!includeName) safe = safe with { Name = "导入布局" };
-        return JsonSerializer.SerializeToUtf8Bytes(new Document(Kind, 1, safe), Format);
+        return JsonSerializer.SerializeToUtf8Bytes(new Document(Kind, 1, safe), LayoutJson.Default.Document);
     }
 
     private const int MaxBytes = 32 * 1024;
@@ -34,7 +29,7 @@ internal static class LayoutTransfer
                 if (reader.TokenType == JsonTokenType.PropertyName && !seen.Add((reader.CurrentDepth, reader.GetString()!)))
                     throw new InvalidDataException("布局文件中存在重复字段。");
             }
-            var doc = JsonSerializer.Deserialize<Document>(data, Format);
+            var doc = JsonSerializer.Deserialize(data, LayoutJson.Default.Document);
             if (doc is not { Kind: Kind, Version: 1, Profile: { } profile })
                 throw new InvalidDataException("请选择受支持的 AirPods Desktop 布局文件。");
             if (string.IsNullOrWhiteSpace(profile.Name) || profile.Name.Length > 36 || profile.Name.Any(char.IsControl))

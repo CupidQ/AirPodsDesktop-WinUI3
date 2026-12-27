@@ -1093,7 +1093,7 @@ try
         {
             PinnedTools = ["sensitive"], DisabledModules = ["events"], NoCovers = true, LowThreshold = 30
         });
-        profile.Values["Device"] = System.Text.Json.JsonSerializer.SerializeToElement("sensitive");
+        profile.Values["Device"] = System.Text.Json.JsonSerializer.SerializeToElement("sensitive", PreferenceJson.Default.String);
         var data = Encoding.UTF8.GetString(LayoutTransfer.Export(profile));
         foreach (var name in new[] { "sensitive", "Device\"", "private-name", "LowThreshold", "NoCovers", "PinnedTools", "DisabledModules" })
             Equal(false, data.Contains(name));

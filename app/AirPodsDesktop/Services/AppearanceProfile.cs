@@ -7,8 +7,8 @@ namespace AirPodsDesktop.Services;
 // be captured or applied. Missing fields in old layouts leave current choices alone.
 internal sealed record AppearanceProfile(string Name)
 {
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement> Values { get; init; } = [];
+    [JsonExtensionData, JsonInclude]
+    public Dictionary<string, JsonElement> Values { get; internal set; } = [];
 
     public override string ToString() => Name;
 
@@ -19,8 +19,8 @@ internal sealed record AppearanceProfile(string Name)
         {
             int value = option.Read(p);
             profile.Values.Add(option.Key, option.Choices == null
-                ? JsonSerializer.SerializeToElement(value != 0)
-                : JsonSerializer.SerializeToElement(value));
+                ? JsonSerializer.SerializeToElement(value != 0, PreferenceJson.Default.Boolean)
+                : JsonSerializer.SerializeToElement(value, PreferenceJson.Default.Int32));
         }
         return profile;
     }

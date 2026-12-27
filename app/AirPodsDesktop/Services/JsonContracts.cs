@@ -17,3 +17,15 @@ internal partial class ControlJson : JsonSerializerContext;
 [JsonSerializable(typeof(SourceList))]
 [JsonSerializable(typeof(SettingsPreview))]
 internal partial class DeviceJson : JsonSerializerContext;
+
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
+[JsonSerializable(typeof(DesktopPreferences))]
+[JsonSerializable(typeof(string))]
+[JsonSerializable(typeof(int))]
+[JsonSerializable(typeof(bool))]
+internal partial class PreferenceJson : JsonSerializerContext;
+
+[JsonSourceGenerationOptions(MaxDepth = 6, WriteIndented = true,
+    UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, GenerationMode = JsonSourceGenerationMode.Metadata)]
+[JsonSerializable(typeof(LayoutTransfer.Document))]
+internal partial class LayoutJson : JsonSerializerContext;
