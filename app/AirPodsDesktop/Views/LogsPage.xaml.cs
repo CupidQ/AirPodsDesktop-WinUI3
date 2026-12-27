@@ -148,6 +148,7 @@ public sealed partial class LogsPage : Page
         ConfirmCopy.Visibility = Visibility.Collapsed;
         if (_entries.Length == 0)
         {
+            Protect.Visibility = Visibility.Collapsed;
             Counts.Text = _readError ?? "暂无可读日志";
             LogText.Text = _readError ?? "打开扫描或播放功能后，刷新查看运行记录。";
             return;
@@ -282,6 +283,8 @@ public sealed partial class LogsPage : Page
     {
         PauseForDetails();
         CopyMasked.IsEnabled = true;
+        ViewState.Text = "本机信息  ·  自动刷新已暂停";
+        Protect.Visibility = Visibility.Collapsed;
         Counts.Text = "运行环境";
         LogText.Text = EnvironmentText();
     }
@@ -304,6 +307,8 @@ public sealed partial class LogsPage : Page
             hints.Add("播放器报告异常。请确认系统媒体面板能控制该应用。");
         if (_entries.Any(x => x.Contains("Low battery", StringComparison.OrdinalIgnoreCase))) hints.Add("日志含低电量提醒。请在设备页核对最新电量。");
         CopyMasked.IsEnabled = true;
+        ViewState.Text = "本机检查  ·  自动刷新已暂停";
+        Protect.Visibility = Visibility.Collapsed;
         Counts.Text = "排查建议";
         LogText.Text = hints.Count == 0 ? "当前日志未匹配到已知情况，可切到警告以上检查异常。" : string.Join(Environment.NewLine, hints);
     }

@@ -10,12 +10,12 @@
             <!-- WinUI resolves these state brushes once in its default templates.
                  Use dynamic palette colors here so checked states follow theme changes. -->
             <ResourceDictionary>
-                    <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{ThemeResource ActionFillColor}"/>
-                    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="{ThemeResource ActionHoverColor}"/>
-                    <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="{ThemeResource ActionPressColor}"/>
-                    <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="{ThemeResource ActionInkColor}"/>
-                    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="{ThemeResource ActionInkColor}"/>
-                    <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="{ThemeResource ActionInkColor}"/>
+                <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{ThemeResource ActionFillColor}"/>
+                <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="{ThemeResource ActionHoverColor}"/>
+                <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="{ThemeResource ActionPressColor}"/>
+                <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="{ThemeResource ActionInkColor}"/>
+                <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="{ThemeResource ActionInkColor}"/>
+                <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="{ThemeResource ActionInkColor}"/>
                 <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="{ThemeResource ActionFillColor}"/>
                 <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="{ThemeResource ActionHoverColor}"/>
                 <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="{ThemeResource ActionPressColor}"/>

@@ -15,24 +15,24 @@
                     Width="38" Height="38" CornerRadius="11">
                 <FontIcon Glyph="&#xE712;" FontSize="16"/>
                 <Button.Flyout>
-                        <MenuFlyout>
-                            <MenuFlyoutItem Text="打开日志目录" Click="OpenFolder_Click" />
-                            <ToggleMenuFlyoutItem x:Name="Follow" Text="每 5 秒自动刷新" Click="Follow_Click" />
-                            <ToggleMenuFlyoutItem x:Name="Newest" Text="最新事件在前" Click="Options_Click" />
-                            <ToggleMenuFlyoutItem x:Name="GroupRepeats" Text="合并重复消息" Click="Options_Click" />
-                            <ToggleMenuFlyoutItem x:Name="HideDetails" Text="只显示摘要" Click="Options_Click" />
-                            <ToggleMenuFlyoutItem x:Name="Mask" IsChecked="True" Text="隐藏常见标识符" Click="Options_Click" />
-                            <MenuFlyoutItem Text="仅分享环境与统计" Click="Report_Click" />
-                            <MenuFlyoutItem x:Name="CopyMasked" Text="预览并复制遮盖的结果" Click="CopyMasked_Click" />
-                            <ToggleMenuFlyoutItem x:Name="LargeType" Text="大字查看" Click="Options_Click" />
-                            <ToggleMenuFlyoutItem x:Name="NoWrap" Text="原始长行横向查看" Click="Options_Click" />
-                            <MenuFlyoutItem Text="跳到最新记录" Click="Jump_Click" />
-                            <ToggleMenuFlyoutItem x:Name="Pinned" Text="自动滚动到最新" Click="Options_Click" />
-                            <MenuFlyoutItem Text="清除筛选" Click="Reset_Click" />
-                            <MenuFlyoutItem x:Name="Compare" Text="对比上次刷新" Click="Compare_Click" />
-                            <MenuFlyoutItem Text="检查运行环境" Click="Environment_Click" />
-                            <MenuFlyoutItem Text="查看排查建议" Click="Advice_Click" />
-                        </MenuFlyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem Text="打开日志目录" Click="OpenFolder_Click" />
+                        <ToggleMenuFlyoutItem x:Name="Follow" Text="每 5 秒自动刷新" Click="Follow_Click" />
+                        <ToggleMenuFlyoutItem x:Name="Newest" Text="最新事件在前" Click="Options_Click" />
+                        <ToggleMenuFlyoutItem x:Name="GroupRepeats" Text="合并重复消息" Click="Options_Click" />
+                        <ToggleMenuFlyoutItem x:Name="HideDetails" Text="只显示摘要" Click="Options_Click" />
+                        <ToggleMenuFlyoutItem x:Name="Mask" IsChecked="True" Text="隐藏常见标识符" Click="Options_Click" />
+                        <MenuFlyoutItem Text="仅分享环境与统计" Click="Report_Click" />
+                        <MenuFlyoutItem x:Name="CopyMasked" Text="预览并复制遮盖的结果" Click="CopyMasked_Click" />
+                        <ToggleMenuFlyoutItem x:Name="LargeType" Text="大字查看" Click="Options_Click" />
+                        <ToggleMenuFlyoutItem x:Name="NoWrap" Text="原始长行横向查看" Click="Options_Click" />
+                        <MenuFlyoutItem Text="跳到最新记录" Click="Jump_Click" />
+                        <ToggleMenuFlyoutItem x:Name="Pinned" Text="自动滚动到最新" Click="Options_Click" />
+                        <MenuFlyoutItem Text="清除筛选" Click="Reset_Click" />
+                        <MenuFlyoutItem x:Name="Compare" Text="对比上次刷新" Click="Compare_Click" />
+                        <MenuFlyoutItem Text="检查运行环境" Click="Environment_Click" />
+                        <MenuFlyoutItem Text="查看排查建议" Click="Advice_Click" />
+                    </MenuFlyout>
                 </Button.Flyout>
             </Button>
         </Grid>
@@ -42,20 +42,20 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <TextBox x:Name="Query" PlaceholderText="搜索记录或异常详情" AutomationProperties.Name="搜索日志" TextChanged="Query_Changed" />
-                <ComboBox x:Name="Severity" Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.Name="日志级别" SelectionChanged="Severity_Changed" SelectedIndex="0">
-                    <ComboBoxItem Content="全部" /><ComboBoxItem Content="警告以上" /><ComboBoxItem Content="仅错误" />
-                </ComboBox>
+                    <ComboBox x:Name="Severity" Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.Name="日志级别" SelectionChanged="Severity_Changed" SelectedIndex="0">
+                        <ComboBoxItem Content="全部" /><ComboBoxItem Content="警告以上" /><ComboBoxItem Content="仅错误" />
+                    </ComboBox>
                 </Grid>
                 <Expander x:Name="Filters" Header="日志文件与筛选" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                     <StackPanel Spacing="8">
-            <ComboBox x:Name="LogFiles" AutomationProperties.Name="日志日期" HorizontalAlignment="Stretch" SelectionChanged="LogFiles_Changed">
-                <ComboBoxItem Content="自动跟随最新日志" />
-            </ComboBox>
-                    <ComboBox x:Name="SourceFilter" SelectedIndex="0" HorizontalAlignment="Stretch" AutomationProperties.Name="日志主题" SelectionChanged="Severity_Changed">
-                        <ComboBoxItem Content="所有主题" /><ComboBoxItem Content="扫描" /><ComboBoxItem Content="媒体" /><ComboBoxItem Content="电量" />
-                        <ComboBoxItem Content="耳机控制" /><ComboBoxItem Content="混音与输出" />
-                    </ComboBox>
-                    <TextBox x:Name="Exclude" PlaceholderText="排除关键词" AutomationProperties.Name="排除关键词" TextChanged="Query_Changed" />
+                        <ComboBox x:Name="LogFiles" AutomationProperties.Name="日志日期" HorizontalAlignment="Stretch" SelectionChanged="LogFiles_Changed">
+                            <ComboBoxItem Content="自动跟随最新日志" />
+                        </ComboBox>
+                        <ComboBox x:Name="SourceFilter" SelectedIndex="0" HorizontalAlignment="Stretch" AutomationProperties.Name="日志主题" SelectionChanged="Severity_Changed">
+                            <ComboBoxItem Content="所有主题" /><ComboBoxItem Content="扫描" /><ComboBoxItem Content="媒体" /><ComboBoxItem Content="电量" />
+                            <ComboBoxItem Content="耳机控制" /><ComboBoxItem Content="混音与输出" />
+                        </ComboBox>
+                        <TextBox x:Name="Exclude" PlaceholderText="排除关键词" AutomationProperties.Name="排除关键词" TextChanged="Query_Changed" />
                         <TextBlock Text="本地保留最近 31 个文件，按天或约 2 MiB 分卷。每次只读末尾 200 行，最多 256 KiB。"
                                    Style="{StaticResource SecondaryTextStyle}"/>
                     </StackPanel>
@@ -78,11 +78,11 @@
                         Click="ConfirmCopy_Click" Visibility="Collapsed"/>
                 <Button x:Name="BackToLogs" Grid.Column="2" Content="返回日志" Click="Back_Click" />
             </Grid>
-        <Border Grid.Row="2" Style="{StaticResource SurfaceStyle}" Padding="16">
-            <ScrollViewer x:Name="Reader" HorizontalContentAlignment="Stretch">
-                <TextBlock x:Name="LogText" FontFamily="Cascadia Mono, Consolas" FontSize="12" LineHeight="20" TextWrapping="Wrap" IsTextSelectionEnabled="True" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            </ScrollViewer>
-        </Border>
+            <Border Grid.Row="2" Style="{StaticResource SurfaceStyle}" Padding="16">
+                <ScrollViewer x:Name="Reader" HorizontalContentAlignment="Stretch">
+                    <TextBlock x:Name="LogText" FontFamily="Cascadia Mono, Consolas" FontSize="12" LineHeight="20" TextWrapping="Wrap" IsTextSelectionEnabled="True" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </ScrollViewer>
+            </Border>
         </Grid>
     </Grid>
 </Page>
