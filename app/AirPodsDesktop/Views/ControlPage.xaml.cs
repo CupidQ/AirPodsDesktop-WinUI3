@@ -10,6 +10,7 @@ public sealed partial class ControlPage : Page
     private readonly DispatcherTimer _pollTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _loaded, _busy, _polling, _rendering;
     private int _version;
+    private CancellationTokenSource? _lifetime;
     private ControlEndpoint? _lastDevice;
     private int? _previousMode;
     private ControlSnapshot? _snapshot;
@@ -21,11 +22,21 @@ public sealed partial class ControlPage : Page
         Loaded += async (_, _) =>
         {
             _loaded = true;
+            _lifetime = new();
+            _busy = false;
             ++_version;
             await RefreshDevicesAsync();
             if (_loaded) _pollTimer.Start();
         };
-        Unloaded += (_, _) => { _loaded = false; ++_version; _pollTimer.Stop(); };
+        Unloaded += (_, _) =>
+        {
+            _loaded = false;
+            ++_version;
+            _pollTimer.Stop();
+            _lifetime?.Cancel();
+            _lifetime?.Dispose();
+            _lifetime = null;
+        };
     }
 
     private void UpdateEnabled()
@@ -101,12 +112,12 @@ public sealed partial class ControlPage : Page
 
     private async Task PollAsync()
     {
-        if (!_loaded || _busy || _polling) return;
+        if (!_loaded || _busy || _polling || _lifetime == null) return;
         _polling = true;
         var version = _version;
         try
         {
-            var state = await App.Controls.StateAsync();
+            var state = await App.Controls.StateAsync(_lifetime.Token);
             if (_loaded && version == _version && !_busy && state != _snapshot) Render(state);
         }
         catch (Exception ex) { if (_loaded && version == _version) ConnectionText.Text = ex.Message; }
@@ -116,10 +127,10 @@ public sealed partial class ControlPage : Page
     private async Task RefreshDevicesAsync()
     {
         var version = _version + 1;
-        await PerformAsync(async () =>
+        await PerformAsync(async token =>
         {
             var selected = (DeviceSelector.SelectedItem as ControlEndpoint)?.Path;
-            var devices = await App.Controls.ListDevicesAsync();
+            var devices = await App.Controls.ListDevicesAsync(token);
             if (!_loaded || version != _version) return;
             DeviceSelector.Items.Clear();
             foreach (var device in devices.Devices) DeviceSelector.Items.Add(device);
@@ -133,17 +144,19 @@ public sealed partial class ControlPage : Page
         }, showSuccess: false);
     }
 
-    private async Task PerformAsync(Func<Task> operation, bool showSuccess)
+    private async Task PerformAsync(Func<CancellationToken, Task> operation, bool showSuccess)
     {
-        if (_busy || !_loaded) return;
+        if (_busy || !_loaded || _lifetime == null) return;
+        var cancellation = _lifetime.Token;
         _busy = true;
         var version = ++_version;
         UpdateEnabled();
         if (showSuccess) ActionText.Text = "正在等待耳机确认…";
         try
         {
-            await operation();
-            var state = await App.Controls.StateAsync();
+            await operation(cancellation);
+            cancellation.ThrowIfCancellationRequested();
+            var state = await App.Controls.StateAsync(cancellation);
             if (_loaded && version == _version)
             {
                 Render(state);
@@ -160,12 +173,19 @@ public sealed partial class ControlPage : Page
             }
             try
             {
-                var state = await App.Controls.StateAsync();
+                var state = await App.Controls.StateAsync(cancellation);
                 if (_loaded && version == _version) Render(state);
             }
             catch { /* Preserve the original device/ABI error. */ }
         }
-        finally { _busy = false; if (_loaded) UpdateEnabled(); }
+        finally
+        {
+            if (_loaded && version == _version)
+            {
+                _busy = false;
+                UpdateEnabled();
+            }
+        }
     }
 
     private static void Require(ControlResult result)
@@ -173,20 +193,20 @@ public sealed partial class ControlPage : Page
         if (!result.Ok) throw new InvalidOperationException(result.Error ?? "耳机控制失败");
     }
 
-    private Task SetAsync(uint setting, uint value) => PerformAsync(async () =>
+    private Task SetAsync(uint setting, uint value) => PerformAsync(async token =>
     {
         if (setting == 0) ActionText.Text = $"正在等待耳机确认「{ModeName((int)value)}」…";
-        Require(await App.Controls.SetAsync(setting, value));
+        Require(await App.Controls.SetAsync(setting, value, token));
     }, showSuccess: true);
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshDevicesAsync();
     private async void Connect_Click(object sender, RoutedEventArgs e)
     {
         if (DeviceSelector.SelectedItem is not ControlEndpoint device) return;
-        await PerformAsync(async () => Require(await App.Controls.ConnectAsync(device.Path)), showSuccess: false);
+        await PerformAsync(async token => Require(await App.Controls.ConnectAsync(device.Path, token)), showSuccess: false);
     }
     private async void Disconnect_Click(object sender, RoutedEventArgs e)
-        => await PerformAsync(async () => Require(await App.Controls.DisconnectAsync()), showSuccess: false);
+        => await PerformAsync(async token => Require(await App.Controls.DisconnectAsync(token)), showSuccess: false);
 
     private ToggleButton[] Modes => [OffOption, AncOption, AwareOption, AdaptiveOption];
 
@@ -219,7 +239,7 @@ public sealed partial class ControlPage : Page
     private async void Conversation_Click(object sender, RoutedEventArgs e) => await SetAsync(1, ConversationCheck.IsChecked == true ? 1u : 0u);
     private async void OneEar_Click(object sender, RoutedEventArgs e) => await SetAsync(2, OneEarCheck.IsChecked == true ? 1u : 0u);
     private async void Duck_Click(object sender, RoutedEventArgs e)
-        => await PerformAsync(async () => Require(await App.Controls.SetDuckAsync(DuckCheck.IsChecked == true)), showSuccess: false);
+        => await PerformAsync(async token => Require(await App.Controls.SetDuckAsync(DuckCheck.IsChecked == true, token)), showSuccess: false);
 
     private async void DriverHelp_Click(object sender, RoutedEventArgs e)
     {
@@ -241,15 +261,16 @@ public sealed partial class ControlPage : Page
     {
         if (sender is not Button button || !uint.TryParse(button.Tag?.ToString(), out var mode) ||
             _snapshot?.Device is not { } device) return;
-        await PerformAsync(async () =>
+        await PerformAsync(async token =>
         {
             ActionText.Text = $"正在应用{(mode == 2 ? "专注" : "交流")}场景的{ModeName((int)mode)}…";
-            Require(await App.Controls.SetAsync(0, mode));
-            if (_loaded) ActionText.Text = "模式已确认，正在应用对话感知…";
-            var current = await App.Controls.StateAsync();
+            Require(await App.Controls.SetAsync(0, mode, token));
+            token.ThrowIfCancellationRequested();
+            ActionText.Text = "模式已确认，正在应用对话感知…";
+            var current = await App.Controls.StateAsync(token);
             if (!_loaded || current.Device?.Path != device.Path || current.ListeningMode != mode)
                 throw new InvalidOperationException("设备或模式已变化，已停止应用场景。");
-            var result = await App.Controls.SetAsync(1, mode == 3 ? 1u : 0u);
+            var result = await App.Controls.SetAsync(1, mode == 3 ? 1u : 0u, token);
             if (!result.Ok) throw new InvalidOperationException($"听音模式已更改，对话感知未确认：{result.Error}");
         }, showSuccess: true);
     }
@@ -257,15 +278,15 @@ public sealed partial class ControlPage : Page
     private async void Reconnect_Click(object sender, RoutedEventArgs e)
     {
         if (_lastDevice is not { } last) return;
-        await PerformAsync(async () =>
+        await PerformAsync(async token =>
         {
-            var available = await App.Controls.ListDevicesAsync();
+            var available = await App.Controls.ListDevicesAsync(token);
             if (!available.Devices.Any(device => device.Path == last.Path))
                 throw new InvalidOperationException("上次使用的耳机不可用，请先连接蓝牙。");
-            Require(await App.Controls.ConnectAsync(last.Path));
+            Require(await App.Controls.ConnectAsync(last.Path, token));
         }, showSuccess: false);
     }
 
     private async void StopDuck_Click(object sender, RoutedEventArgs e)
-        => await PerformAsync(async () => Require(await App.Controls.SetDuckAsync(false)), showSuccess: false);
+        => await PerformAsync(async token => Require(await App.Controls.SetDuckAsync(false, token)), showSuccess: false);
 }
