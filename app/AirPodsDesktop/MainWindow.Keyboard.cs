@@ -47,7 +47,7 @@ public sealed partial class MainWindow
             var shortcut = new KeyboardAccelerator { Key = binding.Key, Modifiers = binding.Modifiers };
             shortcut.Invoked += (_, args) =>
             {
-                if (_exiting || !RootGrid.IsLoaded || DialogOpen()) return;
+                if (_exiting || _helpOpen || _commandsOpen || !RootGrid.IsLoaded || DialogOpen()) return;
                 if (binding.Key == VirtualKey.Escape && (!_restoreBounds.HasValue ||
                     VisualTreeHelper.GetOpenPopupsForXamlRoot(RootGrid.XamlRoot).Count != 0)) return;
                 args.Handled = true;

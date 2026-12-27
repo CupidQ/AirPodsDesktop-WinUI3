@@ -80,7 +80,7 @@ public sealed partial class MainWindow
 
     private async void OpenCommands()
     {
-        if (_commandsOpen) return;
+        if (_commandsOpen || _helpOpen || DialogOpen() || _exiting) return;
         if (!Studio.Catalog.Enabled("commands")) { SelectPage("Components"); return; }
         _commandsOpen = true;
         try

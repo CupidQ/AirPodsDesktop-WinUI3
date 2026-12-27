@@ -520,21 +520,41 @@ public sealed partial class MainWindow : Window
 
     private void Help_Click(object sender, RoutedEventArgs e) => ShowHelp();
 
+    private bool _helpOpen;
     private async void ShowHelp()
     {
-        if (DialogOpen()) return;
+        if (_helpOpen || _commandsOpen || _exiting || DialogOpen()) return;
+        _helpOpen = true;
+        int? restore = _restoreBounds.HasValue ? _miniMode : null;
         try
         {
+            if (restore.HasValue)
+            {
+                ToggleMini();
+                await Task.Yield();
+                if (_exiting || !RootGrid.IsLoaded || DialogOpen()) return;
+            }
+            var body = KeyboardHelp();
+            body.Loaded += (_, _) => ((TextBox)body.Children[0]).Focus(FocusState.Keyboard);
             await new ContentDialog
             {
                 XamlRoot = RootGrid.XamlRoot,
                 RequestedTheme = RootGrid.ActualTheme,
                 Title = "键盘快捷键",
-                Content = KeyboardHelp(),
+                Content = body,
                 CloseButtonText = "关闭"
             }.ShowAsync();
         }
         catch (Exception ex) { Log.Warning(ex, "Shortcut dialog unavailable"); }
+        finally
+        {
+            _helpOpen = false;
+            if (!_exiting && restore.HasValue && !_restoreBounds.HasValue && RootGrid.IsLoaded)
+            {
+                _nextMiniMode = restore.Value;
+                ToggleMini();
+            }
+        }
     }
 
     private void Theme_Click(object sender, RoutedEventArgs e)
