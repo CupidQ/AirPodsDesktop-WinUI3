@@ -302,7 +302,10 @@ fn run(
             };
             let _ = request.reply.send(result);
         }
-        read_updates(device, state, &mut decoder)?;
+        if stop.load(Ordering::Acquire) {
+            break;
+        }
+        read_updates(device, state, &mut decoder, stop)?;
     }
     // Windows transport also restores a captured ducked volume on Drop.
     device.duck(false)?;
@@ -330,12 +333,16 @@ fn read_updates(
     device: &mut impl Transport,
     state: &Mutex<Snapshot>,
     decoder: &mut Decoder,
+    stop: &AtomicBool,
 ) -> Result<(), String> {
     if let Some(data) = device.read(READ_INTERVAL)? {
         if data.is_empty() {
             return Err("耳机控制连接已断开，请重新连接".into());
         }
         apply_data(state, decoder, &data);
+    }
+    if stop.load(Ordering::Acquire) {
+        return Ok(());
     }
     let duck = {
         let s = state.lock();
@@ -382,7 +389,8 @@ fn apply_command(
         if stop.load(Ordering::Acquire) {
             return Err("控制操作已取消".into());
         }
-        read_updates(device, state, decoder)?;
+        read_updates(device, state, decoder, stop)?;
+        ensure_running(stop)?;
         if state.lock().values.matches(command) {
             return Ok(());
         }
@@ -680,5 +688,19 @@ mod tests {
         run(&mut fake, &connected(), &stop, rx, &ready).unwrap();
         assert_eq!(fake.writes.len(), 3);
         assert!(result.recv().unwrap().unwrap_err().contains("排队超时"));
+    }
+    #[test]
+    fn cancellation_during_device_read_does_not_lower_the_volume() {
+        let stop = Arc::new(AtomicBool::new(false));
+        let mut fake = Fake {
+            stop_on_empty: Some(stop.clone()),
+            ..Fake::default()
+        };
+        let s = connected();
+        s.lock().duck_enabled = true;
+        s.lock().values.speaking = Some(true);
+        s.lock().values.conversation_awareness = Some(true);
+        read_updates(&mut fake, &s, &mut Decoder::default(), &stop).unwrap();
+        assert!(fake.duck_calls.is_empty());
     }
 }
