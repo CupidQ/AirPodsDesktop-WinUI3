@@ -12,6 +12,8 @@ internal static class ThemeTests
             foreach (var colors in Palettes())
             {
                 Contrast(colors, "ActionBackgroundBrush", "OnBrandBrush", 4.5);
+                foreach (string state in new[] { "Fill", "Hover", "Press" })
+                    Contrast(colors, "Action" + state + "Color", "ActionInkColor", 4.5);
                 foreach (var phase in new[] { "", "Pressed", "PointerOver" })
                     Contrast(colors, "AccentButtonBackground" + phase, "AccentButtonForeground" + phase, 4.5);
             }
@@ -29,7 +31,11 @@ internal static class ThemeTests
         check("High contrast preserves all relevant semantic brushes and uses Windows colors", () =>
         {
             var dict = Document().Descendants().Single(e => (string?)e.Attribute(X + "Key") == "HighContrast");
-            var set = dict.Elements().ToDictionary(e => e.Attribute(X + "Key")!.Value, e => e.Attribute("Color")!.Value);
+            var set = dict.Elements().ToDictionary(e => e.Attribute(X + "Key")!.Value, e =>
+                e.Attribute("Color")?.Value ?? e.Attribute("ResourceKey")!.Value);
+            foreach (var phase in new[] { "Fill", "Hover", "Press" })
+                Equal("SystemColorHighlightColor", set["Action" + phase + "Color"]);
+            Equal("SystemColorHighlightTextColor", set["ActionInkColor"]);
             foreach (var key in new[] { "PageBackgroundBrush", "SurfaceBrush", "BrandBrush", "PowerOkBrush", "PowerLowBrush", "DeviceStageBrush", "SoftStrokeBrush" })
                 Equal(true, set[key].StartsWith("{ThemeResource SystemColor", StringComparison.Ordinal));
             Equal("{ThemeResource SystemColorHighlightTextColor}", set["OnBrandBrush"]);
@@ -51,8 +57,11 @@ internal static class ThemeTests
         foreach (var theme in new[] { "Light", "Default" })
         {
             var palette = document.Descendants().Single(e => (string?)e.Attribute(X + "Key") == theme);
-            yield return palette.Elements().Where(e => e.Attribute("Color")?.Value.StartsWith('#') == true)
+            var solid = palette.Elements().Where(e => e.Attribute("Color")?.Value.StartsWith('#') == true)
                 .ToDictionary(e => e.Attribute(X + "Key")!.Value, e => Luminance(e.Attribute("Color")!.Value));
+            foreach (var color in palette.Elements().Where(x => x.Name.LocalName == "Color"))
+                solid.Add(color.Attribute(X + "Key")!.Value, Luminance(color.Value));
+            yield return solid;
         }
     }
 
