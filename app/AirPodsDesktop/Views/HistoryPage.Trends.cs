@@ -11,7 +11,7 @@ namespace AirPodsDesktop.Views;
 public sealed partial class HistoryPage
 {
 
-    private Reading[] _rows = [];
+    private SampleBuffer.PlotSnapshot? _plot;
     private TrendBucket[] _points = [];
     private TrendBucket? _anchor;
     private int WindowSeconds => TrendRange.SelectedIndex switch { 0 => 60, 2 => 1800, 3 => 7200, _ => 300 };
@@ -27,19 +27,20 @@ public sealed partial class HistoryPage
     private long _lastTrendRefresh;
     private void ClearPlot()
     {
-        _rows = [];
+        _plot = null;
         _points = [];
         _anchor = null;
         Readout.Text = TrendInfo.Text = Comparison.Text = "";
         TrendPlot.Children.Clear();
     }
 
-    private void ReadTrend(bool opening = false)
+    private void ReadTrend(bool opening = false, bool automatic = false)
     {
         if (!IsLoaded || !Studio.Catalog.Enabled("trend")) return;
         if (!TrendCard.IsExpanded && !opening) { ClearPlot(); return; }
         _lastTrendRefresh = Environment.TickCount64;
-        _rows = App.History.Samples.ToArray();
+        _plot ??= new(App.History.Samples);
+        if (!_plot.Refresh() && automatic) return;
         PlotTrend();
         MotionFx.Arrive(TrendPlot, y: 6);
     }
@@ -59,7 +60,7 @@ public sealed partial class HistoryPage
         Comparison.Text = "";
         double width = Math.Max(1, TrendPlot.ActualWidth - 20);
         TrendPlot.Children.Clear();
-        _points = TrendSeries.Build(_rows, (MetricKind)Math.Max(0, Metric.SelectedIndex), WindowSeconds, (int)(width / 3));
+        _points = TrendSeries.Build(_plot == null ? [] : _plot.Rows, (MetricKind)Math.Max(0, Metric.SelectedIndex), WindowSeconds, (int)(width / 3));
         TrendInfo.Text = _points.Length == 0 ? "等待可用采样" :
             $"{_points[0].FirstAt:HH:mm:ss} — {_points[^1].At:HH:mm:ss}  ·  {_points.Sum(p => p.Count)} 个采样";
         TrendCursor.IsEnabled = _points.Length > 1;
@@ -89,7 +90,14 @@ public sealed partial class HistoryPage
     private int Closest(DateTimeOffset at) => Enumerable.Range(0, _points.Length).MinBy(i =>
         at >= _points[i].FirstAt && at <= _points[i].At ? TimeSpan.Zero : (_points[i].At - at).Duration());
 
-    private PlotRange Range => new(_rows[^1].At.AddSeconds(-WindowSeconds), _rows[^1].At);
+    private PlotRange Range
+    {
+        get
+        {
+            var end = _plot!.Rows[^1].At;
+            return new(end.AddSeconds(-WindowSeconds), end);
+        }
+    }
 
     private void ScaleTrend_Click(object sender, RoutedEventArgs e) => PlotTrend(preserve: true);
 

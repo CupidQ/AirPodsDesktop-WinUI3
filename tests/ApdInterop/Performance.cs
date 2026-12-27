@@ -79,6 +79,14 @@ internal static class Performance
         Measure("trend-signal-2h", 160, () => TrendSeries.Build(rows, MetricKind.Signal, 7200, 740).Length);
         Measure("trend-nearest", 20000, () => PlotRange.Nearest(rows, origin.AddMilliseconds(5321300)));
         Measure("charge-history", 800, () => BatteryReading.Recent(MetricKind.Left, history.Samples, rows[^1].At).Length);
+        var plot = new SampleBuffer.PlotSnapshot(history.Samples);
+        var next = rows[^1].At;
+        Measure("history-follow", 400, () =>
+        {
+            history.Sample(next = next.AddSeconds(1));
+            plot.Refresh();
+            return plot.Rows.Length;
+        });
         var request = new OutputRequest(0, new("音频设备", .71f, true, "session"), 53, false);
         Measure("control-output", 2000, () => Native.OutputPayload(request).Length);
         var profile = AppearanceProfile.Capture("测试", new());

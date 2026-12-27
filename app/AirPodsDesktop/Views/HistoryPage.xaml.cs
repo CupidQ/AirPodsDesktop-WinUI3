@@ -32,7 +32,7 @@ public sealed partial class HistoryPage : Page
     {
         var history = App.History;
         if (TrendCard.IsExpanded && TrendFollow.IsOn && Environment.TickCount64 - _lastTrendRefresh >= 10000)
-            ReadTrend();
+            ReadTrend(automatic: true);
         RecordingDetails.Text = !history.Recording ? "记录已停止，已有内容保留到清空或退出。" :
             !history.CaptureDuration && !history.CaptureEvents && !history.CaptureSignal && !Studio.Catalog.NeedsSamples ?
                 "采集组件都已关闭，可前往「组件」重新开启。" :

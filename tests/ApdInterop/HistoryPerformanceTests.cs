@@ -100,5 +100,38 @@ internal static class HistoryPerformanceTests
             Equal(rows[5].At, points[0].At);
             Equal(rows[6].At, points[1].FirstAt);
         });
+        check("A paused chart keeps its exact rows through rollover, refresh and clear", () =>
+        {
+            var source = new SampleBuffer();
+            var live = new SampleBuffer.PlotSnapshot(source);
+            var paused = new SampleBuffer.PlotSnapshot(source);
+            var start = DateTimeOffset.UnixEpoch;
+            var device = new DeviceInfo(1, "test", default, default, default, -40);
+            Equal(true, live.Refresh());
+            Equal(0, live.Rows.Length);
+            for (int i = 0; i < 7521; i++)
+            {
+                source.Append(new(start.AddSeconds(i), device, 1));
+                if (i == 310) paused.Refresh();
+                if (i % 53 != 0) continue;
+                Equal(true, live.Refresh());
+                Equal(false, live.Refresh());
+                Equal(true, live.Rows.SequenceEqual(source.ToArray()));
+            }
+            live.Refresh();
+            Equal(7200, live.Rows.Length);
+            Equal(start.AddSeconds(321), live.Rows[0].At);
+            Equal(311, paused.Rows.Length);
+            Equal(start, paused.Rows[0].At);
+            Equal(start.AddSeconds(310), paused.Rows[^1].At);
+            source.Clear();
+            Equal(true, live.Refresh());
+            Equal(0, live.Rows.Length);
+            Equal(311, paused.Rows.Length);
+            source.Append(new(start.AddDays(3), device, 2));
+            Equal(true, paused.Refresh());
+            Equal(1, paused.Rows.Length);
+            Equal(2, paused.Rows[0].Segment);
+        });
     }
 }
