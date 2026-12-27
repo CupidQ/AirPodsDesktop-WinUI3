@@ -86,7 +86,7 @@ public sealed partial class ControlPage : Page
         ConversationCheck.IsEnabled = !_busy && connected && _snapshot?.ConversationAwareness != null;
         OneEarCheck.IsEnabled = !_busy && connected && _snapshot?.OneEarAnc != null;
         DuckCheck.IsEnabled = !_busy && connected && (_snapshot?.ConversationAwareness == true || _snapshot?.DuckEnabled == true);
-        StopDuck.IsEnabled = !_busy;
+        StopDuck.IsEnabled = !_busy && _snapshot?.DuckEnabled == true;
         RestoreMode.IsEnabled = !_busy && connected && _previousMode is >= 1 and <= 4 &&
             (_previousMode != 4 || _snapshot?.AdaptiveSupported == true);
         bool scenes = AncOption.IsEnabled && ConversationCheck.IsEnabled;
@@ -166,8 +166,11 @@ public sealed partial class ControlPage : Page
             ConversationCheck.IsChecked = state.ConversationAwareness;
             OneEarCheck.IsChecked = state.OneEarAnc;
             DuckCheck.IsChecked = state.DuckEnabled;
-            DuckStatus.IsOpen = state.DuckEnabled;
-            DuckStatus.Message = state.VolumeMessage ?? (state.Speaking == true ? "正在对话，已请求降低输出音量。" : "等待对话，手动修改音量会保留新值。");
+            DuckStatus.Visibility = state.DuckEnabled ? Visibility.Visible : Visibility.Collapsed;
+            DuckMessage.Text = state.VolumeMessage ?? (state.ConversationAwareness != true
+                ? "已暂停。重新开启耳机对话感知后，系统音量将继续联动。"
+                : state.Speaking == true ? "正在对话，已请求降低输出音量。"
+                : "等待对话。手动修改过的音量会保留。");
             SpeakingText.Text = "对话状态：" + (state.Speaking switch { true => "正在对话", false => "未在对话", _ => "等待耳机回传" });
             VolumeText.Text = state.VolumeMessage ?? "";
         }

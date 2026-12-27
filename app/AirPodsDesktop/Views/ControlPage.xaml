@@ -104,6 +104,14 @@
                         <Button x:Name="RestoreMode" Grid.Column="1" Visibility="Collapsed" Style="{StaticResource SubtleButtonStyle}"
                                 Click="RestoreMode_Click" Foreground="{ThemeResource BrandBrush}" />
                     </Grid>
+                    <Border x:Name="DuckStatus" Visibility="Collapsed" CornerRadius="12" Padding="14"
+                            Background="{ThemeResource HeroBrush}" BorderBrush="{ThemeResource SoftStrokeBrush}" BorderThickness="1">
+                        <StackPanel Spacing="7">
+                            <TextBlock Text="对话音量联动" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="DuckMessage" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                            <Button x:Name="StopDuck" Content="停用并恢复音量" Click="StopDuck_Click" />
+                        </StackPanel>
+                    </Border>
                     <Grid x:Name="Scenes" RowSpacing="8" ColumnSpacing="10" SizeChanged="Scenes_SizeChanged">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -123,9 +131,6 @@
                         </Button>
                     </Grid>
                     <TextBlock x:Name="SceneHint" Style="{StaticResource SecondaryTextStyle}" />
-                    <InfoBar x:Name="DuckStatus" IsClosable="False" Title="对话音量联动已开启">
-                        <InfoBar.ActionButton><Button x:Name="StopDuck" Content="停用并恢复音量" Click="StopDuck_Click"/></InfoBar.ActionButton>
-                    </InfoBar>
                     <Expander Header="对话与单耳控制" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="12">
                     <CheckBox x:Name="ConversationCheck" Content="对话感知" IsChecked="{x:Null}" IsEnabled="False" Click="Conversation_Click" />
