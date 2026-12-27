@@ -43,5 +43,13 @@ internal static class LogTests
             Equal(1, LogExplorer.Added([], ["new"])!.Length);
             Equal<string[]?>(null, LogExplorer.Added(["a"], ["b"]));
         });
+        check("file selector accepts daily and size-rolled parts inside its own folder", () =>
+        {
+            foreach (var file in new[] { "apd-20261001.log", "apd-20261001_001.log", "apd-20261001_1000.log" })
+                Equal(true, LogFileSet.IsPart(file));
+            foreach (var file in new[] { "../apd-20261001.log", @"..\apd-20261001.log", "apd-personal.log",
+                "apd-20261001_.log", "apd-20261001.log.bak", "apd-20261001_1234A.log", "apd-.log" })
+                Equal(false, LogFileSet.IsPart(file));
+        });
     }
 }

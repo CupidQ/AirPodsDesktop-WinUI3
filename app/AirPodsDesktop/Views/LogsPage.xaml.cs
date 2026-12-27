@@ -26,9 +26,7 @@ public sealed partial class LogsPage : Page
             _isLoaded = true;
             try
             {
-                var files = await Task.Run(() => Directory.Exists(LogDir)
-                    ? Directory.EnumerateFiles(LogDir, "apd-*.log").OrderByDescending(File.GetLastWriteTimeUtc)
-                        .Take(31).Select(Path.GetFileName).ToArray() : []);
+                var files = await Task.Run(() => LogFileSet.Recent(LogDir, CancellationToken.None));
                 if (!_isLoaded) return;
                 foreach (var file in files) LogFiles.Items.Add(file);
             }

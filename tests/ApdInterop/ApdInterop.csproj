@@ -29,6 +29,7 @@
     <Compile Include="../../app/AirPodsDesktop/Services/FocusReview.cs" Link="FocusReview.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/AirPodsControlService.cs" Link="AirPodsControlService.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/ControlIntent.cs" Link="ControlIntent.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/LogFileSet.cs" Link="LogFileSet.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../app/AirPodsDesktop/Services/Native.cs" Link="Native.cs" />
