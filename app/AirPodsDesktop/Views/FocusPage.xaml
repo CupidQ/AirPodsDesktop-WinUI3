@@ -166,7 +166,16 @@
                     <Button Content="清空回顾"><Button.Flyout>
                         <Flyout x:Name="ConfirmReview"><Button Content="确认清空所有专注回顾" Click="DeleteReview_Click"/></Flyout>
                     </Button.Flyout></Button>
-                    <Button Content="重置计时统计" Click="ResetStats_Click"/>
+                    <Button x:Name="ResetStats" Content="重置计时统计">
+                        <Button.Flyout>
+                            <Flyout x:Name="ResetTotalsFlyout">
+                                <StackPanel MaxWidth="250" Spacing="12">
+                                    <TextBlock Text="只重置累计轮数和时长，回顾记录和正在运行的计划会保留。" TextWrapping="Wrap"/>
+                                    <Button Content="重置本次累计" Click="ResetStats_Click"/>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
             <!-- review -->
                 </StackPanel>
             </Expander>

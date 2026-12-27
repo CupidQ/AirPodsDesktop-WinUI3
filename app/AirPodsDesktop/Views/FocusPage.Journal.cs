@@ -155,7 +155,12 @@ public sealed partial class FocusPage
         ReviewMessage.Text = "已清空回顾";
         ConfirmReview.Hide();
     }
-    private void ResetStats_Click(object sender, RoutedEventArgs e) => Timer.ResetTotals();
+    private void ResetStats_Click(object sender, RoutedEventArgs e)
+    {
+        ResetTotalsFlyout.Hide();
+        Timer.ResetTotals();
+        ReviewMessage.Text = "累计统计已归零，回顾保持不变。";
+    }
 
     private void SavePlan_Click(object sender, RoutedEventArgs e)
     {
@@ -212,6 +217,7 @@ public sealed partial class FocusPage
         Reapply.IsEnabled = selected && !Timer.Active;
         RemoveRound.IsEnabled = selected;
         CopyReview.IsEnabled = _filtered.Length != 0;
+        ResetStats.IsEnabled = Timer.CompletedRounds != 0;
         TaskBreakdown.IsEnabled = _filtered.Length != 0;
     }
 }
