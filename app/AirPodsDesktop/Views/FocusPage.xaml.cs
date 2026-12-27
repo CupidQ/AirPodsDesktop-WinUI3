@@ -65,7 +65,8 @@ public sealed partial class FocusPage : Page
         Launch.IsEnabled = !Timer.Active && ReadPlan(out _);
         if (Timer.Duration == 0) Launch.Content = "开始专注";
         Presets.IsEnabled = !Timer.Active;
-        Minutes.IsEnabled = Rest.IsEnabled = Cycles.IsEnabled = !Timer.Active;
+        Minutes.IsEnabled = Cycles.IsEnabled = !Timer.Active;
+        Rest.IsEnabled = !Timer.Active && Cycles.Value > 1;
         Launch.Visibility = Timer.Active ? Visibility.Collapsed : Visibility.Visible;
         Finish.Visibility = Hold.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
         Reapply.IsEnabled = !Timer.Active;
@@ -86,7 +87,9 @@ public sealed partial class FocusPage : Page
         if (ReadPlan(out var plan))
         {
             if (TimeTable.IsExpanded) FillSchedule();
-            Estimate.Text = $"专注 {plan.WorkTotal} 分钟  ·  休息 {plan.RestTotal} 分钟  ·  共 {plan.Minutes} 分钟";
+            Estimate.Text = Timer.Active ? $"计划共 {Timer.Rounds} 轮  ·  当前第 {Timer.Round} 轮" :
+                plan.Rounds == 1 ? $"单轮 {plan.Work} 分钟，无需设置轮间休息" :
+                $"专注 {plan.WorkTotal} 分钟  ·  休息 {plan.RestTotal} 分钟  ·  共 {plan.Minutes} 分钟";
         }
         else
         {

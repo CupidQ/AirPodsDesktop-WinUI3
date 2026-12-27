@@ -99,7 +99,7 @@
                     <NumberBox x:Name="Minutes" Header="每轮专注（分钟）" Minimum="1" Maximum="180" Value="25" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed" />
                     <NumberBox x:Name="Cycles" Header="专注轮数" Minimum="1" Maximum="12" Value="1" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed"/>
                     <NumberBox x:Name="Rest" Header="轮间休息（分钟）" Minimum="0" Maximum="60" Value="5"
-                               ToolTipService.ToolTip="设为 0 可连续专注" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed"/>
+                               ToolTipService.ToolTip="多轮计划可设轮间休息，设为 0 可连续专注" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed"/>
                 </Grid>
                 <TextBlock x:Name="Estimate" Style="{StaticResource SecondaryTextStyle}"/>
                 <TextBox x:Name="GoalName" PlaceholderText="本次任务（选填，仅在本次运行中保留）" MaxLength="48" AutomationProperties.Name="本次任务"/>
