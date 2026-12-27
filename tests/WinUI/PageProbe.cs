@@ -305,7 +305,8 @@ namespace AirPodsDesktop
             await RenderPreview("mini-player");
             HideMedia();
             if (MiniTitle.Text != "媒体信息已隐藏" || MiniMediaTime.Text.Length != 0 ||
-                MiniPosition.Visibility == Visibility.Visible) throw new InvalidOperationException("Mini privacy not applied");
+                MiniPosition.Visibility == Visibility.Visible || MiniPosition.Value != 0 ||
+                MiniSeekControls.Visibility == Visibility.Visible) throw new InvalidOperationException("Mini privacy not applied");
             ApplyMediaVisibility(false);
             App.Playback.PreviewFixture = null;
             CycleMini();

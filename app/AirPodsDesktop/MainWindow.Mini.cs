@@ -220,12 +220,14 @@ public sealed partial class MainWindow
         if (!MiniExposed) return;
         if (!App.Media.ShowByDefault)
         {
+            if (MiniTitle.Text == "媒体信息已隐藏" && MiniPosition.Visibility == Visibility.Collapsed &&
+                MiniByline.Text == "仍可在下方控制播放") return;
             MiniPosition.Visibility = Visibility.Collapsed;
             MiniHeading.Text = "播放器";
             MiniMediaTime.Text = "";
             ToolTipService.SetToolTip(MiniMediaTime, null);
             MiniByline.Visibility = Visibility.Visible;
-            MiniSeekControls.Visibility = Visibility.Visible;
+            MiniSeekControls.Visibility = Visibility.Collapsed;
             MiniTitle.Text = "媒体信息已隐藏";
             MiniByline.Text = "仍可在下方控制播放";
             return;
