@@ -208,6 +208,8 @@ namespace AirPodsDesktop
                     if (ContentFrame.Content is not Page page || page.GetType().Name != tag + "Page" ||
                         !page.IsLoaded || page.ActualWidth < 100 || page.ActualHeight < 100)
                         throw new InvalidOperationException("Failed to load " + tag);
+                    if (Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(ContentFrame) != PageName(item))
+                        throw new InvalidOperationException("Navigation and accessibility title disagree");
                     if (page is Views.LogsPage logs)
                     {
                         await logs.ProbeLogs(() => RenderPreview("logs"));
@@ -331,6 +333,9 @@ namespace AirPodsDesktop
                 LayoutMenu_Opening(this, new object());
                 if ((NextScreen.Visibility == Visibility.Visible) != (NextDisplay() != null))
                     throw new InvalidOperationException("Stale display menu");
+                if (_exiting || !RootGrid.IsLoaded || _restoreBounds.HasValue || DialogOpen())
+                    throw new InvalidOperationException("UI probe did not return to the main window");
+                Note("APD_UI settled_shell");
                 Note("APD_UI_PASSED");
             }
             catch (Exception ex) { Note("APD_UI_FAILED " + ex); }
@@ -1413,6 +1418,8 @@ namespace AirPodsDesktop.Views
             ShowConnection(false);
             ControlScroll.ChangeView(null, 0, null, true);
             await Task.Delay(400);
+            if (!FocusLabel.Text.Contains("使用中") || !FocusLabel.Text.Contains('✓'))
+                throw new InvalidOperationException("Active scene marker is missing");
             await capture("control");
             if (!MoveModeFocus(AncOption, Windows.System.VirtualKey.End) || AncOption.IsChecked != true ||
                 AwareOption.FocusState == FocusState.Unfocused)

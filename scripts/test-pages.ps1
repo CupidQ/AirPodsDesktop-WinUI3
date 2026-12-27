@@ -18,10 +18,10 @@ try {
         throw "WinUI page validation failed, exit code $($app.ExitCode)"
     }
     if ($env:RUNNER_ENVIRONMENT -eq 'github-hosted') {
-        foreach ($name in @("logs", "focus-live", "focus", "control")) {
+        foreach ($name in @("device", "night", "player", "control", "control-talk", "focus-live", "mini-small")) {
             $imagePath = Join-Path $folder ($name + ".png")
             $preview = [Convert]::ToBase64String([IO.File]::ReadAllBytes($imagePath))
-            $label = if ($name -eq "logs") { "APD_SAMPLE " } else { "APD_SAMPLE_$name " }
+            $label = if ($name -eq "device") { "APD_SAMPLE " } else { "APD_SAMPLE_$name " }
             for ($offset = 0; $offset -lt $preview.Length; $offset += 2048) {
                 Write-Host ($label + $preview.Substring($offset, [Math]::Min(2048, $preview.Length - $offset)))
             }
