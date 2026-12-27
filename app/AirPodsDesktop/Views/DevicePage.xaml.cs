@@ -202,6 +202,7 @@ public sealed partial class DevicePage : Page
             int charging = (info.Left.IsCharging ? 1 : 0) + (info.Right.IsCharging ? 1 : 0) + (info.Case.IsCharging ? 1 : 0);
             ChargeSummary.Text = charging > 0 ? $"{charging} 项充电中" :
                 info.Left.Percent == 100 && info.Right.Percent == 100 ? "双耳已满" : "";
+            ChargeSummary.Visibility = ChargeSummary.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         bool sameDevice = previous?.Model == info.Model;
         if (!sameDevice || previous!.Left != info.Left) LeftTile.Show(BatteryReading.Left(info), sameDevice);
@@ -348,6 +349,14 @@ public sealed partial class DevicePage : Page
         EarbudsArtwork.Visibility = wide && !max ? Visibility.Visible : Visibility.Collapsed;
         MaxArtwork.Visibility = wide && max ? Visibility.Visible : Visibility.Collapsed;
         if (wasHidden && wide) MotionFx.Arrive(max ? MaxArtwork : EarbudsArtwork, y: 0, x: 14);
+    }
+
+    private void PowerHeading_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        bool stacked = e.NewSize.Width < 370;
+        Grid.SetColumn(ChargeSummary, stacked ? 0 : 1);
+        Grid.SetColumnSpan(ChargeSummary, stacked ? 3 : 1);
+        Grid.SetRow(ChargeSummary, stacked ? 1 : 0);
     }
 
     private void BatteryTiles_SizeChanged(object sender, SizeChangedEventArgs e)
