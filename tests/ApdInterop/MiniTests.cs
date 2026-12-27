@@ -41,5 +41,17 @@ internal static class MiniTests
             Equal(0, MiniLayout.Resolve(2, false));
             Equal(0, MiniLayout.Resolve(9, true));
         });
+        check("Strip frames account for bar density and custom title exactly once", () =>
+        {
+            var p = new DesktopPreferences();
+            foreach (var density in new[] { 0, 1, 2 })
+            {
+                var plain = MiniLayout.For(1, p with { BarDensity = density }, false);
+                var custom = MiniLayout.For(1, p with { BarDensity = density }, true);
+                Equal(plain.Height + 34, custom.Height);
+                Equal(true, plain.Height >= 50 && plain.Height <= 80);
+            }
+            Equal(true, MiniLayout.For(1, p with { BarDensity = 1 }, false).Height < MiniLayout.For(1, p, false).Height);
+        });
     }
 }

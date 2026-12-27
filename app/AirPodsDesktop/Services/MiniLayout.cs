@@ -8,7 +8,7 @@ internal readonly record struct MiniLayout(int Width, int Height)
         int width = options.MiniSize switch { 1 => 332, 2 => 540, _ => 390 };
         int panel = mode switch
         {
-            1 => 82,
+            1 => options.BarDensity switch { 1 => 54, 2 => 80, _ => 68 },
             2 => 236,
             3 => 238,
             _ => options.LargeNumbers ? 258 : 244
