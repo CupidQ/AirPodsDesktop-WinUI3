@@ -38,7 +38,7 @@
                             <ToggleMenuFlyoutItem x:Name="GroupRepeats" Text="合并重复消息" Click="Options_Click" />
                             <ToggleMenuFlyoutItem x:Name="HideDetails" Text="只显示摘要" Click="Options_Click" />
                             <ToggleMenuFlyoutItem x:Name="Mask" IsChecked="True" Text="隐藏常见标识符" Click="Options_Click" />
-                            <MenuFlyoutItem Text="复制已遮盖的结果" Click="CopyMasked_Click" />
+                            <MenuFlyoutItem Text="预览并复制遮盖的结果" Click="CopyMasked_Click" />
                             <ToggleMenuFlyoutItem x:Name="LargeType" Text="大字查看" Click="Options_Click" />
                             <ToggleMenuFlyoutItem x:Name="NoWrap" Text="原始长行横向查看" Click="Options_Click" />
                             <MenuFlyoutItem Text="跳到最新记录" Click="Jump_Click" />
@@ -56,9 +56,11 @@
         <Grid Grid.Row="2" RowSpacing="8">
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
             <Grid x:Name="DetailsBar" ColumnSpacing="12" Visibility="Collapsed">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBlock x:Name="DetailsHint" Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center"/>
-                <Button x:Name="BackToLogs" Grid.Column="1" Content="返回日志" Click="Back_Click" />
+                <Button x:Name="ConfirmCopy" Grid.Column="1" Content="复制" Style="{StaticResource PrimaryButtonStyle}"
+                        Click="ConfirmCopy_Click" Visibility="Collapsed"/>
+                <Button x:Name="BackToLogs" Grid.Column="2" Content="返回日志" Click="Back_Click" />
             </Grid>
         <Border Grid.Row="1" Style="{StaticResource SurfaceStyle}" Padding="16">
             <ScrollViewer x:Name="Reader" HorizontalContentAlignment="Stretch">

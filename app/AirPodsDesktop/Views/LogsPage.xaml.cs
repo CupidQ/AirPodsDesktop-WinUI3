@@ -125,6 +125,7 @@ public sealed partial class LogsPage : Page
     {
         if (!_isLoaded) return;
         DetailsBar.Visibility = Visibility.Collapsed;
+        ConfirmCopy.Visibility = Visibility.Collapsed;
         if (_entries.Length == 0)
         {
             Counts.Text = _readError ?? "暂无可读日志";
@@ -160,6 +161,7 @@ public sealed partial class LogsPage : Page
         _entries = [];
         _source = null;
         LogText.Text = "";
+        DetailsBar.Visibility = ConfirmCopy.Visibility = Visibility.Collapsed;
         Counts.Text = "正在读取日志…";
         await RefreshAsync();
     }
@@ -174,10 +176,25 @@ public sealed partial class LogsPage : Page
 
     private void CopyMasked_Click(object sender, RoutedEventArgs e)
     {
-        var masked = LogExplorer.Redact(LogText.Text);
-        Counts.Text = PrivateClipboard.Copy(masked)
-            ? "已复制遮盖后的内容，已请求禁用历史与漫游。分享前请复查。"
-            : "没有可复制的结果，或剪贴板暂时不可用。";
+        PreviewCopy(LogExplorer.Redact(LogText.Text), "遮盖预览", "可能仍含个人信息。请检查下方全文。");
+    }
+
+    private void PreviewCopy(string body, string title, string hint)
+    {
+        if (string.IsNullOrWhiteSpace(body)) return;
+        PauseForDetails();
+        Counts.Text = title;
+        DetailsHint.Text = hint;
+        ConfirmCopy.Visibility = Visibility.Visible;
+        LogText.Text = body;
+        BackToLogs.Focus(FocusState.Programmatic);
+    }
+
+    private void ConfirmCopy_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_isLoaded || DetailsBar.Visibility != Visibility.Visible || ConfirmCopy.Visibility != Visibility.Visible) return;
+        DetailsHint.Text = PrivateClipboard.Copy(LogExplorer.Redact(LogText.Text))
+            ? "已复制，已请求禁用历史与漫游。" : "无法访问剪贴板，请重试。";
     }
 
     private void Jump_Click(object sender, RoutedEventArgs e)
@@ -200,6 +217,7 @@ public sealed partial class LogsPage : Page
     private void PauseForDetails()
     {
         DetailsBar.Visibility = Visibility.Visible;
+        ConfirmCopy.Visibility = Visibility.Collapsed;
         DetailsHint.Text = "已暂停自动刷新。";
         Reader.ChangeView(null, 0, null, true);
         MotionFx.Arrive(DetailsBar, y: -4);
