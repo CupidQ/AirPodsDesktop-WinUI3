@@ -98,6 +98,15 @@ public sealed partial class MainWindow
             MaxHeight = Math.Clamp(RootGrid.ActualHeight - 250, 136, 410)
         };
         panel.Width = Math.Clamp(RootGrid.ActualWidth - 112, 210, 412);
+        var query = new TextBox { PlaceholderText = "搜索操作或按键", MaxLength = 64 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(query, "搜索键盘快捷键");
+        var matches = new TextBlock { Style = (Style)Application.Current.Resources["SecondaryTextStyle"] };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetLiveSetting(matches,
+            Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
+        var headers = new Dictionary<string, TextBlock>();
+        var rows = new List<(Binding Item, Grid View)>();
+        panel.Children.Add(query);
+        panel.Children.Add(matches);
         panel.Children.Add(scroller);
         foreach (var group in _shortcuts.GroupBy(item => item.Group))
         {
@@ -109,6 +118,7 @@ public sealed partial class MainWindow
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetHeadingLevel(heading,
                 Microsoft.UI.Xaml.Automation.Peers.AutomationHeadingLevel.Level2);
             contents.Children.Add(heading);
+            headers.Add(group.Key, heading);
             foreach (var item in group)
             {
                 var row = new Grid { ColumnSpacing = 12 };
@@ -124,8 +134,29 @@ public sealed partial class MainWindow
                 row.Children.Add(name);
                 row.Children.Add(keys);
                 contents.Children.Add(row);
+                rows.Add((item, row));
             }
         }
+        void Filter()
+        {
+            string term = query.Text.Trim().Replace(" ", "");
+            foreach (var header in headers.Values) header.Visibility = Visibility.Collapsed;
+            int count = 0;
+            foreach (var (item, view) in rows)
+            {
+                bool found = item.Gesture.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    item.Group.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    item.Label.Contains(term, StringComparison.OrdinalIgnoreCase);
+                view.Visibility = found ? Visibility.Visible : Visibility.Collapsed;
+                if (!found) continue;
+                headers[item.Group].Visibility = Visibility.Visible;
+                count++;
+            }
+            matches.Text = count > 0 ? $"{count} 个快捷键" : "没有匹配项，试试 Ctrl 或页面名称。";
+            scroller.ChangeView(null, 0, null, true);
+        }
+        query.TextChanged += (_, _) => Filter();
+        Filter();
         return panel;
     }
 
