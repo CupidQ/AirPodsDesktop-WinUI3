@@ -289,6 +289,16 @@ namespace AirPodsDesktop
                 if (edge > RootGrid.ActualWidth + 1 || MiniRestore.ActualWidth < 30)
                     throw new InvalidOperationException("Compact restore action clipped");
                 await RenderPreview("mini-small");
+                if (MiniPowerTab.IsChecked != true || MiniHeading.Visibility != Visibility.Visible)
+                    throw new InvalidOperationException("Selected tab or heading missing at compact width");
+                var originalTheme = RootGrid.RequestedTheme;
+                try
+                {
+                    RootGrid.RequestedTheme = ElementTheme.Dark;
+                    await Task.Delay(370);
+                    await RenderPreview("mini-night");
+                }
+                finally { RootGrid.RequestedTheme = originalTheme; }
             }
             finally { App.ApplyPreferences(original); }
             await Task.Delay(380);
