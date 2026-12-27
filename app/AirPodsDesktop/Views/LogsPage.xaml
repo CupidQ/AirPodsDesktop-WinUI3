@@ -23,13 +23,13 @@
                             <ToggleMenuFlyoutItem x:Name="HideDetails" Text="只显示摘要" Click="Options_Click" />
                             <ToggleMenuFlyoutItem x:Name="Mask" IsChecked="True" Text="隐藏常见标识符" Click="Options_Click" />
                             <MenuFlyoutItem Text="仅分享环境与统计" Click="Report_Click" />
-                            <MenuFlyoutItem Text="预览并复制遮盖的结果" Click="CopyMasked_Click" />
+                            <MenuFlyoutItem x:Name="CopyMasked" Text="预览并复制遮盖的结果" Click="CopyMasked_Click" />
                             <ToggleMenuFlyoutItem x:Name="LargeType" Text="大字查看" Click="Options_Click" />
                             <ToggleMenuFlyoutItem x:Name="NoWrap" Text="原始长行横向查看" Click="Options_Click" />
                             <MenuFlyoutItem Text="跳到最新记录" Click="Jump_Click" />
                             <ToggleMenuFlyoutItem x:Name="Pinned" Text="自动滚动到最新" Click="Options_Click" />
                             <MenuFlyoutItem Text="清除筛选" Click="Reset_Click" />
-                            <MenuFlyoutItem Text="对比上次刷新" Click="Compare_Click" />
+                            <MenuFlyoutItem x:Name="Compare" Text="对比上次刷新" Click="Compare_Click" />
                             <MenuFlyoutItem Text="检查运行环境" Click="Environment_Click" />
                             <MenuFlyoutItem Text="查看排查建议" Click="Advice_Click" />
                         </MenuFlyout>

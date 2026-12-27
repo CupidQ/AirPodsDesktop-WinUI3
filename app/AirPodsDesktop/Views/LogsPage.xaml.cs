@@ -142,6 +142,8 @@ public sealed partial class LogsPage : Page
     {
         if (!_isLoaded) return;
         ShowState();
+        Compare.IsEnabled = _previous != null;
+        CopyMasked.IsEnabled = false;
         DetailsBar.Visibility = Visibility.Collapsed;
         ConfirmCopy.Visibility = Visibility.Collapsed;
         if (_entries.Length == 0)
@@ -156,6 +158,7 @@ public sealed partial class LogsPage : Page
         if (GroupRepeats.IsChecked) rows = LogExplorer.Group(rows).ToArray();
         if (HideDetails.IsChecked) rows = rows.Select(line => line.Split('\n', 2)[0].TrimEnd()).ToArray();
         if (Mask.IsChecked) rows = rows.Select(LogExplorer.Redact).ToArray();
+        CopyMasked.IsEnabled = rows.Length > 0;
         LogText.FontSize = LargeType.IsChecked ? 17 : 12;
         LogText.LineHeight = LargeType.IsChecked ? 26 : 20;
         LogText.TextWrapping = NoWrap.IsChecked ? TextWrapping.NoWrap : TextWrapping.Wrap;
@@ -164,10 +167,10 @@ public sealed partial class LogsPage : Page
         LogText.Text = rows.Length == 0 ? "没有匹配的记录" : string.Join(Environment.NewLine, rows);
         int version = _refreshVersion;
         if (Pinned.IsChecked) DispatcherQueue.TryEnqueue(() =>
-            {
-                if (_isLoaded && version == _refreshVersion && Pinned.IsChecked)
-                    Reader.ChangeView(null, Newest.IsChecked ? 0 : Reader.ScrollableHeight, null, true);
-            });
+        {
+            if (_isLoaded && version == _refreshVersion && Pinned.IsChecked)
+                Reader.ChangeView(null, Newest.IsChecked ? 0 : Reader.ScrollableHeight, null, true);
+        });
     }
 
     private void Filters_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -189,13 +192,14 @@ public sealed partial class LogsPage : Page
         _source = null;
         LogText.Text = "";
         DetailsBar.Visibility = ConfirmCopy.Visibility = Visibility.Collapsed;
+        CopyMasked.IsEnabled = Compare.IsEnabled = false;
         Counts.Text = "正在读取日志…";
         await RefreshAsync();
     }
 
     private void Follow_Click(object sender, RoutedEventArgs e)
     {
-        if (Follow.IsChecked) { _follow.Start(); _ = RefreshAsync(); }
+        if (Follow.IsChecked) { Render(); _follow.Start(); _ = RefreshAsync(); }
         else _follow.Stop();
         ShowState();
     }
@@ -265,7 +269,10 @@ public sealed partial class LogsPage : Page
     private void Compare_Click(object sender, RoutedEventArgs e)
     {
         PauseForDetails();
+        ViewState.Text = "增量对比  ·  常见标识已遮盖";
+        Protect.Visibility = Visibility.Collapsed;
         var delta = _previous == null ? null : LogExplorer.Added(_previous, _entries);
+        CopyMasked.IsEnabled = delta?.Length > 0;
         Counts.Text = delta == null ? "两次记录没有连续片段" : $"本次尾读新增 {delta.Length} 条可识别记录";
         LogText.Text = delta == null ? "日志可能已滚动或更换。刷新后再试。" :
             delta.Length == 0 ? "没有新记录" : LogExplorer.Redact(string.Join(Environment.NewLine, delta));
@@ -274,6 +281,7 @@ public sealed partial class LogsPage : Page
     private void Environment_Click(object sender, RoutedEventArgs e)
     {
         PauseForDetails();
+        CopyMasked.IsEnabled = true;
         Counts.Text = "运行环境";
         LogText.Text = EnvironmentText();
     }
@@ -295,6 +303,7 @@ public sealed partial class LogsPage : Page
         if (_entries.Any(x => LogExplorer.Level(x) > 0 && x.Contains("playback", StringComparison.OrdinalIgnoreCase)))
             hints.Add("播放器报告异常。请确认系统媒体面板能控制该应用。");
         if (_entries.Any(x => x.Contains("Low battery", StringComparison.OrdinalIgnoreCase))) hints.Add("日志含低电量提醒。请在设备页核对最新电量。");
+        CopyMasked.IsEnabled = true;
         Counts.Text = "排查建议";
         LogText.Text = hints.Count == 0 ? "当前日志未匹配到已知情况，可切到警告以上检查异常。" : string.Join(Environment.NewLine, hints);
     }
