@@ -265,4 +265,36 @@ mod tests {
         request.expected = None;
         assert!(request.validate().is_err());
     }
+
+    #[test]
+    fn mixer_requires_the_same_master_snapshot_before_raising_volume() {
+        let mut app = device("earphones", 0.25, false);
+        app.session = Some("instance".into());
+        let mut request = Request {
+            role: 0,
+            application: true,
+            expected: Some(app),
+            master: None,
+            level: Some(40),
+            mute: None,
+        };
+        assert!(request.check_master(None).is_err());
+        request.level = Some(12);
+        assert!(request.check_master(None).is_ok());
+        request.level = None;
+        request.mute = Some(false);
+        assert!(request.check_master(None).is_err());
+        request.master = Some(device("earphones", 0.35, false));
+        assert!(request
+            .check_master(Some(&device("earphones", 0.35, false)))
+            .is_ok());
+        for changed in [
+            device("earphones", 0.35, true),
+            device("earphones", 0.9, false),
+            device("speakers", 0.35, false),
+            device("earphones", f32::NAN, false),
+        ] {
+            assert!(request.check_master(Some(&changed)).is_err());
+        }
+    }
 }

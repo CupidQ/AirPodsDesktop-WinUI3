@@ -17,5 +17,13 @@ internal static class OutputGuardTests
             Equal(true, parent.GetProperty("muted").GetBoolean());
             Equal("endpoint", parent.GetProperty("id").GetString());
         });
+        check("Invalid parent relationships are rejected before any real Windows call", () =>
+        {
+            var app = new OutputStamp("test", .19f, true, "session");
+            var master = new OutputStamp("different", .61f, false);
+            Equal(true, Native.Output(new(0, app, Level: 20, Master: master)).Error?.Contains("不匹配") == true);
+            Equal(true, Native.Output(new(0, app, Level: 20, Master: app)).Error?.Contains("不匹配") == true);
+            Equal(true, Native.Output(new(0, master, Mute: true, Master: master)).Error?.Contains("不匹配") == true);
+        });
     }
 }
