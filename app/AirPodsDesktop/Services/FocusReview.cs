@@ -37,4 +37,19 @@ internal static class FocusReview
         string subject = anonymous || row.Subject.Length == 0 ? "" : $"  ·  {row.Subject}";
         return $"{row.End.ToLocalTime():MM-dd HH:mm}  ·  {Elapsed(row.Milliseconds)}  ·  手动暂停 {row.Interruptions} 次{subject}";
     }
+
+    public static string Summary(IReadOnlyList<Entry> rows)
+    {
+        if (rows.Count == 0) return "没有符合条件的专注记录";
+        long total = rows.Sum(row => row.Milliseconds);
+        long average = (long)Math.Round(total / (1000d * rows.Count)) * 1000;
+        return $"{rows.Count} 轮  ·  共 {Elapsed(total)}  ·  平均 {Elapsed(average)}";
+    }
+
+    public static string Export(IReadOnlyList<Entry> rows, bool anonymous)
+    {
+        if (rows.Count == 0) return "";
+        return Summary(rows) + Environment.NewLine +
+            string.Join(Environment.NewLine, rows.Select(row => Line(row, anonymous)));
+    }
 }

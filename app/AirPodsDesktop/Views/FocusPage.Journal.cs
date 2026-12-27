@@ -34,7 +34,7 @@ public sealed partial class FocusPage
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(bar, label);
             Distribution.Children.Add(bar);
         }
-        Summary.Text = _filtered.Length == 0 ? "没有符合条件的专注记录" : $"{_filtered.Length} 轮 · 合计 {total:0.#} 分钟 · 平均 {total / _filtered.Length:0.#} 分钟";
+        Summary.Text = FocusReview.Summary(_filtered);
     }
     private void Query_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) RenderJournal(true); }
     private void Review_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) RenderJournal(true); }
@@ -54,14 +54,10 @@ public sealed partial class FocusPage
     private void CopyReview_Click(object sender, RoutedEventArgs e)
     {
         if (_filtered.Length == 0) { ReviewMessage.Text = "暂无记录可复制"; return; }
-        try
-        {
-            var data = new Windows.ApplicationModel.DataTransfer.DataPackage();
-            data.SetText(Summary.Text + Environment.NewLine + string.Join(Environment.NewLine, _filtered.Select(row => (Anonymous.IsChecked == true ? row with { Subject = "" } : row).ToString())));
-            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(data);
-            ReviewMessage.Text = "已复制当前筛选的回顾";
-        }
-        catch { ReviewMessage.Text = "无法访问剪贴板"; }
+        bool anonymous = Anonymous.IsChecked != false;
+        ReviewMessage.Text = PrivateClipboard.Copy(FocusReview.Export(_filtered, anonymous))
+            ? anonymous ? "已复制回顾，未包含任务名" : "已复制回顾，包含任务名"
+            : "无法使用受限剪贴板，未复制。";
     }
 
     private void RemoveRound_Click(object sender, RoutedEventArgs e)

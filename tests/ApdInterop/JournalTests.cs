@@ -84,5 +84,12 @@ internal static class JournalTests
             var row = new ListeningTimer.Entry(1, now, 60000, "task", 0);
             Equal(true, row.ToString().StartsWith(now.ToString("MM-dd HH:mm")));
         });
+        check("Anonymous export never carries task text, including multiline names", () =>
+        {
+            var row = new ListeningTimer.Entry(1, DateTimeOffset.Now, 69000, "secret\nname", 2);
+            Equal(false, FocusReview.Export([row], true).Contains("secret"));
+            Equal(true, FocusReview.Export([row], false).Contains("secret"));
+            Equal("", FocusReview.Export([], true));
+        });
     }
 }
