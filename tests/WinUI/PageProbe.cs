@@ -255,6 +255,9 @@ namespace AirPodsDesktop
                 CheckDock();
                 await ProbeMiniModes();
                 CheckDock();
+                await ProbeNarrowMini();
+                CheckDock();
+                Note("APD_UI mini_density");
                 Note("APD_UI mini_dock");
                 Note("APD_UI mini_modes");
                 Note("APD_UI compact_battery");
@@ -272,6 +275,23 @@ namespace AirPodsDesktop
             }
             catch (Exception ex) { Note("APD_UI_FAILED " + ex); }
             finally { _exiting = true; Close(); }
+        }
+
+        private async Task ProbeNarrowMini()
+        {
+            var original = App.Options;
+            try
+            {
+                App.ApplyPreferences(original with { MiniSize = 1, BarDensity = 1 });
+                await Task.Delay(350);
+                CheckBarBounds(false);
+                var edge = MiniRestore.TransformToVisual(RootGrid).TransformPoint(default).X + MiniRestore.ActualWidth;
+                if (edge > RootGrid.ActualWidth + 1 || MiniRestore.ActualWidth < 30)
+                    throw new InvalidOperationException("Compact restore action clipped");
+                await RenderPreview("mini-small");
+            }
+            finally { App.ApplyPreferences(original); }
+            await Task.Delay(380);
         }
 
         private void CheckDock()
@@ -355,6 +375,9 @@ namespace AirPodsDesktop
             if (Math.Abs(2 * top + TransportGrid.ActualHeight - BottomBar.ActualHeight) > 4 ||
                 Grid.GetRow(BottomBar) != 1 || Grid.GetRowSpan(BottomBar) != 2)
                 throw new InvalidOperationException($"Transport not centered in strip {top}, {TransportGrid.ActualHeight}, {BottomBar.ActualHeight}");
+            if (MiniTimeSwitch.Visibility != Visibility.Collapsed || _miniTimeline.Available ||
+                MiniTitle.Text.Length > 0 || ToolTipService.GetToolTip(MiniTitle) != null)
+                throw new InvalidOperationException("Strip retained a media preview");
             await RenderPreview("mini-strip");
             CycleMini();
             await Task.Delay(300);
