@@ -35,6 +35,7 @@ public sealed partial class VolumePanel : UserControl
         }
         Loaded += async (_, _) =>
         {
+            _busy = false;
             _lifetime = new CancellationTokenSource();
             MotionFx.Arrive(Body, y: 5);
             await UpdateAsync();
@@ -44,6 +45,13 @@ public sealed partial class VolumePanel : UserControl
             _lifetime?.Cancel();
             _lifetime?.Dispose();
             _lifetime = null;
+            _busy = false;
+            _confirmedUnmute = false;
+            ConfirmLouder.IsChecked = false;
+            ConfirmLouder.Visibility = UndoLevel.Visibility = Controls.Visibility = Visibility.Collapsed;
+            Capabilities.Text = "";
+            Capabilities.Visibility = Visibility.Collapsed;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(Preview, "待应用的音量百分比");
             Destination.Text = MixerInfo.Text = Level.Text = Status.Text = "";
             ClearMixer();
             _undo = null;
@@ -55,7 +63,7 @@ public sealed partial class VolumePanel : UserControl
 
     private async Task UpdateAsync(OutputRequest? edit = null)
     {
-        if (edit != null && !IsLoaded) return;
+        if (!IsLoaded) return;
         if (edit != null && edit.Application != _perApplication) return;
         if (_perApplication && !Studio.Catalog.Enabled("mixer")) return;
         if (edit?.Application == true) edit = edit with { Master = _master?.Stamp };
@@ -106,8 +114,11 @@ public sealed partial class VolumePanel : UserControl
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         finally
         {
-            _busy = false;
-            if (!token.IsCancellationRequested) SetBusy(false);
+            if (!token.IsCancellationRequested)
+            {
+                _busy = false;
+                SetBusy(false);
+            }
         }
     }
 
