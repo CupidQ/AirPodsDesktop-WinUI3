@@ -59,7 +59,7 @@ public sealed partial class VolumePanel : UserControl
         if (edit != null && edit.Application != _perApplication) return;
         if (_perApplication && !Studio.Catalog.Enabled("mixer")) return;
         if (edit?.Application == true) edit = edit with { Master = _master?.Stamp };
-        if (edit?.Application == true && _device?.Stamp != edit.Expected) return;
+        if (edit != null && (edit.Role != _role || edit.Expected == null || _device?.Stamp != edit.Expected)) return;
         if (_busy || _lifetime == null || !Studio.Catalog.Enabled("volume")) return;
         var token = _lifetime.Token;
         _busy = true;
@@ -73,11 +73,17 @@ public sealed partial class VolumePanel : UserControl
             }
             var result = await _volume.ExecuteAsync(edit ?? new(_role), token);
             if (token.IsCancellationRequested) return;
-            _device = result.Device;
+            _device = result.Error == null && VolumeSafety.SameTarget(edit?.Expected, result.Device?.Stamp)
+                ? result.Device : null;
             Controls.Visibility = _device == null ? Visibility.Collapsed : Visibility.Visible;
             if (_device == null)
             {
                 if (_perApplication) ClearMixer();
+                _undo = null;
+                _confirmedUnmute = false;
+                UndoLevel.Visibility = ConfirmLouder.Visibility = Visibility.Collapsed;
+                ConfirmLouder.IsChecked = false;
+                ToolTipService.SetToolTip(Destination, null);
                 Capabilities.Visibility = Visibility.Collapsed;
                 Destination.Text = Level.Text = "";
                 Status.Text = result.Error ?? "设备不可用，请刷新。";

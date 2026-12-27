@@ -35,5 +35,15 @@ internal static class OutputGuardTests
             Equal(false, VolumeSafety.MatchesMaster(a, a));
             Equal(false, VolumeSafety.MatchesMaster(null, a));
         });
+        check("Readback belongs to exactly the intended endpoint and session", () =>
+        {
+            var a = new OutputStamp("buds", .75f, false, "one");
+            Equal(true, VolumeSafety.SameTarget(a, a with { Scalar = .79f }));
+            Equal(false, VolumeSafety.SameTarget(a, a with { Session = "two" }));
+            Equal(false, VolumeSafety.SameTarget(a, a with { Id = "speakers" }));
+            Equal(false, VolumeSafety.SameTarget(a, a with { Scalar = float.NaN }));
+            Equal(false, VolumeSafety.SameTarget(null, a));
+            Equal(false, VolumeSafety.SameTarget(a, null));
+        });
     }
 }

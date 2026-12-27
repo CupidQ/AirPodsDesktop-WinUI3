@@ -62,6 +62,10 @@ internal sealed class OutputVolume(Func<OutputRequest, OutputReply> send, Func<b
 
 internal static class VolumeSafety
 {
+    public static bool SameTarget(OutputStamp? expected, OutputStamp? actual) =>
+        actual != null && !string.IsNullOrWhiteSpace(actual.Id) && actual.Scalar is >= 0 and <= 1 &&
+        (expected == null ? actual.Session == null : expected.Id == actual.Id && expected.Session == actual.Session);
+
     public static bool NeedsMaster(OutputStamp app, int candidate, bool unmuting) =>
         app.Session != null && (unmuting || candidate > app.Level);
 
