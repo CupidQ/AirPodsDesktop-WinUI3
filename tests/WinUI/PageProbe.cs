@@ -712,6 +712,12 @@ namespace AirPodsDesktop.Views
             if (_device?.Stamp.Session != "s2" || Preview.Value != 25)
                 throw new InvalidOperationException("Wrong audio session selected");
             var master = _master;
+            Preview.Value = 94;
+            ConfirmLouder.IsChecked = true;
+            BindMixer(_device.Stamp);
+            if (Preview.Value != 94 || ConfirmLouder.IsChecked == true ||
+                !RiskDetails.Text.Contains("94%") || !RiskDetails.Text.Contains("35%") || !EditingTarget.Text.Contains("音乐"))
+                throw new InvalidOperationException("Mixer refresh did not preserve preview or release approval");
             _master = null;
             Preview.Value = 50;
             if (Apply.IsEnabled || !Status.Text.Contains("系统音量"))
@@ -725,6 +731,8 @@ namespace AirPodsDesktop.Views
             FilterSessions_Click(this, new RoutedEventArgs());
             if (_device != null || Applications.Items.Count != 1)
                 throw new InvalidOperationException("Mixer retained a hidden session");
+            if (EditingTarget.Text.Length != 0 || RiskDetails.Text.Length != 0 || ConfirmLouder.IsChecked == true)
+                throw new InvalidOperationException("Hidden session retained a stale approval");
             Role.SelectedIndex = 0;
             for (int i = 0; i < 50 && _busy; i++) await Task.Delay(40);
             if (_device?.Stamp.Level != 35 || _device.Stamp.Session != null)
