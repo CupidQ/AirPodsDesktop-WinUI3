@@ -133,7 +133,7 @@
             <Expander x:Name="Review" Expanding="Review_Expanding" HorizontalAlignment="Stretch" Header="专注回顾">
                 <StackPanel Spacing="12">
                     <TextBlock Text="最近 60 轮 · 仅在本次运行中保留" Style="{StaticResource SecondaryTextStyle}"/>
-                            <TextBox x:Name="Query" PlaceholderText="查找任务" AutomationProperties.Name="查找任务" TextChanged="Query_Changed"/>
+                    <TextBox x:Name="Query" PlaceholderText="查找任务" AutomationProperties.Name="查找任务" TextChanged="Query_Changed"/>
                     <ComboBox x:Name="Period" SelectedIndex="0" Header="回顾范围" SelectionChanged="Review_Changed" HorizontalAlignment="Stretch">
                         <ComboBoxItem Content="全部"/><ComboBoxItem Content="今天"/><ComboBoxItem Content="最近一小时"/>
                     </ComboBox>
@@ -163,7 +163,7 @@
                     <CheckBox x:Name="Anonymous" Content="复制时隐藏任务名称" IsChecked="True" Click="Anonymous_Click"/>
                     <TextBlock x:Name="CopyWarning" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}"
                                Text="本次复制将包含任务名称。粘贴前请确认接收方。" AutomationProperties.LiveSetting="Polite"/>
-                    <Button Content="清空回顾"><Button.Flyout>
+                    <Button x:Name="ClearReview" Content="清空回顾"><Button.Flyout>
                         <Flyout x:Name="ConfirmReview"><Button Content="确认清空所有专注回顾" Click="DeleteReview_Click"/></Flyout>
                     </Button.Flyout></Button>
                     <Button x:Name="ResetStats" Content="重置计时统计">

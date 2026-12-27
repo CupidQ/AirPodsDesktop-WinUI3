@@ -34,6 +34,9 @@ public sealed partial class FocusPage
         var selected = RoundList.SelectedItem as Entry;
         RoundList.ItemsSource = _filtered = query.Apply(Timer.Log, DateTimeOffset.Now);
         if (selected != null) RoundList.SelectedItem = _filtered.FirstOrDefault(r => r.Id == selected.Id);
+        RoundList.Visibility = _filtered.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ReviewActions.Visibility = Anonymous.Visibility = _filtered.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (_filtered.Length == 0) ResetCopyMode();
         RenderTarget();
         Distribution.Children.Clear();
         if (TaskBreakdown.IsExpanded) RenderDistribution();
@@ -218,6 +221,7 @@ public sealed partial class FocusPage
         RemoveRound.IsEnabled = selected;
         CopyReview.IsEnabled = _filtered.Length != 0;
         ResetStats.IsEnabled = Timer.CompletedRounds != 0;
+        ClearReview.IsEnabled = Timer.Log.Count != 0 || Timer.CanUndoRemove || Timer.Subject.Length > 0;
         TaskBreakdown.IsEnabled = _filtered.Length != 0;
     }
 }
