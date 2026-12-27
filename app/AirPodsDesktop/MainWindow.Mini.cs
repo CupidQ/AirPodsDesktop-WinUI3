@@ -183,6 +183,8 @@ public sealed partial class MainWindow
     {
         if (_restoreBounds == null || _miniMode != 2) return;
         var timer = App.Timer;
+        MiniSkipBreak.Visibility = Show(timer.Active && timer.Resting);
+        MiniResumeWithoutWear.Visibility = Show(timer.Active && timer.Waiting && !timer.Paused);
         MiniHold.Content = !timer.Active ? "前往专注" : timer.Paused ? "继续计时" : "暂停计时";
         MiniHeading.Text = timer.Active ? $"{(timer.Resting ? "休息" : "专注")}  {timer.Round} / {timer.Rounds}" : "专注聆听";
         MiniPhase.Text = !timer.Active ? "开始一次专注" : timer.InterruptedBySleep ? "系统中断后已暂停" : timer.Paused ? "计时已暂停" :
@@ -400,5 +402,19 @@ public sealed partial class MainWindow
         _miniMode = mode;
         OpenMini();
         FocusMiniMode();
+    }
+
+    private void MiniSkipBreak_Click(object sender, RoutedEventArgs e)
+    {
+        if (!App.Timer.Resting || !App.Timer.Active) return;
+        App.Timer.SkipRest(Environment.TickCount64);
+        MiniHold.Focus(FocusState.Keyboard);
+    }
+
+    private void MiniResumeWithoutWear_Click(object sender, RoutedEventArgs e)
+    {
+        if (!App.Timer.Waiting || !App.Timer.Active) return;
+        App.Timer.SetWearRequirement(false, Environment.TickCount64, false);
+        MiniHold.Focus(FocusState.Keyboard);
     }
 }

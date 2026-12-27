@@ -290,8 +290,14 @@
                         <TextBlock x:Name="MiniClock" Typography.NumeralAlignment="Tabular" FontSize="26" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                 <ProgressBar x:Name="MiniProgress" Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="当前专注进度"/>
                     </StackPanel>
-                    <Button x:Name="MiniHold" Grid.Column="1" Content="前往专注" Click="MiniHold_Click"
-                            Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" Padding="12,9"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+                        <Button x:Name="MiniHold" HorizontalAlignment="Stretch" Content="前往专注" Click="MiniHold_Click"
+                                Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" Padding="12,9"/>
+                        <Button x:Name="MiniSkipBreak" Click="MiniSkipBreak_Click" HorizontalAlignment="Stretch"
+                                Visibility="Collapsed" Content="跳过休息"/>
+                        <Button x:Name="MiniResumeWithoutWear" Click="MiniResumeWithoutWear_Click" HorizontalAlignment="Stretch"
+                                Visibility="Collapsed" Content="普通计时" ToolTipService.ToolTip="本次不再等待佩戴耳机"/>
+                    </StackPanel>
                 </Grid>
             </Border>
             <Border x:Name="MiniMediaFrame" Grid.Row="1" Visibility="Collapsed" Background="{ThemeResource SurfaceBrush}"
