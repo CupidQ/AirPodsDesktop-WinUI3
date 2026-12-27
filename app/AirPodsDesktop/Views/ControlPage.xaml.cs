@@ -139,13 +139,12 @@ public sealed partial class ControlPage : Page
         {
             AdaptiveOption.IsEnabled = state.AdaptiveSupported;
             ConnectionText.Text = state.Device is null ? state.Message : $"{state.Device.Name}：{state.Message}";
-            Capabilities.Severity = state.Phase == "connected" ? InfoBarSeverity.Success : InfoBarSeverity.Informational;
-            Capabilities.Title = state.Phase == "connected" ? "耳机回传能力" : "等待控制通道";
-            Capabilities.Message = state.Phase != "connected" ? "只看电量不需要驱动。" :
-                $"听音模式 {Support(state.ListeningMode != null)}  ·  自适应 {Support(state.AdaptiveSupported)}  ·  " +
-                $"对话感知 {Support(state.ConversationAwareness != null)}  ·  单耳降噪 {Support(state.OneEarAnc != null)}";
-            ModeText.Text = state.Phase == "connected" && state.Device != null ?
-                "听音模式  ·  " + state.Device.Name : "听音模式";
+            Capabilities.Text = $"听音模式    {Support(state.ListeningMode != null)}\n" +
+                $"自适应模式    {Support(state.AdaptiveSupported && state.ListeningMode != null)}\n" +
+                $"对话感知    {Support(state.ConversationAwareness != null)}\n" +
+                $"单耳降噪    {Support(state.OneEarAnc != null)}";
+            ModeText.Text = state.Device?.Name ?? "听音模式";
+            ToolTipService.SetToolTip(ModeText, ModeText.Text);
             ShowMode(state.ListeningMode);
             RestoreMode.Content = _previousMode.HasValue ? "切回" + ModeName(_previousMode) : "暂无上一模式";
             ConversationCheck.IsChecked = state.ConversationAwareness;
