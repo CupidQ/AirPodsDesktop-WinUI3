@@ -54,5 +54,43 @@ internal static class OutputGuardTests
             Equal(1, items.Length);
             Equal("live", items[0].Name);
         });
+        check("Timed out writes keep the gate until native completion and queued requests expire safely", () =>
+        {
+            using var ready = new ManualResetEventSlim();
+            using var release = new ManualResetEventSlim();
+            using var returning = new ManualResetEventSlim();
+            int calls = 0;
+            var service = new OutputVolume(request =>
+            {
+                Interlocked.Increment(ref calls);
+                ready.Set();
+                release.Wait(TimeSpan.FromSeconds(4));
+                returning.Set();
+                return new OutputReply(null, null);
+            }, timeout: TimeSpan.FromMilliseconds(250));
+            var first = service.ExecuteAsync(new(0, new("mock", .5f, false), Level: 10));
+            try
+            {
+                Equal(true, ready.Wait(TimeSpan.FromSeconds(3)));
+                Equal(true, first.GetAwaiter().GetResult().Error!.Contains("未确认"));
+                var other = service.ExecuteAsync(new(0)).GetAwaiter().GetResult();
+                Equal(true, other.Error!.Contains("未发送"));
+                Equal(1, calls);
+            }
+            finally { release.Set(); returning.Wait(TimeSpan.FromSeconds(2)); }
+            service.ExecuteAsync(new(0)).GetAwaiter().GetResult();
+            Equal(2, calls);
+        });
+        check("Failing audio driver returns a safe message and releases the slot", () =>
+        {
+            int calls = 0;
+            var service = new OutputVolume(r =>
+            {
+                if (++calls == 1) throw new IOException("private device name");
+                return new OutputReply(new(new("ok", .45f, false), "mock"), null);
+            });
+            Equal(false, service.ExecuteAsync(new(0)).GetAwaiter().GetResult().Error!.Contains("private"));
+            Equal(45, service.ExecuteAsync(new(0)).GetAwaiter().GetResult().Device!.Stamp.Level);
+        });
     }
 }
