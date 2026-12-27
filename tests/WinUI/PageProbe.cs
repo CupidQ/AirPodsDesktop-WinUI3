@@ -282,6 +282,36 @@ namespace AirPodsDesktop
                 throw new InvalidOperationException($"Docking lost at {b} on {area}");
         }
 
+        private void ProbeMiniFocus()
+        {
+            var timer = App.Timer;
+            var saved = (timer.WearOnly, timer.Quiet, timer.PauseMedia, timer.Journal);
+            try
+            {
+                timer.Record(false);
+                timer.Quiet = timer.WearOnly = true;
+                timer.PauseMedia = false;
+                timer.Start(1, 0, 2, 2);
+                if (MiniResumeWithoutWear.Visibility != Visibility.Visible)
+                    throw new InvalidOperationException("Missing wear escape in mini mode");
+                timer.SetWearRequirement(false, 500, false);
+                timer.Adjust(-5);
+                timer.Tick(1500, true);
+                if (MiniSkipBreak.Visibility != Visibility.Visible || MiniResumeWithoutWear.Visibility == Visibility.Visible)
+                    throw new InvalidOperationException("Break action missing");
+                MiniSkipBreak_Click(this, new RoutedEventArgs());
+                if (timer.Round != 2 || MiniSkipBreak.Visibility == Visibility.Visible)
+                    throw new InvalidOperationException("Stale mini break action");
+            }
+            finally
+            {
+                (timer.WearOnly, timer.Quiet, timer.PauseMedia) = (saved.WearOnly, saved.Quiet, saved.PauseMedia);
+                timer.Record(saved.Journal);
+                timer.ResetTotals();
+                timer.Stop();
+            }
+        }
+
         private async Task ProbeMiniModes()
         {
             int generation = _miniVersion;
@@ -292,6 +322,7 @@ namespace AirPodsDesktop
             if (MiniFocus.Visibility != Visibility.Visible || MiniFocusTab.IsChecked != true ||
                 MiniCells.Visibility == Visibility.Visible || MiniClock.Text.Length == 0)
                 throw new InvalidOperationException("Mini focus view not ready");
+            ProbeMiniFocus();
             await RenderPreview("mini-focus");
             App.Playback.PreviewFixture = new(new("日落之后", "示例艺人"),
                 new(default, TimeSpan.FromSeconds(240), TimeSpan.FromSeconds(120), default, TimeSpan.FromSeconds(240), 1),
