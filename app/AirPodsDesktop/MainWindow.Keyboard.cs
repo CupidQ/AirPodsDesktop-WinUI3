@@ -51,6 +51,17 @@ public sealed partial class MainWindow
     {
         if (RootGrid.XamlRoot == null || VisualTreeHelper.GetOpenPopupsForXamlRoot(RootGrid.XamlRoot).Count != 0) return;
         var active = FocusManager.GetFocusedElement(RootGrid.XamlRoot) as DependencyObject;
+        if (_restoreBounds.HasValue)
+        {
+            if (_miniMode == 1)
+            {
+                if (Inside(active, Transport)) MoreButton.Focus(FocusState.Keyboard);
+                else Transport.Focus(FocusState.Keyboard);
+            }
+            else if (Inside(active, BottomBar)) FocusMiniMode();
+            else if (!Transport.Focus(FocusState.Keyboard)) MoreButton.Focus(FocusState.Keyboard);
+            return;
+        }
         int current = Inside(active, BottomBar) ? 2 : Inside(active, ContentFrame) ? 1 : 0;
         int target = (current + (reverse ? 2 : 1)) % 3;
         if (target == 0) { FocusSearch(); return; }

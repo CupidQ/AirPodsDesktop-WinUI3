@@ -202,7 +202,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" Spacing="3" x:Name="MiniTabs">
+                <StackPanel Orientation="Horizontal" Spacing="3" x:Name="MiniTabs" AutomationProperties.Name="切换迷你视图">
                     <StackPanel.Resources>
                         <ResourceDictionary>
                             <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{ThemeResource ActionFillColor}"/>
