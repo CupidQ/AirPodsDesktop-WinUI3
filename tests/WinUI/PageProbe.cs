@@ -10,6 +10,33 @@ namespace AirPodsDesktop
 {
     public sealed partial class MainWindow
     {
+        private async Task ProbeKeyboard()
+        {
+            if (_shortcuts.Select(b => (b.Key, b.Modifiers)).Distinct().Count() != _shortcuts.Count ||
+                _shortcuts.Count != RootGrid.KeyboardAccelerators.Count ||
+                !_shortcuts.Any(b => b.Gesture == "Ctrl+Alt+V"))
+                throw new InvalidOperationException("Keyboard accelerator list diverged");
+            var help = KeyboardHelp();
+            var query = (TextBox)help.Children[0];
+            var count = (TextBlock)help.Children[1];
+            query.Text = "ctrl + alt + v";
+            await Task.Delay(90);
+            if (!count.Text.StartsWith("1 ")) throw new InvalidOperationException("Shortcut help filter");
+            query.Text = "不存在的操作";
+            await Task.Delay(90);
+            if (!count.Text.Contains("没有匹配")) throw new InvalidOperationException("Shortcut search empty state");
+            if (!Transport.Focus(FocusState.Keyboard)) throw new InvalidOperationException("Playback button unavailable");
+            MoveRegion(true);
+            await Task.Delay(100);
+            var target = Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(RootGrid.XamlRoot) as DependencyObject;
+            if (!Inside(target, ContentFrame)) throw new InvalidOperationException("F6 did not reach page");
+            MoveRegion(false);
+            if (Transport.FocusState == FocusState.Unfocused) throw new InvalidOperationException("F6 did not reach transport");
+            MoveRegion(true);
+            if (!ReferenceEquals(target, Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(RootGrid.XamlRoot)))
+                throw new InvalidOperationException("F6 lost preceding control");
+        }
+
         private void ProbeRetry()
         {
             var original = App.Options;
@@ -147,6 +174,8 @@ namespace AirPodsDesktop
                 flyout.Hide();
                 if (writes != 0) throw new InvalidOperationException("Preview submitted a volume change");
                 Note("APD_UI volume_preview");
+                await ProbeKeyboard();
+                Note("APD_UI keyboard_regions");
                 await ProbeNoticeQueue();
                 App.Core.SimulateScan(false);
                 home.CheckSearch(false, false);
