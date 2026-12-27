@@ -25,6 +25,15 @@
                 <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="{ThemeResource ActionInkColor}"/>
                 <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="{ThemeResource ActionInkColor}"/>
                 <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="{ThemeResource ActionInkColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="{ThemeResource ActionFillColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="{ThemeResource ActionHoverColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="{ThemeResource ActionPressColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="{ThemeResource ActionFillColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="{ThemeResource ActionHoverColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="{ThemeResource ActionPressColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="{ThemeResource ActionInkColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="{ThemeResource ActionInkColor}"/>
+                <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="{ThemeResource ActionInkColor}"/>
             </ResourceDictionary>
         </Grid.Resources>
         <Grid.RowDefinitions>
