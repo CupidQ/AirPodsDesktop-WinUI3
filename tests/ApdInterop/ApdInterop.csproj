@@ -31,6 +31,7 @@
     <Compile Include="../../app/AirPodsDesktop/Services/ControlIntent.cs" Link="ControlIntent.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/LogFileSet.cs" Link="LogFileSet.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/SampleBuffer.cs" Link="SampleBuffer.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/SearchText.cs" Link="SearchText.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../app/AirPodsDesktop/Services/Native.cs" Link="Native.cs" />

@@ -62,7 +62,7 @@ public sealed partial class StudioPage
             if (revision == _revision)
             {
                 Run.IsEnabled = true;
-                Batch.IsEnabled = ToolIndex.Batch(Library.Items.OfType<Tool>()).Length > 0;
+                Batch.IsEnabled = Library.Items.OfType<Tool>().Any(t => t.CanRefresh);
                 Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
             }
         }
@@ -166,7 +166,7 @@ public sealed partial class StudioPage
         Live.IsOn = false;
         Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
         Run.IsEnabled = Library.SelectedItem != null;
-        Batch.IsEnabled = ToolIndex.Batch(Library.Items.OfType<Tool>()).Length > 0;
+        Batch.IsEnabled = Library.Items.OfType<Tool>().Any(t => t.CanRefresh);
         Live.IsEnabled = Library.SelectedItem is Tool { CanRefresh: true };
         Result.Text = (Heading.Text == "批量检查" && Result.Text.Length != 0 ? Result.Text + "\n\n" : "")
             + "已停止等待。已发送的操作可能仍在完成。";

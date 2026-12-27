@@ -124,7 +124,7 @@ public sealed partial class StudioPage : Page
             _ => "请尝试其他关键词，或重置筛选条件。"
         });
         Run.IsEnabled = item != null;
-        Batch.IsEnabled = ToolIndex.Batch(Library.Items.OfType<Tool>()).Length > 0;
+        Batch.IsEnabled = Library.Items.OfType<Tool>().Any(t => t.CanRefresh);
         Cancel.Visibility = Running.Visibility = Visibility.Collapsed;
         Pin.IsEnabled = item != null;
         _chartRows = [];

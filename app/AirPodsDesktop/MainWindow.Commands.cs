@@ -112,12 +112,18 @@ public sealed partial class MainWindow
             };
             void Update()
             {
-                var source = scope.SelectedIndex <= 0 ? commands.AsEnumerable() : commands.Where(c => c.Group == scope.SelectedItem as string);
-                if (scope.SelectedIndex == 4) source = commands.Where(c => _recentCommands.Contains(c.Key));
-                if (scope.SelectedIndex == 5) source = commands.Where(c => c.Group == "工具" && App.Options.PinnedTools.Contains(c.Name));
-                if (query.Text.StartsWith('>')) source = commands.Where(c => c.Group == "操作");
-                if (query.Text.StartsWith('#')) source = commands.Where(c => c.Group == "工具");
-                list.ItemsSource = QuickCommand.Match(source, query.Text.TrimStart('>', '#')).ToArray();
+                var text = query.Text;
+                var group = scope.SelectedItem as string;
+                var source = text.StartsWith('>') ? commands.Where(c => c.Group == "操作") :
+                    text.StartsWith('#') ? commands.Where(c => c.Group == "工具") :
+                    scope.SelectedIndex switch
+                    {
+                        4 => commands.Where(c => _recentCommands.Contains(c.Key)),
+                        5 => commands.Where(c => c.Group == "工具" && App.Options.PinnedTools.Contains(c.Name)),
+                        <= 0 => commands.AsEnumerable(),
+                        _ => commands.Where(c => c.Group == group)
+                    };
+                list.ItemsSource = QuickCommand.Match(source, text.TrimStart('>', '#')).ToArray();
                 count.Text = $"{list.Items.Count} 项结果";
                 list.SelectedIndex = list.Items.Count == 0 ? -1 : 0;
                 dialog.IsPrimaryButtonEnabled = list.SelectedItem != null;

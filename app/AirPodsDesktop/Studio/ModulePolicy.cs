@@ -4,16 +4,27 @@ internal static class ModulePolicy
 {
     // These are requirements for use, not preferences. Turning off a parent
     // suspends its dependents without changing their stored choices.
-    public static string[] Parents(string id) => id switch
+    private static readonly string[] Volume = ["volume"];
+    private static readonly string[] Focus = ["focus"];
+    private static readonly string[] Media = ["player", "mediaInfo"];
+
+    public static IReadOnlyList<string> Parents(string id) => id switch
     {
-        "mixer" => ["volume"],
-        "journal" => ["focus"],
-        "bookmarks" => ["player", "mediaInfo"],
-        _ => []
+        "mixer" => Volume,
+        "journal" => Focus,
+        "bookmarks" => Media,
+        _ => Array.Empty<string>()
     };
 
-    public static bool Active(string id, IReadOnlyCollection<string> disabled) =>
-        !disabled.Contains(id) && !Parents(id).Any(disabled.Contains);
+    public static bool Active(string id, IReadOnlyCollection<string> disabled)
+    {
+        if (disabled.Count == 0) return true;
+        if (disabled.Contains(id)) return false;
+        var parents = Parents(id);
+        for (int i = 0; i < parents.Count; i++)
+            if (disabled.Contains(parents[i])) return false;
+        return true;
+    }
 
     public static string Category(string id) => id switch
     {

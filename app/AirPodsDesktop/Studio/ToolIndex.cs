@@ -1,3 +1,5 @@
+using AirPodsDesktop.Services;
+
 namespace AirPodsDesktop.Studio;
 
 // Tool keys are the stable names already stored by the desktop preferences file.
@@ -29,16 +31,23 @@ internal static class ToolIndex
             Recent => Ordered(source, recent),
             _ => source.Where(t => t.Group == section)
         };
-        if (section is not (Pinned or Recent or Common))
-            source = source.OrderByDescending(t => pins.Contains(t.Key));
         if (terms.Length != 0)
-            source = source.Where(tool => terms.All(term =>
-                tool.Key.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                tool.Hint.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                Aliases(tool.Group).Contains(term, StringComparison.OrdinalIgnoreCase)));
-        if (terms.Length != 0 && !alphabetical)
-            source = source.OrderBy(t => Rank(t.Name, query.Trim())).ThenByDescending(t => pins.Contains(t.Key));
-        if (alphabetical) source = source.OrderBy(t => t.Name, StringComparer.CurrentCulture);
+            source = source.Where(t => SearchText.Matches(terms, t.Key, t.Hint, Aliases(t.Group)));
+
+        bool prioritizePins = pins.Count != 0 && section is not (Pinned or Recent or Common);
+        if (alphabetical)
+        {
+            var byName = source.OrderBy(t => t.Name, StringComparer.CurrentCulture);
+            source = prioritizePins ? byName.ThenByDescending(t => pins.Contains(t.Key)) : byName;
+        }
+        else if (terms.Length != 0)
+        {
+            var text = query.Trim();
+            var ranked = source.OrderBy(t => SearchText.Rank(t.Name, text));
+            source = pins.Count == 0 ? ranked : ranked.ThenByDescending(t => pins.Contains(t.Key));
+        }
+        else if (prioritizePins)
+            source = source.OrderByDescending(t => pins.Contains(t.Key));
         return source.ToArray();
     }
 
@@ -55,11 +64,6 @@ internal static class ToolIndex
 
     public static Tool[] Batch(IEnumerable<Tool> tools) =>
         tools.Where(t => t.CanRefresh).DistinctBy(t => t.Key).Take(8).ToArray();
-
-    private static int Rank(string name, string query) =>
-        name.Equals(query, StringComparison.OrdinalIgnoreCase) ? 0 :
-        name.StartsWith(query, StringComparison.OrdinalIgnoreCase) ? 1 :
-        name.Contains(query, StringComparison.OrdinalIgnoreCase) ? 2 : 3;
 
     private static IEnumerable<Tool> Ordered(IEnumerable<Tool> source, IEnumerable<string> keys)
     {
