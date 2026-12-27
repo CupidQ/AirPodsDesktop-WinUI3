@@ -17,6 +17,7 @@ public sealed partial class FocusPage
         if (!force && _version == Timer.JournalVersion && (_minute == minute || Period.SelectedIndex <= 0)) return;
         _version = Timer.JournalVersion;
         _minute = minute;
+        UndoRemove.Visibility = Timer.CanUndoRemove ? Visibility.Visible : Visibility.Collapsed;
         if (!Timer.Journal)
         {
             _filtered = [];
@@ -73,9 +74,24 @@ public sealed partial class FocusPage
     private void RemoveRound_Click(object sender, RoutedEventArgs e)
     {
         if (RoundList.SelectedItem is not Entry row) { ReviewMessage.Text = "请先选择一轮"; return; }
-        Timer.Remove(row);
+        if (!Timer.Remove(row)) { RenderJournal(true); return; }
         RenderJournal(true);
         ReviewMessage.Text = "已移除该项，累计计时保持不变。";
+    }
+
+    private void UndoRemove_Click(object sender, RoutedEventArgs e)
+    {
+        var restored = Timer.UndoRemove();
+        RenderJournal(true);
+        if (restored == null) return;
+        if (_filtered.Contains(restored))
+        {
+            RoundList.SelectedItem = restored;
+            RoundList.ScrollIntoView(restored);
+            RoundList.Focus(FocusState.Keyboard);
+            ReviewMessage.Text = "已恢复该轮。";
+        }
+        else ReviewMessage.Text = "记录已恢复，当前筛选未包含该轮。";
     }
 
     private void DeleteReview_Click(object sender, RoutedEventArgs e)

@@ -154,6 +154,7 @@
                         <Button Content="移除" Click="RemoveRound_Click"/>
                         <!-- reviewButtons -->
                     </StackPanel>
+                    <Button x:Name="UndoRemove" Content="撤销上次移除" Click="UndoRemove_Click" Visibility="Collapsed"/>
                     <TextBlock x:Name="ReviewMessage" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
                     <CheckBox x:Name="Anonymous" Content="复制时隐藏任务名称" IsChecked="True"/>
                     <Button Content="清空回顾"><Button.Flyout>
