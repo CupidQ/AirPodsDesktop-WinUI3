@@ -3,7 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer Padding="24" HorizontalContentAlignment="Stretch">
         <StackPanel MaxWidth="760" Spacing="16">
-            <TextBlock Text="个性化" Style="{StaticResource PageHeadingStyle}" />
+            <TextBlock Text="个性化" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource PageHeadingStyle}" />
             <Border CornerRadius="16" Padding="18,14" Background="{ThemeResource HeroBrush}">
                 <Grid ColumnSpacing="14">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>

@@ -4,7 +4,7 @@
     <Grid x:Name="Desk" Padding="20,16,20,20" ColumnSpacing="16" RowSpacing="10" SizeChanged="Desk_SizeChanged">
         <Grid.ColumnDefinitions><ColumnDefinition Width="244"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-        <TextBlock Grid.ColumnSpan="2" Text="工具库" Style="{StaticResource PageHeadingStyle}" />
+        <TextBlock Grid.ColumnSpan="2" Text="工具库" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource PageHeadingStyle}" />
         <Button Grid.ColumnSpan="2" x:Name="PaneToggle" HorizontalAlignment="Right" Content="选择工具" Click="PaneToggle_Click" />
         <ScrollViewer Grid.Row="1" x:Name="ToolsPane" HorizontalContentAlignment="Stretch">
             <StackPanel Spacing="10">

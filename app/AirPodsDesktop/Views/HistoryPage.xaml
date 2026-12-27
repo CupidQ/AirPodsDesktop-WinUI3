@@ -3,7 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer HorizontalContentAlignment="Stretch" Padding="28,24,28,32">
         <StackPanel MaxWidth="780" Spacing="16">
-            <TextBlock Text="本次使用" Style="{StaticResource PageHeadingStyle}" />
+            <TextBlock Text="本次使用" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource PageHeadingStyle}" />
             <TextBlock Text="保留最近 120 条变化和 7,200 个每秒采样点。退出即清除，不含设备地址。" Style="{StaticResource SecondaryTextStyle}" />
             <TextBlock x:Name="RecordingDetails" Style="{StaticResource SecondaryTextStyle}"/>
             <ToggleSwitch x:Name="Record" Header="本次使用记录" OnContent="正在记录" OffContent="已停止" Toggled="Record_Toggled" />

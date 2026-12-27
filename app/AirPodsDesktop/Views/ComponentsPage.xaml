@@ -3,7 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer HorizontalContentAlignment="Stretch" Padding="24">
         <StackPanel MaxWidth="740" Spacing="14">
-            <TextBlock Text="组件" Style="{StaticResource PageHeadingStyle}" />
+            <TextBlock Text="组件" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource PageHeadingStyle}" />
             <TextBlock Text="按需启用工具。关闭不会移除代码或清空收藏，随时可恢复。" Style="{StaticResource SecondaryTextStyle}" />
             <TextBlock x:Name="Collection" Style="{StaticResource SecondaryTextStyle}"/>
             <TextBlock x:Name="Scope" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap"/>

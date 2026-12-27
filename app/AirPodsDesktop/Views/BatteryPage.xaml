@@ -9,7 +9,7 @@
         <StackPanel Spacing="10">
             <Grid ColumnSpacing="8">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <TextBlock x:Name="PreferenceTitle" Text="电量与偏好" Style="{StaticResource PageHeadingStyle}"/>
+                <TextBlock x:Name="PreferenceTitle" Text="电量与偏好" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource PageHeadingStyle}"/>
                 <Button Grid.Column="1" Style="{StaticResource SubtleButtonStyle}" Click="InspectLink_Click"
                         ToolTipService.ToolTip="查看设备与连接" AutomationProperties.Name="查看设备与连接">
                     <FontIcon Glyph="&#xE7F6;" FontSize="18"/>

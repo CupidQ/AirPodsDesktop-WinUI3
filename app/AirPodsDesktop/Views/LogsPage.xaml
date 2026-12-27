@@ -6,7 +6,7 @@
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <Grid ColumnSpacing="8">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <TextBlock Text="诊断日志" Style="{StaticResource PageHeadingStyle}" VerticalAlignment="Center"/>
+            <TextBlock Text="诊断日志" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource PageHeadingStyle}" VerticalAlignment="Center"/>
             <Button x:Name="RefreshLogs" Grid.Column="1" AutomationProperties.Name="刷新日志" ToolTipService.ToolTip="刷新日志"
                     Click="Refresh_Click" Width="38" Height="38" CornerRadius="11">
                 <FontIcon Glyph="&#xE72C;" FontSize="16"/>

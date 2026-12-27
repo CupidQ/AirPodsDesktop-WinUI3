@@ -7,7 +7,7 @@
         <StackPanel Spacing="16" MaxWidth="780">
             <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <TextBlock Text="耳机控制" Style="{StaticResource PageHeadingStyle}" VerticalAlignment="Center" />
+                <TextBlock Text="耳机控制" AutomationProperties.HeadingLevel="Level1" Style="{StaticResource PageHeadingStyle}" VerticalAlignment="Center" />
                 <ToggleButton x:Name="ManageConnection" Grid.Column="1" Content="管理连接" Visibility="Collapsed"
                               Click="ManageConnection_Click" VerticalAlignment="Center" CornerRadius="10" Padding="14,9"/>
             </Grid>
@@ -66,7 +66,7 @@
                                 <FontIcon x:Name="ModeIcon" Glyph="&#xE7F6;" Foreground="{ThemeResource BrandBrush}" FontSize="28"/>
                             </Grid>
                             <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
-                                <TextBlock x:Name="ModeTitle" Text="等待耳机回传" TextWrapping="Wrap" FontSize="24" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+                                <TextBlock x:Name="ModeTitle" AutomationProperties.HeadingLevel="Level2" Text="等待耳机回传" TextWrapping="Wrap" FontSize="24" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
                                 <TextBlock x:Name="ModeHint" Style="{StaticResource SecondaryTextStyle}"/>
                                 <StackPanel x:Name="ModeVisual" Orientation="Horizontal" HorizontalAlignment="Left" Spacing="3" Height="28" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw"/>
                                 <TextBlock x:Name="ConfirmedAt" Style="{StaticResource SecondaryTextStyle}"/>

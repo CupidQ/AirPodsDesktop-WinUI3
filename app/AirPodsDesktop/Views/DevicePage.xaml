@@ -29,7 +29,7 @@
                                 <TextBlock x:Name="StatusBadgeText" Text="等待设备" FontSize="12" Foreground="{ThemeResource BrandBrush}" />
                             </StackPanel>
                         </Border>
-                        <TextBlock x:Name="ModelText" Text="你的 AirPods" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock x:Name="ModelText" AutomationProperties.HeadingLevel="Level1" Text="你的 AirPods" FontSize="30" FontWeight="SemiBold" TextWrapping="Wrap" />
                         <TextBlock x:Name="DeviceHintText" Text="打开充电盒，让耳机靠近电脑。" Style="{StaticResource SecondaryTextStyle}" />
                         <ProgressBar x:Name="Signal" Minimum="-100" Maximum="-30" Value="-100" Width="120" Height="4"
                                      AutomationProperties.Name="信号强度 dBm" Foreground="{ThemeResource BrandBrush}" HorizontalAlignment="Left" />
@@ -108,7 +108,7 @@
 
             <Grid x:Name="PowerHeading" ColumnSpacing="12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <TextBlock Text="电量" VerticalAlignment="Center" FontSize="20" FontWeight="SemiBold" />
+                <TextBlock Text="电量" VerticalAlignment="Center" FontSize="20" AutomationProperties.HeadingLevel="Level2" FontWeight="SemiBold" />
                 <TextBlock x:Name="ChargeSummary" Margin="58,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}" TextTrimming="CharacterEllipsis" MaxLines="1"/>
                 <HyperlinkButton Grid.Column="1" Content="听音模式" Click="Control_Click" />
             </Grid>
