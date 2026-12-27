@@ -15,9 +15,10 @@ public sealed partial class FocusPage
         Review.Visibility = GoalName.Visibility = Timer.Journal ? Visibility.Visible : Visibility.Collapsed;
         long minute = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60;
         if (!force && _version == Timer.JournalVersion && (_minute == minute || Period.SelectedIndex <= 0)) return;
+        bool showRestore = Timer.CanUndoRemove && Timer.Journal;
         _version = Timer.JournalVersion;
         _minute = minute;
-        UndoRemove.Visibility = Timer.CanUndoRemove ? Visibility.Visible : Visibility.Collapsed;
+        UndoRemove.Visibility = showRestore ? Visibility.Visible : Visibility.Collapsed;
         if (!Timer.Journal)
         {
             _filtered = [];
@@ -28,6 +29,8 @@ public sealed partial class FocusPage
             return;
         }
         var query = new FocusQuery(Query.Text, Period.SelectedIndex, SortRounds.SelectedIndex, ContinuousOnly.IsChecked == true);
+        ResetReview.Visibility = string.IsNullOrWhiteSpace(Query.Text) && Period.SelectedIndex == 0 &&
+            ContinuousOnly.IsChecked != true ? Visibility.Collapsed : Visibility.Visible;
         var selected = RoundList.SelectedItem as Entry;
         RoundList.ItemsSource = _filtered = query.Apply(Timer.Log, DateTimeOffset.Now);
         if (selected != null) RoundList.SelectedItem = _filtered.FirstOrDefault(r => r.Id == selected.Id);
@@ -47,10 +50,25 @@ public sealed partial class FocusPage
         }
         Summary.Text = FocusReview.Summary(_filtered);
     }
-    private void Query_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded) RenderJournal(true); }
-    private void Review_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded) RenderJournal(true); }
+    private bool _changingFilters;
+    private void ResetReview_Click(object sender, RoutedEventArgs e)
+    {
+        _changingFilters = true;
+        try
+        {
+            Period.SelectedIndex = 0;
+            ContinuousOnly.IsChecked = false;
+            Query.Text = "";
+        }
+        finally { _changingFilters = false; }
+        RenderJournal(true);
+        Query.Focus(FocusState.Keyboard);
+    }
+
+    private void Query_Changed(object sender, TextChangedEventArgs e) { if (IsLoaded && !_changingFilters) RenderJournal(true); }
+    private void Review_Changed(object sender, SelectionChangedEventArgs e) { if (IsLoaded && !_changingFilters) RenderJournal(true); }
     private void Continuous_Click(object sender, RoutedEventArgs e) => RenderJournal(true);
-    private void Target_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args) { if (IsLoaded) RenderJournal(true); }
+    private void Target_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args) { if (IsLoaded && !_changingFilters) RenderJournal(true); }
 
     private void Reapply_Click(object sender, RoutedEventArgs e)
     {
