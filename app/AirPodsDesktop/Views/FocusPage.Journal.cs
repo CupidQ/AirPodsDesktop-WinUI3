@@ -7,19 +7,29 @@ namespace AirPodsDesktop.Views;
 
 public sealed partial class FocusPage
 {
-    private Entry? _newest;
+    private int _version = -1;
     private Entry[] _filtered = [];
     private long _minute;
     private void RenderJournal(bool force = false)
     {
-        Review.Visibility = Timer.Journal ? Visibility.Visible : Visibility.Collapsed;
-        if (!Timer.Journal || (!force && _minute == DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60 && _newest == Timer.Log.LastOrDefault())) return;
-        _minute = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60;
-        _newest = Timer.Log.LastOrDefault();
+        Review.Visibility = GoalName.Visibility = Timer.Journal ? Visibility.Visible : Visibility.Collapsed;
+        long minute = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60;
+        if (!force && _version == Timer.JournalVersion && (_minute == minute || Period.SelectedIndex <= 0)) return;
+        _version = Timer.JournalVersion;
+        _minute = minute;
+        if (!Timer.Journal)
+        {
+            _filtered = [];
+            RoundList.ItemsSource = null;
+            Distribution.Children.Clear();
+            ReviewMessage.Text = Summary.Text = GoalName.Text = Query.Text = "";
+            Anonymous.IsChecked = true;
+            return;
+        }
         var query = new FocusQuery(Query.Text, Period.SelectedIndex, SortRounds.SelectedIndex, ContinuousOnly.IsChecked == true);
-        var selected = RoundList.SelectedItem;
+        var selected = RoundList.SelectedItem as Entry;
         RoundList.ItemsSource = _filtered = query.Apply(Timer.Log, DateTimeOffset.Now);
-        if (selected is Entry row && _filtered.Contains(row)) RoundList.SelectedItem = selected;
+        if (selected != null) RoundList.SelectedItem = _filtered.FirstOrDefault(r => r.Id == selected.Id);
         var total = _filtered.Sum(r => r.Milliseconds) / 60_000d;
         var goal = Target.Value > 0 ? Target.Value : 120;
         TargetProgress.Value = Math.Min(100, total * 100 / goal);
