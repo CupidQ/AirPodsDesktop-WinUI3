@@ -152,6 +152,15 @@ public sealed partial class LogsPage : Page
             });
     }
 
+    private void Filters_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        bool narrow = e.NewSize.Width < 410;
+        Grid.SetColumnSpan(Query, narrow ? 2 : 1);
+        Grid.SetRow(Severity, narrow ? 1 : 0);
+        Grid.SetColumn(Severity, narrow ? 0 : 1);
+        Grid.SetColumnSpan(Severity, narrow ? 2 : 1);
+    }
+
     private void Severity_Changed(object sender, SelectionChangedEventArgs e) => Render();
 
     private async void LogFiles_Changed(object sender, SelectionChangedEventArgs e)
