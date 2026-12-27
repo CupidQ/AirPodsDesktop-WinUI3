@@ -102,6 +102,12 @@ pub(super) fn adjust(request: crate::audio::Request) -> Result<Snapshot, String>
         .find(|s| Some(s.id.as_str()) == expected.session.as_deref())
         .ok_or("此应用的音频会话已结束。请刷新后再选择。")?;
     let name = friendly_name(&endpoint);
+    let master = if request.master.is_some() {
+        Some(super::stamp(id.clone(), &super::volume(&endpoint)?)?)
+    } else {
+        None
+    };
+    request.check_master(master.as_ref())?;
     let before = session.read(&id, &name).ok_or("无法核对所选会话")?;
     let edit = request.check(&before.stamp)?;
     unsafe {

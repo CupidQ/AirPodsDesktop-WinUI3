@@ -80,6 +80,32 @@ impl Request {
         }
     }
 
+    fn check_master(&self, current: Option<&Stamp>) -> Result<(), String> {
+        let Some(expected) = &self.master else {
+            if let Some(app) = &self.expected {
+                let raises = self
+                    .level
+                    .is_some_and(|level| f32::from(level) / 100.0 > app.scalar);
+                if self.application && (raises || self.mute == Some(false)) {
+                    return Err("无法核对系统总音量，请刷新后再调高或取消静音。".into());
+                }
+            }
+            return Ok(());
+        };
+        let Some(current) = current else {
+            return Err("无法确认系统音量，请刷新应用列表。".into());
+        };
+        if expected.id != current.id
+            || current.session.is_some()
+            || expected.muted != current.muted
+            || !(0.0..=1.0).contains(&current.scalar)
+            || (expected.scalar - current.scalar).abs() > 0.0001
+        {
+            return Err("系统总音量或静音状态已改变，请刷新后再核对。".into());
+        }
+        Ok(())
+    }
+
     fn check(&self, current: &Stamp) -> Result<Edit, String> {
         let edit = self.validate()?;
         if let Some(expected) = self.expected.as_ref() {
@@ -108,7 +134,7 @@ fn run(input: &[u8]) -> Result<Snapshot, String> {
     }
     command.validate()?;
     #[cfg(not(windows))]
-    let _ = Request::check;
+    let _ = (Request::check, Request::check_master);
     #[cfg(windows)]
     return windows::output(command);
     #[cfg(not(windows))]
