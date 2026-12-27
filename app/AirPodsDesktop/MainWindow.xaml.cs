@@ -215,6 +215,7 @@ public sealed partial class MainWindow : Window
         });
         ContentFrame.Navigated += (_, args) =>
         {
+            _lastContentFocus = null;
             UpdateHistoryButtons();
             MotionFx.PageEntry(ContentFrame, args.NavigationMode == Microsoft.UI.Xaml.Navigation.NavigationMode.Back);
         };
