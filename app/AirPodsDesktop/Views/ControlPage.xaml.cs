@@ -243,10 +243,30 @@ public sealed partial class ControlPage : Page
             await SetAsync(0, mode);
     }
 
-    private async void Conversation_Click(object sender, RoutedEventArgs e) => await SetAsync(1, ConversationCheck.IsChecked == true ? 1u : 0u);
-    private async void OneEar_Click(object sender, RoutedEventArgs e) => await SetAsync(2, OneEarCheck.IsChecked == true ? 1u : 0u);
+    private async void Conversation_Click(object sender, RoutedEventArgs e)
+        => await SetSwitchAsync(ConversationCheck, _snapshot?.ConversationAwareness, 1);
+
+    private async void OneEar_Click(object sender, RoutedEventArgs e)
+        => await SetSwitchAsync(OneEarCheck, _snapshot?.OneEarAnc, 2);
+
+    private Task SetSwitchAsync(CheckBox check, bool? confirmed, uint setting)
+    {
+        var requested = check.IsChecked;
+        check.IsChecked = confirmed;
+        if (_busy || _rendering || confirmed == null || requested == null || requested == confirmed)
+            return Task.CompletedTask;
+        return SetAsync(setting, requested.Value ? 1u : 0u);
+    }
+
     private async void Duck_Click(object sender, RoutedEventArgs e)
-        => await PerformAsync(async token => Require(await App.Controls.SetDuckAsync(DuckCheck.IsChecked == true, token)), showSuccess: false);
+    {
+        var enable = DuckCheck.IsChecked == true;
+        DuckCheck.IsChecked = _snapshot?.DuckEnabled == true;
+        if (_snapshot == null || _busy || _rendering || enable == _snapshot.DuckEnabled) return;
+        var revision = _snapshot.Revision;
+        await PerformAsync(async token =>
+            Require(await App.Controls.SetDuckAsync(enable, revision, token)), showSuccess: false);
+    }
 
     private async void DriverHelp_Click(object sender, RoutedEventArgs e)
     {
@@ -295,5 +315,5 @@ public sealed partial class ControlPage : Page
     }
 
     private async void StopDuck_Click(object sender, RoutedEventArgs e)
-        => await PerformAsync(async token => Require(await App.Controls.SetDuckAsync(false, token)), showSuccess: false);
+        => await PerformAsync(async token => Require(await App.Controls.SetDuckAsync(false, 0, token)), showSuccess: false);
 }

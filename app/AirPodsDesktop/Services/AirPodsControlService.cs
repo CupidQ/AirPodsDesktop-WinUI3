@@ -35,8 +35,8 @@ public sealed class AirPodsControlService
             : RunAsync(() => Native.ControlSetChecked(intent.Setting, intent.Value, intent.Before.Revision), cancellation);
     public Task<ControlResult> SetAsync(uint setting, uint value, CancellationToken cancellation = default)
         => RunAsync(() => Native.ControlSet(setting, value), cancellation);
-    public Task<ControlResult> SetDuckAsync(bool enabled, CancellationToken cancellation = default)
-        => RunAsync(() => Native.ControlSetDuck(enabled), cancellation);
+    public Task<ControlResult> SetDuckAsync(bool enabled, ulong revision, CancellationToken cancellation)
+        => RunAsync(() => enabled ? Native.ControlEnableDuck(revision) : Native.ControlSetDuck(false), cancellation);
 
     /// <summary>Finish native teardown before process exit so ducked volume is restored.</summary>
     public void Shutdown()
