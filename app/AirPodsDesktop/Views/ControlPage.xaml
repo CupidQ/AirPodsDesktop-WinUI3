@@ -104,22 +104,25 @@
                         <Button x:Name="RestoreMode" Grid.Column="1" Visibility="Collapsed" Style="{StaticResource SubtleButtonStyle}"
                                 Click="RestoreMode_Click" Foreground="{ThemeResource BrandBrush}" />
                     </Grid>
-                    <Expander Header="设备能力" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-                        <TextBlock x:Name="Capabilities" TextWrapping="Wrap"/>
-                    </Expander>
-                    <Expander Header="本页模式变化" HorizontalAlignment="Stretch">
-                        <StackPanel Spacing="8">
-                            <TextBlock x:Name="RecentModes" Text="暂无模式变化" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
-                            <Button Content="清空记录" Click="ClearModes_Click"/>
-                        </StackPanel>
-                    </Expander>
-                    <Expander Header="快速场景" HorizontalAlignment="Stretch">
-                        <StackPanel Spacing="10">
-                            <TextBlock Text="专注开启降噪并关闭对话感知。交流切换到通透并开启对话感知。各项单独等待确认。" Style="{StaticResource SecondaryTextStyle}" />
-                            <Button x:Name="FocusScene" Content="专注" Click="Scene_Click" Tag="2" HorizontalAlignment="Stretch" />
-                            <Button x:Name="TalkScene" Content="交流" Click="Scene_Click" Tag="3" HorizontalAlignment="Stretch" />
-                        </StackPanel>
-                    </Expander>
+                    <Grid x:Name="Scenes" RowSpacing="8" ColumnSpacing="10" SizeChanged="Scenes_SizeChanged">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <Button x:Name="FocusScene" Click="Scene_Click" Tag="2" Style="{StaticResource QuietButtonStyle}"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" AutomationProperties.Name="专注，降噪并关闭对话感知">
+                            <StackPanel Spacing="3">
+                                <TextBlock x:Name="FocusLabel" Text="专注" FontWeight="SemiBold" />
+                                <TextBlock Text="降噪 · 关闭对话感知" Style="{StaticResource SecondaryTextStyle}" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="TalkScene" Click="Scene_Click" Tag="3" Grid.Column="1" Style="{StaticResource QuietButtonStyle}"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" AutomationProperties.Name="交流，通透并开启对话感知">
+                            <StackPanel Spacing="3">
+                                <TextBlock x:Name="TalkLabel" Text="交流" FontWeight="SemiBold"/>
+                                <TextBlock Text="通透 · 开启对话感知" Style="{StaticResource SecondaryTextStyle}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <TextBlock x:Name="SceneHint" Style="{StaticResource SecondaryTextStyle}" />
                     <InfoBar x:Name="DuckStatus" IsClosable="False" Title="对话音量联动已开启">
                         <InfoBar.ActionButton><Button x:Name="StopDuck" Content="停用并恢复音量" Click="StopDuck_Click"/></InfoBar.ActionButton>
                     </InfoBar>
@@ -132,6 +135,15 @@
                                TextWrapping="Wrap" Opacity="0.7" />
                     <TextBlock x:Name="SpeakingText" AutomationProperties.LiveSetting="Polite" Text="对话状态：等待耳机回传" Opacity="0.7" />
                     <TextBlock x:Name="VolumeText" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Expander>
+                    <Expander Header="设备能力" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                        <TextBlock x:Name="Capabilities" TextWrapping="Wrap"/>
+                    </Expander>
+                    <Expander Header="本页模式变化" HorizontalAlignment="Stretch">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Name="RecentModes" Text="暂无模式变化" IsTextSelectionEnabled="True" TextWrapping="Wrap" />
+                            <Button Content="清空记录" Click="ClearModes_Click"/>
                         </StackPanel>
                     </Expander>
                 </StackPanel>

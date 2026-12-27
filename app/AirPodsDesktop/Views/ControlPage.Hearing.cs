@@ -82,6 +82,15 @@ public sealed partial class ControlPage
         return next >= 0 && next < modes.Length && modes[next].IsEnabled && modes[next].Focus(FocusState.Keyboard);
     }
 
+    private void Scenes_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        bool stacked = e.NewSize.Width < 432;
+        Grid.SetColumn(TalkScene, stacked ? 0 : 1);
+        Grid.SetRow(TalkScene, stacked ? 1 : 0);
+        Grid.SetColumnSpan(FocusScene, stacked ? 2 : 1);
+        Grid.SetColumnSpan(TalkScene, stacked ? 2 : 1);
+    }
+
     private void ModeFeedback_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         bool stack = e.NewSize.Width < 384;

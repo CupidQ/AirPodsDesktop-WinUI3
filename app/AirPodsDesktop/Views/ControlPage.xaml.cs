@@ -89,7 +89,10 @@ public sealed partial class ControlPage : Page
         StopDuck.IsEnabled = !_busy;
         RestoreMode.IsEnabled = !_busy && connected && _previousMode is >= 1 and <= 4 &&
             (_previousMode != 4 || _snapshot?.AdaptiveSupported == true);
-        FocusScene.IsEnabled = TalkScene.IsEnabled = AncOption.IsEnabled && ConversationCheck.IsEnabled;
+        bool scenes = AncOption.IsEnabled && ConversationCheck.IsEnabled;
+        FocusScene.IsEnabled = TalkScene.IsEnabled = scenes;
+        SceneHint.Text = "场景需要耳机同时回传听音模式和对话感知。";
+        SceneHint.Visibility = !_busy && !scenes ? Visibility.Visible : Visibility.Collapsed;
         Reconnect.Visibility = _lastDevice != null && !connected ? Visibility.Visible : Visibility.Collapsed;
         var canReconnect = _endpoints.Any(item => item.Path == _lastDevice?.Path);
         Reconnect.IsEnabled = !_busy && canReconnect;
