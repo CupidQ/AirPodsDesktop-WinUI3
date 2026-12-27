@@ -366,6 +366,9 @@ namespace AirPodsDesktop
             MiniTimeSwitch_Click(this, new RoutedEventArgs());
             if (MiniMediaTime.Text != "还需 2:00") throw new InvalidOperationException("Wrong mini time projection");
             MiniTimeSwitch_Click(this, new RoutedEventArgs());
+            var end = MiniSeekControls.TransformToVisual(MiniMediaFrame).TransformPoint(default).X + MiniSeekControls.ActualWidth;
+            if (end > MiniMediaFrame.ActualWidth + 1 || MiniTimeSwitch.ActualWidth < 50)
+                throw new InvalidOperationException("Time or media actions clipped");
             await RenderPreview("mini-player");
             HideMedia();
             if (MiniTitle.Text != "媒体信息已隐藏" || MiniMediaTime.Text.Length != 0 ||
