@@ -175,6 +175,7 @@ public sealed partial class MainWindow
         _miniMode = mode;
         if (_restoreBounds == null) { _nextMiniMode = mode; ToggleMini(); }
         else OpenMini();
+        if (sender is MenuFlyoutItem { FocusState: FocusState.Keyboard }) FocusMiniMode();
     }
 
     private void MiniFocusTick()
@@ -256,11 +257,20 @@ public sealed partial class MainWindow
         if (_restoreBounds == null) return;
         _miniMode = MiniLayout.Cycle(_miniMode, Studio.Catalog.Enabled("focus"));
         OpenMini();
+        FocusMiniMode();
+    }
+
+    private void FocusMiniMode()
+    {
         var target = _miniMode switch
         {
             2 => (Control)MiniFocusTab, 3 => MiniMediaTab, 1 => Transport, _ => MiniPowerTab
         };
-        DispatcherQueue.TryEnqueue(() => { if (_restoreBounds.HasValue) target.Focus(FocusState.Keyboard); });
+        int mode = _miniMode;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (_restoreBounds.HasValue && !_exiting && _miniMode == mode) target.Focus(FocusState.Keyboard);
+        });
     }
 
     private void HideMiniTrack_Click(object sender, RoutedEventArgs e)
