@@ -10,6 +10,10 @@
             </ResourceDictionary.MergedDictionaries>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
+                    <Color x:Key="ActionFillColor">#BD1745</Color>
+                    <Color x:Key="ActionHoverColor">#A4113B</Color>
+                    <Color x:Key="ActionPressColor">#891137</Color>
+                    <Color x:Key="ActionInkColor">#FFFFFF</Color>
                     <SolidColorBrush x:Key="ShellTintBrush" Color="#B0F7F7FA"/>
                     <SolidColorBrush x:Key="BarSurfaceBrush" Color="#EFFFFFFF"/>
                     <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF"/>
@@ -45,6 +49,10 @@
                     <SolidColorBrush x:Key="PowerLowBrush" Color="#A34200" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Default">
+                    <Color x:Key="ActionFillColor">#FF809B</Color>
+                    <Color x:Key="ActionHoverColor">#FF99AF</Color>
+                    <Color x:Key="ActionPressColor">#FFB0BF</Color>
+                    <Color x:Key="ActionInkColor">#1A1015</Color>
                     <SolidColorBrush x:Key="ShellTintBrush" Color="#C41C1C20"/>
                     <SolidColorBrush x:Key="BarSurfaceBrush" Color="#EF222226"/>
                     <SolidColorBrush x:Key="AccentButtonForeground" Color="#1A1015"/>
@@ -80,6 +88,10 @@
                     <SolidColorBrush x:Key="PowerLowBrush" Color="#FFB479" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
+                    <StaticResource x:Key="ActionFillColor" ResourceKey="SystemColorHighlightColor"/>
+                    <StaticResource x:Key="ActionHoverColor" ResourceKey="SystemColorHighlightColor"/>
+                    <StaticResource x:Key="ActionPressColor" ResourceKey="SystemColorHighlightColor"/>
+                    <StaticResource x:Key="ActionInkColor" ResourceKey="SystemColorHighlightTextColor"/>
                     <SolidColorBrush x:Key="ShellTintBrush" Color="{ThemeResource SystemColorWindowColor}"/>
                     <SolidColorBrush x:Key="BarSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}"/>
                     <SolidColorBrush x:Key="AccentButtonForeground" Color="{ThemeResource SystemColorHighlightTextColor}"/>

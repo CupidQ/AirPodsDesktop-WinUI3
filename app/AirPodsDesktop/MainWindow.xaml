@@ -202,7 +202,17 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" Spacing="3">
+                <StackPanel Orientation="Horizontal" Spacing="3" x:Name="MiniTabs">
+                    <StackPanel.Resources>
+                        <ResourceDictionary>
+                            <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{ThemeResource ActionFillColor}"/>
+                            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="{ThemeResource ActionHoverColor}"/>
+                            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="{ThemeResource ActionPressColor}"/>
+                            <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="{ThemeResource ActionInkColor}"/>
+                            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="{ThemeResource ActionInkColor}"/>
+                            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="{ThemeResource ActionInkColor}"/>
+                        </ResourceDictionary>
+                    </StackPanel.Resources>
                     <ToggleButton x:Name="MiniPowerTab" KeyDown="MiniTab_KeyDown" Style="{StaticResource MiniTabStyle}" Tag="0" Click="MiniView_Click"
                                   AutomationProperties.Name="电量速览" ToolTipService.ToolTip="电量速览">
                         <FontIcon Glyph="&#xE7F6;" FontSize="15"/>
