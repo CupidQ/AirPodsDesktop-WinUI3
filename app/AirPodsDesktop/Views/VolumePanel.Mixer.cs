@@ -34,8 +34,9 @@ public sealed partial class VolumePanel
         var output = error == null && items.Length != 0 ?
             await _volume.ExecuteAsync(new(_role), token) : null;
         if (token.IsCancellationRequested) return;
-        _master = output?.Device;
-        if (_master != null && items.Any(x => x.Device.Stamp.Id != _master.Stamp.Id))
+        _master = output?.Error == null && VolumeSafety.SameTarget(null, output?.Device?.Stamp)
+            ? output?.Device : null;
+        if (items.Length > 0 && items.Any(x => x.Device.Stamp.Id != (_master?.Stamp.Id ?? items[0].Device.Stamp.Id)))
         {
             ClearMixer();
             Choose(null);

@@ -45,5 +45,14 @@ internal static class OutputGuardTests
             Equal(false, VolumeSafety.SameTarget(null, a));
             Equal(false, VolumeSafety.SameTarget(a, null));
         });
+        check("The active duplicate wins and invalid audio observations are not offered", () =>
+        {
+            var s = new OutputStamp("ep", .31f, false, "session");
+            MixerEntry Row(string title, bool active, OutputStamp stamp) => new(new(stamp, "ep"), title, active, false, 0);
+            var items = SessionMixer.Choices([Row("old",false,s), Row("live",true,s),
+                Row("blank",true,s with { Session = " " }), Row("invalid",true,s with { Scalar = float.NaN })], _ => null);
+            Equal(1, items.Length);
+            Equal("live", items[0].Name);
+        });
     }
 }

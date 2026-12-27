@@ -15,8 +15,9 @@ internal static class SessionMixer
     {
         var names = new Dictionary<string, int>(StringComparer.CurrentCultureIgnoreCase);
         var result = new List<MixerChoice>();
-        foreach (var entry in entries.Where(e => !string.IsNullOrEmpty(e.Device.Stamp.Session))
-            .DistinctBy(e => e.Device.Stamp.Session).OrderByDescending(e => e.Active))
+        foreach (var entry in entries.Where(e => !string.IsNullOrWhiteSpace(e.Device.Stamp.Session) &&
+            VolumeSafety.SameTarget(e.Device.Stamp, e.Device.Stamp)).OrderByDescending(e => e.Active)
+            .DistinctBy(e => (e.Device.Stamp.Id, e.Device.Stamp.Session)))
         {
             string name = entry.System ? "系统声音" : Clean(entry.Label);
             if (name.Length == 0 && entry.ProcessId > 0) name = Clean(processName(entry.ProcessId));
@@ -31,10 +32,10 @@ internal static class SessionMixer
 
     private static string Clean(string? value)
     {
+        value = value?.Trim();
         if (string.IsNullOrWhiteSpace(value) || value.StartsWith('@') || value.Contains('\\') ||
             value.Contains('/') || value.Any(char.IsControl)) return "";
-        value = value.Trim();
-        return value.Length <= 80 ? value : value[..80] + "…";
+        return value.Length <= 80 ? value : value[..(char.IsHighSurrogate(value[79]) ? 79 : 80)] + "…";
     }
 
     internal static string? ProcessName(uint id)
