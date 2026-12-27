@@ -130,15 +130,7 @@ public sealed partial class LogsPage : Page
             LogText.Text = _readError ?? "打开扫描或播放功能后，刷新查看运行记录。";
             return;
         }
-        var rows = LogExplorer.Filter(_entries, Query.Text, Severity.SelectedIndex).ToArray();
-        if (!string.IsNullOrWhiteSpace(Exclude.Text))
-            rows = rows.Where(x => !x.Contains(Exclude.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
-        string[] terms = SourceFilter.SelectedIndex switch
-        {
-            1 => ["scan", "bluetooth", "watcher", "扫描", "蓝牙"], 2 => ["media", "playback", "SMTC", "播放"],
-            3 => ["battery", "lid", "电量"], _ => []
-        };
-        if (terms.Length != 0) rows = rows.Where(x => terms.Any(t => x.Contains(t, StringComparison.OrdinalIgnoreCase))).ToArray();
+        var rows = LogExplorer.SelectRows(_entries, Query.Text, Severity.SelectedIndex, Exclude.Text, SourceFilter.SelectedIndex);
         if (Newest.IsChecked) Array.Reverse(rows);
         Counts.Text = $"{_source}    匹配 {rows.Length} / {_entries.Length}    警告 {rows.Count(x => LogExplorer.Level(x) == 1)}    错误 {rows.Count(x => LogExplorer.Level(x) == 2)}";
         if (GroupRepeats.IsChecked) rows = LogExplorer.Group(rows).ToArray();

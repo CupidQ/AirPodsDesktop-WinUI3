@@ -18,6 +18,7 @@
                 <StackPanel Spacing="8">
                     <ComboBox x:Name="SourceFilter" SelectedIndex="0" AutomationProperties.Name="日志主题" SelectionChanged="Severity_Changed">
                         <ComboBoxItem Content="所有主题" /><ComboBoxItem Content="扫描" /><ComboBoxItem Content="媒体" /><ComboBoxItem Content="电量" />
+                        <ComboBoxItem Content="耳机控制" /><ComboBoxItem Content="混音与输出" />
                     </ComboBox>
                     <TextBox x:Name="Exclude" PlaceholderText="排除关键词" AutomationProperties.Name="排除关键词" TextChanged="Query_Changed" />
                 </StackPanel>

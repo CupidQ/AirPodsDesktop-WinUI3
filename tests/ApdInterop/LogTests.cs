@@ -70,5 +70,13 @@ internal static class LogTests
             }
             finally { directory.Delete(true); }
         });
+        check("topic and exclusion predicates include the whole exception", () =>
+        {
+            string[] entries = ["[WRN] 输出失败\nAudio unavailable", "[ERR] MagicAAP unavailable",
+                "[WRN] 对话感知\nignored", "[INF] volume"];
+            Equal("[ERR] MagicAAP unavailable", LogExplorer.SelectRows(entries, "", 1, " IgNored ", 4).Single());
+            Equal(entries[0], LogExplorer.SelectRows(entries, "UNAVAILABLE", 1, "", 5).Single());
+            Equal(0, LogExplorer.SelectRows(entries, "Audio", 2, "", 5).Length);
+        });
     }
 }

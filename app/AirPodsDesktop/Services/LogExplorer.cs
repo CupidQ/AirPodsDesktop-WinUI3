@@ -76,4 +76,22 @@ internal static partial class LogExplorer
         }
         return null;
     }
+
+    public static string[] SelectRows(string[] entries, string query, int severity, string exclude, int source)
+    {
+        string[] terms = source switch
+        {
+            1 => ["scan", "bluetooth", "watcher", "扫描", "蓝牙"],
+            2 => ["media", "playback", "SMTC", "播放"],
+            3 => ["battery", "lid", "电量"],
+            4 => ["MagicAAP", "conversation", "control channel", "控制通道", "对话感知"],
+            5 => ["volume", "mixer", "audio", "音量", "混音"],
+            _ => []
+        };
+        var rows = Filter(entries, query, severity);
+        var skip = exclude.Trim();
+        if (skip.Length != 0) rows = rows.Where(x => !x.Contains(skip, StringComparison.OrdinalIgnoreCase));
+        if (terms.Length != 0) rows = rows.Where(x => terms.Any(t => x.Contains(t, StringComparison.OrdinalIgnoreCase)));
+        return rows.ToArray();
+    }
 }
