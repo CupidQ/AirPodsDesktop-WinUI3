@@ -34,13 +34,13 @@
                             HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
                         <TextBlock x:Name="ReconnectText" TextWrapping="Wrap" />
                     </Button>
-                    <TextBlock x:Name="ConnectionText" Text="正在检测控制设备…" TextWrapping="Wrap" />
+                    <TextBlock x:Name="ConnectionText" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" />
                     <TextBlock x:Name="SetupFeedback" Foreground="{ThemeResource PowerLowBrush}"
                                AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" Visibility="Collapsed"/>
-                    <Expander x:Name="DriverPanel" Header="连接帮助与驱动" HorizontalAlignment="Stretch">
+                    <Expander x:Name="DriverPanel" Header="连接帮助与驱动" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                         <StackPanel Spacing="8">
                     <TextBlock x:Name="DriverText" Text="控制耳机需要另行安装 MagicAAP 驱动。"
-                               TextWrapping="Wrap" Opacity="0.7" />
+                               Style="{StaticResource SecondaryTextStyle}" />
                     <HyperlinkButton Content="前往 Windows 蓝牙配对" Click="Pair_Click" Padding="0"/>
                     <HyperlinkButton Content="查看 MagicAAP 驱动说明" Click="DriverHelp_Click" Padding="0" />
                         </StackPanel>

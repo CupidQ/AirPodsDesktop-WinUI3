@@ -151,6 +151,8 @@ public sealed partial class ControlPage : Page
         _rendering = true;
         try
         {
+            ConnectionText.Visibility = _endpoints.Length == 0 && state.Phase == "disconnected"
+                ? Visibility.Collapsed : Visibility.Visible;
             ConnectionText.Text = state.Device is null ? state.Message : $"{state.Device.Name}：{state.Message}";
             Capabilities.Text = $"听音模式    {Support(state.ListeningMode != null)}\n" +
                 $"自适应模式    {Support(state.AdaptiveSupported && state.ListeningMode != null)}\n" +

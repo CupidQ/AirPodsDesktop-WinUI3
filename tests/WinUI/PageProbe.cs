@@ -1375,6 +1375,7 @@ namespace AirPodsDesktop.Views
             Render(disconnected);
             await Task.Delay(400);
             if (!DriverPanel.IsExpanded || ListeningCard.Visibility != Visibility.Collapsed ||
+                ConnectionText.Visibility != Visibility.Collapsed ||
                 ConnectButton.Visibility != Visibility.Collapsed || RefreshButton.IsEnabled == false)
                 throw new InvalidOperationException("Control setup empty state");
             await capture("control-setup");
