@@ -530,7 +530,7 @@ public sealed partial class MainWindow : Window
                 XamlRoot = RootGrid.XamlRoot,
                 RequestedTheme = RootGrid.ActualTheme,
                 Title = "键盘快捷键",
-                Content = string.Join(Environment.NewLine, _shortcuts.Select(b => b.Gesture + "    " + b.Label)),
+                Content = KeyboardHelp(),
                 CloseButtonText = "关闭"
             }.ShowAsync();
         }

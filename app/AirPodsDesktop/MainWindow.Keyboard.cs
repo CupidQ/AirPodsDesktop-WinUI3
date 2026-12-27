@@ -88,6 +88,47 @@ public sealed partial class MainWindow
         Add(new("页面", "专注聆听", VirtualKey.J), () => SelectPage("Focus"));
     }
 
+    private StackPanel KeyboardHelp()
+    {
+        var panel = new StackPanel { Spacing = 10 };
+        var contents = new StackPanel { Spacing = 8 };
+        var scroller = new ScrollViewer
+        {
+            Content = contents, HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            MaxHeight = Math.Clamp(RootGrid.ActualHeight - 250, 136, 410)
+        };
+        panel.Width = Math.Clamp(RootGrid.ActualWidth - 112, 210, 412);
+        panel.Children.Add(scroller);
+        foreach (var group in _shortcuts.GroupBy(item => item.Group))
+        {
+            var heading = new TextBlock
+            {
+                Text = group.Key, FontSize = 17, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                Margin = new(0, 8, 0, 2)
+            };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetHeadingLevel(heading,
+                Microsoft.UI.Xaml.Automation.Peers.AutomationHeadingLevel.Level2);
+            contents.Children.Add(heading);
+            foreach (var item in group)
+            {
+                var row = new Grid { ColumnSpacing = 12 };
+                row.ColumnDefinitions.Add(new());
+                row.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
+                var name = new TextBlock { Text = item.Label, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+                var keys = new Border
+                {
+                    Style = (Style)Application.Current.Resources["SurfaceStyle"], Padding = new(9, 4, 9, 4),
+                    CornerRadius = new(7), Child = new TextBlock { Text = item.Gesture, FontSize = 13 }
+                };
+                Grid.SetColumn(keys, 1);
+                row.Children.Add(name);
+                row.Children.Add(keys);
+                contents.Children.Add(row);
+            }
+        }
+        return panel;
+    }
+
     private void FocusSearch()
     {
         if (_restoreBounds.HasValue) ToggleMini();
