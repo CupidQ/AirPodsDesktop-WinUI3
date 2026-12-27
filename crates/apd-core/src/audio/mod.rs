@@ -39,6 +39,7 @@ struct Request {
     #[serde(default)]
     application: bool,
     expected: Option<Stamp>,
+    master: Option<Stamp>,
     level: Option<u8>,
     mute: Option<bool>,
 }
@@ -58,6 +59,18 @@ impl Request {
             .and_then(|stamp| stamp.session.as_deref());
         if self.application != session.is_some() || session.is_some_and(str::is_empty) {
             return Err("应用音频会话无效，请刷新后再选择。".into());
+        }
+        if let Some(master) = self.master.as_ref() {
+            if !self.application
+                || master.session.is_some()
+                || !(0.0..=1.0).contains(&master.scalar)
+                || self
+                    .expected
+                    .as_ref()
+                    .is_none_or(|app| master.id.is_empty() || master.id != app.id)
+            {
+                return Err("应用和系统输出不匹配，请刷新后再试。".into());
+            }
         }
         match (&self.expected, self.level, self.mute) {
             (None, None, None) => Ok(Edit::Read),
@@ -167,6 +180,7 @@ mod tests {
         let command = Request {
             role: 0,
             application: false,
+            master: None,
             expected: Some(device("headset", 0.35, false)),
             level: Some(20),
             mute: None,
@@ -185,6 +199,7 @@ mod tests {
         let mut request = Request {
             role: 0,
             application: false,
+            master: None,
             expected: None,
             level: Some(30),
             mute: None,
@@ -207,6 +222,7 @@ mod tests {
         let mut request = Request {
             role: 0,
             application: true,
+            master: None,
             expected: Some(expected),
             level: None,
             mute: Some(true),

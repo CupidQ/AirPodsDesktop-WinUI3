@@ -1255,6 +1255,7 @@ try
     FocusTests.Run(Check);
     PlatformViewTests.Run(Check);
     JournalTests.Run(Check);
+    OutputGuardTests.Run(Check);
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

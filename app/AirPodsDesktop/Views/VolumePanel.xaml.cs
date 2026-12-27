@@ -58,6 +58,7 @@ public sealed partial class VolumePanel : UserControl
         if (edit != null && !IsLoaded) return;
         if (edit != null && edit.Application != _perApplication) return;
         if (_perApplication && !Studio.Catalog.Enabled("mixer")) return;
+        if (edit?.Application == true) edit = edit with { Master = _master?.Stamp };
         if (edit?.Application == true && _device?.Stamp != edit.Expected) return;
         if (_busy || _lifetime == null || !Studio.Catalog.Enabled("volume")) return;
         var token = _lifetime.Token;

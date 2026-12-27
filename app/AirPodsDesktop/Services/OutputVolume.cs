@@ -16,7 +16,7 @@ internal sealed record OutputDevice(OutputStamp Stamp, string Name, uint? Channe
     }.Where(text => text != null));
 }
 internal sealed record OutputReply(OutputDevice? Device, string? Error);
-internal sealed record OutputRequest(int Role, OutputStamp? Expected = null, int? Level = null, bool? Mute = null)
+internal sealed record OutputRequest(int Role, OutputStamp? Expected = null, int? Level = null, bool? Mute = null, OutputStamp? Master = null)
 {
     public bool Application => Expected?.Session != null;
 }
