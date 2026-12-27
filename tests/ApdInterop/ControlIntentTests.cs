@@ -53,5 +53,14 @@ internal static class ControlIntentTests
             Equal(false, action.Confirmed(confirmed with { Device = new("b", "同名耳机", null) }));
             Equal(false, action.Confirmed(confirmed with { Phase = "error" }));
         });
+        check("invalid settings are rejected by the service without a command", () =>
+        {
+            var state = new ControlSnapshot("connected", new("a", "同名耳机", null), 2,
+                false, true, null, false, false, null, "", 41, 51);
+            var service = new AirPodsControlService();
+            var response = service.SetAsync(new(state, 0, 4), default).GetAwaiter().GetResult();
+            Equal(false, response.Ok);
+            Equal(true, response.Error?.Contains("尚未确认") == true);
+        });
     }
 }

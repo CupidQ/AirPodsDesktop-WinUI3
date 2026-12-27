@@ -193,11 +193,16 @@ public sealed partial class ControlPage : Page
         if (!result.Ok) throw new InvalidOperationException(result.Error ?? "耳机控制失败");
     }
 
-    private Task SetAsync(uint setting, uint value) => PerformAsync(async token =>
+    private Task SetAsync(uint setting, uint value)
     {
-        if (setting == 0) ActionText.Text = $"正在等待耳机确认「{ModeName((int)value)}」…";
-        Require(await App.Controls.SetAsync(setting, value, token));
-    }, showSuccess: true);
+        if (_snapshot == null) return Task.CompletedTask;
+        var intent = new ControlIntent(_snapshot, setting, value);
+        return PerformAsync(async token =>
+        {
+            if (setting == 0) ActionText.Text = $"正在等待耳机确认「{ModeName((int)value)}」…";
+            Require(await App.Controls.SetAsync(intent, token));
+        }, showSuccess: true);
+    }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshDevicesAsync();
     private async void Connect_Click(object sender, RoutedEventArgs e)

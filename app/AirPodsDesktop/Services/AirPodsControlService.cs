@@ -29,6 +29,10 @@ public sealed class AirPodsControlService
         => RunAsync(() => Native.ControlConnect(path), cancellation);
     public Task<ControlResult> DisconnectAsync(CancellationToken cancellation = default)
         => RunAsync(Native.ControlDisconnect, cancellation);
+    internal Task<ControlResult> SetAsync(ControlIntent intent, CancellationToken cancellation)
+        => !intent.Allowed
+            ? Task.FromResult(new ControlResult(false, "尚未确认耳机支持此项设置，请刷新后重试。"))
+            : RunAsync(() => Native.ControlSetChecked(intent.Setting, intent.Value, intent.Before.Revision), cancellation);
     public Task<ControlResult> SetAsync(uint setting, uint value, CancellationToken cancellation = default)
         => RunAsync(() => Native.ControlSet(setting, value), cancellation);
     public Task<ControlResult> SetDuckAsync(bool enabled, CancellationToken cancellation = default)
