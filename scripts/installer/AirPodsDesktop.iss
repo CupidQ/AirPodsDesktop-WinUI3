@@ -56,14 +56,13 @@ var
   UpgradingPreviousVersion: Boolean;
 
 function IsPreviousInstall: Boolean;
-const
-  Key = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{D7E9D1F6-E584-4A25-A52B-7D7B5ECA3F88}_is1';
 var
-  Version, Directory: String;
+  PreviousKey, PreviousVersion, PreviousDir: String;
 begin
-  Result := RegQueryStringValue(HKCU, Key, 'DisplayVersion', Version) and
-    (Version = '0.1.1') and RegQueryStringValue(HKCU, Key, 'InstallLocation', Directory) and
-    (CompareText(AddBackslash(Directory), AddBackslash(ExpandConstant('{app}'))) = 0);
+  PreviousKey := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{D7E9D1F6-E584-4A25-A52B-7D7B5ECA3F88}_is1';
+  Result := RegQueryStringValue(HKCU, PreviousKey, 'DisplayVersion', PreviousVersion) and
+    (PreviousVersion = '0.1.1') and RegQueryStringValue(HKCU, PreviousKey, 'InstallLocation', PreviousDir) and
+    (CompareText(AddBackslash(PreviousDir), AddBackslash(ExpandConstant('{app}'))) = 0);
 end;
 
 procedure RetireOldFile(const Name, ExpectedHash: String);
