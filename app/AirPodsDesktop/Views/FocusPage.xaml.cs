@@ -37,6 +37,7 @@ public sealed partial class FocusPage : Page
         Timer.PauseMedia = PauseMedia.IsChecked == true;
         Timer.Quiet = Quiet.IsChecked == true;
         Timer.Subject = Timer.Journal ? GoalName.Text.Trim() : "";
+        if (Timer.Journal) GoalName.Text = Timer.Subject;
         Timer.Start(plan.Work, Environment.TickCount64, plan.Rounds, plan.Rest,
             App.Core.IsScannerRunning && App.Core.GetState()?.IsAnyInEar == true);
         Hold.Focus(FocusState.Keyboard);
@@ -50,6 +51,13 @@ public sealed partial class FocusPage : Page
         RenderJournal();
         RenderRounds();
         Transition();
+        string subject = Timer.Journal && Timer.Active ? Timer.Subject : "";
+        if (ActiveGoal.Text != subject)
+        {
+            ActiveGoal.Text = subject;
+            ActiveGoal.Visibility = subject.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
+            ToolTipService.SetToolTip(ActiveGoal, subject.Length == 0 ? null : subject);
+        }
         string phase = Timer.Active ? "正在专注" : Timer.Duration > 0 ? "专注完成" : "准备好了";
         Time.Text = Timer.Duration > 0 ? Timer.Clock : Work == 0 ? "—" : $"{Work:00}:00";
         Time.FontSize = Time.Text.Length > 5 ? 30 : 36;

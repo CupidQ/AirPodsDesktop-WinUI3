@@ -43,6 +43,8 @@
                     </Grid>
                 </Viewbox>
                 <StackPanel x:Name="Session" Grid.Column="1" VerticalAlignment="Center" Spacing="10">
+                    <TextBlock x:Name="ActiveGoal" TextTrimming="CharacterEllipsis" Visibility="Collapsed"
+                               FontSize="13" Foreground="{ThemeResource BrandBrush}" FontWeight="SemiBold"/>
                     <TextBlock x:Name="Phase" FontSize="23" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap"/>
                     <Grid x:Name="RoundsTrack" ColumnSpacing="5" Height="5" MaxWidth="380" HorizontalAlignment="Stretch"/>
                     <TextBlock x:Name="Due" Style="{StaticResource SecondaryTextStyle}"/>
