@@ -49,6 +49,8 @@ public sealed partial class LogsPage : Page
             _readError = _source = null;
             LogText.Text = "";
             Follow.IsChecked = false;
+            Mask.IsChecked = true;
+            Query.Text = Exclude.Text = "";
             ++_refreshVersion;
             CancelRefresh();
         };
@@ -121,9 +123,25 @@ public sealed partial class LogsPage : Page
     private string[] _entries = [];
     private void Query_Changed(object sender, TextChangedEventArgs e) => Render();
 
+    private void ShowState()
+    {
+        Protect.Visibility = Mask.IsChecked ? Visibility.Collapsed : Visibility.Visible;
+        ViewState.Text = (Mask.IsChecked ? "常见标识已遮盖" : "正在显示原始标识") +
+            (Follow.IsChecked ? "  ·  每 5 秒更新" : "  ·  手动刷新");
+        Filters.Header = SourceFilter.SelectedIndex > 0 || !string.IsNullOrWhiteSpace(Exclude.Text) ||
+            LogFiles.SelectedIndex > 0 ? "日志文件与筛选  ·  已选择" : "日志文件与筛选";
+    }
+
+    private void Protect_Click(object sender, RoutedEventArgs e)
+    {
+        Mask.IsChecked = true;
+        Render();
+    }
+
     private void Render()
     {
         if (!_isLoaded) return;
+        ShowState();
         DetailsBar.Visibility = Visibility.Collapsed;
         ConfirmCopy.Visibility = Visibility.Collapsed;
         if (_entries.Length == 0)
@@ -179,6 +197,7 @@ public sealed partial class LogsPage : Page
     {
         if (Follow.IsChecked) { _follow.Start(); _ = RefreshAsync(); }
         else _follow.Stop();
+        ShowState();
     }
 
     private void Options_Click(object sender, RoutedEventArgs e) => Render();
@@ -196,6 +215,8 @@ public sealed partial class LogsPage : Page
     {
         if (string.IsNullOrWhiteSpace(body)) return;
         PauseForDetails();
+        Protect.Visibility = Visibility.Collapsed;
+        ViewState.Text = "分享预览  ·  已暂停刷新";
         Counts.Text = title;
         DetailsHint.Text = hint;
         ConfirmCopy.Visibility = Visibility.Visible;
@@ -238,6 +259,7 @@ public sealed partial class LogsPage : Page
         CancelRefresh();
         _follow.Stop();
         Follow.IsChecked = false;
+        ShowState();
     }
 
     private void Compare_Click(object sender, RoutedEventArgs e)

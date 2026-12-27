@@ -64,15 +64,21 @@
             </StackPanel>
         </ScrollViewer>
         <Grid Grid.Row="2" RowSpacing="8">
-            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-            <Grid x:Name="DetailsBar" ColumnSpacing="12" Visibility="Collapsed">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="ViewState" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <Button x:Name="Protect" Grid.Column="1" Content="重新遮盖" Style="{StaticResource SubtleButtonStyle}"
+                        Click="Protect_Click" Visibility="Collapsed"/>
+            </Grid>
+            <Grid x:Name="DetailsBar" Grid.Row="1" ColumnSpacing="12" Visibility="Collapsed">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBlock x:Name="DetailsHint" Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center"/>
                 <Button x:Name="ConfirmCopy" Grid.Column="1" Content="复制" Style="{StaticResource PrimaryButtonStyle}"
                         Click="ConfirmCopy_Click" Visibility="Collapsed"/>
                 <Button x:Name="BackToLogs" Grid.Column="2" Content="返回日志" Click="Back_Click" />
             </Grid>
-        <Border Grid.Row="1" Style="{StaticResource SurfaceStyle}" Padding="16">
+        <Border Grid.Row="2" Style="{StaticResource SurfaceStyle}" Padding="16">
             <ScrollViewer x:Name="Reader" HorizontalContentAlignment="Stretch">
                 <TextBlock x:Name="LogText" FontFamily="Cascadia Mono, Consolas" FontSize="12" LineHeight="20" TextWrapping="Wrap" IsTextSelectionEnabled="True" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </ScrollViewer>
