@@ -13,11 +13,17 @@ use parking_lot::Mutex;
 use protocol::{Command, Decoder, Field, Values};
 use serde::Serialize;
 use std::sync::{
-    atomic::{AtomicBool, Ordering},
+    atomic::{AtomicBool, AtomicU64, Ordering},
     mpsc, Arc,
 };
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
+
+// Opaque, process-local identities. Reopening the same path is a new session.
+static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+fn next_id() -> u64 {
+    NEXT_ID.fetch_add(1, Ordering::Relaxed)
+}
 
 const ACK_TIMEOUT: Duration = Duration::from_secs(3);
 const QUEUE_BUDGET: Duration = Duration::from_millis(1500);
@@ -41,6 +47,8 @@ impl Endpoint {
 
 #[derive(Clone, Debug, Serialize)]
 pub struct Snapshot {
+    pub connection_id: u64,
+    pub revision: u64,
     pub phase: &'static str,
     pub device: Option<Endpoint>,
     #[serde(flatten)]
@@ -55,6 +63,8 @@ impl Default for Snapshot {
     fn default() -> Self {
         Self {
             phase: "disconnected",
+            connection_id: 0,
+            revision: 0,
             device: None,
             values: Values::default(),
             adaptive_supported: false,
@@ -132,6 +142,8 @@ impl ControlHub {
         Self::stop(session.take());
         *self.state.lock() = Snapshot {
             phase: "connecting",
+            connection_id: next_id(),
+            revision: next_id(),
             adaptive_supported: endpoint.supports_adaptive(),
             device: Some(endpoint.clone()),
             message: "正在连接耳机控制通道…".into(),

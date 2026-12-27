@@ -50,4 +50,4 @@ public sealed record ControlDevices(ControlEndpoint[] Devices, string? Error);
 public sealed record ControlResult(bool Ok, string? Error);
 public sealed record ControlSnapshot(string Phase, ControlEndpoint? Device, int? ListeningMode,
     bool? ConversationAwareness, bool? OneEarAnc, bool? Speaking, bool AdaptiveSupported,
-    bool DuckEnabled, string? VolumeMessage, string Message);
+    bool DuckEnabled, string? VolumeMessage, string Message, ulong ConnectionId = 0, ulong Revision = 0);

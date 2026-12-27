@@ -1288,6 +1288,8 @@ try
     Check("Control JSON preserves unknown settings and validates commands", () =>
     {
         var state = Native.ControlState();
+        Equal(0UL, state.ConnectionId);
+        Equal(0UL, state.Revision);
         Equal("disconnected", state.Phase);
         Equal<int?>(null, state.ListeningMode);
         Equal<bool?>(null, state.ConversationAwareness);
