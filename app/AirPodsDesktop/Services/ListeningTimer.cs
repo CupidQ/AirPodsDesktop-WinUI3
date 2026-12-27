@@ -5,11 +5,13 @@ internal sealed class ListeningTimer
     private long _last;
     public int Interruptions { get; private set; }
     public string Subject { get; set; } = "";
-    public sealed record Entry(DateTimeOffset End, long Milliseconds, string Subject, int Interruptions)
+    public sealed record Entry(long Id, DateTimeOffset End, long Milliseconds, string Subject, int Interruptions)
     {
         public override string ToString() => $"{End:HH:mm}   ·   {Milliseconds / 60_000d:0.#} 分钟  ·  手动暂停 {Interruptions} 次  {Subject}";
     }
     private readonly List<Entry> _log = [];
+    private long _sequence;
+    public int JournalVersion { get; private set; }
     public IReadOnlyList<Entry> Log => _log;
     public bool Journal { get; private set; } = true;
     public void Record(bool on)
@@ -116,7 +118,8 @@ internal sealed class ListeningTimer
         if (!Active && !Resting && Journal)
         {
             if (_log.Count == 60) _log.RemoveAt(0);
-            _log.Add(new Entry(DateTimeOffset.Now, Duration, Subject, Interruptions));
+            _log.Add(new Entry(++_sequence, DateTimeOffset.Now, Duration, Subject, Interruptions));
+            JournalVersion++;
         }
         if (!Active)
         {
@@ -167,7 +170,14 @@ internal sealed class ListeningTimer
         Changed?.Invoke();
     }
 
-    public void Remove(Entry entry) => _log.Remove(entry);
+    public bool Remove(Entry entry)
+    {
+        int index = _log.FindIndex(e => ReferenceEquals(e, entry));
+        if (index < 0) return false;
+        _log.RemoveAt(index);
+        JournalVersion++;
+        return true;
+    }
 
     public void ResetTotals()
     {

@@ -1,0 +1,26 @@
+using AirPodsDesktop.Services;
+using AirPodsDesktop.Studio;
+using static Verify;
+
+internal static class JournalTests
+{
+    public static void Run(Action<string, Action> check)
+    {
+        check("Two same-time entries cannot remove each other", () =>
+        {
+            var t = new ListeningTimer { Subject = "read" };
+            for (int i = 0; i < 2; i++)
+            {
+                t.Start(1, 0);
+                t.Adjust(-5);
+                t.Tick(1000, true);
+            }
+            var first = t.Log[0];
+            var second = t.Log[1];
+            Equal(false, t.Remove(second with { }));
+            Equal(true, t.Remove(second));
+            Equal(true, ReferenceEquals(first, t.Log.Single()));
+            Equal(false, t.Remove(second));
+        });
+    }
+}
