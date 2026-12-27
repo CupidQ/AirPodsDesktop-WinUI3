@@ -71,7 +71,7 @@ public sealed partial class FocusPage : Page
         Rest.IsEnabled = !Timer.Active && Cycles.Value > 1;
         Launch.Visibility = Timer.Active ? Visibility.Collapsed : Visibility.Visible;
         Finish.Visibility = Hold.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
-        Reapply.IsEnabled = !Timer.Active;
+        UpdateReviewActions();
         GoalName.IsEnabled = SavePlan.IsEnabled = Reload.IsEnabled = !Timer.Active;
         if (Timer.Active && WearOnly.IsChecked != Timer.WearOnly)
         {

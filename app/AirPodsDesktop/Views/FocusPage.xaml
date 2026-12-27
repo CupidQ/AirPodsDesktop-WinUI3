@@ -145,7 +145,7 @@
                     <TextBlock x:Name="Summary" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     <CheckBox x:Name="ContinuousOnly" Content="只看未手动暂停的轮次" Click="Continuous_Click"/>
             <!-- filters -->
-                    <ListView x:Name="RoundList" MaxHeight="220" AutomationProperties.Name="已完成的专注"/>
+                    <ListView x:Name="RoundList" SelectionChanged="RoundList_SelectionChanged" MaxHeight="220" AutomationProperties.Name="已完成的专注"/>
                     <Expander Header="各任务投入" x:Name="TaskBreakdown" HorizontalAlignment="Stretch" Expanding="Breakdown_Expanding">
                         <StackPanel x:Name="Distribution" Spacing="10"/>
                     </Expander>
@@ -154,8 +154,8 @@
                     <TextBlock x:Name="TargetStatus" Style="{StaticResource SecondaryTextStyle}"/>
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button Content="复用本轮" Click="Reapply_Click" x:Name="Reapply"/>
-                        <Button Content="复制回顾" Click="CopyReview_Click"/>
-                        <Button Content="移除" Click="RemoveRound_Click"/>
+                        <Button x:Name="CopyReview" Content="复制回顾" Click="CopyReview_Click"/>
+                        <Button x:Name="RemoveRound" Content="移除" Click="RemoveRound_Click"/>
                         <!-- reviewButtons -->
                     </StackPanel>
                     <Button x:Name="UndoRemove" Content="撤销上次移除" Click="UndoRemove_Click" Visibility="Collapsed"/>
