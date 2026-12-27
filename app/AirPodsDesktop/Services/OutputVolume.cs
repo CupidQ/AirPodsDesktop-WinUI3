@@ -76,15 +76,19 @@ internal sealed class OutputVolume(Func<OutputRequest, OutputReply> send, Func<b
 
 internal static class VolumeSafety
 {
+    public static bool Valid(OutputStamp? stamp) =>
+        stamp != null && !string.IsNullOrWhiteSpace(stamp.Id) && stamp.Scalar is >= 0 and <= 1 &&
+        (stamp.Session == null || !string.IsNullOrWhiteSpace(stamp.Session));
+
     public static bool SameTarget(OutputStamp? expected, OutputStamp? actual) =>
-        actual != null && !string.IsNullOrWhiteSpace(actual.Id) && actual.Scalar is >= 0 and <= 1 &&
+        actual != null && Valid(actual) &&
         (expected == null ? actual.Session == null : expected.Id == actual.Id && expected.Session == actual.Session);
 
     public static bool NeedsMaster(OutputStamp app, int candidate, bool unmuting) =>
         app.Session != null && (unmuting || candidate > app.Level);
 
     public static bool MatchesMaster(OutputStamp? master, OutputStamp app) =>
-        master is { Session: null, Scalar: >= 0 and <= 1 } && master.Id != "" && master.Id == app.Id;
+        master is { Session: null } && Valid(master) && master.Id == app.Id;
 
     public static bool NeedsConfirmation(OutputStamp device, int candidate, bool unmuting = false)
     {

@@ -97,7 +97,7 @@ public sealed partial class VolumePanel : UserControl
                 Status.Text = result.Error ?? "设备不可用，请刷新。";
                 return;
             }
-            if (edit is { Level: not null, Expected: { } original } && _device.Stamp.Id == original.Id)
+            if (edit is { Level: not null, Expected: { } original } && _device.Stamp.Level != original.Level)
                 _undo = new(_role, _device.Stamp, original.Level);
             if (_undo?.ValidFor(_role, _device.Stamp) != true) _undo = null;
             UndoLevel.Visibility = _undo == null ? Visibility.Collapsed : Visibility.Visible;
@@ -109,6 +109,7 @@ public sealed partial class VolumePanel : UserControl
                 Status.Text = "设备未接受静音变更，请刷新后核对。";
             if (edit?.Level is { } level)
                 Status.Text = level == _device.Stamp.Level ? "Windows 已确认音量。" :
+                    _device.Stamp.Level == edit.Expected?.Level ? "设备回报的音量未改变，请检查设备支持的档位。" :
                     $"已按设备支持的档位调整为 {_device.Stamp.Level}%。";
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }

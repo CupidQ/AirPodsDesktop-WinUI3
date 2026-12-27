@@ -15,8 +15,8 @@ internal static class SessionMixer
     {
         var names = new Dictionary<string, int>(StringComparer.CurrentCultureIgnoreCase);
         var result = new List<MixerChoice>();
-        foreach (var entry in entries.Where(e => !string.IsNullOrWhiteSpace(e.Device.Stamp.Session) &&
-            VolumeSafety.SameTarget(e.Device.Stamp, e.Device.Stamp)).OrderByDescending(e => e.Active)
+        foreach (var entry in entries.Where(e => e.Device.Stamp.Session != null && VolumeSafety.Valid(e.Device.Stamp))
+            .OrderByDescending(e => e.Active)
             .DistinctBy(e => (e.Device.Stamp.Id, e.Device.Stamp.Session)))
         {
             string name = entry.System ? "系统声音" : Clean(entry.Label);
