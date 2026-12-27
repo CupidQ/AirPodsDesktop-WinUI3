@@ -112,7 +112,7 @@
                     <Button x:Name="Reload" Content="恢复默认值" Click="Reload_Click"/>
                 </StackPanel>
                 <TextBlock x:Name="PlanStatus" Visibility="Collapsed" Style="{StaticResource SecondaryTextStyle}" AutomationProperties.LiveSetting="Polite"/>
-                <Expander Header="预计时间表" HorizontalAlignment="Stretch">
+                <Expander x:Name="TimeTable" Header="预计时间表" Expanding="TimeTable_Expanding" HorizontalAlignment="Stretch">
                     <TextBlock x:Name="Schedule" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
                 </Expander>
             <!-- plan -->

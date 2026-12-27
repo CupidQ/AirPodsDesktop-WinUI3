@@ -70,16 +70,7 @@ public sealed partial class FocusPage : Page
         Total.Text = $"本次运行已完成 {Timer.CompletedRounds} 轮，累计专注 {TimeSpan.FromMilliseconds(Timer.CompletedMs).TotalMinutes:0.#} 分钟。";
         if (ReadPlan(out var plan))
         {
-            if (!Timer.Active)
-            {
-                var start = DateTimeOffset.Now;
-                Schedule.Text = "按现在开始、不中断估算" + Environment.NewLine +
-                    string.Join(Environment.NewLine, Enumerable.Range(0, plan.Rounds).Select(index =>
-                    {
-                        var from = start.AddMinutes(index * (plan.Work + plan.Rest));
-                        return $"{index + 1}    {from.ToLocalTime():MM-dd HH:mm} 至 {from.AddMinutes(plan.Work).ToLocalTime():MM-dd HH:mm}";
-                    }));
-            }
+            if (TimeTable.IsExpanded) FillSchedule();
             Estimate.Text = $"专注 {plan.WorkTotal} 分钟  ·  休息 {plan.RestTotal} 分钟  ·  共 {plan.Minutes} 分钟";
         }
         else

@@ -201,5 +201,20 @@ internal static class FocusTests
             Equal(now.AddMilliseconds(t.Remaining), slots[^1].Until);
             Equal(slots[0].Until.AddMinutes(5), slots[1].From);
         });
+        check("The schedule omits completed work and is suppressed until a pause ends", () =>
+        {
+            var now = DateTimeOffset.UnixEpoch;
+            var t = new ListeningTimer();
+            t.Start(1, 0, 2, 1);
+            for (int i = 1; i <= 6; i++) t.Tick(i * 10000, false);
+            var slot = t.Plan.Upcoming(now, t).Single();
+            Equal(2, slot.Round);
+            Equal(now.AddMinutes(1), slot.From);
+            t.Pause(61000);
+            Equal(false, t.Plan.Upcoming(now, t).Any());
+            t.Pause(62000);
+            t.SkipRest(63000);
+            Equal(now, t.Plan.Upcoming(now, t).Single().From);
+        });
     }
 }

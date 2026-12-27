@@ -87,4 +87,23 @@ public sealed partial class FocusPage
         }
         _lastPhase = next;
     }
+
+    private void TimeTable_Expanding(Expander sender, ExpanderExpandingEventArgs args) => FillSchedule();
+
+    private void FillSchedule()
+    {
+        if (!ReadPlan(out var plan)) { Schedule.Text = "请先填写有效计划。"; return; }
+        if (Timer.Active && (Timer.Paused || Timer.Waiting))
+        {
+            Schedule.Text = "计时恢复后会重新估算时间。";
+            return;
+        }
+        var now = DateTimeOffset.Now;
+        if (Timer.Active) plan = Timer.Plan;
+        string intro = Timer.Active ? "剩余专注时间段" : "现在开始且不中断的预计时间";
+        string text = intro + Environment.NewLine + string.Join(Environment.NewLine,
+            plan.Upcoming(now, Timer).Select(s =>
+                $"{s.Round}    {s.From.ToLocalTime():MM-dd HH:mm} 至 {s.Until.ToLocalTime():MM-dd HH:mm}"));
+        if (Schedule.Text != text) Schedule.Text = text;
+    }
 }
