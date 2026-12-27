@@ -71,7 +71,7 @@ public sealed partial class MainWindow
     private void GoForward()
     {
         if (!ContentFrame.CanGoForward) return;
-        ContentFrame.GoForward();
+        ContentFrame.GoForward(new Microsoft.UI.Xaml.Media.Animation.SuppressNavigationTransitionInfo());
         SelectPage(ContentFrame.CurrentSourcePageType.Name.Replace("Page", ""));
     }
 

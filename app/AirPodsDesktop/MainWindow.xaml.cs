@@ -186,6 +186,17 @@ public sealed partial class MainWindow : Window
             _lastContentFocus = null;
             UpdateHistoryButtons();
             MotionFx.PageEntry(ContentFrame, args.NavigationMode == Microsoft.UI.Xaml.Navigation.NavigationMode.Back);
+            if (_returnPageFocus)
+            {
+                _returnPageFocus = false;
+                var destination = args.Content;
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    if (!_exiting && !_restoreBounds.HasValue && ReferenceEquals(ContentFrame.Content, destination)
+                        && !DialogOpen() && Microsoft.UI.Xaml.Input.FocusManager.FindFirstFocusableElement(ContentFrame) is UIElement first)
+                        first.Focus(FocusState.Keyboard);
+                });
+            }
         };
         UpdateHistoryButtons();
 
@@ -255,7 +266,7 @@ public sealed partial class MainWindow : Window
         if (args.SelectedItem is NavigationViewItem item)
         {
             var tag = item.Tag as string;
-            var label = item.Content?.ToString() ?? "";
+            var label = tag == "Focus" ? "专注聆听" : item.Content?.ToString() ?? "";
             WindowLabel.Text = "AirPods Desktop   /   " + label;
             Title = label + " · AirPods Desktop";
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ContentFrame, label);

@@ -60,8 +60,8 @@ public sealed partial class MainWindow
         Add(new("导航", "快速命令", VirtualKey.P, ctrlShift), OpenCommands);
         Add(new("导航", "下一区域", VirtualKey.F6, plain), () => MoveRegion(false));
         Add(new("导航", "上一区域", VirtualKey.F6, VirtualKeyModifiers.Shift), () => MoveRegion(true));
-        Add(new("导航", "返回", VirtualKey.Left, alt), GoBack);
-        Add(new("导航", "前进", VirtualKey.Right, alt), GoForward);
+        Add(new("导航", "返回", VirtualKey.Left, alt), () => Travel(true));
+        Add(new("导航", "前进", VirtualKey.Right, alt), () => Travel(false));
         Add(new("导航", "键盘快捷键", VirtualKey.F1, plain), ShowHelp);
 
         Add(new("播放与设备", "开始或暂停扫描", VirtualKey.B), ToggleScanning);
@@ -174,6 +174,15 @@ public sealed partial class MainWindow
         query.TextChanged += (_, _) => Filter();
         Filter();
         return panel;
+    }
+
+    private bool _returnPageFocus;
+    private void Travel(bool back)
+    {
+        if (back ? !ContentFrame.CanGoBack : !ContentFrame.CanGoForward) return;
+        _returnPageFocus = true;
+        try { if (back) GoBack(); else GoForward(); }
+        finally { _returnPageFocus = false; }
     }
 
     private bool _focusSearch;
