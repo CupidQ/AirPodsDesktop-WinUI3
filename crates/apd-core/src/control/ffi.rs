@@ -64,6 +64,12 @@ pub extern "C" fn apd_control_set(setting: u32, value: u32) -> *mut c_char {
     action(|| CONTROL.set(setting, value))
 }
 
+/// Reject stale UI actions on the worker before a packet is written.
+#[no_mangle]
+pub extern "C" fn apd_control_set_checked(setting: u32, value: u32, revision: u64) -> *mut c_char {
+    action(|| CONTROL.submit(setting, value, Some(revision)))
+}
+
 /// Local opt-in: duck Windows output during device-reported conversations.
 #[no_mangle]
 pub extern "C" fn apd_control_set_duck(enabled: u8) -> *mut c_char {

@@ -23,6 +23,8 @@ public static unsafe partial class Native
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
     private static extern IntPtr apd_control_set(uint setting, uint value);
     [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+    private static extern IntPtr apd_control_set_checked(uint setting, uint value, ulong revision);
+    [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
     private static extern IntPtr apd_control_set_duck(byte enabled);
 
     private static T ControlResponse<T>(IntPtr pointer)
@@ -34,6 +36,8 @@ public static unsafe partial class Native
     public static ControlSnapshot ControlState() => ControlResponse<ControlSnapshot>(apd_control_state());
     public static ControlResult ControlDisconnect() => ControlResponse<ControlResult>(apd_control_disconnect());
     public static ControlResult ControlSet(uint setting, uint value) => ControlResponse<ControlResult>(apd_control_set(setting, value));
+    public static ControlResult ControlSetChecked(uint setting, uint value, ulong revision)
+        => ControlResponse<ControlResult>(apd_control_set_checked(setting, value, revision));
     public static ControlResult ControlSetDuck(bool enabled) => ControlResponse<ControlResult>(apd_control_set_duck((byte)(enabled ? 1 : 0)));
     public static ControlResult ControlConnect(string path)
     {

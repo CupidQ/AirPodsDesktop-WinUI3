@@ -1296,6 +1296,7 @@ try
         Equal<bool?>(null, state.OneEarAnc);
         Equal(false, Native.ControlSet(999, 1).Ok);
         Equal(false, Native.ControlSet(0, 3).Ok);
+        Equal(false, Native.ControlSetChecked(0, 3, ulong.MaxValue).Ok);
     });
     Check("Unavailable control interface is not opened", () =>
     {

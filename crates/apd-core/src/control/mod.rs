@@ -96,6 +96,7 @@ trait Transport {
 }
 
 struct Request {
+    expected: Option<u64>,
     expires: Instant,
     command: Command,
     reply: mpsc::Sender<Result<(), String>>,
@@ -215,6 +216,10 @@ impl ControlHub {
     }
 
     pub fn set(&self, setting: u32, value: u32) -> Result<(), String> {
+        self.submit(setting, value, None)
+    }
+
+    fn submit(&self, setting: u32, value: u32, expected: Option<u64>) -> Result<(), String> {
         let command = Command::from_ui(setting, value)?;
         let (reply, receive) = mpsc::channel();
         {
@@ -225,6 +230,7 @@ impl ControlHub {
             session
                 .commands
                 .try_send(Request {
+                    expected,
                     expires: Instant::now() + QUEUE_BUDGET,
                     command,
                     reply,
@@ -307,7 +313,13 @@ fn run(
     let _ = ready.send(Ok(()));
     while !stop.load(Ordering::Acquire) {
         if let Ok(request) = commands.try_recv() {
-            let result = if Instant::now() >= request.expires {
+            let result = if request
+                .expected
+                .is_some_and(|expected| expected != state.lock().revision)
+            {
+                // This worker is the only writer of confirmed hardware settings.
+                Err("耳机连接或设置已变化，请核对当前状态后重试".into())
+            } else if Instant::now() >= request.expires {
                 Err("控制操作排队超时，请重新选择".into())
             } else {
                 apply_command(device, state, stop, &mut decoder, request.command)
@@ -697,6 +709,7 @@ mod tests {
         let (ready, _) = mpsc::channel();
         let (reply, result) = mpsc::channel();
         tx.send(Request {
+            expected: None,
             expires: Instant::now(),
             command: Command::from_ui(0, 3).unwrap(),
             reply,
@@ -734,5 +747,27 @@ mod tests {
         apply_data(&s, &mut d, &both);
         assert_ne!(s.lock().revision, prev);
         assert_eq!(s.lock().values.listening_mode, Some(2));
+    }
+    #[test]
+    fn stale_setting_revision_never_writes_to_a_new_session() {
+        let stop = Arc::new(AtomicBool::new(false));
+        let mut fake = Fake {
+            reads: VecDeque::from([protocol::HANDSHAKE_ACK.to_vec()]),
+            stop_on_empty: Some(stop.clone()),
+            ..Fake::default()
+        };
+        let (tx, rx) = mpsc::sync_channel(1);
+        let (ready, _) = mpsc::channel();
+        let (reply, result) = mpsc::channel();
+        tx.send(Request {
+            expected: Some(42),
+            expires: Instant::now() + QUEUE_BUDGET,
+            command: Command::from_ui(0, 3).unwrap(),
+            reply,
+        })
+        .unwrap();
+        run(&mut fake, &connected(), &stop, rx, &ready).unwrap();
+        assert_eq!(fake.writes.len(), 3);
+        assert!(result.recv().unwrap().unwrap_err().contains("已变化"));
     }
 }
