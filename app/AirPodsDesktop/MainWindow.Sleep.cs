@@ -96,7 +96,12 @@ public sealed partial class MainWindow
         if (_exiting || !RootGrid.IsLoaded || _sleepEditor?.IsOpen == true) return;
         if (Microsoft.UI.Xaml.Media.VisualTreeHelper.GetOpenPopupsForXamlRoot(RootGrid.XamlRoot)
             .Any(p => p.Child is ContentDialog)) return;
-        if (_restoreBounds.HasValue && RootGrid.ActualHeight < 200) ToggleMini();
+        if (_restoreBounds.HasValue && RootGrid.ActualHeight < 200)
+        {
+            ToggleMini();
+            DispatcherQueue.TryEnqueue(OpenSleepEditor);
+            return;
+        }
         var editor = new Views.SleepEditor();
         editor.LoadPlan(_sleep);
         var panel = new Flyout

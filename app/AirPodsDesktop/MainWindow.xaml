@@ -244,6 +244,7 @@
                                 <MenuFlyoutItem Text="居中并解除停靠" Tag="Center" Click="Dock_Click"/>
                             </MenuFlyoutSubItem>
                             <MenuFlyoutSeparator/>
+                            <MenuFlyoutItem Text="睡眠定时…" Click="CustomSleep_Click"/>
                             <MenuFlyoutItem Text="召回主窗口" Click="Compact_Click"/>
                             <MenuFlyoutItem Text="隐藏到托盘" Click="Hide_Click"/>
                             <MenuFlyoutItem Text="上一首" Tag="Previous" Click="MiniTransport_Click"/>
