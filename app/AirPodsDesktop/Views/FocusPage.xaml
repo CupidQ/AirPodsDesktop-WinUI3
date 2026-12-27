@@ -33,11 +33,13 @@
                     <Ellipse Stroke="{ThemeResource BrandBrush}" StrokeThickness="4" Margin="17" StrokeDashArray="0.42,1.39" Opacity="0.5"/>
                     <ProgressRing x:Name="Ring" ActualThemeChanged="Ring_ActualThemeChanged" IsIndeterminate="False" IsActive="True" Width="176" Height="176"
                                   Foreground="{ThemeResource BrandBrush}" AutomationProperties.Name="本轮进度"/>
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                    <Viewbox MaxWidth="122" MaxHeight="94" StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <StackPanel Spacing="2">
                         <TextBlock x:Name="Time" Text="25:00" HorizontalAlignment="Center" Typography.NumeralAlignment="Tabular"
                                    FontSize="36" FontWeight="SemiBold"/>
                         <TextBlock x:Name="DialCaption" Text="分钟" HorizontalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
                     </StackPanel>
+                    </Viewbox>
                     </Grid>
                 </Viewbox>
                 <StackPanel x:Name="Session" Grid.Column="1" VerticalAlignment="Center" Spacing="10">

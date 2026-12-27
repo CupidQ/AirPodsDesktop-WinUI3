@@ -14,6 +14,9 @@ public sealed partial class FocusPage
     private void Stage_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         bool stack = e.NewSize.Width < 550;
+        bool tight = e.NewSize.Width < 260;
+        Actions.Orientation = Adjustments.Orientation = tight ? Orientation.Vertical : Orientation.Horizontal;
+        Presets.MaxWidth = Math.Clamp(e.NewSize.Width - 105, 92, 232);
         bool narrow = e.NewSize.Width < 480;
         Defaults.Orientation = e.NewSize.Width < 300 ? Orientation.Vertical : Orientation.Horizontal;
         Parameters.ColumnSpacing = narrow ? 0 : 12;
