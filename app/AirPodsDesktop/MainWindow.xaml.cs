@@ -82,11 +82,7 @@ public sealed partial class MainWindow : Window
             BrandPanel.Visibility = e.NewSize.Height < 650 ? Visibility.Collapsed : Visibility.Visible;
             UpdateCaptionInsets();
         };
-        Shortcut(Windows.System.VirtualKey.K, () =>
-        {
-            NavView.IsPaneOpen = true;
-            DispatcherQueue.TryEnqueue(() => Search.Focus(FocusState.Keyboard));
-        });
+        Shortcut(Windows.System.VirtualKey.K, FocusSearch);
         Shortcut(Windows.System.VirtualKey.Number1, () => SelectPage("Device"));
         Shortcut(Windows.System.VirtualKey.Number2, () => SelectPage("Battery"));
         Shortcut(Windows.System.VirtualKey.Number3, () => SelectPage("Control"));

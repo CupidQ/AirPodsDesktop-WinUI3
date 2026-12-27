@@ -28,4 +28,15 @@ public sealed partial class MainWindow
         };
         RootGrid.KeyboardAccelerators.Add(shortcut);
     }
+
+    private void FocusSearch()
+    {
+        if (_restoreBounds.HasValue) ToggleMini();
+        NavView.IsPaneOpen = true;
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!_exiting && !_restoreBounds.HasValue && !DialogOpen() && NavView.IsPaneOpen)
+                Search.Focus(FocusState.Keyboard);
+        });
+    }
 }
