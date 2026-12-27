@@ -102,6 +102,14 @@ pub(super) fn adjust(request: crate::audio::Request) -> Result<Snapshot, String>
         .find(|s| Some(s.id.as_str()) == expected.session.as_deref())
         .ok_or("此应用的音频会话已结束。请刷新后再选择。")?;
     let name = friendly_name(&endpoint);
+    if endpoint_id(&default_endpoint(request.role)?)? != id {
+        return Err("应用列表加载期间输出已切换，请刷新。".into());
+    }
+    if unsafe { session.control.GetState() }.map_err(|_| "无法确认会话状态")?
+        == AudioSessionStateExpired
+    {
+        return Err("此应用的音频会话已结束，请刷新。".into());
+    }
     let master = if request.master.is_some() {
         Some(super::stamp(id.clone(), &super::volume(&endpoint)?)?)
     } else {

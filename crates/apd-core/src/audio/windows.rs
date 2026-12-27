@@ -118,6 +118,9 @@ pub(super) fn output(command: Request) -> Result<Snapshot, String> {
         .map(|_| count);
     let before = stamp(id.clone(), &volume)?;
     let operation = command.check(&before)?;
+    if operation != Edit::Read && endpoint_id(&default_endpoint(command.role)?)? != id {
+        return Err("写入前输出已切换，请重新确认音量。".into());
+    }
     unsafe {
         match operation {
             Edit::Read => {
