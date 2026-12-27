@@ -101,6 +101,41 @@ internal static class Performance
         var encoded = LayoutTransfer.Export(profile);
         Measure("layout-read", 240, () => LayoutTransfer.Import(encoded).Values.Count);
         Measure("layout-write", 240, () => LayoutTransfer.Export(profile).Length);
+        if (string.IsNullOrWhiteSpace(Only) || Only == "list" || Only.StartsWith("tools-", StringComparison.Ordinal))
+            MeasureTools(origin);
         if (_matches == 0 && Only != "list") throw new ArgumentException($"Unknown benchmark {Only}");
+    }
+
+    // Evaluate the same full reports, including human-readable formatting.
+    // Alternate sides, charge state, missing readings and connection gaps.
+    private static void MeasureTools(DateTimeOffset origin)
+    {
+        var trace = new Reading[7200];
+        for (int i = 0; i < trace.Length; i++)
+        {
+            int left = (10 - (i / 120) % 11) * 10;
+            int right = Math.Max(0, left - (i % 17 == 0 ? 20 : 0));
+            int state = i / 41 % 4;
+            bool docked = state == 0;
+            var device = new DeviceInfo(9, "AirPods Pro 2",
+                new(left, docked, (state & 1) != 0), new(right, docked && i % 23 != 0, (state & 2) != 0),
+                new(i % 13 == 0 ? -1 : 70, i / 71 % 2 == 0, docked, i % 110 < 10),
+                (short)(-47 - (i * 7 % 42)));
+            trace[i] = new(origin.AddSeconds(i), device, 1 + i / 590);
+        }
+        void Group(string label, IEnumerable<AnalysisMetric> metrics)
+        {
+            var tests = metrics.ToArray();
+            Measure(label, 8, () =>
+            {
+                int length = 0;
+                foreach (var test in tests) length += test.Evaluate(trace).Length;
+                return length;
+            });
+        }
+        Group("tools-signal", SignalTools.Create(() => -80));
+        Group("tools-power", PowerTools.Create());
+        Group("tools-charge", ChargeTools.Create());
+        Group("tools-wear", WearTools.Create());
     }
 }
