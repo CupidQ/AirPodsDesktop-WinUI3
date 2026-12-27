@@ -276,7 +276,7 @@ public sealed partial class ControlPage : Page
             {
                 ActionText.Text = ex.Message;
                 SetupFeedback.Text = ex.Message;
-                SetupFeedback.Visibility = Visibility.Visible;
+                SetupFeedback.Visibility = ConnectionCard.Visibility;
                 MotionFx.Arrive(ConnectionCard.Visibility == Visibility.Visible ? SetupFeedback : ActionText, x: -7, y: 0);
                 if (_snapshot is { } previous) Render(previous);
             }
@@ -292,6 +292,7 @@ public sealed partial class ControlPage : Page
                 {
                     // Keep the original operation error but never leave a stale session actionable.
                     Render(Unavailable());
+                    SetupFeedback.Visibility = Visibility.Visible;
                 }
             }
         }
