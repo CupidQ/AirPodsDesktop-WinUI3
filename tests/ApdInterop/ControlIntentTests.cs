@@ -84,5 +84,17 @@ internal static class ControlIntentTests
             Equal(false, talk.CanContinueScene(after with { ListeningMode = 2 }));
             Equal(false, new ControlIntent(state, 0, 1).CanContinueScene(after with { ListeningMode = 1 }));
         });
+        check("only a unique initial endpoint can be preselected", () =>
+        {
+            var a = new ControlEndpoint("a", "AirPods Pro", null);
+            var b = new ControlEndpoint("b", "AirPods Pro", null);
+            Equal<ControlEndpoint?>(null, ControlChoice.Select([], null, null));
+            Equal<ControlEndpoint?>(null, ControlChoice.Select([a,b], null, null));
+            Equal(a, ControlChoice.Select([a], null, null));
+            Equal(a, ControlChoice.Select([b,a], null, "a"));
+            Equal(b, ControlChoice.Select([a,b], "b", "a"));
+            Equal<ControlEndpoint?>(null, ControlChoice.Select([b], "a", null));
+            Equal<ControlEndpoint?>(null, ControlChoice.Select([b], null, "a"));
+        });
     }
 }

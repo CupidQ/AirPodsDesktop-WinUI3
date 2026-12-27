@@ -30,3 +30,14 @@ internal readonly record struct ControlIntent(ControlSnapshot Before, uint Setti
         Setting == 0 && Value is 2 or 3 && Confirmed(current) &&
         Before.ConversationAwareness.HasValue && current.ConversationAwareness == Before.ConversationAwareness;
 }
+
+internal static class ControlChoice
+{
+    /// <summary>Never silently substitute a different paired device after a refresh.</summary>
+    public static ControlEndpoint? Select(IReadOnlyList<ControlEndpoint> available, string? previous, string? connected)
+    {
+        if (previous != null || connected != null)
+            return available.FirstOrDefault(endpoint => endpoint.Path == (previous ?? connected));
+        return available.Count == 1 ? available[0] : null;
+    }
+}

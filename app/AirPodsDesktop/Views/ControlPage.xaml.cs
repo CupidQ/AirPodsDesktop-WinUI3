@@ -149,7 +149,8 @@ public sealed partial class ControlPage : Page
             foreach (var device in devices.Devices) DeviceSelector.Items.Add(device);
             DriverPanel.IsExpanded = devices.Devices.Length == 0;
             DeviceSelector.Header = devices.Devices.Length == 0 ? "没有可用的控制接口" : $"选择要控制的耳机（{devices.Devices.Length}）";
-            DeviceSelector.SelectedItem = devices.Devices.FirstOrDefault(d => d.Path == selected) ?? devices.Devices.FirstOrDefault();
+            DeviceSelector.SelectedItem = ControlChoice.Select(devices.Devices, selected,
+                _snapshot?.Phase == "connected" ? _snapshot.Device?.Path : null);
             DriverText.Text = devices.Error ?? (devices.Devices.Length == 0
                 ? "未发现 MagicAAP 控制设备。请检查驱动是否安装，以及 AirPods 是否已配对并连接。"
                 : "已发现控制接口。请选择正确的耳机；通道被其他软件占用时，请先退出该软件。");
