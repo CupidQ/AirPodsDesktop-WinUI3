@@ -175,10 +175,19 @@ public sealed partial class LogsPage : Page
         }
         var rows = LogExplorer.SelectRows(_entries, Query.Text, Severity.SelectedIndex, Exclude.Text, SourceFilter.SelectedIndex);
         if (Newest.IsChecked) Array.Reverse(rows);
-        Counts.Text = $"{_source}    匹配 {rows.Length} / {_entries.Length}    警告 {rows.Count(x => LogExplorer.Level(x) == 1)}    错误 {rows.Count(x => LogExplorer.Level(x) == 2)}";
+        var (warnings, errors) = LogExplorer.CountLevels(rows);
+        Counts.Text = $"{_source}    匹配 {rows.Length} / {_entries.Length}    警告 {warnings}    错误 {errors}";
         if (GroupRepeats.IsChecked) rows = LogExplorer.Group(rows).ToArray();
-        if (HideDetails.IsChecked) rows = rows.Select(line => line.Split('\n', 2)[0].TrimEnd()).ToArray();
-        if (Mask.IsChecked) rows = rows.Select(LogExplorer.Redact).ToArray();
+        bool headers = HideDetails.IsChecked, mask = Mask.IsChecked;
+        for (int i = 0; i < rows.Length; i++)
+        {
+            var text = rows[i];
+            int end = headers ? text.IndexOf('\n') : -1;
+            if (end >= 0)
+                text = text[..text.AsSpan(0, end).TrimEnd().Length];
+            if (mask) text = LogExplorer.Redact(text);
+            rows[i] = text;
+        }
         CopyMasked.IsEnabled = rows.Length > 0;
         LogText.FontSize = LargeType.IsChecked ? 17 : 12;
         LogText.LineHeight = LargeType.IsChecked ? 26 : 20;
