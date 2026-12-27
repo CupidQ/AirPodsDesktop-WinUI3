@@ -44,6 +44,7 @@ public sealed partial class FocusPage : Page
         Timer.Start(plan.Work, Environment.TickCount64, plan.Rounds, plan.Rest,
             App.Core.IsScannerRunning && App.Core.GetState()?.IsAnyInEar == true);
         Hold.Focus(FocusState.Keyboard);
+        Scroller.ChangeView(null, 0, null, true);
     }
 
     private bool _wasCounting;
@@ -61,6 +62,9 @@ public sealed partial class FocusPage : Page
             ActiveGoal.Visibility = subject.Length != 0 ? Visibility.Visible : Visibility.Collapsed;
             ToolTipService.SetToolTip(ActiveGoal, subject.Length == 0 ? null : subject);
         }
+        bool returnToStart = !Timer.Active && _wasCounting &&
+            (Hold.FocusState == FocusState.Keyboard || Finish.FocusState == FocusState.Keyboard ||
+             Extend.FocusState == FocusState.Keyboard || Shorten.FocusState == FocusState.Keyboard);
         string phase = Timer.Active ? "正在专注" : Timer.Duration > 0 ? "专注完成" : "准备好了";
         Time.Text = Timer.Duration > 0 ? Timer.Clock : Work == 0 ? "—" : $"{Work:00}:00";
         Time.FontSize = Time.Text.Length > 5 ? 30 : 36;
@@ -71,6 +75,7 @@ public sealed partial class FocusPage : Page
         Rest.IsEnabled = !Timer.Active && Cycles.Value > 1;
         Launch.Visibility = Timer.Active ? Visibility.Collapsed : Visibility.Visible;
         Finish.Visibility = Hold.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
+        if (returnToStart) Launch.Focus(FocusState.Keyboard);
         UpdateReviewActions();
         GoalName.IsEnabled = SavePlan.IsEnabled = Reload.IsEnabled = !Timer.Active;
         if (Timer.Active && WearOnly.IsChecked != Timer.WearOnly)
@@ -98,6 +103,9 @@ public sealed partial class FocusPage : Page
             Estimate.Text = "请填写整数分钟和轮数。";
             Schedule.Text = "";
         }
+        bool backToHold = Timer.Active &&
+            ((!Timer.Resting && SkipRest.FocusState == FocusState.Keyboard) ||
+             (!Timer.Waiting && IgnoreWear.FocusState == FocusState.Keyboard));
         IgnoreWear.Visibility = Timer.Active && Timer.Waiting ? Visibility.Visible : Visibility.Collapsed;
         SkipRest.Visibility = Timer.Active && Timer.Resting ? Visibility.Visible : Visibility.Collapsed;
         Adjustments.Visibility = Timer.Active ? Visibility.Visible : Visibility.Collapsed;
@@ -108,6 +116,7 @@ public sealed partial class FocusPage : Page
             $"本轮至 {FocusPlan.LocalEnd(now, Timer.Left)}  ·  计划至 {FocusPlan.LocalEnd(now, Timer.Remaining)}" : "";
         Ring.Value = Timer.Duration == 0 ? 0 : (Timer.Duration - Timer.Left) * 100d / Timer.Duration;
         Finish.IsEnabled = Hold.IsEnabled = Timer.Active;
+        if (backToHold) Hold.Focus(FocusState.Keyboard);
         Hold.Content = Timer.Paused ? "继续" : "暂停";
         if (Timer.Active && Timer.Resting) phase = "休息中";
         if (Timer.Active && Timer.Waiting)
