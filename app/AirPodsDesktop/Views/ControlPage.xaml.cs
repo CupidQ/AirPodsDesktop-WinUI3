@@ -144,7 +144,7 @@ public sealed partial class ControlPage : Page
         }, showSuccess: false);
     }
 
-    private async Task PerformAsync(Func<CancellationToken, Task> operation, bool showSuccess)
+    private async Task PerformAsync(Func<CancellationToken, Task> operation, bool showSuccess, Func<ControlSnapshot, bool>? confirmed = null)
     {
         if (_busy || !_loaded || _lifetime == null) return;
         var cancellation = _lifetime.Token;
@@ -160,7 +160,9 @@ public sealed partial class ControlPage : Page
             if (_loaded && version == _version)
             {
                 Render(state);
-                if (showSuccess) ActionText.Text = "耳机已确认设置";
+                if (showSuccess)
+                    ActionText.Text = confirmed == null || confirmed(state)
+                        ? "耳机已确认设置" : "回读时耳机或设置已变化，请核对当前值。";
             }
         }
         catch (Exception ex)
@@ -201,7 +203,7 @@ public sealed partial class ControlPage : Page
         {
             if (setting == 0) ActionText.Text = $"正在等待耳机确认「{ModeName((int)value)}」…";
             Require(await App.Controls.SetAsync(intent, token));
-        }, showSuccess: true);
+        }, showSuccess: true, confirmed: intent.Confirmed);
     }
 
     private async void Refresh_Click(object sender, RoutedEventArgs e) => await RefreshDevicesAsync();

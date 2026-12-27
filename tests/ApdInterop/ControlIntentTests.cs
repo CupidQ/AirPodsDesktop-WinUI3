@@ -62,5 +62,15 @@ internal static class ControlIntentTests
             Equal(false, response.Ok);
             Equal(true, response.Error?.Contains("尚未确认") == true);
         });
+        check("only the targeted switch can confirm the change", () =>
+        {
+            var state = new ControlSnapshot("connected", new("a", "同名耳机", null), 2,
+                false, true, null, false, false, null, "", 41, 51);
+            var conversation = new ControlIntent(state, 1, 1);
+            Equal(false, conversation.Confirmed(state with { Speaking = true }));
+            Equal(true, conversation.Confirmed(state with { ConversationAwareness = true }));
+            Equal(false, new ControlIntent(state, 2, 0).Confirmed(state with { OneEarAnc = null }));
+            Equal(true, new ControlIntent(state, 2, 0).Confirmed(state with { OneEarAnc = false }));
+        });
     }
 }
