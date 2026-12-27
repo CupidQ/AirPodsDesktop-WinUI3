@@ -109,8 +109,11 @@ public sealed partial class MainWindow
         }
     }
 
-    private void LayoutMenu_Opening(object sender, object args) =>
-        MiniNextScreen.Visibility = NextScreen.Visibility = Show(NextDisplay() != null);
+    private void LayoutMenu_Opening(object sender, object args)
+    {
+        NextScreen.Visibility = Show(NextDisplay() != null);
+        if (MiniPanel != null) MiniNextScreen.Visibility = NextScreen.Visibility;
+    }
 
     private void NextScreen_Click(object sender, RoutedEventArgs e)
     {

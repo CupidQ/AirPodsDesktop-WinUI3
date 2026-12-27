@@ -306,6 +306,8 @@ namespace AirPodsDesktop
                 if (UndoLayout.IsEnabled || !CurrentBounds.Near(priorLayout))
                     throw new InvalidOperationException($"Undo {priorLayout} produced {CurrentBounds}");
                 Note("APD_UI window_restore");
+                LayoutMenu_Opening(this, new object());
+                if (MiniPanel != null) throw new InvalidOperationException("Mini panel was constructed before use");
                 ToggleMini();
                 await Task.Delay(620);
                 CheckBarBounds(false);
@@ -313,7 +315,10 @@ namespace AirPodsDesktop
                     (MoreScan.Visibility == Visibility.Visible) == (ScanToggle.Visibility == Visibility.Visible))
                     throw new InvalidOperationException("Missing or duplicate overflow commands");
                 Note("APD_UI transport_overflow");
-                if (MiniPanel.ActualHeight < 80) throw new InvalidOperationException("Mini panel not visible");
+                if (MiniPanel == null || MiniPanel.ActualHeight < 80) throw new InvalidOperationException("Mini panel not visible");
+                if (MiniVolume.Visibility != Show(Studio.Catalog.Enabled("volume")))
+                    throw new InvalidOperationException("Deferred mini preferences not applied");
+                Note("APD_UI mini_loaded_on_demand");
                 await ProbeMiniCells(fake);
                 Dock_Click(new MenuFlyoutItem { Tag = "RB" }, new RoutedEventArgs());
                 await Task.Delay(160);
