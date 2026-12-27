@@ -21,42 +21,56 @@ internal sealed record OutputRequest(int Role, OutputStamp? Expected = null, int
     public bool Application => Expected?.Session != null;
 }
 
-internal sealed class OutputVolume(Func<OutputRequest, OutputReply> send, Func<byte, MixerReply>? list = null)
+internal sealed class OutputVolume(Func<OutputRequest, OutputReply> send, Func<byte, MixerReply>? list = null,
+    TimeSpan? timeout = null)
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
 
-    public async Task<(MixerChoice[] Items, string? Error)> ListAsync(int role, CancellationToken token)
+    private readonly TimeSpan _timeout = timeout ?? TimeSpan.FromSeconds(6);
+
+    public Task<(MixerChoice[] Items, string? Error)> ListAsync(int role, CancellationToken token)
     {
-        if (list == null || role is not (0 or 1)) return ([], "无法打开应用混音器。");
-        await _gate.WaitAsync(token);
-        try
+        if (list == null || role is not (0 or 1))
+            return Task.FromResult<(MixerChoice[], string?)>(([], "无法打开应用混音器。"));
+        return RunAsync<(MixerChoice[], string?)>(() =>
         {
-            return await Task.Run(() =>
-            {
-                var reply = list((byte)role);
-                return (SessionMixer.Choices(reply.Sessions, SessionMixer.ProcessName), reply.Error);
-            }, token);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            return ([], "无法获取音频会话，请检查 Windows 声音设置。");
-        }
-        finally { _gate.Release(); }
+            var reply = list((byte)role);
+            return (SessionMixer.Choices(reply.Sessions, SessionMixer.ProcessName), reply.Error);
+        }, error => ([], error), token);
     }
 
-    public async Task<OutputReply> ExecuteAsync(OutputRequest request, CancellationToken cancellation = default)
+    public Task<OutputReply> ExecuteAsync(OutputRequest request, CancellationToken cancellation = default) =>
+        RunAsync(() => send(request), error => new OutputReply(null, error), cancellation, request.Expected != null);
+
+    private async Task<T> RunAsync<T>(Func<T> operation, Func<string, T> error,
+        CancellationToken cancellation, bool editing = false)
     {
         cancellation.ThrowIfCancellationRequested();
-        await _gate.WaitAsync(cancellation);
-        try
+        if (!await _gate.WaitAsync(_timeout, cancellation))
+            return error("上一个音频操作仍在进行，本次请求未发送。");
+
+        using var pending = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        var token = pending.Token;
+        // Hold the gate until the driver actually returns, even after the flyout closes.
+        // The work item must always run its finally block, including pre-dispatch cancellation.
+        var task = Task.Run(() =>
         {
-            return await Task.Run(() => send(request), cancellation);
-        }
-        catch (Exception e) when (e is not OperationCanceledException)
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                return operation();
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+            catch (Exception) { return error("无法访问音频输出，请打开 Windows 声音设置检查设备。"); }
+            finally { _gate.Release(); }
+        });
+        try { return await task.WaitAsync(_timeout, cancellation); }
+        catch (TimeoutException)
         {
-            return new(null, "无法访问音频输出，请打开 Windows 声音设置检查设备。");
+            pending.Cancel();
+            return error(editing ? "音量调整仍未确认，请先核对 Windows 音量，避免重复提交。" :
+                "音频服务响应超时，请稍后刷新。");
         }
-        finally { _gate.Release(); }
     }
 }
 
