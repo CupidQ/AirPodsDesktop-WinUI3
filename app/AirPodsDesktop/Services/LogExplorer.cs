@@ -80,29 +80,36 @@ internal static partial class LogExplorer
         }
     }
 
-    [GeneratedRegex(@"(?i)(?:[A-F0-9]{2}[:-]){5}[A-F0-9]{2}|(?:0x|(?:(?:dev|addr)[_-]))?[A-F0-9]{12}\b|[\w.+-]+@[\w.-]+\.[A-Z]{2,}", RegexOptions.NonBacktracking)]
+    private const string Hidden = "[已隐藏]";
+    private const string AddressPattern =
+        @"(?i)(?:[A-F0-9]{2}[:-]){5}[A-F0-9]{2}|(?:0x|(?:(?:dev|addr)[_-]))?[A-F0-9]{12}\b";
+
+    [GeneratedRegex(AddressPattern, RegexOptions.NonBacktracking)]
+    private static partial Regex Addresses();
+
+    [GeneratedRegex(AddressPattern + @"|[\w.+-]+@[\w.-]+\.[A-Z]{2,}", RegexOptions.NonBacktracking)]
     private static partial Regex Identifiers();
 
-    private const string Hidden = "[已隐藏]";
+    // Paths and private fields both hide to the end of this line. Whichever
+    // marker occurs first protects everything after it, including other markers.
+    private const string PathMarker = @"[a-z]:[\\/]|\\\\|/Users/|/home/|file:/+|bthenum[\\#]|bluetoothle(?:device)?[\\#]";
+    private const string FieldMarker =
+        @"https?://|\b(?:device(?:name)?|username|token|password|authorization|address|设备名|用户名)[""']?[ \t]*[:=]|bearer +";
 
-    [GeneratedRegex(@"(?i)(?:[a-z]:[\\/]|\\\\|/Users/|/home/|file:/+|bthenum[\\#]|bluetoothle(?:device)?[\\#])[^\r\n]*",
+    [GeneratedRegex("(?i)(?:" + FieldMarker + "|" + PathMarker + @")[^\r\n]*",
         RegexOptions.NonBacktracking | RegexOptions.CultureInvariant)]
-    private static partial Regex Paths();
+    private static partial Regex PrivateLine();
 
     [GeneratedRegex(@"(?i)\b[A-F0-9]{8}-(?:[A-F0-9]{4}-){3}[A-F0-9]{12}\b|\bS-1-\d+(?:-\d+){2,}\b",
         RegexOptions.NonBacktracking | RegexOptions.CultureInvariant)]
     private static partial Regex InstanceIds();
 
-    [GeneratedRegex(@"(?i)(?:https?://|\b(?:device(?:name)?|username|token|password|authorization|address|设备名|用户名)[""']?[ \t]*[:=]|bearer +)[^\r\n]*",
-        RegexOptions.NonBacktracking | RegexOptions.CultureInvariant)]
-    private static partial Regex PrivateFields();
-
     public static string Redact(string text)
     {
-        text = PrivateFields().Replace(text, Hidden);
-        text = Paths().Replace(text, Hidden);
-        text = InstanceIds().Replace(text, Hidden);
-        return Identifiers().Replace(text, Hidden);
+        if (text.Length == 0) return text;
+        text = PrivateLine().Replace(text, Hidden);
+        if (text.Contains('-')) text = InstanceIds().Replace(text, Hidden);
+        return (text.Contains('@') ? Identifiers() : Addresses()).Replace(text, Hidden);
     }
 
     // A bounded tail shifts when new entries arrive. Compare the ordered overlap

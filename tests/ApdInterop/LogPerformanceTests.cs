@@ -31,5 +31,17 @@ internal static class LogPerformanceTests
             Equal(true, LogExplorer.SelectRows(rows, "", 0, "", -1).SequenceEqual(rows));
             Equal(true, LogExplorer.SelectRows(rows, "", 0, "", 99).SequenceEqual(rows));
         });
+        check("Masking starts at the earliest path or field and never crosses a line boundary", () =>
+        {
+            foreach (string entry in new[] { @"C:\Users\Name\dir username: user", @"username: A C:\Users\Name",
+                "https://example.test/path?bearer=1", @"BluetoothLEDevice#token=xxx", "/home/user/a@test.invalid" })
+            {
+                var masked = LogExplorer.Redact("seen " + entry + "\r\nnext AA-BB-CC-DD-EE-FF\nmail@example.test");
+                Equal("seen [已隐藏]\r\nnext [已隐藏]\n[已隐藏]", masked);
+                Equal(masked, LogExplorer.Redact(masked));
+            }
+            Equal("[已隐藏] | [已隐藏]", LogExplorer.Redact("aa:bb:cc:dd:ee:ff | addr_123456abcdef"));
+            Equal("No data", LogExplorer.Redact("No data"));
+        });
     }
 }
