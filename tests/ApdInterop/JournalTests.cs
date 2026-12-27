@@ -104,5 +104,37 @@ internal static class JournalTests
             Equal(17000L, totals[0].Milliseconds);
             Equal(32000L, totals.Sum(x => x.Milliseconds));
         });
+        check("At capacity the next completion invalidates undo instead of dropping a recent entry", () =>
+        {
+            var t = new ListeningTimer();
+            for (int i = 0; i < 60; i++)
+            {
+                t.Start(1, 0);
+                t.Adjust(-5);
+                t.Tick(1000, true);
+            }
+            var removed = t.Log[20];
+            t.Remove(removed);
+            t.Start(1, 0);
+            t.Adjust(-5);
+            t.Tick(1000, true);
+            Equal(false, t.CanUndoRemove);
+            Equal(60, t.Log.Count);
+            Equal(false, t.Log.Contains(removed));
+            Equal(61L, t.Log.Last().Id);
+            Equal(61, t.CompletedRounds);
+        });
+        check("Clearing the journal inside a running plan preserves its work and current phase only", () =>
+        {
+            var t = new ListeningTimer { Subject = "notes" };
+            t.Start(3, 0, 2, 1);
+            t.Tick(2500, true);
+            t.ClearJournal();
+            Equal(true, t.Active);
+            Equal(177500L, t.Left);
+            Equal("", t.Subject);
+            Equal(true, t.Journal);
+            Equal(0, t.Log.Count);
+        });
     }
 }
