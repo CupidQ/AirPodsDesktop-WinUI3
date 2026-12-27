@@ -115,7 +115,7 @@ public sealed partial class StudioPage : Page
         if (item != null) _lastKey = item.Key;
         GroupBadge.Text = item?.Group ?? "";
         Heading.Text = item?.Name ?? "未找到工具";
-        Interval.Visibility = item != null && Catalog.UsesSamples(item) ? Visibility.Visible : Visibility.Collapsed;
+        Interval.Visibility = item is { UsesSamples: true } ? Visibility.Visible : Visibility.Collapsed;
         Interval.SelectedIndex = Catalog.WindowSeconds switch { 30 => 0, 1800 => 2, 7200 => 3, _ => 1 };
         Hint.Text = item?.Hint ?? ((Section.SelectedItem as string) switch
         {

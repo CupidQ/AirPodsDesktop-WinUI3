@@ -283,7 +283,7 @@ namespace AirPodsDesktop
                         Note("APD_UI focus_timing");
                     }
                     if (page is Views.BatteryPage) await RenderPreview("preferences");
-                    if (page is Views.StudioPage tools) tools.ProbeLibrary();
+                    if (page is Views.StudioPage tools) await tools.ProbeLibrary(fake);
                     if (page is Views.ComponentsPage modules) await modules.ProbeComponents();
                     if (page is Views.StylePage themes)
                     {
@@ -772,11 +772,27 @@ namespace AirPodsDesktop.Views
 {
     public sealed partial class StudioPage
     {
-        internal void ProbeLibrary()
+        internal async Task ProbeLibrary(DeviceInfo sample)
         {
             if (Library.Items.Count is 0 or > 8) throw new InvalidOperationException("Invalid common tools");
             Open(new(Key: "设备 · 连接检查"));
             if (Heading.Text != "连接检查") throw new InvalidOperationException("Tool shortcut failed");
+            var now = DateTimeOffset.Now;
+            App.History.Clear();
+            App.History.Observe(sample, now);
+            App.History.Sample(now);
+            App.History.Sample(now.AddSeconds(1));
+            Open(new(Key: "信号分析 · 稳定性"));
+            await RunSelected();
+            if (_chartRows.Length != 2 || Chart.Visibility != Visibility.Visible ||
+                !Result.Text.Contains("2 点") || !Result.Text.Contains("标准差"))
+                throw new InvalidOperationException("Chart and measurement did not share a sample window");
+            App.History.Clear();
+            await RunSelected();
+            if (_chartRows.Length != 0 || Chart.Visibility == Visibility.Visible ||
+                PlotLayer.Children.Count != 0 || !Result.Text.Contains("尚无采样"))
+                throw new InvalidOperationException("Chart retained cleared readings");
+            App.History.Observe(null, now);
             Open(new(Group: "充电检查"));
             if (Library.Items.Count == 0 || Library.Items.OfType<Studio.Tool>().Any(t => t.Group != "充电检查"))
                 throw new InvalidOperationException("Tool category failed");

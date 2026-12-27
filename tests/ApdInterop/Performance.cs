@@ -79,6 +79,14 @@ internal static class Performance
         Measure("trend-signal-2h", 160, () => TrendSeries.Build(rows, MetricKind.Signal, 7200, 740).Length);
         Measure("trend-nearest", 20000, () => PlotRange.Nearest(rows, origin.AddMilliseconds(5321300)));
         Measure("charge-history", 800, () => BatteryReading.Recent(MetricKind.Left, history.Samples, rows[^1].At).Length);
+        var batch = SignalTools.Create(() => -80).Take(8).ToArray();
+        Measure("signal-batch", 32, () =>
+        {
+            var window = new AnalysisWindow(history, 7200);
+            int length = 0;
+            foreach (var metric in batch) length += window.Measure(metric).Length;
+            return length;
+        });
         var plot = new SampleBuffer.PlotSnapshot(history.Samples);
         var next = rows[^1].At;
         Measure("history-follow", 400, () =>

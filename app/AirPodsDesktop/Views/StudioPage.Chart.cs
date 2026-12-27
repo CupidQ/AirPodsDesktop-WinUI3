@@ -10,7 +10,13 @@ public sealed partial class StudioPage
 
     private void DrawChart(Reading[] rows)
     {
-        if (rows.Length < 2 || !App.History.Recording) { Chart.Visibility = Visibility.Collapsed; return; }
+        if (rows.Length < 2 || !App.History.Recording)
+        {
+            _chartRows = [];
+            PlotLayer.Children.Clear();
+            Chart.Visibility = Visibility.Collapsed;
+            return;
+        }
         var time = Stay.IsChecked == true && _chartRows.Length != 0 ?
             _chartRows[Math.Clamp((int)CursorPoint.Value, 0, _chartRows.Length - 1)].At : (DateTimeOffset?)null;
         _chartRows = rows;

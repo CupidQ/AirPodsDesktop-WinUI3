@@ -133,5 +133,38 @@ internal static class HistoryPerformanceTests
             Equal(1, paused.Rows.Length);
             Equal(2, paused.Rows[0].Segment);
         });
+        check("Tools share one read-only snapshot until the history changes or capture stops", () =>
+        {
+            var h = new SessionHistory();
+            var now = DateTimeOffset.UnixEpoch;
+            var pod = new DeviceInfo(1, "X", default, default, default, -45);
+            h.Observe(pod, now);
+            h.Sample(now);
+            h.Sample(now.AddSeconds(1));
+            var window = new AnalysisWindow(h, 300);
+            var snapshot = window.Rows;
+            var metric = new Tool("信号分析", new AnalysisMetric("测试", "", rows =>
+            {
+                Equal(true, ReferenceEquals(snapshot, rows));
+                return "完整";
+            }));
+            Equal(true, metric.UsesSamples);
+            Equal(AnalysisWindow.Describe(snapshot, true, _ => "完整"), metric.Run(window).GetAwaiter().GetResult());
+            h.Observe(null, now.AddSeconds(2));
+            Equal(AnalysisWindow.Describe(snapshot, false, _ => "完整"), metric.Run(window).GetAwaiter().GetResult());
+            h.Observe(pod, now.AddSeconds(3));
+            h.Sample(now.AddSeconds(3));
+            Equal(1, window.Rows.Length);
+            Equal(2, snapshot.Length);
+            h.SetRecording(false);
+            Equal(0, window.Rows.Length);
+            Equal(true, metric.Run(window).Result.Contains("记录已停止"));
+            h.Clear();
+            h.SetRecording(true);
+            Equal(true, metric.Run(window).Result.Contains("尚无采样"));
+            var action = new Tool("设备", "操作", "", () => Task.FromResult("手动"));
+            Equal(false, action.UsesSamples);
+            Equal("手动", action.Run(window).Result);
+        });
     }
 }

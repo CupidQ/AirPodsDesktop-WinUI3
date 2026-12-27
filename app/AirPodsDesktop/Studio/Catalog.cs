@@ -5,16 +5,9 @@ namespace AirPodsDesktop.Studio;
 internal static partial class Catalog
 {
     internal static int WindowSeconds { get; set; } = 300;
-    internal static Reading[] Window() => AnalysisWindow.Recent(App.History.Samples, WindowSeconds);
 
     private static IEnumerable<Tool> Measurements(string group, IEnumerable<AnalysisMetric> metrics) =>
-        metrics.Select(metric => new Tool(group, metric.Name, metric.Hint, () => Measure(metric.Evaluate)));
-
-    private static Task<string> Measure(Func<Reading[], string> metric)
-    {
-        if (!App.History.Recording) return Task.FromResult("本次使用记录已停止。请在「本次使用」中手动开启。");
-        return Task.FromResult(AnalysisWindow.Describe(Window(), App.History.HasLiveSample, metric));
-    }
+        metrics.Select(metric => new Tool(group, metric));
 
     private static IEnumerable<Tool> Build()
     {

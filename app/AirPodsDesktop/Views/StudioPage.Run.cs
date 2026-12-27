@@ -27,7 +27,8 @@ public sealed partial class StudioPage
         try
         {
             var start = System.Diagnostics.Stopwatch.StartNew();
-            var result = await item.Run();
+            var window = new AnalysisWindow(App.History, Catalog.WindowSeconds);
+            var result = await item.Run(window);
             if (revision != _revision) return;
             if (!automatic)
             {
@@ -39,11 +40,11 @@ public sealed partial class StudioPage
             ResultTime.Visibility = Visibility.Visible;
             ResultTime.Text = $"{DateTime.Now:HH:mm:ss} · 用时 {start.ElapsedMilliseconds} ms";
             if (Result.Text != result) Result.Text = result;
-            if (Interval.Visibility == Visibility.Visible) DrawChart(Catalog.Window());
+            if (item.UsesSamples) DrawChart(window.Rows);
             if (_last != null)
             {
                 Changes.Visibility = Visibility.Visible;
-                Delta.Text = ToolComparison.Compare(_last, result, Catalog.UsesSamples(item),
+                Delta.Text = ToolComparison.Compare(_last, result, item.UsesSamples,
                     KeepBaseline.IsChecked == true);
             }
             if (KeepBaseline.IsChecked != true) _last = result;
@@ -118,12 +119,13 @@ public sealed partial class StudioPage
         Cancel.Visibility = Running.Visibility = Visibility.Visible;
         try
         {
+            var window = new AnalysisWindow(App.History, Catalog.WindowSeconds);
             var report = new List<string>();
             foreach (var tool in items)
             {
                 if (revision != _revision || !Catalog.Available(tool.Key)) return;
                 GroupBadge.Text = $"第 {report.Count + 1} / {items.Length} 项 · {tool.Name}";
-                try { report.Add($"{tool.Key}\n{await tool.Run()}"); }
+                try { report.Add($"{tool.Key}\n{await tool.Run(window)}"); }
                 catch (Exception ex) { report.Add($"{tool.Key}  ·  {ex.Message}"); }
                 if (revision != _revision) return;
                 Result.Text = string.Join("\n\n", report);
