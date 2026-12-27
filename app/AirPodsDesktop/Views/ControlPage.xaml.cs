@@ -77,7 +77,7 @@ public sealed partial class ControlPage : Page
     private void Render(ControlSnapshot state)
     {
         if (!_loaded) return;
-        if (state.Phase != "connected" || _snapshot?.Device?.Path != state.Device?.Path) _previousMode = null;
+        if (!ControlIntent.SameConnection(_snapshot, state)) _previousMode = null;
         else if (state.ListeningMode != null && _snapshot?.ListeningMode is int previous && previous != state.ListeningMode)
             _previousMode = previous;
         UpdateModeCard(_snapshot, state);

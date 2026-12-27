@@ -17,15 +17,15 @@ public sealed partial class ControlPage
     {
         var mode = state.Phase == "connected" ? state.ListeningMode : null;
         ModeTitle.Text = ModeName(mode);
-        if (old?.Device?.Path != state.Device?.Path || state.Phase != "connected") ClearModes();
-        if (mode.HasValue && (old?.ListeningMode != mode || old?.Device?.Path != state.Device?.Path))
+        if (!ControlIntent.SameConnection(old, state)) ClearModes();
+        if (mode.HasValue && (old?.ListeningMode != mode || !ControlIntent.SameConnection(old, state)))
         {
             if (_modeEvents.Count == 12) _modeEvents.Dequeue();
             _modeEvents.Enqueue($"{DateTime.Now:HH:mm:ss}   {ModeName(mode)}");
             RecentModes.Text = string.Join(Environment.NewLine, _modeEvents.Reverse());
         }
         if (mode == null) ConfirmedAt.Text = "";
-        else if (old?.ListeningMode != mode || old?.Device?.Path != state.Device?.Path)
+        else if (old?.ListeningMode != mode || !ControlIntent.SameConnection(old, state))
             ConfirmedAt.Text = $"本页于 {DateTime.Now:HH:mm:ss} 观察到此模式";
         if (state.Speaking != old?.Speaking && state.Speaking.HasValue)
         {

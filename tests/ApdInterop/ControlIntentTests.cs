@@ -29,5 +29,29 @@ internal static class ControlIntentTests
             }
             catch (ObjectDisposedException) { }
         });
+        check("commands need a current path and previously confirmed capabilities", () =>
+        {
+            var state = new ControlSnapshot("connected", new("a", "同名耳机", null), 2,
+                false, true, null, false, false, null, "", 41, 51);
+            Equal(true, new ControlIntent(state, 0, 2).Allowed);
+            Equal(false, new ControlIntent(state, 0, 4).Allowed);
+            Equal(false, new ControlIntent(state with { OneEarAnc = null }, 2, 1).Allowed);
+            Equal(false, new ControlIntent(state with { Revision = 0 }, 1, 1).Allowed);
+            Equal(false, new ControlIntent(state with { Device = null }, 1, 1).Allowed);
+            Equal(false, new ControlIntent(state, 1, 2).Allowed);
+            Equal(false, new ControlIntent(state, 42, 0).Allowed);
+        });
+        check("same display name or reconnected path cannot confirm a previous action", () =>
+        {
+            var state = new ControlSnapshot("connected", new("a", "同名耳机", null), 2,
+                false, true, null, false, false, null, "", 41, 51);
+            var action = new ControlIntent(state, 0, 3);
+            var confirmed = state with { ListeningMode = 3, Revision = 52 };
+            Equal(true, action.Confirmed(confirmed));
+            Equal(false, action.Confirmed(state));
+            Equal(false, action.Confirmed(confirmed with { ConnectionId = 42 }));
+            Equal(false, action.Confirmed(confirmed with { Device = new("b", "同名耳机", null) }));
+            Equal(false, action.Confirmed(confirmed with { Phase = "error" }));
+        });
     }
 }
