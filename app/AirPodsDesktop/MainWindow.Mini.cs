@@ -365,4 +365,11 @@ public sealed partial class MainWindow
         MiniView_Click(MiniFocusTab, new RoutedEventArgs());
         DispatcherQueue.TryEnqueue(() => { if (_restoreBounds.HasValue && _miniMode == 2) MiniHold.Focus(FocusState.Keyboard); });
     }
+
+    private bool IsInMiniHeaderOrBody(DependencyObject element)
+    {
+        for (DependencyObject? node = element; node != null; node = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(node))
+            if (ReferenceEquals(node, MiniPanel)) return true;
+        return false;
+    }
 }

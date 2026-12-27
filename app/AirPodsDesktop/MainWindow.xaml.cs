@@ -537,8 +537,12 @@ public sealed partial class MainWindow : Window
             _lastDocked = null;
             _dockCorner = null;
             SyncMiniTabs();
-            if (MiniPin.FocusState == FocusState.Keyboard || MiniRestore.FocusState == FocusState.Keyboard)
-                DispatcherQueue.TryEnqueue(() => Transport.Focus(FocusState.Keyboard));
+            if (Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement(RootGrid.XamlRoot) is Control focused &&
+                focused.FocusState == FocusState.Keyboard && IsInMiniHeaderOrBody(focused))
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    if (!_restoreBounds.HasValue && !_exiting) Transport.Focus(FocusState.Keyboard);
+                });
             HeaderMessages.MaxHeight = double.PositiveInfinity;
             _miniMedia.Clear();
             _miniVersion++;
