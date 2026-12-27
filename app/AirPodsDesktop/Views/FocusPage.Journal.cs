@@ -48,7 +48,10 @@ public sealed partial class FocusPage
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(bar, label);
             Distribution.Children.Add(bar);
         }
-        Summary.Text = FocusReview.Summary(_filtered);
+        Coverage.Text = Timer.Log.Count == 0 ? "完成一轮后，回顾会出现在这里。" :
+            $"已选范围 {_filtered.Length} / {Timer.Log.Count} 轮  ·  未手动暂停 {_filtered.Count(r => r.Interruptions == 0)} 轮";
+        if (_filtered.Length == 0 && Timer.Log.Count > 0) Coverage.Text = "请尝试清除筛选或更改任务关键词。";
+        Summary.Text = Timer.Log.Count == 0 ? "暂无回顾" : FocusReview.Summary(_filtered);
     }
     private bool _changingFilters;
     private void ResetReview_Click(object sender, RoutedEventArgs e)

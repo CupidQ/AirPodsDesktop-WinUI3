@@ -141,6 +141,7 @@
                         <ComboBoxItem Content="最新优先"/><ComboBoxItem Content="时长优先"/><ComboBoxItem Content="按任务名"/>
                     </ComboBox>
                     <Button x:Name="ResetReview" Content="清除筛选" HorizontalAlignment="Left" Click="ResetReview_Click" Visibility="Collapsed"/>
+                    <TextBlock x:Name="Coverage" Style="{StaticResource SecondaryTextStyle}"/>
                     <TextBlock x:Name="Summary" FontWeight="SemiBold" TextWrapping="Wrap"/>
                     <CheckBox x:Name="ContinuousOnly" Content="只看未手动暂停的轮次" Click="Continuous_Click"/>
             <!-- filters -->
