@@ -227,7 +227,10 @@ namespace AirPodsDesktop
                         player.CheckNoSource();
                         await RenderPreview("empty-player");
                         await player.CheckStage();
-                        await RenderPreview("player");
+                        var systemGlyph = TransportGlyph.Glyph;
+                        TransportGlyph.Glyph = "\uE769"; // The staged track is playing.
+                        try { await RenderPreview("player"); }
+                        finally { TransportGlyph.Glyph = systemGlyph; }
                         await player.ProbeNotes();
                         Note("APD_UI chapter_groups");
                         Note("APD_UI bookmarks");
@@ -335,6 +338,16 @@ namespace AirPodsDesktop
                     throw new InvalidOperationException("Stale display menu");
                 if (_exiting || !RootGrid.IsLoaded || _restoreBounds.HasValue || DialogOpen())
                     throw new InvalidOperationException("UI probe did not return to the main window");
+                var options = App.Options;
+                var serialized = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(options, PreferenceJson.Default.DesktopPreferences);
+                var decoded = System.Text.Json.JsonSerializer.Deserialize(serialized, PreferenceJson.Default.DesktopPreferences)!;
+                if (decoded.LowThreshold != options.LowThreshold || decoded.DelayMs != options.DelayMs ||
+                    decoded.Schema != options.Schema || decoded.CaseAlert != options.CaseAlert)
+                    throw new InvalidOperationException("Preference metadata drift");
+                var profile = AppearanceProfile.Capture("配置", options);
+                if (LayoutTransfer.Import(LayoutTransfer.Export(profile, true)).Values.Count != profile.Values.Count)
+                    throw new InvalidOperationException("Layout lost a field");
+                Note("APD_UI serialization");
                 Note("APD_UI settled_shell");
                 Note("APD_UI_PASSED");
             }

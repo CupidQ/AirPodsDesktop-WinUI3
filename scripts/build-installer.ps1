@@ -1,6 +1,7 @@
 param(
     [string]$IsccPath,
-    [string]$VcRedistDir
+    [string]$VcRedistDir,
+    [switch]$FullRuntime
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,21 +47,42 @@ if (-not $VcRedistDir -or -not (Test-Path -LiteralPath (Join-Path $VcRedistDir '
 . (Join-Path $PSScriptRoot 'build.ps1')
 $dotnet = Find-DotNet
 $publishDir = Join-Path $packageRoot 'dist\publish'
-# Remove only the generated staging directory so outdated files never enter the installer.
-if (Test-Path -LiteralPath $publishDir) {
-    $resolvedStage = (Resolve-Path -LiteralPath $publishDir).Path
-    if ($resolvedStage -ne (Join-Path $packageRoot 'dist\publish')) { throw 'Unexpected staging path.' }
-    Remove-Item -LiteralPath $resolvedStage -Recurse -Force
+$sdkOutput = if ($FullRuntime) { $publishDir } else { Join-Path $packageRoot 'dist\publish-full' }
+# Keep the SDK's original payload for comparison. Never modify its DLLs.
+foreach ($stage in @($publishDir, $sdkOutput) | Select-Object -Unique) {
+    if (Test-Path -LiteralPath $stage) {
+        $item = Get-Item -LiteralPath $stage
+        if ($item.FullName -ne $stage -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Unexpected staging path: $stage"
+        }
+        Remove-Item -LiteralPath $stage -Recurse -Force
+    }
+}
+if ($runPageProbe) {
+    # dotnet publish will rebuild without the fixture. Retain its separate
+    # assembly outside the installer to check the exact runtime we ship.
+    $testDir = Join-Path $env:RUNNER_TEMP ("apd-runtime-" + [guid]::NewGuid())
+    New-Item -ItemType Directory -Path $testDir | Out-Null
+    $probeAssembly = Join-Path $testDir 'probe.dll'
+    Copy-Item -LiteralPath (Join-Path (Split-Path -Parent $probeExe) 'AirPodsDesktop.dll') -Destination $probeAssembly
 }
 & $dotnet publish (Join-Path $packageRoot 'app\AirPodsDesktop\AirPodsDesktop.csproj') `
     -c Release -r win-x64 --self-contained true -p:Platform=x64 `
-    -p:WindowsAppSDKSelfContained=true -p:PublishTrimmed=false -o $publishDir /nr:false
+    -p:WindowsAppSDKSelfContained=true -p:PublishTrimmed=false -p:DebugType=embedded -p:CopyOutputSymbolsToPublishDirectory=false -o $sdkOutput /nr:false
 if ($LASTEXITCODE -ne 0) { throw 'Self-contained publish failed.' }
+if (!$FullRuntime) {
+    & $dotnet run --project (Join-Path $PSScriptRoot 'RuntimePack\RuntimePack.csproj') -c Release -- $sdkOutput $publishDir
+    if ($LASTEXITCODE -ne 0) { throw 'Runtime dependency analysis failed.' }
+}
 
 Copy-Item -Path (Join-Path $VcRedistDir '*.dll') -Destination $publishDir -Force
 Copy-Item -LiteralPath (Join-Path $packageRoot 'LICENSE') -Destination $publishDir
 Copy-Item -LiteralPath (Join-Path $packageRoot 'README.md') -Destination $publishDir
-Copy-Item -LiteralPath (Join-Path $packageRoot 'docs') -Destination $publishDir -Recurse
+$guideDir = Join-Path $publishDir 'docs'
+New-Item -ItemType Directory -Path $guideDir -Force | Out-Null
+foreach ($guide in @('airpods-control.md', 'development.md')) {
+    Copy-Item -LiteralPath (Join-Path $packageRoot "docs\$guide") -Destination $guideDir
+}
 
 $runtimeConfig = Get-Content -LiteralPath (Join-Path $publishDir 'AirPodsDesktop.runtimeconfig.json') -Raw | ConvertFrom-Json
 $runtimeVersion = $runtimeConfig.runtimeOptions.includedFrameworks | Where-Object name -eq 'Microsoft.NETCore.App' | Select-Object -ExpandProperty version
@@ -80,6 +102,14 @@ foreach ($noticePackage in @(
 
 foreach ($requiredFile in @('AirPodsDesktop.exe', 'apd_core.dll', 'Microsoft.UI.Xaml.dll', 'coreclr.dll', 'hostfxr.dll', 'vcruntime140.dll', 'msvcp140.dll')) {
     if (-not (Test-Path -LiteralPath (Join-Path $publishDir $requiredFile))) { throw "Missing payload: $requiredFile" }
+}
+if ($runPageProbe -and !$FullRuntime) {
+    # The probe uses a disposable copy, never the files passed to Inno Setup.
+    $runtimeTest = Join-Path $testDir 'app'
+    Copy-Item -LiteralPath $publishDir -Destination $runtimeTest -Recurse
+    Copy-Item -LiteralPath $probeAssembly -Destination (Join-Path $runtimeTest 'AirPodsDesktop.dll') -Force
+    & (Join-Path $PSScriptRoot 'test-pages.ps1') -AppPath (Join-Path $runtimeTest 'AirPodsDesktop.exe') -NoImages
+    Write-Host 'APD_UI runtime_package_passed'
 }
 [xml]$appProject = Get-Content -LiteralPath (Join-Path $packageRoot 'app\AirPodsDesktop\AirPodsDesktop.csproj')
 $appVersion = $appProject.SelectSingleNode('/Project/PropertyGroup/Version').InnerText

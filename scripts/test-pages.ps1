@@ -1,5 +1,5 @@
 # This must be the separate development build. Release packages exclude the page probe.
-param([Parameter(Mandatory)] [string] $AppPath)
+param([Parameter(Mandatory)] [string] $AppPath, [switch] $NoImages)
 $ErrorActionPreference = 'Stop'
 $folder = Split-Path -Parent $AppPath
 $report = Join-Path $folder 'ui-test.txt'
@@ -17,7 +17,7 @@ try {
         if ($log) { Get-Content -LiteralPath $log.FullName -Tail 24 }
         throw "WinUI page validation failed, exit code $($app.ExitCode)"
     }
-    if ($env:RUNNER_ENVIRONMENT -eq 'github-hosted') {
+    if (!$NoImages -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted') {
         foreach ($name in @("device", "night", "player", "control", "control-talk", "focus-live", "mini-small")) {
             $imagePath = Join-Path $folder ($name + ".png")
             $preview = [Convert]::ToBase64String([IO.File]::ReadAllBytes($imagePath))

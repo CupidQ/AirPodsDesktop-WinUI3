@@ -47,6 +47,8 @@ cargo test -p apd-core --locked
 
 安装包包含 .NET、Windows App SDK 和 Visual C++ 运行组件。卸载保留个人设置和日志，并清理指向此安装目录的自启动项。
 
+默认脚本读取自包含发布目录中的程序集引用，跳过未被引用且列在可选清单内的 .NET 8 库。WinUI、WinRT、原生库和所有保留的托管程序集保持原始内容。开发新组件时，如果使用反射动态加载库，请从 `scripts/RuntimePack/Program.cs` 的可选清单排除该系列。改用 `-FullRuntime` 可保留整个运行库。两种模式均可离线运行，不要求预装 .NET。
+
 ## 目录
 
 | 目录 | 内容 |

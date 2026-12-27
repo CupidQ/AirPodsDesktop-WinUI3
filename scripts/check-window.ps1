@@ -3,6 +3,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [string] $PublishDir,
+    [string] $ReferenceDir,
     [ValidateRange(1, 50)] [int] $Repeat = 1,
     [ValidateRange(0, 60)] [int] $IdleSeconds = 0
 )
@@ -10,7 +11,6 @@ param(
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
-$appFile = Join-Path $PublishDir 'AirPodsDesktop.exe'
 $files = @(Get-ChildItem -LiteralPath $PublishDir -Recurse -File)
 $total = ($files | Measure-Object Length -Sum).Sum
 Write-Host "APD_METRIC payload_bytes=$total"
@@ -22,9 +22,18 @@ foreach ($group in ($files | Group-Object Extension | Sort-Object Name)) {
     $bytes = ($group.Group | Measure-Object Length -Sum).Sum
     Write-Host "APD_GROUP extension=$($group.Name) count=$($group.Count) bytes=$bytes"
 }
-for ($i = 0; $i -lt $Repeat; $i++) {
+# With two builds, alternate AB and BA to share the same runner, radio
+# state and power plan. Report the first pair separately from warm starts.
+$trials = if ($ReferenceDir) { 2 * $Repeat } else { $Repeat }
+for ($trial = 0; $trial -lt $trials; $trial++) {
+    $i = if ($ReferenceDir) { $trial -shr 1 } else { $trial }
+    $reference = $ReferenceDir -and ($i % 2 -eq $trial % 2)
+    $folder = if ($reference) { $ReferenceDir } else { $PublishDir }
+    $label = if ($reference) { 'reference' } else { 'current' }
+    $appFile = Join-Path $folder 'AirPodsDesktop.exe'
+    Write-Host "APD_TRIAL run=$i build=$label"
     $clock = [System.Diagnostics.Stopwatch]::StartNew()
-    $app = Start-Process -FilePath $appFile -WorkingDirectory $PublishDir -PassThru
+    $app = Start-Process -FilePath $appFile -WorkingDirectory $folder -PassThru
     try {
         do {
             Start-Sleep -Milliseconds 20
