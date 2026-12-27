@@ -113,6 +113,9 @@ public sealed partial class ControlPage : Page
         finally { _rendering = false; UpdateEnabled(); }
     }
 
+    private static ControlSnapshot Unavailable() =>
+        new("error", null, null, null, null, null, false, false, null, "无法读取当前耳机状态，请刷新设备。");
+
     private async Task PollAsync()
     {
         if (!_loaded || _busy || _polling || _lifetime == null) return;
@@ -123,7 +126,14 @@ public sealed partial class ControlPage : Page
             var state = await App.Controls.StateAsync(_lifetime.Token);
             if (_loaded && version == _version && !_busy && state != _snapshot) Render(state);
         }
-        catch (Exception ex) { if (_loaded && version == _version) ConnectionText.Text = ex.Message; }
+        catch (Exception ex)
+        {
+            if (_loaded && version == _version && !_busy)
+            {
+                if (_snapshot?.Phase != "error") Render(Unavailable());
+                ActionText.Text = ex.Message;
+            }
+        }
         finally { _polling = false; }
     }
 
@@ -188,8 +198,7 @@ public sealed partial class ControlPage : Page
                 if (_loaded && version == _version)
                 {
                     // Keep the original operation error but never leave a stale session actionable.
-                    Render(new ControlSnapshot("error", null, null, null, null, null, false,
-                        false, null, "无法读取当前耳机状态，请刷新设备。"));
+                    Render(Unavailable());
                 }
             }
         }
