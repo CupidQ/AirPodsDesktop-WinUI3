@@ -168,20 +168,30 @@ public sealed partial class ControlPage : Page
                         ? "耳机已确认设置" : "回读时耳机或设置已变化，请核对当前值。";
             }
         }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
         catch (Exception ex)
         {
             if (_loaded && version == _version)
             {
                 ActionText.Text = ex.Message;
                 MotionFx.Arrive(ActionText, x: -7, y: 0);
-                if (_snapshot is { } confirmed) Render(confirmed);
+                if (_snapshot is { } previous) Render(previous);
             }
+            if (cancellation.IsCancellationRequested) return;
             try
             {
                 var state = await App.Controls.StateAsync(cancellation);
                 if (_loaded && version == _version) Render(state);
             }
-            catch { /* Preserve the original device/ABI error. */ }
+            catch
+            {
+                if (_loaded && version == _version)
+                {
+                    // Keep the original operation error but never leave a stale session actionable.
+                    Render(new ControlSnapshot("error", null, null, null, null, null, false,
+                        false, null, "无法读取当前耳机状态，请刷新设备。"));
+                }
+            }
         }
         finally
         {
