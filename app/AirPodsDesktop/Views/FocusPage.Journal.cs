@@ -69,9 +69,12 @@ public sealed partial class FocusPage
     private void Reapply_Click(object sender, RoutedEventArgs e)
     {
         if (RoundList.SelectedItem is not Entry row) { ReviewMessage.Text = "请先选择一轮"; return; }
-        Minutes.Value = Math.Clamp(Math.Round(row.Milliseconds / 60_000d), 1, 180);
-        Cycles.Value = 1;
+        if (Timer.Active) return;
+        UndoPreset.Visibility = Visibility.Collapsed;
+        _previousPlan = null;
+        ApplyPlan(FocusPlan.Create((int)Math.Round(row.Milliseconds / 60_000d), 1, 0));
         GoalName.Text = row.Subject;
+        Scroller.ChangeView(null, 0, null, !MotionFx.Enabled);
         ReviewMessage.Text = "已填入时长及任务名，点击开始即可复用。";
         Launch.Focus(FocusState.Keyboard);
     }
