@@ -72,5 +72,17 @@ internal static class ControlIntentTests
             Equal(false, new ControlIntent(state, 2, 0).Confirmed(state with { OneEarAnc = null }));
             Equal(true, new ControlIntent(state, 2, 0).Confirmed(state with { OneEarAnc = false }));
         });
+        check("scene two must not reverse an intervening conversation or mode adjustment", () =>
+        {
+            var state = new ControlSnapshot("connected", new("a", "同名耳机", null), 2,
+                false, true, null, false, false, null, "", 41, 51);
+            var talk = new ControlIntent(state, 0, 3);
+            var after = state with { ListeningMode = 3, Revision = state.Revision + 1 };
+            Equal(true, talk.CanContinueScene(after));
+            Equal(false, talk.CanContinueScene(after with { ConnectionId = 55 }));
+            Equal(false, talk.CanContinueScene(after with { ConversationAwareness = true }));
+            Equal(false, talk.CanContinueScene(after with { ListeningMode = 2 }));
+            Equal(false, new ControlIntent(state, 0, 1).CanContinueScene(after with { ListeningMode = 1 }));
+        });
     }
 }

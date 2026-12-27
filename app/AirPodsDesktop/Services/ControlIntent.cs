@@ -25,4 +25,8 @@ internal readonly record struct ControlIntent(ControlSnapshot Before, uint Setti
             2 => current.OneEarAnc == (Value == 1),
             _ => false
         };
+
+    public bool CanContinueScene(ControlSnapshot current) =>
+        Setting == 0 && Value is 2 or 3 && Confirmed(current) &&
+        Before.ConversationAwareness.HasValue && current.ConversationAwareness == Before.ConversationAwareness;
 }

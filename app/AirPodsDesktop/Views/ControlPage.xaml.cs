@@ -287,19 +287,21 @@ public sealed partial class ControlPage : Page
     private async void Scene_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button button || !uint.TryParse(button.Tag?.ToString(), out var mode) ||
-            _snapshot?.Device is not { } device) return;
+            _snapshot is not { ConversationAwareness: not null } before || mode is not (2 or 3)) return;
+        var first = new ControlIntent(before, 0, mode);
         await PerformAsync(async token =>
         {
             ActionText.Text = $"正在应用{(mode == 2 ? "专注" : "交流")}场景的{ModeName((int)mode)}…";
-            Require(await App.Controls.SetAsync(0, mode, token));
-            token.ThrowIfCancellationRequested();
-            ActionText.Text = "模式已确认，正在应用对话感知…";
+            Require(await App.Controls.SetAsync(first, token));
             var current = await App.Controls.StateAsync(token);
-            if (!_loaded || current.Device?.Path != device.Path || current.ListeningMode != mode)
-                throw new InvalidOperationException("设备或模式已变化，已停止应用场景。");
-            var result = await App.Controls.SetAsync(1, mode == 3 ? 1u : 0u, token);
-            if (!result.Ok) throw new InvalidOperationException($"听音模式已更改，对话感知未确认：{result.Error}");
-        }, showSuccess: true);
+            token.ThrowIfCancellationRequested();
+            if (!first.CanContinueScene(current))
+                throw new InvalidOperationException("耳机、模式或对话感知已变化，已停止应用场景。");
+            ActionText.Text = "模式已确认，正在应用对话感知…";
+            var next = new ControlIntent(current, 1, mode == 3 ? 1u : 0u);
+            var result = await App.Controls.SetAsync(next, token);
+            if (!result.Ok) throw new InvalidOperationException($"听音模式已确认，对话感知未确认。{result.Error}");
+        }, showSuccess: true, confirmed: state => first.Confirmed(state) && state.ConversationAwareness == (mode == 3));
     }
 
     private async void Reconnect_Click(object sender, RoutedEventArgs e)
