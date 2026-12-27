@@ -30,16 +30,32 @@ internal static class ChargeTools
 
     private static string Timeline(Reading[] rows)
     {
-        var spans = Readings.Runs(rows, r => r.Charge).ToArray();
-        return $"共 {spans.Length} 段\n" + string.Join("\n", spans.TakeLast(6).Select(s => $"{s.First.At:HH:mm:ss} · {s.First.ChargeLabel} · {s.Count} 点"));
+        var latest = new Queue<Readings.Span>(6);
+        int count = 0;
+        foreach (var segment in Readings.Runs(rows, r => r.Charge))
+        {
+            if (latest.Count == 6) latest.Dequeue();
+            latest.Enqueue(segment);
+            count++;
+        }
+        return $"共 {count} 段\n" + string.Join("\n",
+            latest.Select(s => $"{s.First.At:HH:mm:ss} · {s.First.ChargeLabel} · {s.Count} 点"));
     }
 
     private static string Duration(Reading[] rows) => Readings.Durations(rows, r => r.ChargeLabel);
 
     private static string SingleSide(Reading[] rows)
     {
-        var v = rows.Where(r => r.Docked && r.Known && r.L < 100 && r.R < 100).ToArray();
-        return v.Length == 0 ? "没有符合条件的在盒读数" : $"左侧未充 {v.Count(r => r.Charge == 2)} 点 · 右侧未充 {v.Count(r => r.Charge == 1)} 点。若持续存在请重新放置耳机。";
+        int total = 0, left = 0, right = 0;
+        foreach (var row in rows)
+        {
+            if (!row.Docked || !row.Known || row.L >= 100 || row.R >= 100) continue;
+            total++;
+            if (row.Charge == 2) left++;
+            if (row.Charge == 1) right++;
+        }
+        return total == 0 ? "没有符合条件的在盒读数" :
+            $"左侧未充 {left} 点 · 右侧未充 {right} 点。若持续存在请重新放置耳机。";
     }
 
     private static string Interrupted(Reading[] rows)
@@ -75,15 +91,29 @@ internal static class ChargeTools
 
     private static string CaseDrain(Reading[] rows)
     {
-        var p = Readings.Pairs(rows).Where(p => !p.A.Power && !p.B.Power && p.A.Charging && p.B.Charging && p.A.C >= 0 && p.B.C >= 0).ToArray();
-        return p.Length == 0 ? "没有可比较的盒电量" : $"相邻可比样本 {p.Length} 对 · 盒电量累计下降 {p.Sum(p => Math.Max(0, p.A.C - p.B.C))} 个百分点，不代表转换效率";
+        int count = 0, drop = 0;
+        foreach (var (a, b) in Readings.Pairs(rows))
+        {
+            if (a.Power || b.Power || !a.Charging || !b.Charging || a.C < 0 || b.C < 0) continue;
+            count++;
+            drop += Math.Max(0, a.C - b.C);
+        }
+        return count == 0 ? "没有可比较的盒电量" :
+            $"相邻可比样本 {count} 对 · 盒电量累计下降 {drop} 个百分点，不代表转换效率";
     }
 
     private static string Gain(Reading[] rows)
     {
-        var p = Readings.Pairs(rows).ToArray();
-        int Gain(Func<Reading, int> get, Func<Reading, bool> on) => p.Where(x => on(x.A) && on(x.B) && get(x.A) >= 0 && get(x.B) >= 0).Sum(x => Math.Max(0, get(x.B) - get(x.A)));
-        return $"累计上升（百分点）\n左 {Gain(r => r.L, r => r.Device.Left.IsCharging)}  右 {Gain(r => r.R, r => r.Device.Right.IsCharging)}  盒 {Gain(r => r.C, r => r.Power)}";
+        static int Increase(int before, int after, bool charging) =>
+            charging && before >= 0 && after > before ? after - before : 0;
+        int left = 0, right = 0, box = 0;
+        foreach (var (a, b) in Readings.Pairs(rows))
+        {
+            left += Increase(a.L, b.L, a.Device.Left.IsCharging && b.Device.Left.IsCharging);
+            right += Increase(a.R, b.R, a.Device.Right.IsCharging && b.Device.Right.IsCharging);
+            box += Increase(a.C, b.C, a.Power && b.Power);
+        }
+        return $"累计上升（百分点）\n左 {left}  右 {right}  盒 {box}";
     }
 
     private static string Full(Reading[] rows) => Readings.ChargeEvents(rows, (a, b) => a.Known && a.Weak < 100 && b.Weak == 100);
@@ -92,8 +122,16 @@ internal static class ChargeTools
 
     private static string MissingInCase(Reading[] rows)
     {
-        var v = rows.Where(r => r.Docked).ToArray();
-        return v.Length == 0 ? "没有双耳在盒标记" : $"在盒 {v.Length} 点 · 耳机读数不全 {v.Count(x => !x.Known)} 点 · 盒未报告 {v.Count(x => x.C < 0)} 点";
+        int total = 0, ears = 0, box = 0;
+        foreach (var row in rows)
+        {
+            if (!row.Docked) continue;
+            total++;
+            if (!row.Known) ears++;
+            if (row.C < 0) box++;
+        }
+        return total == 0 ? "没有双耳在盒标记" :
+            $"在盒 {total} 点 · 耳机读数不全 {ears} 点 · 盒未报告 {box} 点";
     }
 
     private static string Convergence(Reading[] rows)
@@ -104,11 +142,22 @@ internal static class ChargeTools
 
     private static string Plateau(Reading[] rows)
     {
-        var v = Readings.Runs(rows, r => r.Charge == 3 && r.Known && r.Weak < 100 ? r.L * 101 + r.R : -1).Where(s => s.First.Charge == 3 && s.First.Known && s.First.Weak < 100).ToArray();
-        return v.Length == 0 ? "暂无双耳充电区间" : $"最长不变 {v.Max(s => s.Seconds) / 60:0.0} 分钟 · 达到 20 分钟的有 {v.Count(s => s.Seconds >= 1200)} 段。电量以 10% 档上报。";
+        static bool Eligible(Reading r) => r.Charge == 3 && r.Known && r.Weak < 100;
+        int longRuns = 0;
+        double longest = -1;
+        foreach (var span in Readings.Runs(rows, r => Eligible(r) ? r.L * 101 + r.R : -1))
+        {
+            if (!Eligible(span.First)) continue;
+            longest = Math.Max(longest, span.Seconds);
+            if (span.Seconds >= 1200) longRuns++;
+        }
+        return longest < 0 ? "暂无双耳充电区间" :
+            $"最长不变 {longest / 60:0.0} 分钟 · 达到 20 分钟的有 {longRuns} 段。电量以 10% 档上报。";
     }
 
-    private static string ByLid(Reading[] rows) => string.Join("\n", rows.GroupBy(r => r.Device.Case.IsLidOpened).Select(g => $"{(g.Key ? "开盖" : "合盖")} · 耳机正在补电 {g.Count(r => r.Charging) / (double)g.Count():P0}"));
+    private static string ByLid(Reading[] rows) => string.Join("\n",
+        rows.GroupBy(r => r.Device.Case.IsLidOpened, r => r.Charging)
+            .Select(g => $"{(g.Key ? "开盖" : "合盖")} · 耳机正在补电 {g.Count(on => on) / (double)g.Count():P0}"));
 
     private static string Removal(Reading[] rows)
     {
@@ -138,8 +187,11 @@ internal static class ChargeTools
             return "双耳已满电，不宜用充电状态判断触点。";
         if (r.C == 0 && !r.Power)
             return "请先给充电盒供电。";
-        if (Readings.LatestRun(rows).TakeLast(5).Count(x => x.Docked && x.Known && x.Charge == r.Charge) < 5)
-            return "保持耳机在盒中，再观察 5 秒。";
+        var recent = Readings.Latest(rows.AsSpan(Math.Max(0, rows.Length - 5)));
+        const string wait = "保持耳机在盒中，再观察 5 秒。";
+        if (recent.Length < 5) return wait;
+        foreach (var sample in recent)
+            if (!sample.Docked || !sample.Known || sample.Charge != r.Charge) return wait;
         return (r.L < 100 && !r.Device.Left.IsCharging) || (r.R < 100 && !r.Device.Right.IsCharging) ? "有未满电的一侧尚未报告充电，重新放置后复测。" : "未满电的耳机都报告正在充电。";
     }
 }

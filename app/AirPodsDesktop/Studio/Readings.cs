@@ -133,23 +133,34 @@ internal static class Readings
         public double Seconds => (Until - First.At).TotalSeconds;
     }
 
-    public static IEnumerable<Span> Runs(Reading[] rows, Func<Reading,int> key)
+    public static IEnumerable<Span> Runs(Reading[] rows, Func<Reading, int> key)
     {
-        int first = 0;
-        for (int i = 1; i <= rows.Length; i++)
+        if (rows.Length == 0) yield break;
+        int first = 0, current = key(rows[0]);
+        for (int i = 1; i < rows.Length; i++)
         {
-            if (i < rows.Length && Adjacent(rows[i - 1], rows[i]) &&
-                key(rows[i-1]) == key(rows[i])) continue;
+            int next = key(rows[i]);
+            bool continuous = Adjacent(rows[i - 1], rows[i]);
+            if (next == current && continuous) continue;
             var last = rows[i - 1];
-            var until = i < rows.Length && Adjacent(last, rows[i]) ? rows[i].At : last.At;
-            yield return new Span(rows[first], last, i - first, until);
+            yield return new(rows[first], last, i - first, continuous ? rows[i].At : last.At);
             first = i;
+            current = next;
         }
+        yield return new(rows[first], rows[^1], rows.Length - first, rows[^1].At);
     }
 
-    public static string Durations(Reading[] rows, Func<Reading,string> key) =>
-        string.Join("\n", Pairs(rows).GroupBy(p => key(p.A)).Select(g =>
-            $"{g.Key} · {g.Sum(p => (p.B.At-p.A.At).TotalSeconds):0.#} 秒")) is { Length: > 0 } result ? result : "缺少连续采样";
+    public static string Durations(Reading[] rows, Func<Reading, string> key)
+    {
+        var totals = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var (a, b) in Pairs(rows))
+        {
+            var category = key(a);
+            totals[category] = totals.GetValueOrDefault(category) + (b.At - a.At).TotalSeconds;
+        }
+        return totals.Count == 0 ? "缺少连续采样" : string.Join("\n",
+            totals.Select(kv => $"{kv.Key} · {kv.Value:0.#} 秒"));
+    }
 
     public static string Timeline(IEnumerable<Span> spans)
     {
@@ -170,12 +181,6 @@ internal static class Readings
         int start = rows.Length - 1;
         while (start > 0 && Adjacent(rows[start - 1], rows[start])) start--;
         return rows[start..];
-    }
-
-    public static IEnumerable<Reading> LatestRun(Reading[] rows)
-    {
-        int start = rows.Length - Latest(rows).Length;
-        for (int i = start; i < rows.Length; i++) yield return rows[i];
     }
 
     // Runs at the boundaries of a trace are incomplete. Check both neighbors before

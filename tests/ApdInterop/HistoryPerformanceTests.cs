@@ -216,5 +216,21 @@ internal static class HistoryPerformanceTests
             Equal(true, summary.Contains("左耳 0/40/0/40/4") && summary.Contains("充电盒 未报告"));
             Equal(true, Readings.Plateaus(rows).Contains("左耳 40% · 连续 1 点未变"));
         });
+        check("Charge history includes transitions but excludes unobserved time and missing channels", () =>
+        {
+            var at = DateTimeOffset.UnixEpoch;
+            var d = new DeviceInfo(9, "X", new(10, true, false), new(20, false, false), new(-1, false, true, true), -50);
+            Reading[] rows = [new(at, d, 1), new(at.AddSeconds(1), d, 1),
+                new(at.AddSeconds(3), d with { Left = new(30, false, true) }, 1),
+                new(at.AddSeconds(8), d, 2), new(at.AddSeconds(9), d, 2)];
+            Equal("只充左耳 · 4 秒", Readings.Durations(rows, r => r.ChargeLabel));
+            Equal("缺少连续采样", Readings.Durations([rows[2], rows[3]], r => r.ChargeLabel));
+            var spans = Readings.Runs(rows, r => r.Charge).ToArray();
+            Equal(3, spans.Length);
+            Equal(3d, spans[0].Seconds);
+            Equal(0d, spans[1].Seconds);
+            Equal(1d, spans[2].Seconds);
+            Equal(true, MetricChecks.RunMetric("充电触点自检", rows).Contains("再观察"));
+        });
     }
 }
