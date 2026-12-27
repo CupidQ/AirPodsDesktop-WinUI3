@@ -53,5 +53,16 @@ internal static class MiniTests
             }
             Equal(true, MiniLayout.For(1, p with { BarDensity = 1 }, false).Height < MiniLayout.For(1, p, false).Height);
         });
+        check("Tab navigation wraps only between visible tabs while the strip stays in the explicit shortcut cycle", () =>
+        {
+            Equal(3, MiniLayout.Neighbor(0, -1, true));
+            Equal(0, MiniLayout.Neighbor(3, 1, true));
+            Equal(2, MiniLayout.Neighbor(0, 1, true));
+            Equal(0, MiniLayout.Neighbor(3, -1, false));
+            Equal(3, MiniLayout.Neighbor(0, 1, false));
+            Equal(3, MiniLayout.Neighbor(0, 2, true));
+            Equal(0, MiniLayout.Neighbor(3, -2, false));
+            Equal(1, MiniLayout.Cycle(3, false));
+        });
     }
 }

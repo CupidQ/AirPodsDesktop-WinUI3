@@ -167,13 +167,14 @@ public sealed partial class MainWindow
     private void MiniView_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string id } || !int.TryParse(id, out var mode)) return;
+        if (mode == 2 && !Studio.Catalog.Enabled("focus")) return;
         if (_restoreBounds.HasValue && _miniMode == mode)
         {
             SyncMiniTabs();
             return;
         }
-        _miniMode = mode;
-        if (_restoreBounds == null) { _nextMiniMode = mode; ToggleMini(); }
+        _miniMode = MiniLayout.Resolve(mode, Studio.Catalog.Enabled("focus"));
+        if (_restoreBounds == null) { _nextMiniMode = _miniMode; ToggleMini(); }
         else OpenMini();
         if (sender is MenuFlyoutItem { FocusState: FocusState.Keyboard }) FocusMiniMode();
     }
@@ -381,5 +382,23 @@ public sealed partial class MainWindow
         for (DependencyObject? node = element; node != null; node = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(node))
             if (ReferenceEquals(node, MiniPanel)) return true;
         return false;
+    }
+
+    private void MiniTab_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string id } || !int.TryParse(id, out int from)) return;
+        int mode = MiniLayout.Neighbor(from, e.Key switch
+        {
+            Windows.System.VirtualKey.Left => -1,
+            Windows.System.VirtualKey.Right => 1,
+            Windows.System.VirtualKey.Home => -2,
+            Windows.System.VirtualKey.End => 2,
+            _ => 0
+        }, Studio.Catalog.Enabled("focus"));
+        if (mode == from) return;
+        e.Handled = true;
+        _miniMode = mode;
+        OpenMini();
+        FocusMiniMode();
     }
 }

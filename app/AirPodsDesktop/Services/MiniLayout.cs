@@ -34,4 +34,13 @@ internal readonly record struct MiniLayout(int Width, int Height)
         3 => 1,
         _ => 0
     };
+
+    public static int Neighbor(int mode, int direction, bool focus) => direction switch
+    {
+        -2 => 0,
+        2 => 3,
+        -1 => mode == 0 ? 3 : mode == 3 && focus ? 2 : 0,
+        1 => mode == 3 ? 0 : mode == 0 && focus ? 2 : 3,
+        _ => mode
+    };
 }

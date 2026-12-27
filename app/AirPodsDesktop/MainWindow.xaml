@@ -203,15 +203,15 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" Spacing="3">
-                    <ToggleButton x:Name="MiniPowerTab" Style="{StaticResource MiniTabStyle}" Tag="0" Click="MiniView_Click"
+                    <ToggleButton x:Name="MiniPowerTab" KeyDown="MiniTab_KeyDown" Style="{StaticResource MiniTabStyle}" Tag="0" Click="MiniView_Click"
                                   AutomationProperties.Name="电量速览" ToolTipService.ToolTip="电量速览">
                         <FontIcon Glyph="&#xE7F6;" FontSize="15"/>
                     </ToggleButton>
-                    <ToggleButton x:Name="MiniFocusTab" Style="{StaticResource MiniTabStyle}" Tag="2" Click="MiniView_Click"
+                    <ToggleButton x:Name="MiniFocusTab" KeyDown="MiniTab_KeyDown" Style="{StaticResource MiniTabStyle}" Tag="2" Click="MiniView_Click"
                                   AutomationProperties.Name="专注倒计时" ToolTipService.ToolTip="专注倒计时">
                         <FontIcon Glyph="&#xE916;" FontSize="15"/>
                     </ToggleButton>
-                    <ToggleButton x:Name="MiniMediaTab" Style="{StaticResource MiniTabStyle}" Tag="3" Click="MiniView_Click"
+                    <ToggleButton x:Name="MiniMediaTab" KeyDown="MiniTab_KeyDown" Style="{StaticResource MiniTabStyle}" Tag="3" Click="MiniView_Click"
                                   AutomationProperties.Name="正在播放" ToolTipService.ToolTip="正在播放">
                         <FontIcon Glyph="&#xE8D6;" FontSize="15"/>
                     </ToggleButton>
