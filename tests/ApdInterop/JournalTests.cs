@@ -53,5 +53,17 @@ internal static class JournalTests
             Equal(0, t.Log.Count);
             Equal(1, t.CompletedRounds);
         });
+        check("Multiple words match in any order and ignore casing, with continuous-only filtering", () =>
+        {
+            var now = DateTimeOffset.Now;
+            ListeningTimer.Entry[] rows =
+            [
+                new(1, now, 1300, "Pad reading", 0), new(2, now, 3000, "reading pad", 1),
+                new(3, now, 2000, "READING", 0)
+            ];
+            var q = new FocusQuery("read   PAD", 0, 1, true);
+            Equal(1L, q.Apply(rows, now).Single().Id);
+            Equal(2L, (q with { Continuous = false }).Apply(rows, now)[0].Id);
+        });
     }
 }

@@ -16,24 +16,9 @@ public sealed partial class FocusPage
         if (!Timer.Journal || (!force && _minute == DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60 && _newest == Timer.Log.LastOrDefault())) return;
         _minute = DateTimeOffset.UtcNow.ToUnixTimeSeconds() / 60;
         _newest = Timer.Log.LastOrDefault();
-        IEnumerable<Entry> entries = Timer.Log.Reverse();
-        entries = entries.Where(r => r.Subject.Contains(Query.Text.Trim(), StringComparison.OrdinalIgnoreCase));
-        var now = DateTimeOffset.Now;
-        entries = Period.SelectedIndex switch
-        {
-            1 => entries.Where(r => r.End.LocalDateTime.Date == now.LocalDateTime.Date),
-            2 => entries.Where(r => r.End >= now.AddHours(-1)),
-            _ => entries
-        };
-        entries = SortRounds.SelectedIndex switch
-        {
-            1 => entries.OrderByDescending(r => r.Milliseconds),
-            2 => entries.OrderBy(r => r.Subject),
-            _ => entries
-        };
-        if (ContinuousOnly.IsChecked == true) entries = entries.Where(r => r.Interruptions == 0);
+        var query = new FocusQuery(Query.Text, Period.SelectedIndex, SortRounds.SelectedIndex, ContinuousOnly.IsChecked == true);
         var selected = RoundList.SelectedItem;
-        RoundList.ItemsSource = _filtered = entries.ToArray();
+        RoundList.ItemsSource = _filtered = query.Apply(Timer.Log, DateTimeOffset.Now);
         if (selected is Entry row && _filtered.Contains(row)) RoundList.SelectedItem = selected;
         var total = _filtered.Sum(r => r.Milliseconds) / 60_000d;
         var goal = Target.Value > 0 ? Target.Value : 120;
