@@ -1253,6 +1253,7 @@ try
     WindowLayoutTests.Run(Check);
     SleepTests.Run(Check);
     FocusTests.Run(Check);
+    PlatformViewTests.Run(Check);
     Check("FFI layouts", () =>
     {
         Equal(56, Marshal.SizeOf<Native.ApdDeviceState>());

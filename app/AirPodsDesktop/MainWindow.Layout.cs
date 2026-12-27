@@ -88,13 +88,25 @@ public sealed partial class MainWindow
     {
         try
         {
-            var screens = DisplayArea.FindAll().OrderBy(x => x.WorkArea.X).ThenBy(x => x.WorkArea.Y).ToArray();
+            var screens = PlatformView.Snapshot(DisplayArea.FindAll());
             if (screens.Length < 2) return null;
+            Array.Sort(screens, (a, b) =>
+            {
+                var left = a.WorkArea;
+                var right = b.WorkArea;
+                int order = left.X.CompareTo(right.X);
+                return order != 0 ? order : left.Y.CompareTo(right.Y);
+            });
             var current = CurrentScreen.DisplayId;
             int index = Array.FindIndex(screens, x => x.DisplayId.Equals(current));
             return screens[(index + 1) % screens.Length];
         }
-        catch (System.Runtime.InteropServices.COMException) { return null; }
+        catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or
+            InvalidCastException or ArgumentOutOfRangeException)
+        {
+            // A monitor may disappear between FindAll and the work area query.
+            return null;
+        }
     }
 
     private void LayoutMenu_Opening(object sender, object args) =>

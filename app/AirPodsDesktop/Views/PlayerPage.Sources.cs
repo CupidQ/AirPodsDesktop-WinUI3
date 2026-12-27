@@ -46,7 +46,7 @@ public sealed partial class PlayerPage
                 }
                 _manager = manager;
             }
-            var active = _sourceList.Reconcile(manager.GetSessions());
+            var active = _sourceList.Reconcile(PlatformView.Snapshot(manager.GetSessions()));
             foreach (var entry in _descriptions.Keys.ToArray())
                 if (!active.Any(s => ReferenceEquals(s, entry))) _descriptions.Remove(entry);
             var choices = active.Select(DescribeSession).ToArray();

@@ -256,6 +256,9 @@ namespace AirPodsDesktop
                 await Task.Delay(620);
                 if (_dockCorner != null || _lastDocked != null || !CurrentBounds.Near(priorLayout))
                     throw new InvalidOperationException($"Mini restore {priorLayout} produced {CurrentBounds}");
+                if (PlatformView.Snapshot(Microsoft.UI.Windowing.DisplayArea.FindAll()).Length == 0)
+                    throw new InvalidOperationException("No display reported by Windows");
+                Note("APD_UI windows_display_list");
                 LayoutMenu_Opening(this, new object());
                 if ((NextScreen.Visibility == Visibility.Visible) != (NextDisplay() != null))
                     throw new InvalidOperationException("Stale display menu");

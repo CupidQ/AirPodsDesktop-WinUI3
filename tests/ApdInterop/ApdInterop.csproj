@@ -25,6 +25,7 @@
     <Compile Include="../../app/AirPodsDesktop/Services/WindowLayout.cs" Link="WindowLayout.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/SleepPlan.cs" Link="SleepPlan.cs" />
     <Compile Include="../../app/AirPodsDesktop/Services/FocusPlan.cs" Link="FocusPlan.cs" />
+    <Compile Include="../../app/AirPodsDesktop/Services/PlatformView.cs" Link="PlatformView.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../app/AirPodsDesktop/Services/Native.cs" Link="Native.cs" />
