@@ -34,6 +34,17 @@ internal static class Performance
         }
         var rows = history.Samples.ToArray();
         Verify.Equal(7200, rows.Length);
+        var tools = SignalTools.Create(() => -80).Select(m => (SignalTools.Group, m))
+            .Concat(PowerTools.Create().Select(m => (PowerTools.Group, m)))
+            .Concat(ChargeTools.Create().Select(m => (ChargeTools.Group, m)))
+            .Concat(WearTools.Create().Select(m => (WearTools.Group, m)))
+            .Select(row => new Tool(row.Item1, row.m.Name, row.m.Hint,
+                () => throw new InvalidOperationException("Filtering executed a tool"))).ToArray();
+        var commands = tools.Select(t => new QuickCommand("工具", t.Key, t.Hint, () => { })).ToArray();
+        string[] pins = [tools[3].Key, tools[8].Key];
+        Measure("tool-search", 2400, () => ToolIndex.Filter(tools, ToolIndex.All, "信号", pins, [], true, false).Length);
+        Measure("commands", 4000, () => QuickCommand.Match(commands, "信号").Count());
+        Measure("signal-analysis", 160, () => AnalysisWindow.Describe(rows, true, r => r.Length.ToString()).Length);
         Measure("history-window-60s", 800, () => AnalysisWindow.Recent(history.Samples, 60).Length);
         Measure("trend-signal-2h", 160, () => TrendSeries.Build(rows, MetricKind.Signal, 7200, 740).Length);
         Measure("trend-nearest", 20000, () => PlotRange.Nearest(rows, origin.AddMilliseconds(5321300)));
