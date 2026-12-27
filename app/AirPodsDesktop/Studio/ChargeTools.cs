@@ -30,7 +30,7 @@ internal static class ChargeTools
 
     private static string Timeline(Reading[] rows)
     {
-        var latest = new Queue<Readings.Span>(6);
+        var latest = new Queue<Readings.Run>(6);
         int count = 0;
         foreach (var segment in Readings.Runs(rows, r => r.Charge))
         {
@@ -140,7 +140,7 @@ internal static class ChargeTools
     private static string Convergence(Reading[] rows)
     {
         var x = Readings.Runs(rows, r => r.Charge == 3 && r.Known ? 1 : 0).LastOrDefault(s => s.First.Charge == 3 && s.First.Known && s.Count >= 2);
-        return x == null ? "缺少连续双耳充电记录" : $"最近双耳补电期间差距从 {x.First.Gap} 变为 {x.Last.Gap} 个百分点";
+        return x.Count == 0 ? "缺少连续双耳充电记录" : $"最近双耳补电期间差距从 {x.First.Gap} 变为 {x.Last.Gap} 个百分点";
     }
 
     private static string Plateau(Reading[] rows)

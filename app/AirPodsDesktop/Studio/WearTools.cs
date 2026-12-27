@@ -34,8 +34,10 @@ internal static class WearTools
 
     private static string Longest(Reading[] rows)
     {
-        var best = Readings.Runs(rows, r => r.Wear == 0 ? 0 : 1).Where(x => x.First.Wear != 0).MaxBy(x => x.Seconds);
-        return best == null ? "没有佩戴记录" : $"{best.First.At:HH:mm:ss} 开始，连续约 {best.Seconds:0} 秒";
+        Readings.Run best = default;
+        foreach (var run in Readings.Runs(rows, r => r.Wear == 0 ? 0 : 1))
+            if (run.First.Wear != 0 && (best.Count == 0 || run.Seconds > best.Seconds)) best = run;
+        return best.Count == 0 ? "没有佩戴记录" : $"{best.First.At:HH:mm:ss} 开始，连续约 {best.Seconds:0} 秒";
     }
 
     private static string BriefRemovals(Reading[] rows) => Readings.Timeline(Readings.CompleteRuns(rows, r => r.Wear).Where(s => s.Count <= 3));
@@ -80,10 +82,11 @@ internal static class WearTools
     {
         int count = 0;
         double seconds = 0;
-        Readings.Span? previous = null;
+        Readings.Run previous = default;
         foreach (var run in Readings.Runs(rows, r => r.Wear))
         {
-            if (previous?.First.Wear is 1 or 2 && run.First.Wear == 3 && Readings.Adjacent(previous.Last, run.First))
+            if (previous.Count > 0 && previous.First.Wear is 1 or 2 && run.First.Wear == 3 &&
+                Readings.Adjacent(previous.Last, run.First))
             {
                 count++;
                 seconds += (run.First.At - previous.First.At).TotalSeconds;
@@ -93,7 +96,7 @@ internal static class WearTools
         return count == 0 ? "未观察到单耳转双耳" : $"{count} 次转换，平均 {seconds / count:0.0} 秒";
     }
 
-    private static IEnumerable<Readings.Span> Pauses(Reading[] rows) =>
+    private static IEnumerable<Readings.Run> Pauses(Reading[] rows) =>
         Readings.CompleteRuns(rows, r => r.Wear == 0 ? 0 : 1).Where(run => run.First.Wear == 0);
 
     private static string Breaks(Reading[] rows)

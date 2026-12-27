@@ -259,5 +259,18 @@ internal static class HistoryPerformanceTests
             Equal(true, MetricChecks.RunMetric("摘下后归盒", rows[..4]).Contains("摘下约 1 秒"));
             Equal(true, MetricChecks.RunMetric("开盒后佩戴", rows).Contains("开盒后约 2 秒"));
         });
+        check("Complete runs require both observed boundaries even with a switch every second", () =>
+        {
+            var at = DateTimeOffset.UnixEpoch;
+            var d = new DeviceInfo(9, "X", default, default, default, -65);
+            var trace = Enumerable.Range(0, 7200).Select(i => new Reading(at.AddSeconds(i),
+                d with { Left = new(50, false, (i & 1) == 0) }, i / 100)).ToArray();
+            Equal(7200, Readings.Runs(trace, r => r.Wear).Count());
+            Equal(98 * 72, Readings.CompleteRuns(trace, r => r.Wear).Count());
+            Equal(0, Readings.CompleteRuns(trace[..2], r => r.Wear).Count());
+            Equal(0, Readings.Runs([], r => r.Wear).Count());
+            Equal(true, MetricChecks.RunMetric("连续佩戴纪录", trace[..2]).Contains("00:00:00"));
+            Equal(true, MetricChecks.RunMetric("连续佩戴纪录", trace[1], trace[3]).Contains("没有佩戴记录"));
+        });
     }
 }

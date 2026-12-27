@@ -126,14 +126,18 @@ internal static class Readings
         return $"左耳 {Summarize(r => r.L)}\n右耳 {Summarize(r => r.R)}\n充电盒 {Summarize(r => r.C)}";
     }
 
-    internal sealed record Span(Reading First, Reading Last, int Count, DateTimeOffset Until)
+    // A run is a range within the immutable analysis snapshot. Keep indices
+    // rather than allocating a new object for every side or charger change.
+    internal readonly struct Run(Reading[] rows, int start, int count, DateTimeOffset until)
     {
-        // Include the interval leading to an observed change, never a gap or
-        // time after the last reading.
-        public double Seconds => (Until - First.At).TotalSeconds;
+        public int Count { get; } = count;
+        public Reading First => rows[start];
+        public Reading Last => rows[start + Count - 1];
+        // Include time to an observed transition, never a gap or unseen time.
+        public double Seconds => (until - First.At).TotalSeconds;
     }
 
-    public static IEnumerable<Span> Runs(Reading[] rows, Func<Reading, int> key)
+    public static IEnumerable<Run> Runs(Reading[] rows, Func<Reading, int> key)
     {
         if (rows.Length == 0) yield break;
         int first = 0, current = key(rows[0]);
@@ -143,11 +147,11 @@ internal static class Readings
             bool continuous = Adjacent(rows[i - 1], rows[i]);
             if (next == current && continuous) continue;
             var last = rows[i - 1];
-            yield return new(rows[first], last, i - first, continuous ? rows[i].At : last.At);
+            yield return new(rows, first, i - first, continuous ? rows[i].At : last.At);
             first = i;
             current = next;
         }
-        yield return new(rows[first], rows[^1], rows.Length - first, rows[^1].At);
+        yield return new(rows, first, rows.Length - first, rows[^1].At);
     }
 
     public static string Durations(Reading[] rows, Func<Reading, string> key)
@@ -162,7 +166,7 @@ internal static class Readings
             totals.Select(kv => $"{kv.Key} · {kv.Value:0.#} 秒"));
     }
 
-    public static string Timeline(IEnumerable<Span> spans)
+    public static string Timeline(IEnumerable<Run> spans)
     {
         var list = spans.TakeLast(8).Select(s => $"{s.First.At:HH:mm:ss}  {s.First.Side}  ·  {s.Count} 点").ToArray();
         return list.Length > 0 ? string.Join("\n", list) : "没有匹配时段";
@@ -185,15 +189,15 @@ internal static class Readings
 
     // Runs at the boundaries of a trace are incomplete. Check both neighbors before
     // inferring a brief removal, a switch, or a possible resume opportunity.
-    public static IEnumerable<Span> CompleteRuns(Reading[] rows, Func<Reading, int> key)
+    public static IEnumerable<Run> CompleteRuns(Reading[] rows, Func<Reading, int> key)
     {
-        Span? before = null, current = null;
+        Run current = default;
+        bool startObserved = false;
         foreach (var next in Runs(rows, key))
         {
-            if (before != null && current != null &&
-                Adjacent(before.Last, current.First) && Adjacent(current.Last, next.First))
-                yield return current;
-            before = current;
+            bool endObserved = current.Count > 0 && Adjacent(current.Last, next.First);
+            if (startObserved && endObserved) yield return current;
+            startObserved = endObserved;
             current = next;
         }
     }
