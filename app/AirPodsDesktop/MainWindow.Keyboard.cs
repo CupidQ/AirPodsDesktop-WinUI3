@@ -88,6 +88,13 @@ public sealed partial class MainWindow
         Add(new("页面", "专注聆听", VirtualKey.J), () => SelectPage("Focus"));
     }
 
+    private IEnumerable<Binding> HelpEntries()
+    {
+        foreach (var binding in _shortcuts) yield return binding;
+        if (Studio.Catalog.Enabled("player"))
+            yield return new("播放器内", "在当前位置添加书签", VirtualKey.D);
+    }
+
     private StackPanel KeyboardHelp()
     {
         var panel = new StackPanel { Spacing = 10 };
@@ -95,7 +102,7 @@ public sealed partial class MainWindow
         var scroller = new ScrollViewer
         {
             Content = contents, HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            MaxHeight = Math.Clamp(RootGrid.ActualHeight - 250, 136, 410)
+            MaxHeight = Math.Clamp(RootGrid.ActualHeight - 314, 136, 410)
         };
         panel.Width = Math.Clamp(RootGrid.ActualWidth - 112, 210, 412);
         var query = new TextBox { PlaceholderText = "搜索操作或按键", MaxLength = 64 };
@@ -108,7 +115,15 @@ public sealed partial class MainWindow
         panel.Children.Add(query);
         panel.Children.Add(matches);
         panel.Children.Add(scroller);
-        foreach (var group in _shortcuts.GroupBy(item => item.Group))
+        string context = ContentFrame.Content switch
+        {
+            Views.ControlPage => "听音模式中用方向键预选，按空格或回车执行。",
+            Views.PlayerPage => "在可定位的媒体中使用书签。曲目信息隐藏时不可添加。",
+            _ => "用 F6 在导航、当前页面和播放栏间移动。"
+        };
+        panel.Children.Add(new TextBlock { Text = context,
+            Style = (Style)Application.Current.Resources["SecondaryTextStyle"] });
+        foreach (var group in HelpEntries().GroupBy(item => item.Group))
         {
             var heading = new TextBlock
             {
