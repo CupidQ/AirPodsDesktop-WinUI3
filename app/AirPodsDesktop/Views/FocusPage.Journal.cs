@@ -117,6 +117,8 @@ public sealed partial class FocusPage
 
     private void Reload_Click(object sender, RoutedEventArgs e)
     {
+        UndoPreset.Visibility = Visibility.Collapsed;
+        _previousPlan = null;
         ApplyPlan(new(App.Options.FocusWork, App.Options.FocusCycles, App.Options.FocusRest));
         PlanStatus.Visibility = Visibility.Visible;
         PlanStatus.Text = "已恢复默认计划";

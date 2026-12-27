@@ -101,7 +101,15 @@
                     <NumberBox x:Name="Rest" Header="轮间休息（分钟）" Minimum="0" Maximum="60" Value="5"
                                ToolTipService.ToolTip="多轮计划可设轮间休息，设为 0 可连续专注" SpinButtonPlacementMode="Inline" ValueChanged="Minutes_Changed"/>
                 </Grid>
-                <TextBlock x:Name="Estimate" Style="{StaticResource SecondaryTextStyle}"/>
+                <Grid ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="Estimate" VerticalAlignment="Center" Style="{StaticResource SecondaryTextStyle}"/>
+                    <Button x:Name="UndoPreset" Grid.Column="1" Click="UndoPreset_Click" Visibility="Collapsed"
+                            Content="撤销套用" Style="{StaticResource SubtleButtonStyle}"/>
+                </Grid>
                 <TextBox x:Name="GoalName" PlaceholderText="本次任务（选填，仅在本次运行中保留）" MaxLength="48" AutomationProperties.Name="本次任务"/>
                 <Expander x:Name="Options" Header="佩戴、播放与提醒" HorizontalAlignment="Stretch">
                     <StackPanel Spacing="6">

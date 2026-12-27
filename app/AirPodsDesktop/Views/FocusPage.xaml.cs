@@ -34,6 +34,8 @@ public sealed partial class FocusPage : Page
     private void Launch_Click(object sender, RoutedEventArgs e)
     {
         if (!Studio.Catalog.Enabled("focus") || Timer.Active || !ReadPlan(out var plan)) return;
+        UndoPreset.Visibility = Visibility.Collapsed;
+        _previousPlan = null;
         Timer.WearOnly = WearOnly.IsChecked == true;
         Timer.PauseMedia = PauseMedia.IsChecked == true;
         Timer.Quiet = Quiet.IsChecked == true;
@@ -151,6 +153,16 @@ public sealed partial class FocusPage : Page
 
     private bool ReadPlan(out FocusPlan plan) => FocusPlan.TryRead(Minutes.Value, Cycles.Value, Rest.Value, out plan);
     private int Work => ReadPlan(out var plan) ? plan.Work : 0;
+    private FocusPlan? _previousPlan;
+    private void UndoPreset_Click(object sender, RoutedEventArgs e)
+    {
+        if (Timer.Active || _previousPlan is not { } previous) return;
+        ApplyPlan(previous);
+        _previousPlan = null;
+        UndoPreset.Visibility = Visibility.Collapsed;
+        Presets.Focus(FocusState.Keyboard);
+    }
+
     private bool _applying;
     private void ApplyPlan(FocusPlan plan)
     {
@@ -166,7 +178,10 @@ public sealed partial class FocusPage : Page
 
     private void Minutes_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args)
     {
-        if (IsLoaded && !_applying) RefreshPlan();
+        if (!IsLoaded || _applying) return;
+        _previousPlan = null;
+        UndoPreset.Visibility = Visibility.Collapsed;
+        RefreshPlan();
     }
 
     private void RefreshPlan()
@@ -188,10 +203,13 @@ public sealed partial class FocusPage : Page
     private void Preset_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (!IsLoaded || Timer.Active || sender is not ComboBox { SelectedIndex: >= 0 } box) return;
+        _previousPlan = ReadPlan(out var previous) ? previous : null;
         ApplyPlan(box.SelectedIndex switch
         {
             0 => new(15, 1, 0), 1 => new(25, 4, 5), _ => new FocusPlan(50, 2, 10)
         });
+        UndoPreset.Visibility = _previousPlan != null && ReadPlan(out var applied) && applied != _previousPlan
+            ? Visibility.Visible : Visibility.Collapsed;
         box.SelectedIndex = -1;
     }
 
