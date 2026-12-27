@@ -221,8 +221,14 @@ fn product_id(path: &str) -> Option<u16> {
     u16::from_str_radix(path.get(start..start + 4)?, 16).ok()
 }
 
-// Also compiled for non-Windows unit tests, with no OS or live-device dependency.
-#[cfg_attr(not(windows), allow(dead_code))]
+fn ensure_running(stop: &AtomicBool) -> Result<(), String> {
+    if stop.load(Ordering::Acquire) {
+        Err("控制操作已取消".into())
+    } else {
+        Ok(())
+    }
+}
+
 fn run(
     device: &mut impl Transport,
     state: &Mutex<Snapshot>,
@@ -231,6 +237,7 @@ fn run(
     ready: &mpsc::Sender<Result<(), String>>,
 ) -> Result<(), String> {
     let mut decoder = Decoder::default();
+    ensure_running(stop)?;
     device.write(&protocol::HANDSHAKE)?;
     let deadline = Instant::now() + ACK_TIMEOUT;
     let mut handshake = Vec::new();
@@ -341,6 +348,7 @@ fn apply_command(
             return Ok(());
         }
     }
+    ensure_running(stop)?;
     device.write(&command.packet())?;
     let deadline = Instant::now() + ACK_TIMEOUT;
     while Instant::now() < deadline {
@@ -451,6 +459,7 @@ mod tests {
         assert!(apply_command(&mut fake, &s, &AtomicBool::new(false), &mut d, command).is_err());
         fake.fail_write = false;
         assert!(apply_command(&mut fake, &s, &AtomicBool::new(true), &mut d, command).is_err());
+        assert!(fake.writes.is_empty());
         assert_eq!(s.lock().values.listening_mode, Some(2));
     }
 
@@ -545,5 +554,13 @@ mod tests {
         .unwrap_err();
         assert!(error.contains("未回传确认"));
         assert_eq!(s.lock().values.listening_mode, Some(2));
+    }
+    #[test]
+    fn already_cancelled_handshake_never_opens_a_protocol_session() {
+        let mut fake = Fake::default();
+        let (_, rx) = mpsc::sync_channel(1);
+        let (ready, _) = mpsc::channel();
+        assert!(run(&mut fake, &connected(), &AtomicBool::new(true), rx, &ready).is_err());
+        assert!(fake.writes.is_empty());
     }
 }
