@@ -232,5 +232,18 @@ internal static class HistoryPerformanceTests
             Equal(1d, spans[2].Seconds);
             Equal(true, MetricChecks.RunMetric("充电触点自检", rows).Contains("再观察"));
         });
+        check("Wear reports preserve left versus right transitions, full pauses and split matches at gaps", () =>
+        {
+            var start = DateTimeOffset.UnixEpoch;
+            var d = new DeviceInfo(9, "X", default, default, default, -65);
+            var rows = new[] { 3, 2, 3, 1, 0, 3, 0, 3, 2 }.Select((state, i) => new Reading(start.AddSeconds(i),
+                d with { Left = new(90, false, (state & 1) != 0), Right = new(70, false, (state & 2) != 0) },
+                i == 8 ? 2 : 1)).ToArray();
+            var side = MetricChecks.RunMetric("先摘哪一侧", rows);
+            Equal(true, side.Contains("先摘左耳 1 次 · 先摘右耳 1 次 · 同时摘下 1 次"));
+            Equal(true, MetricChecks.RunMetric("双耳就绪用时", rows).Contains("1 次转换"));
+            Equal(true, MetricChecks.RunMetric("自动恢复窗口", rows).Contains("中途摘下 2 次"));
+            Equal(true, MetricChecks.RunMetric("自动暂停模拟", rows).Contains("摘下任一只 3 次"));
+        });
     }
 }

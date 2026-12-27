@@ -44,57 +44,102 @@ internal static class WearTools
 
     private static string FirstRemoved(Reading[] rows)
     {
-        var p = Readings.Pairs(rows).Where(p => p.A.Wear == 3).ToArray();
-        return $"先摘左耳 {p.Count(x => x.B.Wear == 2)} 次 · 先摘右耳 {p.Count(x => x.B.Wear == 1)} 次 · 同时摘下 {p.Count(x => x.B.Wear == 0)} 次";
+        int left = 0, right = 0, both = 0;
+        foreach (var (a, b) in Readings.Pairs(rows))
+        {
+            if (a.Wear != 3) continue;
+            switch (b.Wear)
+            {
+                case 2: left++; break;
+                case 1: right++; break;
+                case 0: both++; break;
+            }
+        }
+        return $"先摘左耳 {left} 次 · 先摘右耳 {right} 次 · 同时摘下 {both} 次";
     }
 
     private static string SoloShare(Reading[] rows)
     {
-        var spans = Readings.Pairs(rows).Where(p => p.A.Wear is 1 or 2).ToArray();
-        if (spans.Length == 0) return "暂无可确认的单耳使用时长";
-        double Seconds(int ear) => spans.Where(p => p.A.Wear == ear).Sum(p => (p.B.At - p.A.At).TotalSeconds);
-        double left = Seconds(1), right = Seconds(2);
+        double left = 0, right = 0;
+        foreach (var (a, b) in Readings.Pairs(rows))
+        {
+            if (a.Wear == 1) left += (b.At - a.At).TotalSeconds;
+            if (a.Wear == 2) right += (b.At - a.At).TotalSeconds;
+        }
+        if (left + right == 0) return "暂无可确认的单耳使用时长";
         return $"左耳 {left:0.#} 秒（{left / (left + right):P0}） · 右耳 {right:0.#} 秒（{right / (left + right):P0}）";
     }
 
     private static string Swap(Reading[] rows)
     {
-        var v = Readings.Pairs(rows).Where(p => p.A.Wear is 1 or 2 && p.B.Wear == 3 - p.A.Wear).ToArray();
-        return $"直接切换 {v.Length} 次\n" + string.Join("\n", v.TakeLast(4).Select(p => $"{p.B.At:HH:mm:ss} {p.A.Side} → {p.B.Side}"));
+        var (count, swaps) = Readings.RecentChanges(rows, 4, (a, b) => a.Wear is 1 or 2 && b.Wear == 3 - a.Wear);
+        return $"直接切换 {count} 次\n" + string.Join("\n", swaps.Select(p => $"{p.B.At:HH:mm:ss} {p.A.Side} → {p.B.Side}"));
     }
 
     private static string StereoDelay(Reading[] rows)
     {
-        var v = Readings.Runs(rows, r => r.Wear).ToArray();
-        var t = v.Zip(v.Skip(1)).Where(p => p.First.First.Wear is 1 or 2 && p.Second.First.Wear == 3 && Readings.Adjacent(p.First.Last, p.Second.First)).Select(p => (p.Second.First.At - p.First.First.At).TotalSeconds).ToArray();
-        return t.Length == 0 ? "未观察到单耳转双耳" : $"{t.Length} 次转换，平均 {t.Average():0.0} 秒";
+        int count = 0;
+        double seconds = 0;
+        Readings.Span? previous = null;
+        foreach (var run in Readings.Runs(rows, r => r.Wear))
+        {
+            if (previous?.First.Wear is 1 or 2 && run.First.Wear == 3 && Readings.Adjacent(previous.Last, run.First))
+            {
+                count++;
+                seconds += (run.First.At - previous.First.At).TotalSeconds;
+            }
+            previous = run;
+        }
+        return count == 0 ? "未观察到单耳转双耳" : $"{count} 次转换，平均 {seconds / count:0.0} 秒";
     }
+
+    private static IEnumerable<Readings.Span> Pauses(Reading[] rows) =>
+        Readings.CompleteRuns(rows, r => r.Wear == 0 ? 0 : 1).Where(run => run.First.Wear == 0);
 
     private static string Breaks(Reading[] rows)
     {
-        var pauses = Readings.CompleteRuns(rows, r => r.Wear == 0 ? 0 : 1)
-            .Where(s => s.First.Wear == 0).ToArray();
-        if (pauses.Length == 0) return "暂未观察到完整休息区间";
-        return $"完整休息 {pauses.Length} 次 · 短于 1 分钟 {pauses.Count(s => s.Seconds < 60)} 段 · " +
-            $"达到 1 分钟 {pauses.Count(s => s.Seconds >= 60)} 段 · 共 {pauses.Sum(s => s.Seconds):0.#} 秒";
+        int count = 0, brief = 0;
+        double seconds = 0;
+        foreach (var pause in Pauses(rows))
+        {
+            count++;
+            seconds += pause.Seconds;
+            if (pause.Seconds < 60) brief++;
+        }
+        if (count == 0) return "暂未观察到完整休息区间";
+        return $"完整休息 {count} 次 · 短于 1 分钟 {brief} 段 · " +
+            $"达到 1 分钟 {count - brief} 段 · 共 {seconds:0.#} 秒";
     }
 
     private static string Latest(Reading[] rows)
     {
-        var v = Readings.Runs(rows, r => r.Wear).Last();
-        return $"{v.First.Side} · 从 {v.First.At:HH:mm:ss} 到最后采样约 {v.Seconds:0} 秒（选定窗口内）";
+        int first = rows.Length - 1;
+        while (first > 0 && rows[first - 1].Wear == rows[^1].Wear &&
+            Readings.Adjacent(rows[first - 1], rows[first])) first--;
+        var start = rows[first];
+        return $"{start.Side} · 从 {start.At:HH:mm:ss} 到最后采样约 {(rows[^1].At - start.At).TotalSeconds:0} 秒（选定窗口内）";
     }
 
     private static string PauseReplay(Reading[] rows)
     {
-        var p = Readings.Pairs(rows).ToArray();
-        return $"摘下任一只 {p.Count(x => x.A.Wear == 3 && x.B.Wear != 3)} 次\n摘下最后一只 {p.Count(x => x.A.Wear != 0 && x.B.Wear == 0)} 次\n未考虑播放器状态及防抖";
+        int either = 0, last = 0;
+        foreach (var (a, b) in Readings.Pairs(rows))
+        {
+            if (a.Wear == 3 && b.Wear != 3) either++;
+            if (a.Wear != 0 && b.Wear == 0) last++;
+        }
+        return $"摘下任一只 {either} 次\n摘下最后一只 {last} 次\n未考虑播放器状态及防抖";
     }
 
     private static string ResumeReplay(Reading[] rows)
     {
-        var v = Readings.CompleteRuns(rows, r => r.Wear == 0 ? 0 : 1).Where(s => s.First.Wear == 0).ToArray();
-        return $"中途摘下 {v.Length} 次，约 {v.Count(s => s.Seconds <= 120)} 次可能在恢复窗口内";
+        int count = 0, eligible = 0;
+        foreach (var pause in Pauses(rows))
+        {
+            count++;
+            if (pause.Seconds <= 120) eligible++;
+        }
+        return $"中途摘下 {count} 次，约 {eligible} 次可能在恢复窗口内";
     }
 
     private static string Debounce(Reading[] rows)
@@ -130,11 +175,16 @@ internal static class WearTools
 
     private static string Summary(Reading[] rows)
     {
-        var pairs = Readings.Pairs(rows).ToArray();
-        double seconds = pairs.Where(p => p.A.Wear != 0).Sum(p => (p.B.At - p.A.At).TotalSeconds);
+        int changes = 0;
+        double seconds = 0;
+        foreach (var (a, b) in Readings.Pairs(rows))
+        {
+            if (a.Wear != 0) seconds += (b.At - a.At).TotalSeconds;
+            if (a.Wear != b.Wear) changes++;
+        }
         double stereo = Readings.Runs(rows, r => r.Wear).Where(s => s.First.Wear == 3)
             .Select(s => s.Seconds).DefaultIfEmpty().Max();
-        return $"佩戴 {seconds:0.#} 秒 · 切换 {pairs.Count(p => p.A.Wear != p.B.Wear)} 次\n" +
+        return $"佩戴 {seconds:0.#} 秒 · 切换 {changes} 次\n" +
             $"最长双耳连续 {stereo:0.#} 秒 · 佩戴时长不代表播放时长";
     }
 
