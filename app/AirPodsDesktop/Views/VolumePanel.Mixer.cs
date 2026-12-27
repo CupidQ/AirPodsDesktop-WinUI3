@@ -63,7 +63,14 @@ public sealed partial class VolumePanel
         Applications.ItemsSource = visible;
         Applications.SelectedItem = selected;
         _binding = false;
+        var keep = previous != null && previous == selected?.Device.Stamp && selected?.Device.Stamp == _device?.Stamp;
+        int oldPreview = (int)Preview.Value;
         Choose(selected);
+        if (keep && oldPreview != _device!.Stamp.Level)
+        {
+            if (_busy) _restorePreview = oldPreview;
+            else Preview.Value = oldPreview;
+        }
         Applications.PlaceholderText = visible.Length == 0 ? "没有匹配的会话" : "选择应用";
         if (selected == null)
             Status.Text = error ?? (_choices.Length == 0 ? "此输出没有可调的应用，请播放声音后刷新。" :
@@ -98,8 +105,12 @@ public sealed partial class VolumePanel
         EditingTarget.Text = item == null ? "" : item.Name + "  ·  应用音量";
         EditingTarget.Visibility = item == null ? Visibility.Collapsed : Visibility.Visible;
         ToolTipService.SetToolTip(EditingTarget, item?.Name);
-        _undo = null;
-        UndoLevel.Visibility = Visibility.Collapsed;
+        if (item == null || _undo?.ValidFor(_role, item.Device.Stamp) != true) _undo = null;
+        UndoLevel.Visibility = _undo == null ? Visibility.Collapsed : Visibility.Visible;
+        ConfirmLouder.IsChecked = false;
+        ConfirmLouder.Visibility = Visibility.Collapsed;
+        RiskDetails.Text = "";
+        _confirmedUnmute = false;
         Controls.Visibility = item == null ? Visibility.Collapsed : Visibility.Visible;
         Capabilities.Visibility = Visibility.Collapsed;
         if (item == null)

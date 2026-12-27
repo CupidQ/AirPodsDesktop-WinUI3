@@ -11,6 +11,7 @@ public sealed partial class VolumePanel : UserControl
     private CancellationTokenSource? _lifetime;
     private int _role;
     private VolumeUndo? _undo;
+    private int? _restorePreview;
     private bool _busy;
 
     public VolumePanel() : this(App.Volume) { }
@@ -45,6 +46,7 @@ public sealed partial class VolumePanel : UserControl
             _lifetime?.Cancel();
             _lifetime?.Dispose();
             _lifetime = null;
+            _restorePreview = null;
             _busy = false;
             _confirmedUnmute = false;
             ConfirmLouder.IsChecked = false;
@@ -120,6 +122,8 @@ public sealed partial class VolumePanel : UserControl
             {
                 _busy = false;
                 SetBusy(false);
+                if (_restorePreview is { } preview && _device != null) Preview.Value = preview;
+                _restorePreview = null;
             }
         }
     }
