@@ -56,27 +56,29 @@ internal readonly record struct BatteryReading(
 
     // Return the latest uninterrupted period for one part. Require a
     // fresh sample and never infer a time-to-empty from quantized BLE levels.
-    public static string Recent(MetricKind kind, IEnumerable<Reading> samples, DateTimeOffset now)
+    public static string Recent(MetricKind kind, IReadOnlyList<Reading> samples, DateTimeOffset now)
     {
-        Reading? first = null, last = null;
+        const string waiting = "等待至少 1 分钟连续读数";
         int Value(Reading row) => kind switch
         {
             MetricKind.Left => row.L,
             MetricKind.Right => row.R,
             _ => row.C
         };
-        foreach (var row in samples)
+        if (samples.Count == 0) return waiting;
+        var b = samples[^1];
+        if (now < b.At || now.UtcTicks - b.At.UtcTicks > 3 * TimeSpan.TicksPerSecond ||
+            Value(b) is < 0 or > 100) return waiting;
+
+        var a = b;
+        long cutoff = now.UtcTicks - 15 * TimeSpan.TicksPerMinute;
+        for (int i = samples.Count - 2; i >= 0; i--)
         {
-            if (now - row.At > TimeSpan.FromMinutes(15) || row.At > now || Value(row) is < 0 or > 100)
-            {
-                first = last = null;
-                continue;
-            }
-            if (last is not { } previous || !Readings.Adjacent(previous, row)) first = row;
-            last = row;
+            var row = samples[i];
+            if (row.At.UtcTicks < cutoff || Value(row) is < 0 or > 100 || !Readings.Adjacent(row, a)) break;
+            a = row;
         }
-        if (first is not { } a || last is not { } b || (b.At - a.At).TotalSeconds < 60 ||
-            (now - b.At).TotalSeconds > 3) return "等待至少 1 分钟连续读数";
+        if (b.At.UtcTicks - a.At.UtcTicks < TimeSpan.TicksPerMinute) return waiting;
         int minutes = (int)(b.At - a.At).TotalMinutes;
         int gap = Value(b) - Value(a);
         string delta = gap == 0 ? "读数未变" : $"{(gap > 0 ? "增加" : "减少")} {Math.Abs(gap)} 个百分点";

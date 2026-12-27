@@ -1,0 +1,70 @@
+using AirPodsDesktop.Services;
+using AirPodsDesktop.Studio;
+using static Verify;
+
+internal static class HistoryPerformanceTests
+{
+    public static void Run(Action<string, Action> check)
+    {
+        check("Paged trace wraps at two hours and returns independent ordered snapshots", () =>
+        {
+            var h = new SessionHistory();
+            var now = DateTimeOffset.UnixEpoch;
+            h.Observe(new(1, "X", default, default, default, -52), now);
+            for (int i = 0; i < 7200; ++i) h.Sample(now.AddSeconds(i));
+            var frozen = h.Samples.ToArray();
+            for (int i = 7200; i < 14711; ++i) h.Sample(now.AddSeconds(i));
+            Equal(7200, h.Samples.Count);
+            var live = h.Samples.ToArray();
+            for (int i = 0; i < live.Length; ++i)
+            {
+                Equal(now.AddSeconds(i), frozen[i].At);
+                Equal(now.AddSeconds(i + 7511), live[i].At);
+                Equal(live[i], h.Samples[i]);
+            }
+            foreach (int n in new[] { -1, 0, 1, 60, 240, 241, 311, 7200, int.MaxValue })
+                Equal(true, AnalysisWindow.Recent(live, n).SequenceEqual(AnalysisWindow.Recent(h.Samples, n)));
+            h.Clear();
+            Equal(0, h.Samples.Count);
+            Equal(0, h.Samples.Recent(15).Length);
+            Equal(0, h.Samples.ToArray().Length);
+            h.Sample(now);
+            Equal(now, h.Samples[0].At);
+            Equal(now.AddSeconds(14710), live[^1].At);
+        });
+        check("Recent search isolates the latest segment through clock changes and observation gaps", () =>
+        {
+            var h = new SessionHistory();
+            var start = DateTimeOffset.MinValue;
+            var device = new DeviceInfo(1, "A", default, default, default, -52);
+            h.Observe(device, start);
+            h.Sample(start.AddDays(3));
+            h.Sample(start.AddDays(4));
+            h.Sample(start);
+            h.Sample(start.AddTicks(1));
+            h.Sample(start.AddSeconds(1));
+            Equal(2, h.Samples.Recent(1).Length);
+            Equal(3, h.Samples.Recent(7200).Length);
+            h.Observe(null, start.AddSeconds(2));
+            h.Observe(device, start.AddSeconds(2));
+            h.Sample(start.AddSeconds(2));
+            Equal(1, h.Samples.Recent(7200).Length);
+            h.Observe(device with { Model = 2 }, start.AddSeconds(3));
+            h.Sample(start.AddSeconds(3));
+            Equal(1, h.Samples.Recent(7200).Length);
+            Equal(2u, h.Samples.Recent(7200)[0].Device.Model);
+            h.Sample(start.AddSeconds(4), false);
+            h.Sample(start.AddSeconds(5));
+            Equal(1, h.Samples.Recent(7200).Length);
+        });
+        check("Coverage excludes gaps and clock reversals at precise UTC tick boundaries", () =>
+        {
+            var at = DateTimeOffset.UnixEpoch;
+            var d = new DeviceInfo(1, "X", default, default, default, -60);
+            Reading[] rows = [new(at, d, 1), new(at.AddSeconds(3).ToOffset(TimeSpan.FromHours(8)), d, 1),
+                new(at.AddSeconds(6).AddTicks(1), d, 1), new(at.AddSeconds(1), d, 2), new(at.AddSeconds(2), d, 2)];
+            Equal(2, Readings.Pairs(rows).Count());
+            Equal(true, AnalysisWindow.Describe(rows, true, _ => "").Contains("有效观察 4 秒 · 中断 2 次"));
+        });
+    }
+}

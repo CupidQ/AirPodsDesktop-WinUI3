@@ -23,13 +23,16 @@ internal readonly record struct Reading(DateTimeOffset At, DeviceInfo Device, in
 internal static class Readings
 {
     public static bool Continuous(DateTimeOffset before, DateTimeOffset after) =>
-        (after - before).TotalSeconds is > 0 and <= 3;
+        after.UtcTicks - before.UtcTicks is > 0 and <= 3 * TimeSpan.TicksPerSecond;
 
     public static bool Adjacent(Reading a, Reading b) =>
         a.Segment == b.Segment && a.Device.Model == b.Device.Model && Continuous(a.At, b.At);
 
-    public static IEnumerable<(Reading A, Reading B)> Pairs(Reading[] rows) =>
-        rows.Zip(rows.Skip(1), (a, b) => (A: a, B: b)).Where(p => Adjacent(p.A, p.B));
+    public static IEnumerable<(Reading A, Reading B)> Pairs(Reading[] rows)
+    {
+        for (int i = 1; i < rows.Length; i++)
+            if (Adjacent(rows[i - 1], rows[i])) yield return (rows[i - 1], rows[i]);
+    }
 
     public static int Longest(Reading[] rows, Func<Reading, bool> include)
     {

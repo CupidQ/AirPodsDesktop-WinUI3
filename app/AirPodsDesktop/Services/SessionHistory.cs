@@ -34,12 +34,11 @@ internal sealed class SessionHistory
         _since = now;
     }
 
-    private readonly Queue<Reading> _samples = new();
+    public SampleBuffer Samples { get; } = new();
     private int _segment;
     private DateTimeOffset? _lastSample;
     private bool _sampling;
     public bool HasLiveSample => Recording && Current != null && _sampling;
-    public IEnumerable<Reading> Samples => _samples;
 
     private readonly Queue<short> _signal = new();
     private DateTimeOffset? _lastSignal;
@@ -66,8 +65,7 @@ internal sealed class SessionHistory
         if (_sampling && now == _lastSample) return;
         _sampling = true;
         _lastSample = now;
-        if (_samples.Count == 7200) _samples.Dequeue();
-        _samples.Enqueue(new Reading(now, Current, _segment));
+        Samples.Append(new Reading(now, Current, _segment));
     }
 
     internal bool CaptureEvents { get; set; } = true;
@@ -130,7 +128,7 @@ internal sealed class SessionHistory
 
     public void Clear()
     {
-        _samples.Clear();
+        Samples.Clear();
         _sampling = false;
         _lastSample = null;
         _events.Clear();
