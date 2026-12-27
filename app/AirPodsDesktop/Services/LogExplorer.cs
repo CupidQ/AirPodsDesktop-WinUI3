@@ -18,8 +18,16 @@ internal static partial class LogExplorer
         var header = line.AsSpan();
         int end = header.IndexOf('\n');
         if (end >= 0) header = header[..end];
-        return header.Contains("[ERR]", StringComparison.Ordinal) || header.Contains("[FTL]", StringComparison.Ordinal)
-            ? 2 : header.Contains("[WRN]", StringComparison.Ordinal) ? 1 : 0;
+        // Only the header's first level marker determines severity. Messages
+        // and continuation lines can contain arbitrary bracketed text.
+        int marker = header.IndexOf('[');
+        if (marker < 0 || header.Length - marker < 5) return 0;
+        return header.Slice(marker, 5) switch
+        {
+            "[ERR]" or "[FTL]" => 2,
+            "[WRN]" => 1,
+            _ => 0
+        };
     }
 
     [GeneratedRegex(@"^\d{4}-\d{2}-\d{2} [^ ]+ [+-]\d{2}:\d{2} ")]
