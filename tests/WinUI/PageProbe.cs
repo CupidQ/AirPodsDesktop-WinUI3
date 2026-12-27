@@ -205,6 +205,9 @@ namespace AirPodsDesktop
                     if (page is Views.BatteryPage battery) await battery.ProbeAlerts();
                     if (page is Views.FocusPage session)
                     {
+                        session.ProbePresets();
+                        await Task.Delay(480);
+                        await RenderPreview("focus");
                         session.ProbeFocusTiming();
                         Note("APD_UI focus_timing");
                     }
@@ -1077,6 +1080,20 @@ namespace AirPodsDesktop.Views
 {
     public sealed partial class FocusPage
     {
+        internal void ProbePresets()
+        {
+            ApplyPlan(new(37, 3, 7));
+            Presets.SelectedIndex = 1;
+            if (Minutes.Value != 25 || RoundsTrack.Children.Count != 4 || UndoPreset.Visibility != Visibility.Visible)
+                throw new InvalidOperationException("Focus preset failed to update the dial");
+            UndoPreset_Click(this, new RoutedEventArgs());
+            if (!ReadPlan(out var plan) || plan != new FocusPlan(37, 3, 7))
+                throw new InvalidOperationException("Lost custom focus plan");
+            ApplyPlan(new(25, 4, 5));
+            if (Grid.GetColumn(Session) != 1 || Dial.ActualHeight < 120 || !Launch.IsEnabled)
+                throw new InvalidOperationException("Focus stage is clipped");
+        }
+
         internal void ProbeFocusTiming()
         {
             var t = App.Timer;
